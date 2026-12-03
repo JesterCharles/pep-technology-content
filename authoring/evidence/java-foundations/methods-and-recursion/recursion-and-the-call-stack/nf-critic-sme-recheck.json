@@ -1,0 +1,66 @@
+{
+  "schemaVersion": 1,
+  "role": "sme",
+  "author": "independent technology SME critic subagent (fresh context, read-only), first new-flow conformance review of the context-first re-authoring, reviewed commit d353a430c15f7cb740fba2ba5413b601658c8347",
+  "reviewedPath": "java-foundations/methods-and-recursion/recursion-and-the-call-stack/artifact.html",
+  "reviewedSha256": "d4af04f2a41a378e972d03029d172938e2ad8433bb6823bb078b08fcacca6172",
+  "artifactHashes": {
+    "artifact.html": "d4af04f2a41a378e972d03029d172938e2ad8433bb6823bb078b08fcacca6172",
+    "artifact.gift": "7fe0f7269461e4073344252a65a6ceecee6cbb0494255b1c2c79164f4ebbb6e2",
+    "video-artifact.md": "985a1d2ad34d714e8ee3890222148ccaa1650798f8e14071f7f79933b6082ab3"
+  },
+  "findings": [
+    {
+      "id": "MRS-RCS-01",
+      "severity": "medium",
+      "location": {
+        "file": "java-foundations/methods-and-recursion/recursion-and-the-call-stack/artifact.html",
+        "selector": "#activity-3 (check, StackOverflowError feedback); Quick reference note"
+      },
+      "claim": "The practice engine stops at 1000 frames (maxDepth 1000), but a correct `sum(1000)`, `sum(5000)` or `sum(9000)` runs fine on JDK 25.0.5 (prints 500500, 12502500, 40504500). The check reports all of them with 'It ended in StackOverflowError: nothing stopped the calls. Check that the base case returns for n == 0 and that each call moves toward it', blaming a correct method. The Quick reference does say the editor 'stops a runaway recursion sooner than a full JDK does', but the feedback the learner reads at that moment does not. Contract 5 expects a limit message, not a bug diagnosis, for valid Java the runner cannot model. A learner trying 'how deep can I go?' (a natural next experiment after this page) is told their correct code is wrong. Evidence: JDK 25.0.5: sum(1000)=500500, sum(5000)=12502500, sum(9000)=40504500; editor: all three -> StackOverflowError 'nothing stopped the calls'; maxDepth 1000 at artifact.html lines 1644/2059",
+      "evidence": [],
+      "recommendation": "When the SO is thrown and the argument was moving toward the base case (decreasing toward 0 from a positive start) or the start value is larger than about 900, say: 'The practice editor stops after about 1000 nested calls, far fewer than a full JDK; your base case may be right. Try a smaller n.' Keep the existing message for the other cases.",
+      "reviewedSha256": "d4af04f2a41a378e972d03029d172938e2ad8433bb6823bb078b08fcacca6172"
+    },
+    {
+      "id": "MRS-RCS-02",
+      "severity": "low",
+      "location": {
+        "file": "java-foundations/methods-and-recursion/recursion-and-the-call-stack/artifact.html",
+        "selector": "#activity-3 reading paragraph 'If the base case is missing, or the step never reaches it (such as passing n + 1)'; Quick reference StackOverflowError row"
+      },
+      "claim": "Strictly, `n + 1` toward a base case `n == 0` does reach 0 after wrapping past Integer.MAX_VALUE (about 4.29 billion calls), and for a negative start it reaches 0 at once (the page's own check accepts `toZero(-3)`). The statement is true in practice (the stack overflows first, JDK 25.0.5 `count(1)` -> StackOverflowError) but 'never reaches' is literally false; the module's own quiz item states the stack assumption for exactly this reason. Java SE 25 API StackOverflowError: 'Thrown when a stack overflow occurs because an application recurses too deeply' (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/StackOverflowError.html, retrieved 2026-12-02). Evidence: JDK 25.0.5: count(n+1) from 1 -> StackOverflowError; editor accepts toZero(-3) as a correct n + 1 recursion",
+      "evidence": [],
+      "recommendation": "Reword to 'or the step moves away from it (such as passing n + 1 from a positive n), so the stack fills before the base case is reached'.",
+      "reviewedSha256": "d4af04f2a41a378e972d03029d172938e2ad8433bb6823bb078b08fcacca6172"
+    },
+    {
+      "id": "MRS-RCS-03",
+      "severity": "low",
+      "location": {
+        "file": "java-foundations/methods-and-recursion/recursion-and-the-call-stack/artifact.html",
+        "selector": "#stack-fig-d (alt text) and A2 text version"
+      },
+      "claim": "The figure's description says 'Four stacked frames' but the drawing shows five (main, sum(3), sum(2), sum(1), sum(0)). The text version says 'main calls sum(3), which calls sum(2), sum(1) and sum(0)', which can read as sum(3) calling all three directly. Both are inherited from main. Evidence: artifact.html line 620 (alt) ; same text on origin/main",
+      "evidence": [],
+      "recommendation": "Say 'Five stacked frames' and 'sum(3) calls sum(2), which calls sum(1), which calls sum(0)'.",
+      "reviewedSha256": "d4af04f2a41a378e972d03029d172938e2ad8433bb6823bb078b08fcacca6172"
+    },
+    {
+      "id": "MRS-RCS-04",
+      "severity": "low",
+      "location": {
+        "file": "java-foundations/methods-and-recursion/recursion-and-the-call-stack/artifact.html",
+        "selector": "#activity-3 task: 'one int n parameter'"
+      },
+      "claim": "Correct recursions with other shapes (two-parameter accumulator or gcd, a String parameter, mutual recursion) are rejected with 'declare a static method with one int n parameter'. This matches the stated task ('Here, use an int n parameter'), so it is a scope note only. Evidence: e7 extra: sum(n, acc), gcd(a, b), length(String) rejected; factorial, fib, count-up, long parameter, halving all pass",
+      "evidence": [],
+      "recommendation": "None needed; keep the message wording as is.",
+      "reviewedSha256": "d4af04f2a41a378e972d03029d172938e2ad8433bb6823bb078b08fcacca6172"
+    }
+  ],
+  "recheck": {
+    "of": "authoring/evidence/java-foundations/methods-and-recursion/recursion-and-the-call-stack/critic-sme.json",
+    "items": []
+  }
+}

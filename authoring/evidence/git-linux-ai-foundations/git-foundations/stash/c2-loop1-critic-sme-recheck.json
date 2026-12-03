@@ -1,0 +1,77 @@
+{
+  "schemaVersion": 1,
+  "role": "sme",
+  "author": "independent technology SME critic subagent (fresh context, read-only), correction loop 1 recheck of stash",
+  "reviewedPath": "git-linux-ai-foundations/git-foundations/stash/artifact.html",
+  "reviewedSha256": "ec694f1fb7803a577a23a3de68fe0c16321ac63022b3c8c6a7938732441781ab",
+  "artifactHashes": {
+    "artifact.html": "ec694f1fb7803a577a23a3de68fe0c16321ac63022b3c8c6a7938732441781ab",
+    "artifact.gift": "a5b3a34e0d03447879eaae9cbd294008180c03eb5b9545b0798dbb4847c00fdd",
+    "video-artifact.md": "413af7d4beb8f4132ebe5cef169be081ecc0792023982b5b7fa768d531a88921"
+  },
+  "findings": [
+    {
+      "id": "C2S-ST-05",
+      "severity": "medium",
+      "location": {
+        "file": "git-linux-ai-foundations/git-foundations/stash/artifact.html",
+        "selector": "#activity-4 .term and [data-pep-feedback] after git commit -am <unquoted words>"
+      },
+      "claim": "Contract §5 and E1 (kit-level, from the loop-1 kit change that adds pathspec errors to git commit): in activity 4 (the banner fix on main), an unquoted message with -a, git commit -am Fix banner typo, prints \"error: pathspec '...' did not match any file(s) known to git\" for each extra word. Real Git 2.56 refuses differently: \"fatal: paths '<word> ...' with -a does not make sense\" (exit 128). The feedback then says to run git commit -m \"Fix banner typo\", which drops -a; nothing is staged, so the learner who follows it gets \"no changes added to commit\" and the generic \"Git refused that command\" reply (reproduced in the page). The reason (only the first word became the message) is right; the printed error and the next step are not. Oracle: Git 2.56.0 (Git Bash, GIT_CONFIG_GLOBAL=/dev/null, GIT_CONFIG_NOSYSTEM=1) in a throwaway repository rebuilt from the page scenario; GNU coreutils in WSL Ubuntu (C.UTF-8) for ls.",
+      "evidence": [
+        {
+          "url": "https://git-scm.com/docs/git-commit",
+          "section": "SYNOPSIS [--] [<pathspec>...]; OPTIONS -a/--all (page sha256 23b079af0ee6e09fff6785207ff87b831884e60c8722bccfd9938d2743d1d6f5)",
+          "retrievedAt": "2026-12-02T10:14:26Z"
+        }
+      ],
+      "recommendation": "In kit/git-engine.js G.commit, when -a (or -am) is combined with extra words, print Git's \"fatal: paths '<first> ...' with -a does not make sense\" and fail; in both cases build the suggested command from the flags the learner used, so -am gives git commit -am \"<whole message>\".",
+      "reviewedSha256": "ec694f1fb7803a577a23a3de68fe0c16321ac63022b3c8c6a7938732441781ab"
+    },
+    {
+      "id": "C2S-ST-06",
+      "severity": "low",
+      "location": {
+        "file": "git-linux-ai-foundations/git-foundations/stash/artifact.html",
+        "selector": "#activity-2 [data-pep-feedback] after ls -l / ls -la"
+      },
+      "claim": "F5 and E1 (kit-level, same class as C2S-ST-03): ls -l and ls -la print \"ls: only -a and -A are available in this practice terminal.\" while the feedback panel says \"Command run.\", because the kit ls does not mark the event failed or unsupported, so the loop-1 fallback never fires. Both are valid GNU ls commands (GitHub Docs suggest ls -al ~/.ssh to look for keys).",
+      "evidence": [],
+      "recommendation": "In the kit ls, set ev.failed=true and ev.kind='unsupported' when it prints the \"only -a and -A\" line, so the shared fallback (\"That form is not available in this practice terminal ...\") replaces \"Command run.\".",
+      "reviewedSha256": "ec694f1fb7803a577a23a3de68fe0c16321ac63022b3c8c6a7938732441781ab"
+    }
+  ],
+  "recheck": {
+    "of": "authoring/evidence/git-linux-ai-foundations/git-foundations/stash/critic-sme.json",
+    "items": [
+      {
+        "findingId": "C2S-ST-01",
+        "status": "resolved",
+        "file": "git-linux-ai-foundations/git-foundations/stash/artifact.html",
+        "reviewedSha256": "ec694f1fb7803a577a23a3de68fe0c16321ac63022b3c8c6a7938732441781ab",
+        "note": "Activity 2, git switch main before stashing: the terminal now prints two \"error: Your local changes to the following files would be overwritten by checkout:\" blocks (index.html, then search.js), each ending \"Please commit your changes or stash them before you switch branches.\", then one \"Aborting\". Byte-for-byte the same as Git 2.56 on the rebuilt scenario. Activity 4's single unstaged product.html still prints one block, as Git does."
+      },
+      {
+        "findingId": "C2S-ST-02",
+        "status": "closed-by-decision",
+        "file": "git-linux-ai-foundations/git-foundations/stash/artifact.html",
+        "reviewedSha256": "ec694f1fb7803a577a23a3de68fe0c16321ac63022b3c8c6a7938732441781ab",
+        "note": "Rejected with evidence. Rechecked anyway: in the r2 page, git status in activity 2 renders each blank separator line as a 20 px div, the same height as a text line, so Git's blank lines show."
+      },
+      {
+        "findingId": "C2S-ST-03",
+        "status": "resolved",
+        "file": "git-linux-ai-foundations/git-foundations/stash/artifact.html",
+        "reviewedSha256": "ec694f1fb7803a577a23a3de68fe0c16321ac63022b3c8c6a7938732441781ab",
+        "note": "git switch - and git checkout - in activity 4 still print the honest \"only -c / only -b is available\" line, and the panel now says \"That form is not available in this practice terminal, so nothing changed. Use a form from the reading or the Quick reference.\" instead of \"Command run.\". The run then finishes with git switch reviews + git stash pop. The same class remains for ls -l (new finding C2S-ST-06)."
+      },
+      {
+        "findingId": "C2S-ST-04",
+        "status": "closed-by-decision",
+        "file": "git-linux-ai-foundations/git-foundations/stash/artifact.html",
+        "reviewedSha256": "ec694f1fb7803a577a23a3de68fe0c16321ac63022b3c8c6a7938732441781ab",
+        "note": "Escalated to the user (GIFT thaw). artifact.gift is byte-identical between r1 and r2 (sha256 a5b3a34e...), as expected."
+      }
+    ]
+  }
+}

@@ -8,14 +8,6 @@
 
 ## Teaching
 
-This has not been taught yet, so make your best guess. `el.addEventListener("click", fn)` registers a listener: a function the browser runs when `el` is clicked. A button sits inside a `div`, and both have one.
-
-```
-box.addEventListener("click", () => console.log("box"));
-button.addEventListener("click", () => console.log("button"));
-// <div id="box"><button>Save</button></div>
-```
-
 After firing on the clicked element, most events bubble up through each ancestor (each element that contains it), running any listeners there.
 
 Inside a listener, `event.target` is the element where the event started. `event.currentTarget` is the element whose listener is running now. `target` stays the same as the event rises, while `currentTarget` changes.
@@ -59,106 +51,85 @@ list.addEventListener("click", (event) => {
 
 ## Recap
 
-`addEventListener` registers a function to run on each event. Events bubble from the target up through ancestors: `target` is where it started, and `currentTarget` is whose listener is running. Delegation puts one listener on a parent, and `preventDefault` cancels the browser's default action without stopping the rise.
+- `addEventListener(type, handler)` registers a function; pass it without calling it, and the browser calls it with an event object.
+- Most events bubble: they run on the clicked element, then on each ancestor. `event.target` stays the element clicked, while `event.currentTarget` is the element whose listener is running.
+- One delegated listener on a parent handles every child, including ones added later; `closest(selector)` finds the element you care about from the target.
+- `preventDefault()` cancels the default action; `stopPropagation()` stops the rise, and is rarely needed.
+
+The Quick reference keeps this syntax handy.
 
 ## Cheat sheet
 
-What does one click on the button log?
+The checkbox under the boxes.
 
-- `box` then `button`: not correct. That follows registration order, but with ordinary bubble-phase listeners, the button's listeners run before the event bubbles up to box.
-- Only `button`: not correct. Click events bubble, so the parent is told too.
-- Only `box`: not correct. With ordinary bubble-phase listeners, the clicked element's listeners run before its ancestors' listeners.
-- `button` then `box`: correct. The event runs on the element that was clicked, then bubbles up through its ancestors. Registration order between different elements does not matter.
-
-Where to act: The checkbox under the boxes.
-
-Next step: After ticking it, click a button and count how many listeners ran compared with before.
+After ticking it, click a button and count how many listeners ran compared with before.
 
 Clicking button#inner runs the listeners on the button, then the div, then the section. target stays button#inner, and currentTarget changes at each step. With stopPropagation in the div, the section listener does not run.
 
-Where to act: The second argument of `addEventListener`.
+The second argument of `addEventListener`.
 
-Next step: Pass an arrow function with one parameter, which receives the event. The two changes go inside its body.
+Pass an arrow function with one parameter, which receives the event. The two changes go inside its body.
 
-const save = document.querySelector("#save"); const msg = document.querySelector("#msg"); // Attach your listener here.
+const save = document.querySelector("#save"); const msg = document.querySelector("#msg"); // TODO: On a click of save, show Saved in msg. // TODO: In the same listener, log the id // of the element that was clicked.
 
 Call addEventListener on the button with the type click and an arrow function taking the event. Set the message text inside it and log the id of the event target. A click logs save.
 
-Where to act: The first line inside your listener.
+The first line inside your listener.
 
-Next step: Return early when the target is not the remove link, so clicks elsewhere in the list do nothing.
+Return early when the target is not the remove link, so clicks elsewhere in the list do nothing.
 
 Another hint Hint 2 of 2 for Activity 4
 
-Where to act: The line that removes the item.
+The line that removes the item.
 
-Next step: The link is inside the `li`. Walk upward from the target to the nearest `li`, then remove that.
+The link is inside the `li`. Walk upward from the target to the nearest `li`, then remove that.
 
-const list = document.querySelector("#todos"); // Attach one listener to the list here.
+const list = document.querySelector("#todos"); // TODO: With one listener on the list, make // a Remove click remove only its item // and keep the page address. // TODO: Check it also covers items added later.
 
 Attach one click listener to the list, return early unless the target matches the remove link, call preventDefault, then remove the closest list item. Items added later work without another listener.
 
-What is the best fix?
+The line under the first TODO.
 
-- Use `event.target.closest("li")` instead: correct. When the icon is clicked, `target` is the span, so `matches("li")` is false. `closest` walks up to the item, whatever was clicked inside it.
-- Use `event.currentTarget.matches("li")`: not correct. `currentTarget` is the list, because that is where the listener is. It would never match.
-- Call `event.stopPropagation()` in the icon: not correct. That stops the event from reaching the list, which makes the problem worse.
-- Call `event.preventDefault()` first: not correct. That cancels a default action. It does not change which element was the target.
+When the icon is clicked, the target is the icon. Walk upward from the target to the element you want.
 
-```
-parent.addEventListener("click", (event) => {
-  const row = event.target.closest("li");
-  if (!row) return;
-  event.preventDefault();
-});
-```
+Another hint Hint 2 of 2 for Activity 5
+
+The line under the second TODO.
+
+Walking upward can find nothing. Ask what the variable holds then, and return early in that case.
+
+const ul = document.querySelector("#tracks"); const chosen = document.querySelector("#chosen"); function pick(event) { // TODO: Find the li, even when the // click lands on its icon. const li = event.target; // TODO: Ignore clicks outside an li. if (!li.matches("li")) return; chosen.textContent = li.dataset.id; } ul.addEventListener("click", pick);
+
+A click on the icon has the icon as its target. Walk up from the target to the nearest li, and return early when there is none, so clicks between tracks do nothing.
+
+Quick reference Close Cheat sheet Event syntax from this topic, with generic examples SyntaxWhat it doesExample el`.addEventListener(`type, fn`)`Runs fn on each event of that type`form.addEventListener("submit", send)` `event.target`The element where the event started`event.target.id` `event.currentTarget`The element whose listener is running now`event.currentTarget.id` el`.closest(`sel`)`Nearest match, starting at el and walking up, or `null``input.closest("form")` `event.preventDefault()`Cancels the default action, such as following a link`event.preventDefault()` `event.stopPropagation()`Stops the event rising further`event.stopPropagation()`
 
 ## Sources
 
-- MDN: Event bubbling, retrieved 2026-11-04
-- MDN: EventTarget.addEventListener, retrieved 2026-11-04
-- WHATWG DOM standard, retrieved 2026-11-04
+Retrieved from these live sources on 2026-11-04.
 
-Sources checked on 2026-11-04 and re-checked on 2026-11-30.
+- MDN: Event bubbling
+- MDN: EventTarget.addEventListener
+- WHATWG DOM standard
 
 ## Static interaction alternatives
 
 ### predict
 
-### Static alternative
-
-What does one click on the button log?
-
-- `box` then `button`: not correct. That follows registration order, but with ordinary bubble-phase listeners, the button's listeners run before the event bubbles up to box.
-- Only `button`: not correct. Click events bubble, so the parent is told too.
-- Only `box`: not correct. With ordinary bubble-phase listeners, the clicked element's listeners run before its ancestors' listeners.
-- `button` then `box`: correct. The event runs on the element that was clicked, then bubbles up through its ancestors. Registration order between different elements does not matter.
+Question: a button inside a div; the div registers a click listener logging box, then the button registers one logging button. What does one click on the button log? Options: box then button; only button; only box; button then box. Answer: button then box. The event runs on the clicked button first, then bubbles up to the div.
 
 ### explore
-
-### Static alternative
 
 Clicking button#inner runs the listeners on the button, then the div, then the section. target stays button#inner, and currentTarget changes at each step. With stopPropagation in the div, the section listener does not run.
 
 ### terminal
 
-### Static alternative
-
 Call addEventListener on the button with the type click and an arrow function taking the event. Set the message text inside it and log the id of the event target. A click logs save.
 
 ### terminal
 
-### Static alternative
-
 Attach one click listener to the list, return early unless the target matches the remove link, call preventDefault, then remove the closest list item. Items added later work without another listener.
 
-### mcq
+### terminal
 
-### Static alternative
-
-What is the best fix?
-
-- Use `event.target.closest("li")` instead: correct. When the icon is clicked, `target` is the span, so `matches("li")` is false. `closest` walks up to the item, whatever was clicked inside it.
-- Use `event.currentTarget.matches("li")`: not correct. `currentTarget` is the list, because that is where the listener is. It would never match.
-- Call `event.stopPropagation()` in the icon: not correct. That stops the event from reaching the list, which makes the problem worse.
-- Call `event.preventDefault()` first: not correct. That cancels a default action. It does not change which element was the target.
+A click on the icon has the icon as its target. Walk up from the target to the nearest li, and return early when there is none, so clicks between tracks do nothing.

@@ -1,89 +1,13 @@
 {
   "schemaVersion": 1,
   "role": "sme",
-  "author": "c2-react-err-sme-critic (independent sme critic subagent, fresh context, read-only)",
+  "author": "react new-flow T25 SME conformance critic (independent subagent)",
   "reviewedPath": "react/effects-routing-and-rendering/loading-and-error-states/artifact.html",
-  "reviewedSha256": "6c54a24c39ec632c18fba8e582ddff4dd1f0d202eb994d4e2b688c395ec00480",
+  "reviewedSha256": "3e0ee1e75aa5d7f9350392e7b24db1a5e7dd3516cf701db15d4c051f020410aa",
   "artifactHashes": {
-    "artifact.html": "6c54a24c39ec632c18fba8e582ddff4dd1f0d202eb994d4e2b688c395ec00480",
+    "artifact.html": "3e0ee1e75aa5d7f9350392e7b24db1a5e7dd3516cf701db15d4c051f020410aa",
     "artifact.gift": "471696917778767883cb631758119997106364879b9f52c9c69ff9623d97866f",
     "video-artifact.md": "f1c2b7131850acd1a299988548a3f4bbe1126133401ec73565d411e05f33732e"
   },
-  "findings": [
-    {
-      "id": "C2S-ERR-lerr-01",
-      "severity": "high",
-      "location": {
-        "file": "react/effects-routing-and-rendering/loading-and-error-states/artifact.html",
-        "line": 543
-      },
-      "claim": "E7 / false reason: a correct load helper written as a module export (the export keyword in front of the async function declaration, the natural shape for a shared helper in load.js) is not run and gets \"Unexpected token 'export'\", a false syntax error. Exporting a function declaration is valid JavaScript. The shared stripImports handles export function, const, let and export default function, but not an exported async function. The same body without export passes. Commonness: uncommon here, because the starter has no export. Other variants: try/catch with an early return on !res.ok, throwing on !ok and handling it in the catch, an arrow then/catch chain and a DOMException instanceof check all pass. The core misconception (no res.ok check) fails with \"Check res.ok right after the fetch line\". Cases are in loading-and-error-states.sme-cases.json.",
-      "evidence": [
-        {
-          "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Statements/export",
-          "section": "Syntax (Exporting declarations); Description: after export you can use let, const and var declarations, as well as function or class declarations",
-          "retrievedAt": "2026-11-30T19:45:22.141Z",
-          "textSha256": "309ff9f8f9f8b9fa1ccc918de31cbd6385417053dc5e0abccf35ceb337b75fc8"
-        }
-      ],
-      "recommendation": "In this page's evaluate, strip a leading export from an async function declaration before calling kit.runJs, or extend stripImports to cover it. Otherwise report it as unsupported with a plain note, never as a syntax error.",
-      "reviewedSha256": "6c54a24c39ec632c18fba8e582ddff4dd1f0d202eb994d4e2b688c395ec00480"
-    },
-    {
-      "id": "C2S-ERR-lerr-02",
-      "severity": "medium",
-      "location": {
-        "file": "react/effects-routing-and-rendering/loading-and-error-states/artifact.html",
-        "line": 824
-      },
-      "claim": "E1 (false next step): a helper that does check res.ok but uses res.statusText as the error message fails the 500 case with \"Check res.ok right after the fetch line.\" The verdict is fair, because the message is empty: the fake Response has no status text, and MDN notes that statusText defaults to the empty string and that HTTP/2 has no status messages. But the stated cause is false, because the code already checks res.ok. A learner would look for a bug that is not there.",
-      "evidence": [
-        {
-          "url": "https://developer.mozilla.org/en-US/docs/Web/API/Response/statusText",
-          "section": "Value: the default is the empty string; HTTP/2 does not support status messages",
-          "retrievedAt": "2026-11-30T19:34:59.876Z",
-          "textSha256": "3105c826dc350932197df974bbfb92429995054df3da7bb39cabaf682bc4ef0d"
-        }
-      ],
-      "recommendation": "Split the 500-case message. If r.status is 'error' but message is empty, say \"Give the error a non-empty message. statusText can be empty, so build one from res.status.\" Keep the res.ok hint for results that are not errors.",
-      "reviewedSha256": "6c54a24c39ec632c18fba8e582ddff4dd1f0d202eb994d4e2b688c395ec00480"
-    },
-    {
-      "id": "C2S-ERR-lerr-03",
-      "severity": "low",
-      "location": {
-        "file": "react/effects-routing-and-rendering/loading-and-error-states/artifact.html",
-        "selector": "#objectives-body"
-      },
-      "claim": "Technical wording: the second objective says to \"handle aborted and malformed requests separately\", but the page teaches malformed responses (a 200 whose body is not valid JSON, so response.json() rejects). A malformed request, such as a badly formed URL, makes fetch itself reject with a TypeError (MDN), which the page's catch treats like a network failure rather than as a separate case.",
-      "evidence": [
-        {
-          "url": "https://developer.mozilla.org/en-US/docs/Web/API/Window/fetch",
-          "section": "Description: a fetch() promise only rejects when the request fails, for example because of a badly-formed request URL or a network error",
-          "retrievedAt": "2026-11-30T19:34:58.559Z",
-          "textSha256": "1d10371787e05d28e5f1e6ac6e04d9b8c6ed4173a4a9eca1abc83250636eb0ab"
-        },
-        {
-          "url": "https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API/Using_Fetch",
-          "section": "Canceling a request; Handling the response",
-          "retrievedAt": "2026-11-30T19:34:58.350Z",
-          "textSha256": "e3966fce5214bd749326fa9d0367a1864953dfaa18eed46f3f798c33ff93564d"
-        }
-      ],
-      "recommendation": "Say \"aborted requests and malformed (non-JSON) responses\" in the objective and in the mirrored topic.json objective.",
-      "reviewedSha256": "6c54a24c39ec632c18fba8e582ddff4dd1f0d202eb994d4e2b688c395ec00480"
-    },
-    {
-      "id": "C2S-ERR-lerr-fresh",
-      "severity": "medium",
-      "location": {
-        "file": "react/effects-routing-and-rendering/loading-and-error-states/artifact.html",
-        "selector": "details[data-pep-sources]"
-      },
-      "claim": "Source freshness: the learner-visible Sources disclosure says \"Official sources checked on 30 November 2026\", but the frozen authoring/evidence/react/effects-routing-and-rendering/loading-and-error-states/sources.json records checkedAt and every retrievedAt as 2026-11-08, and topic.json freshness.unverifiedItems says the list was fetched live on 2026-11-04, with status unverified. The page shows a check date that the evidence does not record (AGENTS.md: never badge an unverified claim as verified).",
-      "evidence": [],
-      "recommendation": "Either refetch the sources and record the new retrievedAt and sha256 in sources.json before keeping the 30 November date, or change the disclosure date to the date sources.json records. Keep the page, sources.json and topic.json dates in agreement.",
-      "reviewedSha256": "6c54a24c39ec632c18fba8e582ddff4dd1f0d202eb994d4e2b688c395ec00480"
-    }
-  ]
+  "findings": []
 }

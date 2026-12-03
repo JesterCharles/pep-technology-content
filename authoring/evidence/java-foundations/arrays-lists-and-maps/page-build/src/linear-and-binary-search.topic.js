@@ -1,63 +1,66 @@
-/* Topic data and handlers for Linear and binary search. Every trace and result matches a real JDK run. */
 var TOPIC={
-predict:{correct:'a',why:{
- a:'each look halves what is left (1,000, 500, 250, 125, 63, 32, 16, 8, 4, 2, 1), so about ten looks find the name or rule it out.',
- b:'halving shrinks the range far faster than that: after 10 looks fewer than one name is left.',
- c:'about 500 is the typical cost of checking names one by one from the start, not of halving.',
+acts:['context','linear','why','binary'],
+predict:{correct:'a',
+ why:{
+ a:'Each look halves what is left (1,000, 500, 250, 125, 63, 32, 16, 8, 4, 2, 1), so about ten looks find the name or rule it out.',
+ b:'Halving shrinks the range far faster than that: after 10 looks fewer than one name is left.',
+ c:'About 500 is the typical cost of checking names one by one from the start, not of halving.',
  d:'1,000 is the worst case of checking every name one by one; halving never needs that many.'}},
-code:{file:'Search.java',mode:'methods',
- startNote:'add a loop above return -1; first.',
- starter:'static int indexOf(int[] a, int target) {\n    // return the first index where a holds target, or -1\n\n    return -1;\n}\n',
- evaluate:function(prog,J){
-  var A=[4,8,15,16,23,42],cases=[{a:A,t:15,w:2,g:'found'},{a:A,t:4,w:0,g:'found'},{a:A,t:42,w:5,g:'found'},{a:A,t:7,w:-1,g:'missing'},{a:[],t:1,w:-1,g:'missing'},{a:[5,3,5],t:5,w:0,g:'first'}];
-  var lines=[],ok={found:0,missing:0,first:0},need={found:3,missing:2,first:1},status='pass',fb=[];
-  function sig(m,ty){if(ty(m.ret)!=='int'||m.params.length!==2||ty(m.params[0].type)!=='int[]'||ty(m.params[1].type)!=='int'){return 'Keep the first line from the starter: static int indexOf(int[] a, int target).';}return null;}
-  for(var c=0;c<cases.length;c++){var k=cases[c],arr=J.newArray({base:'int'},0);arr.a=k.a.slice();
-    var label='indexOf({'+k.a.join(', ')+'}, '+k.t+')',r=J.run(prog,{name:'indexOf',args:[arr,k.t],check:sig});
-    if(r.status==='problem'){return {status:'limit',problems:r.problems,lines:['Not run: '+r.problems[0].msg],summary:'Not run. 1 problem still open.',goals:{},feedback:'Not run yet: '+api_esc(r.problems[0].msg)};}
-    if(r.status==='exception'){status='exception';lines.push(label+'\n    '+J.exceptionText(r.err,'Search.indexOf'));fb.push(label+' threw '+r.err.type+' at line '+r.err.line+'.');break;}
-    if(r.status==='stopped'){status='stopped';lines.push(label+'\n    Stopped: '+r.err.msg);fb.push('The run stopped: '+r.err.msg);break;}
-    var good=r.result===k.w;lines.push(label+' -> '+r.result+(good?'   matches':'   expected '+k.w));
-    if(good){ok[k.g]++;}else{status='mismatch';fb.push(label+' gave '+r.result+', not '+k.w+'.'+(k.w===-1?' -1 should come only after every index has been checked.':(r.result===-1?' Is -1 returned before the loop reaches index '+k.w+'?':'')));}}
-  var goals={};Object.keys(need).forEach(function(g){if(ok[g]===need[g]){goals[g]=1;}});
-  var all=goals.found&&goals.missing&&goals.first;
-  return {status:all?'pass':status,lines:lines,goals:goals,summary:all?'Every call matches.':'Some calls do not match yet.',
-   feedback:all?'Every call returns the first matching index, or -1 after checking every element.':api_esc(fb.join(' '))};}},
-explore:{
- A:[3,7,11,15,19,23,27,31,36,41,45,52,58,63,70,77],
- reset:function(api){api.s.x={t:null,low:0,high:15,checks:0,done:false,log:[]};},
- mid:function(x){return Math.floor((x.low+x.high)/2);},
- render:function(api){var x=api.s.x,A=this.A,self=this;if(!x){return;}var m=x.low<=x.high?self.mid(x):-1;
-  var h=A.map(function(v,k){var cls=[],tags=[];if(x.t!==null&&(k<x.low||k>x.high)){cls.push('is-out');}
-    if(x.t!==null&&k===m&&!x.done){cls.push('is-mid');}if(x.t!==null&&x.done==='found'&&k===m){cls.push('is-on');}
-    if(x.t!==null){if(k===x.low){tags.push('low');}if(k===m&&x.low<=x.high){tags.push('mid');}if(k===x.high){tags.push('high');}}
-    return '<li'+(cls.length?' class="'+cls.join(' ')+'"':'')+'><span class="v">'+v+'</span><span class="i">['+k+']</span>'+(tags.length?'<span class="tag">'+tags.join(' ')+'</span>':'')+'</li>';}).join('');
-  var cells=api.$('bs-cells');if(cells.innerHTML!==h){cells.innerHTML=h;}
-  api.$('bs-bounds').textContent=x.t===null?'Choose a target to start.':(x.done?('Target '+x.t+(x.done==='found'?' found at index '+m:' is missing')+' after '+x.checks+' check'+(x.checks===1?'':'s')+'.'):(x.low<=x.high?'Target '+x.t+': low = '+x.low+', high = '+x.high+', mid = '+m+', and a[mid] is '+A[m]+'.':'Target '+x.t+': low = '+x.low+' is now greater than high = '+x.high+'.'));},
- onInput:function(el,api){if(el.name!=='bs-target'){return;}var x=api.s.x;x.t=+el.value;x.low=0;x.high=15;x.checks=0;x.done=false;x.log=[];
-  var out=api.$('out-bs');if(out){out.textContent='target = '+x.t+'\nlow = 0, high = 15';}api.render();},
- on:function(act,btn,api){var x=api.s.x,A=this.A;
-  if(x.t===null){api.feedback('<p>Choose a target first.</p>');return;}
-  if(x.done){api.feedback('<p>This trace is finished. Choose another target to trace again.</p>');return;}
-  api.s.attempts++;
-  var live=x.low<=x.high,m=live?this.mid(x):-1,v=live?A[m]:null,right=!live?'missing':(v===x.t?'found':(x.t>v?'higher':'lower')),msg;
-  if(act!==right){var why={higher:'the target '+x.t+' is larger than a[mid] = '+v+', so everything up to mid is too small.',lower:'the target '+x.t+' is smaller than a[mid] = '+v+', so everything from mid on is too big.',found:'a[mid] = '+v+' is the target.',missing:'low = '+x.low+' has passed high = '+x.high+', so nothing is left to check.'};
-    api.feedback('<p>Not that step: '+api.esc(why[right])+' Nothing changed; try the step that matches.</p>');return;}
-  if(live){x.checks++;}
-  if(act==='higher'){x.low=m+1;x.log.push('mid '+m+' holds '+v+': '+x.t+' is larger, low = '+x.low);}
-  else if(act==='lower'){x.high=m-1;x.log.push('mid '+m+' holds '+v+': '+x.t+' is smaller, high = '+x.high);}
-  else if(act==='found'){x.done='found';x.log.push('mid '+m+' holds '+v+': found at index '+m);api.goal('present');}
-  else{x.done='missing';x.log.push('low '+x.low+' > high '+x.high+': '+x.t+' is missing, return -1');api.goal('missing');}
-  api.$('out-bs').textContent='target = '+x.t+'\n'+x.log.join('\n');
-  msg=x.done?('Done in '+x.checks+' check'+(x.checks===1?'':'s')+'. Linear search would need '+(x.done==='found'?(A.indexOf(x.t)+1):16)+'.'):'Correct step. '+(x.low<=x.high?'Read the new a[mid].':'Now low is greater than high.');
-  var left=api.left();
-  api.feedback('<p>'+api.esc(msg)+'</p><p>'+(left?left+' of 2 checks still open.'+(api.s.g.present&&!api.s.g.missing?' Trace target 40 next.':''):'<strong>All checks done.</strong>'+(api.s.completed?'':api.nextNote()))+'</p>');
-  if(!left&&!api.s.completed){api.finish();}else{api.render();}}},
-apply:{A:{fs:'apply-a',correct:'c',okNote:'<p>Comparing the target with the middle value tells you which half to discard only when the array is sorted.</p>',
-  why:{a:'on unsorted input it can discard the half that holds the target and report a present value as missing.',b:'each check halves the range, so doubling the length adds about one check.',c:'the comparison with a[mid] decides which half to throw away, which is safe only for sorted input.',d:'a target at index 0 takes linear search one check, while binary search starts in the middle.'},
+/* Main's multiple-choice check (Activity 4 on main), without the confidence step: one retry as a second question, then reveal. */
+mcq:{3:{A:{correct:'c',
+  why:{a:'on unsorted input it can discard the half that holds the target and report a present value as missing.',b:'each check halves the range, so doubling the length adds about one check.',c:'the comparison with <code>a[mid]</code> decides which half to throw away, which is safe only for sorted input.',d:'a target at index 0 takes linear search one check, while binary search starts in the middle.'},
   miss:{a:'On unsorted input, binary search can throw away the half that holds the target and wrongly report it missing.',b:'Halving means doubling the array adds only about one extra check.',d:'Not always: if the target is the first element, linear search finds it with a single check.'},
   hint:'Ask what the comparison with the middle value relies on.'},
- B:{fs:'apply-b',correct:'b',reveal:'About 20 checks: 2 to the power 20 is about 1,000,000, so a thousand times more elements adds only about ten halvings.',
-  why:{a:'11 would fit only one doubling; a thousand times more data is about ten doublings.',b:'2 to the power 20 is about a million, so about 20 halvings reach one element.',c:'10,000 would mean the checks grew a thousand times, like linear search; halving grows far slower.',d:'1,000,000 is linear search checking every element.'}}}
+ B:{correct:'b',
+  why:{a:'11 would fit only one doubling; a thousand times more data is about ten doublings.',b:'2 to the power 20 is about a million, so about 20 halvings reach one element.',c:'10,000 would mean the checks grew a thousand times, like linear search; halving grows far slower.',d:'1,000,000 is linear search checking every element.'}}}},
+code:{
+ /* Search.java holds the method only; the page's main (described on the page) calls it on six examples. */
+ 2:{file:'Search.java',cls:'Search',mode:'methods',
+  main:'int[] a = {4, 8, 15, 16, 23, 42};\nSystem.out.println(indexOf(a, 15));\nSystem.out.println(indexOf(a, 4));\nSystem.out.println(indexOf(a, 42));\nSystem.out.println(indexOf(a, 7));\nint[] none = {};\nSystem.out.println(indexOf(none, 1));\nint[] twice = {5, 3, 5};\nSystem.out.println(indexOf(twice, 5));\n',
+  goals:['found','missing'],check:function(x){var C=x.C,g=x.g;
+  if(x.stage==='error'||x.stage==='limit'){return null;}
+  var ms=(x.r1.compile.prog&&x.r1.compile.prog.methods)||[],m=ms.filter(function(k){return k.name==='indexOf';})[0];
+  if(!m||x.J.tyName(m.ret)!=='int'||m.params.length!==2||x.J.tyName(m.params[0].type)!=='int[]'||x.J.tyName(m.params[1].type)!=='int'){g.found=0;g.missing=0;return 'Keep the first line from the starter: '+C('static int indexOf(int[] a, int target)')+'.';}
+  var A=[4,8,15,16,23,42],cases=[[A,15,2,'found'],[A,4,0,'found'],[A,42,5,'found'],[[5,3,5],5,0,'found'],[A,7,-1,'missing'],[[],1,-1,'missing']],bad={found:0,missing:0},early=0,fb=[];
+  cases.forEach(function(k){var label=C('indexOf({'+k[0].join(', ')+'}, '+k[1]+')'),p=x.probe('indexOf',[k[0].slice(),k[1]]),v;
+   if(!p){bad[k[3]]++;fb.push(label+' could not be run.');return;}
+   if(p.status==='exception'){bad[k[3]]++;if(fb.some(function(t){return t.indexOf(C(p.err.type))>=0;})){return;}fb.push(label+' threw '+C(p.err.type)+(p.err.type==='ArrayIndexOutOfBoundsException'?': the loop reached an index past the last one. Indexes run from 0 while less than '+C('a.length')+'.':'.'));return;}
+   if(p.status!=='ok'){bad[k[3]]++;fb.push('The run on '+label+' stopped: a loop may never end.');return;}
+   v=+p.value;if(v===k[2]){return;}
+   bad[k[3]]++;if(k[2]!==-1&&v===-1){early++;}
+   fb.push(label+' gave '+v+', not '+k[2]+'.'+(k[2]===-1?' Return '+C('-1')+' only after every index has been checked.':v===-1?' Is '+C('-1')+' returned before the loop reaches index '+k[2]+'?':k[0].length===3?' Return as soon as you find the first match.':''));});
+  g.found=bad.found?0:1;g.missing=!bad.missing&&!early?1:0;
+  if(early===4){return 'Every call gave '+C('-1')+', even for targets that are in the array: add a loop that checks each index in order and returns the index of a match.';}
+  if(g.found&&g.missing){return 'Every call returns the first matching index, or '+C('-1')+' after checking every element.';}
+  return fb.slice(0,2).join(' ');}},
+ /* The binary search tracer, ported from main's runtime: every trace matches a real JDK run of the same search. */
+ 4:{goals:['present','missing'],
+  A:[3,7,11,15,19,23,27,31,36,41,45,52,58,63,70,77],
+  init:function(){return {t:null,low:0,high:15,checks:0,done:false,log:[]};},
+  render:function(x){var s=x.st,A=TOPIC.code[4].A,el=document.getElementById('bs-cells');if(!s||!el){return;}
+   var live=s.low<=s.high,m=live?Math.floor((s.low+s.high)/2):-1;
+   var h=A.map(function(v,k){var cls=[],tags=[];
+    if(s.t!==null&&(k<s.low||k>s.high)){cls.push('is-out');}
+    if(s.t!==null&&k===m&&!s.done){cls.push('is-mid');}
+    if(s.t!==null&&s.done==='found'&&k===m){cls.push('is-on');}
+    if(s.t!==null){if(k===s.low){tags.push('low');}if(k===m&&live){tags.push('mid');}if(k===s.high){tags.push('high');}}
+    return '<li'+(cls.length?' class="'+cls.join(' ')+'"':'')+'><span class="v">'+v+'</span><span class="i">['+k+']</span>'+(tags.length?'<span class="tag">'+tags.join(' ')+'</span>':'')+'</li>';}).join('');
+   if(el.innerHTML!==h){el.innerHTML=h;}
+   document.getElementById('bs-bounds').textContent=s.t===null?'Choose a target to start.':(s.done?('Target '+s.t+(s.done==='found'?' found at index '+m:' is missing')+' after '+s.checks+' check'+(s.checks===1?'':'s')+'.'):(live?'Target '+s.t+': low = '+s.low+', high = '+s.high+', mid = '+m+', and a[mid] is '+A[m]+'.':'Target '+s.t+': low = '+s.low+' is now greater than high = '+s.high+'.'));
+   Array.prototype.forEach.call(document.querySelectorAll('#bs-targets button'),function(b){b.setAttribute('aria-pressed',String(+b.getAttribute('data-pep-act').slice(1)===s.t));});
+   var out=document.getElementById('out-bs'),txt=s.t===null?'':'target = '+s.t+'\n'+(s.log.length?s.log.join('\n'):'low = 0, high = 15');if(out.textContent!==txt){out.textContent=txt;}},
+  act:function(x){var s=x.st,A=TOPIC.code[4].A,C=x.C,g=x.g;
+   if(/^t\d+$/.test(x.act)){s.t=+x.act.slice(1);s.low=0;s.high=15;s.checks=0;s.done=false;s.log=[];return null;}
+   if(s.t===null){x.ok=true;return 'Choose a target first.';}
+   if(s.done){x.ok=true;return 'This trace is finished. Choose another target to trace again.';}
+   var live=s.low<=s.high,m=live?Math.floor((s.low+s.high)/2):-1,v=live?A[m]:null,right=!live?'missing':(v===s.t?'found':(s.t>v?'higher':'lower'));
+   if(x.act!==right){var why={higher:'the target '+s.t+' is larger than '+C('a[mid]')+' = '+v+', so everything up to '+C('mid')+' is too small.',lower:'the target '+s.t+' is smaller than '+C('a[mid]')+' = '+v+', so everything from '+C('mid')+' on is too big.',found:C('a[mid]')+' = '+v+' is the target.',missing:C('low')+' = '+s.low+' has passed '+C('high')+' = '+s.high+', so nothing is left to check.'};
+    return 'Not that step: '+why[right]+' Nothing changed; try the step that matches.';}
+   x.ok=true;if(live){s.checks++;}
+   if(x.act==='higher'){s.low=m+1;s.log.push('mid '+m+' holds '+v+': '+s.t+' is larger, low = '+s.low);}
+   else if(x.act==='lower'){s.high=m-1;s.log.push('mid '+m+' holds '+v+': '+s.t+' is smaller, high = '+s.high);}
+   else if(x.act==='found'){s.done='found';s.log.push('mid '+m+' holds '+v+': found at index '+m);g.present=1;}
+   else{s.done='missing';s.log.push('low '+s.low+' > high '+s.high+': '+s.t+' is missing, return -1');g.missing=1;}
+   if(s.done){return 'Done in '+s.checks+' check'+(s.checks===1?'':'s')+'. Linear search would need '+(s.done==='found'?(A.indexOf(s.t)+1):16)+'.'+(g.present&&!g.missing?' Trace target 40 next.':'');}
+   return 'Correct step. '+(s.low<=s.high?'Read the new '+C('a[mid]')+'.':'Now '+C('low')+' is greater than '+C('high')+'.');}}}
 };
-function api_esc(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}

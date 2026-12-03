@@ -8,20 +8,6 @@
 
 ## Teaching
 
-Full-context tests are new here, so guess; the next activity explains.
-
-A test class has these annotations and calls an endpoint that reads from the database:
-
-```
-@SpringBootTest
-@AutoConfigureMockMvc
-class BookingIntegrationTest {
-  @Autowired MockMvc mvc;
-}
-```
-
-No `@MockitoBean` is present, and H2 is on the classpath and no datasource URL is configured.
-
 `@SpringBootTest` starts the full context. By default no real server starts (a mock web environment): `MockMvc` calls your controllers directly. `@AutoConfigureMockMvc` then gives you `MockMvc`, so requests pass through your filters, controllers, services and repositories into H2.
 
 ```
@@ -45,71 +31,53 @@ Tests sharing a context also share its database. Leftover rows make a test pass 
 
 `createsBooking` passes on its own. When the whole class runs, `countsBookings` fails, expecting 0 and finding 1.
 
-Activity 3's teaching on tests that share a database applies here.
+Activity 3's teaching on tests that share a database applies here. A setup method that clears a table looks like this:
+
+```
+@BeforeEach
+void clean() {
+  workshops.deleteAll();
+}
+```
 
 ## Recap
-
-Every activity is answered, but this topic is not complete yet: 0 of 4 activities are done. Open an activity that did not pass and use Restart activity to try it again.
 
 - `@SpringBootTest` loads the full context; `@AutoConfigureMockMvc` adds `MockMvc`.
 - Choose the smallest annotation that can prove the behavior.
 - Keep tests independent with a known database state for each test.
 
+The Quick reference keeps this syntax handy.
+
 ## Cheat sheet
 
-Where to act: Start above the class.
+Start above the class, then work inside the test method. The first TODO needs the two annotations from the reading. For the second, copy the shape of the worked example's `mvc.perform` line and change only the request method and the status matcher to fit a list request that succeeds.
 
-Next step: Step 1 is the two annotations from Activity 1's code. For step 2, copy the shape of the worked example's `mvc.perform` line and change only the request method and the status matcher to fit a list request that succeeds.
+Use the table in the reading. Ask which real parts the check actually depends on.
 
-Printed alternative: Add @SpringBootTest and @AutoConfigureMockMvc, then perform GET /workshops and expect 200. Starter file: `WorkshopIntegrationTest.java`.
+The two TODOs sit above the setup method and inside it. The worked example in the reading shows the annotation that runs a method before each test and the repository call that clears a table. Use the same two pieces with the `bookings` repository.
 
-Where to act: Use the table in the teaching panel.
-
-Next step: Ask which real parts the check actually depends on.
-
-- `@SpringBootTest`: all beans.
-- `@WebMvcTest`: web slice.
-- `@DataJpaTest`: persistence slice.
+Quick reference Close Cheat sheet Test annotations and MockMvc calls from this topic, with generic examples Command or syntaxWhat it doesExample `@SpringBootTest`Loads the full application context`@SpringBootTest class OrderFlowTest` `@AutoConfigureMockMvc`Provides a `MockMvc` bean to the testOn the same class, with `@Autowired MockMvc mvc;` `@WebMvcTest`Loads only the web layer`@WebMvcTest(TeamController.class)` `@DataJpaTest`Loads only the JPA layer`@DataJpaTest class TeamRepositoryTest` `mvc.perform(request)`Sends a request through `MockMvc`; `andExpect` checks the result`.andExpect(status().isNotFound())` `@BeforeEach`Runs a method before every testOn a `void` method in the test class `@Transactional`Rolls each test back at its end, in the default mock environmentOn the test class The practice editors on this page check code against each task's checklist; they do not compile or run it.
 
 ## Sources
 
-Status: Sources checked on 30 November 2026.
+Checked against these live sources on 2026-11-30.
 
-- https://docs.spring.io/spring-boot/reference/testing/index.html
-- https://docs.spring.io/spring-boot/reference/testing/spring-boot-applications.html
-- https://docs.spring.io/spring-framework/reference/testing/mockmvc.html
-- https://www.h2database.com/html/main.html
-- https://docs.spring.io/spring-boot/reference/data/sql.html
+- Spring Boot reference: Testing
+- Spring Boot reference: Testing Spring Boot applications
+- Spring Framework reference: MockMvc
+- H2 Database Engine
+- Spring Boot reference: SQL databases
 
 ## Static interaction alternatives
 
 ### predict
 
-**Why each option is right or wrong**
+Question: a test class is annotated @SpringBootTest and @AutoConfigureMockMvc, has an autowired MockMvc, and uses no @MockitoBean. H2 is on the classpath and no datasource URL is configured. The test calls GET /workshops, which reads from the database. Where do the rows the endpoint returns come from? Options: an embedded H2 database that Boot starts; a mock repository the annotation adds automatically; your production database; no rows, because MockMvc reaches only the web layer. Answer: an embedded H2 database that Boot starts. @SpringBootTest loads the full context with real beans, and with H2 on the classpath and no datasource URL Boot starts an embedded H2. Nothing is mocked unless you ask; the datasource comes from configuration, so a production database is not reached; and MockMvc is how the request is sent, not what is loaded.
 
-- **A. Not this one:** `MockMvc` is how the request is sent. `@SpringBootTest` decides what is loaded.
-- **B. Correct answer:** Right. `@SpringBootTest` loads the full application context, so all the real beans are used.
-- **C. Not this one:** Nothing is mocked unless you ask.
-- **D. Not this one:** By default no real server starts (a mock web environment). It uses whatever database your configuration names; with no URL set, as here, Boot starts the embedded H2.
+### explore
 
-### terminal
+Practice editor. Starter, WorkshopIntegrationTest.java: a TODO above the class to load the whole app and provide MockMvc; the class WorkshopIntegrationTest with an autowired MockMvc named mvc; and a @Test method listsWorkshops with a TODO to perform GET /workshops and expect 200. Run checks the code against the two checklist items; it does not compile or run it.
 
-**Printed alternative:** Add @SpringBootTest and @AutoConfigureMockMvc, then perform GET /workshops and expect 200. Starter file: `WorkshopIntegrationTest.java`.
+### explore
 
-### drag
-
-**Answer and reason for each row**
-
-- **A blank title returns 400 with the right body: @WebMvcTest.** Only the web layer and validation are involved.
-- **A custom JPQL query returns the right rows: @DataJpaTest.** Only persistence is under test.
-- **Creating a booking then reading it through the API: @SpringBootTest.** The behavior depends on several real layers together.
-- **A controller maps not found to 404: @WebMvcTest.** The service can be a fake, and the mapping is web-layer behavior.
-
-### mcq
-
-**Why each option is right or wrong**
-
-- **A. Not this one:** That hides the coupling, and it breaks as soon as the order changes.
-- **B. Not this one:** That removes a check rather than fixing the isolation.
-- **C. Correct answer:** Right. Tests should not depend on what others left behind.
-- **D. Not this one:** Size has nothing to do with leftover rows.
+Practice editor. Starter, BookingFlowTest.java: a @SpringBootTest class with an autowired BookingRepository named bookings, a setup method resetBookings with a TODO above it to run it before every test and a TODO inside it to remove every row from the bookings table, then two tests: createsBooking saves a booking and asserts the count is 1, and countsBookings asserts the count is 0. Run checks the code against the two checklist items; it does not compile or run it.

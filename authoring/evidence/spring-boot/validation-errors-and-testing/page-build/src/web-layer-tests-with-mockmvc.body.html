@@ -1,0 +1,224 @@
+<main id="lesson" class="pep-main" data-pep-responsive data-pep-guidance-contract data-pep-anatomy="path" data-pep-flow="context-first" data-pep-complete="false" data-pep-current-activity="1" data-pep-unlocked-through="1" data-pep-required-minutes="{{MINUTES}}">
+<header class="pep-topicbar">
+  <h1>Web-layer tests with MockMvc</h1>
+  <div class="pep-topicbar__progress" id="progress" data-pep-progress><span id="prog-text">4 activities · about {{MINUTES}} min</span><span class="pep-progress pep-js-only" aria-hidden="true"><span class="seg is-current"></span><span class="seg"></span><span class="seg"></span><span class="seg"></span></span></div>
+  <div class="pep-topicbar__actions">
+    <details class="pep-objectives" data-pep-objectives>
+      <summary aria-controls="pep-objectives-body" aria-label="Topic objectives"><svg class="pep-objectives__icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="8.25" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10 9v5" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/><circle cx="10" cy="6.25" r="1.1" fill="currentColor"/></svg>Objectives</summary>
+      <div id="pep-objectives-body"><ul>
+        <li>Write a <code>@WebMvcTest</code> that performs a request with MockMvc and asserts the status, headers and JSON body</li>
+        <li>Test a controller's 404 and 400 responses in a <code>@WebMvcTest</code>, supplying the service bean from a <code>@TestConfiguration</code> fake</li>
+        <li>Read a failing MockMvc assertion to tell an expected status mismatch from a wrong JSON value</li>
+      </ul></div>
+    </details>
+    <a class="pep-quickref-trigger pep-noprint" id="quickref-btn" href="#pep-quickref" aria-haspopup="dialog" aria-label="Quick reference" data-pep-quickref-open><svg class="pep-objectives__icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><rect x="3.75" y="2.75" width="12.5" height="14.5" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M7 7h6M7 10h6M7 13h4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>Quick ref</a>
+  </div>
+</header>
+<nav class="pep-path-home pep-noprint" aria-label="Activities" data-pep-path-home><ol class="pep-path" data-pep-path>
+  <li class="pep-path__row" data-pep-path-row="1"><a class="pep-path__link" id="step-link-1" href="#activity-1" data-pep-activity-link aria-current="step"><span class="pep-path__n" aria-hidden="true">1</span><span class="pep-path__title">What a web-layer test is and why you write one</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+  <li class="pep-path__row" data-pep-path-row="2"><a class="pep-path__link" id="step-link-2" href="#activity-2" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">2</span><span class="pep-path__title">Supply a service for a 404 test</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+  <li class="pep-path__row" data-pep-path-row="3"><a class="pep-path__link" id="step-link-3" href="#activity-3" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">3</span><span class="pep-path__title">Read a failing assertion</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+  <li class="pep-path__row" data-pep-path-row="4"><a class="pep-path__link" id="step-link-4" href="#activity-4" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">4</span><span class="pep-path__title">Test a GET with MockMvc</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+</ol></nav>
+<section class="pep-activity" id="activity-1" data-pep-activity data-pep-activity-kind="context" aria-labelledby="teach-1-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="true">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-1-h" tabindex="-1">What a web-layer test is and why you write one</h2>
+      <div class="pep-context" data-pep-context>
+        <p>A web-layer test checks one controller the way a client does: it sends a request and looks at the status and the JSON that comes back. Spring's <code>@WebMvcTest</code> starts only the web part of the app, so the test runs in a moment with no database and no server. <code>MockMvc</code> sends the requests straight into that layer. Most API pull requests carry one for the main path and an error path. Here you give a controller a fake service, read a failure and write the test.</p>
+      </div>
+    </div></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="activity">
+      <div class="control q pep-guess" data-restore="1">
+        <fieldset data-interaction="predict" data-pep-predict id="predict-fs" aria-describedby="guess-q" data-static-alt="Question: a test class is annotated @WebMvcTest(WorkshopController.class) and has an @Autowired MockMvc. What does @WebMvcTest load? Options: the whole application, including the database; only the web layer for that controller, no services or repositories; nothing from Spring at all; a real Tomcat on port 8080. Answer: only the web layer for that controller. It is a slice, so the service must be supplied by a fake or mock bean. The whole application is what @SpringBootTest loads, the slice does start a Spring context, and MockMvc calls the MVC layer directly with no real network.">
+          <legend class="pep-task-lead" id="guess-q">What does <code>@WebMvcTest</code> load?</legend>
+          <pre class="ex" aria-label="A web-layer test class"><code>@WebMvcTest(WorkshopController.class)
+class T {
+  @Autowired MockMvc mvc;
+}</code></pre>
+          <div class="opts"><label class="opt"><input type="radio" name="predict" value="all"><span class="ot">The whole application, including the database</span></label><label class="opt"><input type="radio" name="predict" value="web"><span class="ot">Only the web layer for that controller, no services or repositories</span></label><label class="opt"><input type="radio" name="predict" value="none"><span class="ot">Nothing from Spring at all; it behaves exactly like a plain unit test</span></label><label class="opt"><input type="radio" name="predict" value="tomcat"><span class="ot">A real Tomcat on port 8080</span></label></div>
+        </fieldset>
+      </div>
+      <div class="feedback" id="fb-1" data-pep-feedback aria-live="polite"></div>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
+    </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+  </div>
+</section>
+
+<section class="pep-activity" id="activity-2" data-pep-activity aria-labelledby="teach-2-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-2-h" tabindex="-1">Supply a service for a 404 test</h2>
+      <div data-pep-teaching>
+        <p>A <code>@WebMvcTest</code> loads the controller but not its service, so the test supplies one. A hand-written fake in a nested <code>@TestConfiguration</code> registers it as a bean for this test only:</p>
+        <pre class="ex"><code>@TestConfiguration
+static class Fakes {
+  @Bean WorkshopService service() {
+    return new FakeWorkshopService();
+  }
+}</code></pre>
+        <p><code>FakeWorkshopService</code> returns the workshop <code>Intro</code> for id 7 and throws <code>WorkshopNotFound</code> for any other id. The controller answers that exception with a 404.</p>
+      </div>
+    </div></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="activity">
+      <div id="task-2" class="task" data-pep-task data-pep-may-stall>
+        <h3>Your task</h3>
+        <p class="pep-task-lead" id="task-2-lead">You need a 404 test with no database and a hand-written fake. How do you supply the service?</p>
+        <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="answer"><span>Choose the right answer</span><span class="st"></span></li></ul></section>
+        <details class="pep-hint" data-pep-hint data-pep-hint-for="task-2" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 1 for Activity 2</span></summary><div class="pep-hint__body"><span data-pep-hint-target>The slice starts only the web layer, and the controller still needs a service.</span> <span data-pep-hint-step>What is the simplest way to put a service you control into that slice with no real database?</span></div></details>
+      </div>
+      <div class="pep-js-only control" data-restore="2">
+        <fieldset data-interaction="mcq" id="cf-2" data-static-alt="Question: a controller must answer 404 when its service finds nothing for id 99. There is no database, and the team wants a hand-written fake. How do you supply the service? Options: start the real database and insert data; leave the service out because @WebMvcTest creates a real one; a @TestConfiguration with a fake service that throws not found for 99; make the controller static. Answer: the @TestConfiguration fake. A simple fake in the slice proves the mapping with no real service or database; a database makes the test far heavier, the slice does not load services so startup fails without a bean, and controllers are not static." aria-labelledby="task-2-lead">
+          <legend class="vh">You need a 404 test with no database and a hand-written fake. How do you supply the service?</legend>
+          
+          <div class="opts"><label class="opt"><input type="radio" name="choice-2" value="db"><span class="ot">Start the real database and insert data</span></label><label class="opt"><input type="radio" name="choice-2" value="none"><span class="ot">Leave the service out, because <code>@WebMvcTest</code> creates a real one for you</span></label><label class="opt"><input type="radio" name="choice-2" value="fake"><span class="ot">A <code>@TestConfiguration</code> with a fake service that throws not found for 99</span></label><label class="opt"><input type="radio" name="choice-2" value="static"><span class="ot">Make the controller static so that it has no service</span></label></div>
+          <button type="button" class="primary" id="check-2">Check</button>
+        </fieldset>
+      </div>
+      <noscript data-pep-no-js data-section-skip><div class="pep-expected"><p><strong>Question, reading version.</strong> JavaScript is off, so nothing is checked here.</p><p><strong>Question:</strong> a controller must answer 404 when its service finds nothing for id 99, with no database. How do you supply the service?</p><p><strong>Answer:</strong> a <code>@TestConfiguration</code> with a fake service that throws not found for 99.</p></div></noscript>
+      <div class="feedback" id="fb-2" data-pep-feedback aria-live="polite"></div>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
+    </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+  </div>
+</section>
+
+<section class="pep-activity" id="activity-3" data-pep-activity aria-labelledby="teach-3-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-3-h" tabindex="-1">Read a failing assertion</h2>
+      <div data-pep-teaching>
+        <p>A failure message says what kind of problem you have:</p>
+        <pre class="ex"><code>Status expected:&lt;200&gt; but was:&lt;404&gt;
+JSON path "$.title" expected:&lt;Intro&gt; but was:&lt;Other&gt;</code></pre>
+        <p>A status failure usually means routing, a thrown exception or an error handler. A JSON value failure means the request succeeded, and the data or mapping is wrong. Test the error paths too, for example a 404 from a fake service that finds nothing, and a 400 from an invalid body.</p>
+      </div>
+    </div></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="activity">
+      <div id="task-3" class="task" data-pep-task data-pep-may-stall>
+        <h3>Your task</h3>
+        <p class="pep-task-lead" id="task-3-lead">Match each failure message to what it most likely means.</p>
+        <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="r1"><span>The 404 status failure has its meaning</span><span class="st"></span></li><li data-goal="r2"><span>The JSON path failure has its meaning</span><span class="st"></span></li><li data-goal="r3"><span>The 400 status failure has its meaning</span><span class="st"></span></li></ul></section>
+        <details class="pep-hint" data-pep-hint data-pep-hint-for="task-3" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 1 for Activity 3</span></summary><div class="pep-hint__body"><span data-pep-hint-target>Compare each row with the teaching panel.</span> <span data-pep-hint-step>Is it a status or a JSON value? For a status, did the request even reach the handler?</span></div></details>
+      </div>
+      <div class="pep-js-only control" data-restore="3">
+        <fieldset id="cf-3" aria-labelledby="task-3-lead" data-static-alt="Choice task: three failure messages, each to be matched to what it most likely means. The messages are Status expected 204 but was 404 on a DELETE; JSON path $.title expected Intro but was Other; and Status expected 201 but was 400 on a POST with a blank title. Each meaning is routing or handler outcome, data or mapping, or request input. Answer: the 404 status is a routing or handler outcome, because the path may not match or a handler answered 404; the JSON path failure is data or mapping, because the request succeeded with a different value; the 400 is request input, because validation rejected the body before the handler ran.">
+          <legend class="vh">Match each failure message to what it most likely means.</legend>
+          <p class="ex-cap"><code>Status expected:&lt;204&gt; but was:&lt;404&gt;</code> on a DELETE</p>
+          <div class="opts"><label class="opt"><input type="radio" name="r1" value="route"><span class="ot">Routing or handler outcome</span></label><label class="opt"><input type="radio" name="r1" value="data"><span class="ot">Data or mapping</span></label><label class="opt"><input type="radio" name="r1" value="input"><span class="ot">Request input</span></label></div>
+          <p class="ex-cap"><code>JSON path "$.title" expected:&lt;Intro&gt; but was:&lt;Other&gt;</code></p>
+          <div class="opts"><label class="opt"><input type="radio" name="r2" value="route"><span class="ot">Routing or handler outcome</span></label><label class="opt"><input type="radio" name="r2" value="data"><span class="ot">Data or mapping</span></label><label class="opt"><input type="radio" name="r2" value="input"><span class="ot">Request input</span></label></div>
+          <p class="ex-cap"><code>Status expected:&lt;201&gt; but was:&lt;400&gt;</code> on a POST with a blank title</p>
+          <div class="opts"><label class="opt"><input type="radio" name="r3" value="route"><span class="ot">Routing or handler outcome</span></label><label class="opt"><input type="radio" name="r3" value="data"><span class="ot">Data or mapping</span></label><label class="opt"><input type="radio" name="r3" value="input"><span class="ot">Request input</span></label></div>
+          <div class="row"><button type="button" class="primary" id="apply-3">Check</button></div>
+        </fieldset>
+      </div>
+      <noscript data-pep-no-js data-section-skip><div class="pep-expected"><p><strong>Choice task, reading version.</strong> JavaScript is off, so nothing is checked here.</p><p><strong>Task:</strong> match each of three failure messages to its meaning: <code>Status expected:&lt;204&gt; but was:&lt;404&gt;</code> on a DELETE, a JSON path <code>$.title</code> that expected Intro but was Other, and <code>Status expected:&lt;201&gt; but was:&lt;400&gt;</code> on a POST with a blank title.</p><p><strong>How to compare:</strong> decide whether it is a status or a JSON value, and for a status whether the request reached the handler.</p></div></noscript>
+      <div class="feedback" id="fb-3" data-pep-feedback aria-live="polite"></div>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
+    </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+  </div>
+</section>
+
+<section class="pep-activity" id="activity-4" data-pep-activity aria-labelledby="teach-4-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-4-h" tabindex="-1">Test a GET with MockMvc</h2>
+      <div data-pep-teaching>
+        <p>MockMvc performs requests without a network, and you assert on the status, headers and JSON of the result:</p>
+        <pre class="ex"><code>mvc.perform(get("/bookings/3"))
+  .andExpect(status().isOk())
+  .andExpect(header().string("Content-Type",
+      containsString("json")))
+  .andExpect(jsonPath("$.email").value("a@b.c"));</code></pre>
+        <div class="pep-table-wrap"><table class="pep-table">
+          <caption class="vh">What each andExpect reads</caption>
+          <thead><tr><th scope="col">Matcher</th><th scope="col">What it reads</th></tr></thead>
+          <tbody>
+            <tr><th scope="row"><code>status()</code></th><td>The HTTP status of the response</td></tr>
+            <tr><th scope="row"><code>header()</code></th><td>A response header, such as the content type</td></tr>
+            <tr><th scope="row"><code>jsonPath()</code></th><td>A value in the JSON body, found with a path such as <code>$.email</code></td></tr>
+          </tbody>
+        </table></div>
+        <p>The test class below already registers <code>FakeWorkshopService</code>: it returns <code>Intro</code> for id 7 and throws <code>WorkshopNotFound</code> for any other id, which the controller answers with a 404.</p>
+      </div>
+      <section data-pep-where-fits aria-labelledby="on-the-job-4"><h2 id="on-the-job-4">On the job</h2>
+        <p data-pep-fit-decision><strong>Decision:</strong> <code>@WebMvcTest</code> or <code>@SpringBootTest</code> for this check?</p>
+        <p data-pep-fit-good><strong>Use it when:</strong> Status, JSON shape, validation and error mapping, with no database.</p>
+        <p data-pep-fit-boundary><strong>→ Choose something else when:</strong> You need a real query to run; use <code>@DataJpaTest</code>, a slice that starts only JPA, or a full context test.</p>
+        <p data-pep-fit-work><strong>At work:</strong> Most API pull requests include a MockMvc test for the main path and at least one error path.</p>
+        <p data-pep-fit-interview><strong>In interviews:</strong> Expect “how do you test a controller without starting the server?”; Activity 4 practises it.</p>
+      </section>
+    </div>
+    <section class="recap is-pending" id="recap" data-pep-recap aria-labelledby="recap-h">
+      <h3 id="recap-h" tabindex="-1">What you can now do</h3>
+      <ul>
+        <li>Test a controller with <code>@WebMvcTest</code> and <code>MockMvc</code>: the slice loads the web layer, and you supply its collaborators.</li>
+        <li>Assert the status, headers and JSON with <code>andExpect</code>.</li>
+        <li>Supply a fake service from a <code>@TestConfiguration</code>, so the 404 path is testable with no database.</li>
+        <li>Tell a status failure from a JSON value failure, and read a 400 on a POST as rejected input.</li>
+      </ul>
+      <p>The Quick reference keeps this syntax handy.</p>
+    </section></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="code">
+      <div id="task-4" class="task" data-pep-task data-pep-may-stall>
+        <h3>Your task</h3>
+        <p class="pep-task-lead" id="task-4-lead">Your ticket: test that GET /workshops/7 returns 200 with the title <code>Intro</code>, and that GET /workshops/99 returns 404.</p>
+        <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="get"><span>The test performs <code>GET /workshops/7</code></span><span class="st"></span></li><li data-goal="status"><span>It asserts status 200</span><span class="st"></span></li><li data-goal="title"><span>It asserts that <code>$.title</code> equals <code>Intro</code></span><span class="st"></span></li><li data-goal="miss"><span>A second test expects 404 for <code>GET /workshops/99</code></span><span class="st"></span></li></ul></section>
+        <details class="pep-hint" data-pep-hint data-pep-hint-for="task-4" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 1 for Activity 4</span></summary><div class="pep-hint__body"><span data-pep-hint-target>Work through the TODOs from the top, with the bookings example beside you.</span> <span data-pep-hint-step>Each assertion is one <code>andExpect</code> call. Which matcher reads the status, and which reads a value in the JSON? The second test follows the same pattern.</span></div></details>
+      </div>
+      <div class="pep-js-only control" data-restore="4">
+        <fieldset class="pep-coder" data-interaction="explore" id="cf-4" aria-labelledby="task-4-lead" data-pep-answer-sensitive="java" data-pep-answer-targets="readsOne" data-pep-answer-starter="readsOne" data-static-alt="Practice editor. Starter, WorkshopWebTest.java: a @WebMvcTest class for WorkshopController with an autowired MockMvc and a comment that the Fakes configuration supplies the fake service. A readsOne test has a TODO to perform GET /workshops/7 above a ResultActions line, a TODO to assert status 200, and a TODO to assert that $.title is Intro. A last TODO asks for a second test that GET /workshops/99 gives 404. Run checks the code against the four checklist items; it does not compile or run it.">
+          <legend class="vh">Write WorkshopWebTest.java</legend>
+          {{EDITOR:4:WorkshopWebTest}}
+        </fieldset>
+      </div>
+      <noscript data-pep-no-js data-section-skip><div class="pep-expected"><p><strong>Practice editor, reading version.</strong> JavaScript is off, so nothing is checked here. Work in your own editor, or on paper.</p><p><strong>Task:</strong> perform <code>GET /workshops/7</code> and assert status 200 and the JSON title <code>Intro</code>, then add a second test that <code>GET /workshops/99</code> gives 404.</p><p><strong>Starter, WorkshopWebTest.java:</strong></p><pre><code>{{STARTER:4}}</code></pre><p><strong>How to compare:</strong> each TODO is one request or one <code>andExpect</code> call; use the bookings example and the matcher table.</p></div></noscript>
+      <div class="feedback" id="fb-4" data-pep-feedback aria-live="polite"></div>
+      <section class="pep-callout pep-done q" id="done-panel" aria-labelledby="done-h" hidden>
+        <h3 id="done-h" tabindex="-1"><svg class="pep-done__icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="8.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M6 10.5l2.8 2.8L14.2 7.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Topic complete</h3>
+        <p>You gave a controller a fake service, read a failing assertion and wrote MockMvc tests for the 200 and 404 paths.</p>
+        <p><strong>Next:</strong> take the topic quiz.</p>
+      </section>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
+    </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+  </div>
+</section>
+
+<div class="pep-activity-actions pep-js-only" role="group" aria-label="Activity navigation" data-pep-activity-nav>
+  <button type="button" class="ghost" id="reset" data-pep-reset>Restart activity</button>
+  <button type="button" class="ghost" id="previous-activity" data-pep-previous disabled>Previous activity</button>
+  <button type="button" class="primary" id="next-activity" data-pep-next data-pep-next-mode="continue" disabled>Continue</button>
+</div>
+
+<dialog id="pep-quickref" class="pep-quickref" data-pep-quickref data-section-skip aria-labelledby="pep-quickref-title">
+  <div class="pep-quickref__head"><h2 id="pep-quickref-title">Quick reference</h2><button type="button" class="ghost" data-pep-quickref-close>Close</button></div>
+  <section class="pep-quickref__part" data-pep-cheat-sheet aria-labelledby="cheat-h">
+    <h3 id="cheat-h">Cheat sheet</h3>
+    <div class="pep-table-wrap"><table class="pep-table">
+          <caption class="vh">MockMvc test syntax and failure messages from this topic, with generic examples</caption>
+          <thead><tr><th scope="col">Command or syntax</th><th scope="col">What it does</th><th scope="col">Example</th></tr></thead>
+          <tbody>
+            <tr><th scope="row"><code>@WebMvcTest(</code><var>Controller</var><code>.class)</code></th><td>Loads only the web layer for that controller</td><td><code>@WebMvcTest(TeamController.class)</code></td></tr>
+            <tr><th scope="row"><code>@Autowired MockMvc mvc;</code></th><td>The object that sends requests into the slice, with no server</td><td><code>mvc.perform(get("/teams/1"))</code></td></tr>
+            <tr><th scope="row"><code>@TestConfiguration</code></th><td>Registers beans, such as a fake service, for the test only</td><td>On a nested <code>static class</code></td></tr>
+            <tr><th scope="row"><code>.andExpect(status().</code><var>isX</var><code>())</code></th><td>Asserts the response status</td><td><code>.andExpect(status().isCreated())</code></td></tr>
+            <tr><th scope="row"><code>header().string("</code><var>name</var><code>", </code><var>matcher</var><code>)</code></th><td>Asserts a response header</td><td><code>header().string("Content-Type", containsString("json"))</code></td></tr>
+            <tr><th scope="row"><code>jsonPath("$.</code><var>field</var><code>").value(</code><var>x</var><code>)</code></th><td>Asserts one value in the JSON body</td><td><code>jsonPath("$.name").value("Ops")</code></td></tr>
+            <tr><th scope="row"><code>MockMvcTester</code></th><td>An AssertJ alternative with fluent assertions</td><td><code>assertThat(mvc.get().uri("/teams/1"))</code></td></tr>
+            <tr><th scope="row"><code>spring-boot-starter-webmvc-test</code></th><td>The test module that provides these classes</td><td>A <code>test</code>-scope dependency</td></tr>
+            <tr><th scope="row"><code>Status expected:&lt;a&gt; but was:&lt;b&gt;</code></th><td>A status failure: check routing, a thrown exception or an error handler</td><td>A request answered something else</td></tr>
+            <tr><th scope="row"><code>JSON path ... expected ... but was</code></th><td>A value failure: the status passed, so check the data or mapping</td><td>The right status with a wrong field</td></tr>
+          </tbody>
+        </table></div>
+    <p class="pep-quickref__note">The practice editor on this page checks code against the task's checklist; it does not compile or run it.</p>
+  </section>
+  <section class="pep-quickref__part sources" data-pep-sources aria-labelledby="sources-h">
+    <h3 id="sources-h">Sources and review date</h3>
+    <p>Checked against these live sources on 2026-11-30.</p><ul>{{SOURCES}}</ul>
+  </section>
+</dialog>
+</main>

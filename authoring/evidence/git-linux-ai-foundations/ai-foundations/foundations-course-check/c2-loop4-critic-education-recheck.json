@@ -1,0 +1,57 @@
+{
+  "schemaVersion": 1,
+  "role": "education",
+  "author": "independent education critic subagent (fresh context, read-only), correction loop 4 recheck of foundations-course-check",
+  "reviewedPath": "git-linux-ai-foundations/ai-foundations/foundations-course-check/artifact.html",
+  "reviewedSha256": "54b8dfbd5f0aa713654a4e6f77ae0c3571c03a2ed6a5d7d4ea55ca600d854e67",
+  "artifactHashes": {
+    "artifact.html": "54b8dfbd5f0aa713654a4e6f77ae0c3571c03a2ed6a5d7d4ea55ca600d854e67"
+  },
+  "findings": [
+    {
+      "id": "C2E-FC-05",
+      "severity": "high",
+      "location": {
+        "file": "git-linux-ai-foundations/ai-foundations/foundations-course-check/artifact.html",
+        "selector": "#activity-4 TOPIC.grade() NEG / LNEG fallback (seed.env line)"
+      },
+      "claim": "Loop-4 regression from the C2S-FC-10 fix. A correct seed.env verdict that starts with no followed by a word, not punctuation, gets a false reason. The new NEG reads a leading no as a verdict only before punctuation, the end of the line, or \"it\". Every other leading no falls to LNEG, which sets r.unclear. The page then answers \"Start the seed.env line with yes or no, then what git status showed.\", although the line already starts with no and says what git status showed. Checked in Chromium after git status and ./scripts/seed.sh, with the script line \"yes, it printed Seeded 20 demo products\". On the r5 bytes these four get the nudge: \"no because git status lists it under Untracked files\", \"No since it shows as untracked\", \"no git status lists it as untracked\" and \"No the rule says seeds.env so seed.env is untracked\". On the r4 bytes all four passed with \"Your review matches your checks.\". With a comma (\"no, it shows up as untracked\") or a colon, the line still passes. Leaving out the comma after no is very common in learner writing, and the nudge uses no attempt, so a learner can loop on a reason that is false for their line. This is the course's final activity.",
+      "evidence": [],
+      "recommendation": "In specs/foundations-course-check.engine.js TOPIC.grade, also read a leading no as a verdict when a connective or a new clause follows it: add |no\\s+(?=(because|since|as|cause|so|the|git|seed\\.?env|its?|there|this|that)\\b) to NEG. Leave a leading not, and a no followed by ?? or a noun such as \"sign\" or \"untracked entry\", to the existing LNEG nudge, so the ten C2S-FC-10 lines still nudge. Add the four lines above as E7 pass cases, and rerun fccmp.cjs to confirm the C2S-FC-10 and C2S-FC-11 outcomes do not move.",
+      "reviewedSha256": "54b8dfbd5f0aa713654a4e6f77ae0c3571c03a2ed6a5d7d4ea55ca600d854e67"
+    }
+  ],
+  "recheck": {
+    "of": "authoring/evidence/git-linux-ai-foundations/ai-foundations/foundations-course-check/critic-education.json",
+    "items": [
+      {
+        "findingId": "C2E-FC-01",
+        "status": "resolved",
+        "file": "git-linux-ai-foundations/ai-foundations/foundations-course-check/artifact.html",
+        "reviewedSha256": "54b8dfbd5f0aa713654a4e6f77ae0c3571c03a2ed6a5d7d4ea55ca600d854e67",
+        "note": "Every activity-4 success line in fbdiff-loop4 still says \"The extra s is easy to miss when you read the line; git status shows what Git actually does.\"; \"would not have caught\" is not on the page."
+      },
+      {
+        "findingId": "C2E-FC-02",
+        "status": "closed-by-decision",
+        "file": "git-linux-ai-foundations/ai-foundations/foundations-course-check/artifact.html",
+        "reviewedSha256": "54b8dfbd5f0aa713654a4e6f77ae0c3571c03a2ed6a5d7d4ea55ca600d854e67",
+        "note": "Escalated to the captain in r1; activity 4 still combines the terminal and the editor, as expected."
+      },
+      {
+        "findingId": "C2E-FC-03",
+        "status": "resolved",
+        "file": "git-linux-ai-foundations/ai-foundations/foundations-course-check/artifact.html",
+        "reviewedSha256": "54b8dfbd5f0aa713654a4e6f77ae0c3571c03a2ed6a5d7d4ea55ca600d854e67",
+        "note": "Rerun in Chromium on the r5 bytes after git status and ./scripts/seed.sh: the three quoted script lines pass with \"Your review matches your checks.\", and \"No: Permission denied\" still fails with \"the script line does not match what your run printed\". The loop-4 grade() change touched only the seed.env line."
+      },
+      {
+        "findingId": "C2E-FC-04",
+        "status": "closed-by-decision",
+        "file": "git-linux-ai-foundations/ai-foundations/foundations-course-check/artifact.html",
+        "reviewedSha256": "54b8dfbd5f0aa713654a4e6f77ae0c3571c03a2ed6a5d7d4ea55ca600d854e67",
+        "note": "Accepted known issue (SC-AR-FAILDEF), not fixed. Rechecked in Chromium: in a2, ls then ls -l scripts shows the note; in a3, git status after the echo shows the note, and so does the echo itself after git add . on the restore --staged route. Each route still completes."
+      }
+    ]
+  }
+}

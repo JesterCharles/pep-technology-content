@@ -1,0 +1,41 @@
+var TOPIC={
+acts:['context','members','equal','validate'],
+predict:{correct:'right',
+ why:{
+ hash:'That is <code>Object</code>\'s <code>toString</code>; a record generates its own.',
+ right:'A record generates <code>toString</code>, showing its name and each component: <code>Pixel[row=1, col=2]</code>. It also generates the canonical constructor that <code>new Pixel(1, 2)</code> calls.',
+ tuple:'The generated text names the record and each component.',
+ err:'Records get a canonical constructor automatically.'}},
+code:{
+ 2:JT.lanes(2,{goal:'sorted',
+  lanes:[{id:'auto',label:'Provided automatically'},{id:'add',label:'You may add it'},{id:'no',label:'Not allowed in a record'}],
+  done:'Records generate the constructor, accessors, <code>equals</code>, <code>hashCode</code> and <code>toString</code>; you may add methods and static members; per-object state stays exactly the components, and it is final.',
+  items:[
+   {n:'The accessor <code>row()</code>',lane:'auto',ok:'Each component gets an accessor with the same name, without a <code>get</code> prefix.',w:{add:'You could write it yourself, but Java already generates it.',no:'Accessors are exactly what records provide.'}},
+   {n:'<code>equals</code>, <code>hashCode</code> and <code>toString</code>',lane:'auto',ok:'All three are generated from every component.',w:{add:'They are generated; you only write them to change their behavior.',no:'They are generated for every record.'}},
+   {n:'<code>static int created;</code>',lane:'add',ok:'Static fields belong to the record type, not to each object, so they are allowed.',w:{auto:'Java does not generate static fields.',no:'Only instance fields are forbidden; static ones are fine.'}},
+   {n:'<code>int sum() { return row + col; }</code>',lane:'add',ok:'Records may declare extra methods that use the components.',w:{auto:'Java generates only the accessors and the three <code>Object</code> methods.',no:'Ordinary methods are allowed.'}},
+   {n:'<code>void setRow(int row) { this.row = row; }</code>',lane:'no',ok:'The field <code>row</code> is final, so assigning it outside construction does not compile.',w:{auto:'Records have no setters.',add:'The method compiles only if it does not assign the final field.'}},
+   {n:'<code>private int count;</code>',lane:'no',ok:'A record cannot declare instance fields beyond its components.',w:{auto:'Only component fields exist.',add:'Extra instance fields are forbidden; a static field would be allowed.'}},
+   {n:'<code>record Pixel(int row, int col) extends Shape</code>',lane:'no',ok:'A record implicitly extends <code>java.lang.Record</code> and cannot extend another class; it may implement interfaces.',w:{auto:'Records never extend a class you choose.',add:'Use <code>implements</code> for interfaces; <code>extends</code> is not allowed.'}}]}),
+ 3:JT.mcq(3,{goal:'pick',
+  reveal:'The generated <code>equals</code> and <code>hashCode</code> make <code>b</code> a duplicate of <code>a</code>, so the set keeps one.',
+  qs:[{name:'q-3',ok:'right',retry:'Read the code again and choose once more.',
+   why:{
+   two:'The set uses <code>equals</code> and <code>hashCode</code>, which treat <code>a</code> and <code>b</code> as the same value.',
+   right:'<code>b</code> equals <code>a</code>, so adding it changes nothing.',
+   zero:'<code>add(a)</code> stores the first element.',
+   err:'Records work in any collection; their <code>equals</code> and <code>hashCode</code> suit a <code>HashSet</code>.'}}]}),
+ /* Main's practice editor task: Range.java compiled with main's fixed lines, under main's page rules (components renamed min and max). */
+ 4:{file:'Range.java',cls:'Main',javac:'Main.java',goals:['compact','reject'],
+  ji:{"target":"Range[min=1, max=5]\nrejected","vocab":["Range","min","max","IllegalArgumentException"],"vocabHint":"Use only the names Range, min, max and IllegalArgumentException.","emptyHint":"Reset code to get the starter back.","mode":"types","ctx":"","main":"System.out.println(new Range(1, 5));\ntry {\n    System.out.println(new Range(5, 1));\n} catch (IllegalArgumentException e) {\n    System.out.println(\"rejected\");\n}","keep":[{"of":"Range{","msg":"keep the header record Range(int min, int max).","note":"Keep the record header record Range(int min, int max); this practice editor runs your record with the main lines shown beside the task."}],"need":[{"if":{"compact":"Range"},"note":"This is legal Java: a full canonical constructor that assigns both fields itself. The task asks for the compact form, which leaves out the parameter list and the two assignments; Java then assigns the fields for you."}],"probe":[{"main":"try {\n    new Range(3, 3);\n    System.out.println(\"accepted\");\n} catch (IllegalArgumentException e) {\n    System.out.println(\"rejected\");\n}","out":"accepted","note":"This passes both lines here, but it also rejects `new Range(3, 3)`, where `min` is not greater than `max`. Use `>` to match the task exactly."},{"main":"try {\n    new Range(9, 2);\n    System.out.println(\"accepted\");\n} catch (IllegalArgumentException e) {\n    System.out.println(\"rejected\");\n}","out":"rejected","note":"This passes both lines here, but it still accepts `new Range(9, 2)`, where `min` is greater than `max`. Compare `min` with `max` rather than with one fixed number."},{"main":"try {\n    new Range(2, 9);\n    System.out.println(\"accepted\");\n} catch (IllegalArgumentException e) {\n    System.out.println(\"rejected\");\n}","out":"accepted","note":"This passes both lines here, but it also rejects `new Range(2, 9)`, where `min` is not greater than `max`. Compare `min` with `max` rather than with one fixed number."},{"main":"try {\n    new Range(10, 20);\n    System.out.println(\"accepted\");\n} catch (IllegalArgumentException e) {\n    System.out.println(\"rejected\");\n}","out":"accepted","note":"This passes both lines here, but it also rejects `new Range(10, 20)`, where `min` is not greater than `max`. Compare `min` with `max` rather than with one fixed number."},{"main":"try {\n    new Range(4, 3);\n    System.out.println(\"accepted\");\n} catch (IllegalArgumentException e) {\n    System.out.println(\"rejected\");\n}","out":"rejected","note":"This passes both lines here, but it still accepts `new Range(4, 3)`, where `min` is greater than `max`. Compare `min` with `max` itself, not with `max` plus or minus an amount or with one fixed number."}],"notes":{"final:min":"In a compact constructor Java assigns the fields after your code runs, so you must not assign them yourself.","final:max":"In a compact constructor Java assigns the fields after your code runs, so you must not assign them yourself.","uninit:min":"With a parameter list, this is the full canonical constructor, which must assign every field itself. That form is legal once both fields are assigned, but the task asks for the compact form: leave out the parameter list and Java assigns the fields for you.","uninit:max":"With a parameter list, this is the full canonical constructor, which must assign every field itself. That form is legal once both fields are assigned, but the task asks for the compact form: leave out the parameter list and Java assigns the fields for you."},"explain":[{"if":{"out":"Range[min=1, max=5]\nRange[min=5, max=1]"},"note":"Nothing checks the values yet, so the invalid `Range(5, 1)` is created and printed."},{"if":{"starts":"Exception in thread \"main\" java.lang.IllegalArgumentException"},"note":"The comparison is reversed, so the valid `Range(1, 5)` throws. That line is outside the `try`, so the program stops."}]},
+  check:function(x){var g=x.g;
+   if(x.stage!=='ran'){g.compact=0;g.reject=0;if(x.stage==='norun'){var R0=x.ji();if(R0&&R0.note){return (/^It compiles/.test(R0.note)?'':'It compiled, but stopped with an error while running (see Output). ')+R0.note;}}return null;}
+   var R=x.ji();if(!R){return null;}
+   var compact=R.holds({compact:'Range'});
+   g.compact=compact?1:0;
+   g.reject=R.pass||(R.match&&!compact)?1:0;
+   if(R.pass){return 'It matches: '+x.MJ.html('Every `Range` is now checked when it is built: the compact constructor throws for bad values, and otherwise Java assigns `min` and `max`.');}
+   if(R.note){return R.note;}
+   return 'It ran, but the output differs from the expected lines. Compare Output with them.';}}}
+};

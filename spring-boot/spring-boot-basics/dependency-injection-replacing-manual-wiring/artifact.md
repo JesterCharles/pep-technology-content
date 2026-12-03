@@ -8,121 +8,99 @@
 
 ## Teaching
 
-Spring wiring is new here, so guess; the next activity explains.
+Spring finds classes marked with a stereotype annotation and makes each one a bean in its container.
 
-Your handler builds its own collaborators:
+| Annotation | Role it names |
+| --- | --- |
+| `@RestController` | Answers HTTP requests |
+| `@Service` | Holds business logic |
+| `@Repository` | Stores and loads data |
 
-```
-var repo = new InMemoryWorkshopRepository();
-var service = new WorkshopService(repo);
-var controller = new WorkshopController(service);
-```
-
-You mark the three classes as Spring components and delete those lines. Each class now asks for what it needs through its constructor.
-
-Spring finds classes marked with stereotype annotations, labels that name a class's role, such as `@RestController`, `@Service` and `@Repository`. Each one becomes a bean in the container.
-
-A class states its dependencies as constructor parameters and keeps them in `final` fields. With a single constructor, no `@Autowired` is required.
+A class states its dependencies as constructor parameters and keeps them in final fields. With a single constructor, no `@Autowired` is needed.
 
 ```
 @Service
 class WorkshopService {
   private final WorkshopRepository repo;
-  WorkshopService(WorkshopRepository repo) { this.repo = repo; }
+  WorkshopService(WorkshopRepository repo) {
+    this.repo = repo;
+  }
 }
 ```
 
-Because the dependency is a plain parameter, a unit test can pass a fake with `new`, with no Spring at all.
+The container matches each constructor parameter to a bean by type at startup, so a wiring problem stops the app before it serves a request.
 
-The container resolves each constructor parameter by type at startup, so wiring problems stop the app before it serves a request.
+| Beans that match the parameter | Startup |
+| --- | --- |
+| None | Fails: `Parameter 0 of constructor in com.acme.workshops.WorkshopService required a bean of type 'com.acme.workshops.WorkshopRepository' that could not be found.` |
+| One | Succeeds: that bean is injected. |
+| Two | Fails: `Parameter 0 of constructor in com.acme.workshops.WorkshopService required a single bean, but 2 were found:` followed by both bean names, unless the parameter is named after one of the beans (Spring 6.1+ falls back to the parameter name). |
 
-- No matching bean: startup fails naming the missing type.
-- Two matching beans: startup fails because the injection point is ambiguous.
-- Fix for ambiguity: mark one bean `@Primary`, or name the wanted bean with `@Qualifier` at the injection point.
+A scanned class's bean name is its class name starting lowercase. Two ways to settle a tie:
+
+| Fix | Where it goes | Effect |
+| --- | --- | --- |
+| `@Primary` | On one bean's class | That bean is the default for every consumer. |
+| `@Qualifier("beanName")` | At one injection point | Only that consumer gets the named bean. |
+
+```
+@Primary
+@Service
+class SmtpMailer implements Mailer {}
+
+InvoiceService(
+    @Qualifier("smsSender") Mailer m) {}
+```
 
 JPA is taught in a later module; here it is just a second repository.
 
-A class uses field injection: Spring sets a field directly, as in `@Autowired private ReportRepository repo;`, so no constructor takes it. A colleague wants to unit-test it without starting Spring, using a fake repository.
+|  | Field injection | Constructor injection |
+| --- | --- | --- |
+| How the dependency arrives | Spring sets the field after the object exists | The constructor receives it as a parameter |
+| What `new` gives a plain test | An object with a null field, so `list()` throws `NullPointerException` | An object holding whatever you passed in |
+| Can the field be `final`? | No | Yes |
 
-A plain unit test builds the object itself: `new ReportService(new FakeReportRepository())`.
+`FakeWorkshopService` is a `WorkshopService` that returns one fixed workshop.
 
 ## Recap
 
-Every activity is answered, but this topic is not complete yet: 0 of 4 activities are done. Open an activity that did not pass and use Restart activity to try it again.
-
 - Stereotype annotations register beans; constructors declare what each bean needs.
 - Missing or ambiguous beans stop startup with a message naming the problem.
+- `@Primary` marks a default bean; `@Qualifier` names the bean one injection point needs.
 - Constructor injection lets a unit test call `new` with a fake.
+
+The Quick reference keeps this syntax handy.
 
 ## Cheat sheet
 
-Where to act: Start at the line with `new WorkshopService`.
+Work through the TODOs from the top, with the `WorkshopService` example beside you. Each TODO is one change to the class. Which annotation makes it a REST controller, and what must the constructor do with the service it receives?
 
-Next step: That line must go; think about what replaces it so the field still gets a value.
+Change the Beans present row first. Decide how many repository beans exist; with two, you must also pick a resolution.
 
-Another hint Hint 2 of 2 for Activity 2
+The constructor you wrote in Activity 2 is how the fake gets in. A plain test builds the object itself. What does the controller's constructor need, and which class here can stand in for it?
 
-Where to act: Look at the constructor signature in the teaching panel.
-
-Next step: The parameter type is what the container uses to find the bean.
-
-Printed alternative: Change the class so the container supplies `WorkshopService` through a constructor, with a final field and no `new` call. Starter file: `WorkshopController.java`.
-
-Where to act: Change the Beans present control first.
-
-Next step: Decide how many repository beans exist; with two, you must also pick a resolution.
-
-Printed alternative: None present fails: no qualifying bean. Both present with no resolution fails: expected single matching bean but found 2. Both present with @Primary on the JPA bean or a @Qualifier naming it succeeds. Only the JPA bean present succeeds.
-
-Where to act: The `___` line.
-
-Next step: The constructor you wrote in Activity 2 is how the fake gets in.
-
-- One constructor needs no `@Autowired`.
-- Ambiguity: `@Primary` for a default, `@Qualifier` at the injection point.
+Quick reference Close Cheat sheet Dependency injection syntax and startup failures from this topic, with generic examples Command or syntaxWhat it doesExample `@Service`, `@Repository`, `@RestController`Register the class as a bean through scanning`@Service class TaxRules` Constructor parameterNames what the bean needs; the container supplies it by type`InvoiceService(Mailer mailer)` `@Autowired`Needed only when a class has several constructors; mark the one to use`@Autowired InvoiceService(Mailer m)` `@Primary`Makes one bean the default when several match`@Primary @Service class SmtpMailer` `@Qualifier("beanName")`Names the bean one injection point needs`@Qualifier("smsSender") Mailer m` No matching beanStartup fails naming the missing type`Parameter 0 of constructor in com.acme.billing.InvoiceService required a bean of type 'com.acme.billing.Mailer' that could not be found.` Two matching beansStartup fails because the choice is ambiguous`Parameter 0 of constructor in com.acme.billing.InvoiceService required a single bean, but 2 were found:` `new` with a fakeA plain test builds the class itself`new InvoiceService(new FakeMailer())` The practice editors on this page check code against each task's checklist; they do not compile or run it.
 
 ## Sources
 
-Status: Sources checked on 30 November 2026.
+Checked against these live sources on 2026-11-30.
 
-- https://docs.spring.io/spring-boot/reference/using/spring-beans-and-dependency-injection.html
-- https://docs.spring.io/spring-framework/reference/core/beans/dependencies/factory-collaborators.html
-- https://docs.spring.io/spring-framework/reference/core/beans/classpath-scanning.html
-- https://docs.spring.io/spring-framework/reference/core/beans/basics.html
-- https://jakarta.ee/specifications/dependency-injection/2.0/
+- Spring Boot reference: Spring beans and dependency injection
+- Spring Framework reference: Dependency injection
+- Spring Framework reference: Classpath scanning and managed components
+- Spring Framework reference: Bean overview
+- Jakarta Dependency Injection 2.0 specification
 
 ## Static interaction alternatives
 
 ### predict
 
-**Why each option is right or wrong**
-
-- **A. Not this one:** Constructor parameters are filled by the container, so the service is not null.
-- **B. Not this one:** The point of the change is that your code no longer calls `new` for these beans.
-- **C. Correct answer:** Right. The container builds the graph in dependency order and injects through constructors.
-- **D. Not this one:** The JVM creates nothing by itself. The Spring container does this.
-
-### terminal
-
-**Printed alternative:** Change the class so the container supplies `WorkshopService` through a constructor, with a final field and no `new` call. Starter file: `WorkshopController.java`.
+Question: three Spring-managed classes, an in-memory room repository with no constructor parameters, a RoomService whose constructor takes a RoomRepository, and a RoomController whose constructor takes a RoomService. Whose constructor can finish first? Options: the repository's; the controller's, because it handles requests; whichever class comes first in the source file; none, because Spring creates every object first and fills the fields afterwards. Answer: the repository's. A constructor can finish only once every parameter exists, so Spring builds what a class asks for before the class itself.
 
 ### explore
 
-**Printed alternative:** None present fails: no qualifying bean. Both present with no resolution fails: expected single matching bean but found 2. Both present with @Primary on the JPA bean or a @Qualifier naming it succeeds. Only the JPA bean present succeeds.
-
-### mcq
-
-**Why each option is right or wrong**
-
-- **A. Not this one:** That works but is slow, and it is the opposite of a plain unit test.
-- **B. Not this one:** `@Primary` belongs on a bean and does not change how a test can supply a value.
-- **C. Not this one:** A shared static dependency makes tests order-dependent and hides the requirement.
-- **D. Correct answer:** Right. A constructor parameter lets the test pass the fake directly, with no container.
-
-### terminal
-
-**Printed alternative:** Replace the placeholder so the test builds the controller with `new`, passing a `FakeWorkshopService` through its constructor, without starting Spring. The starter is the test shown in the editor; this reading does not include a finished answer.
+Practice editor. Starter, WorkshopController.java: a TODO above the class to make Spring manage it as a REST controller; a private WorkshopService field built with new WorkshopService(new InMemoryWorkshopRepository()) under a TODO to keep it in a final field and stop building it; and a TODO for a constructor that receives the service. Run checks the code against the three checklist items; it does not compile or run it.
 
 ### explore
 
-**Printed alternative:** Record the exception name that the simulated run reports for the field-injected version.
+Practice editor. Starter, WorkshopControllerTest.java: a test class with one @Test method, listsWorkshopsWithoutSpring, that has a TODO above a line declaring a WorkshopController named controller with a ___ placeholder, then asserts that controller.list().size() is 1. Run checks the code against the checklist item; it does not compile or run it.

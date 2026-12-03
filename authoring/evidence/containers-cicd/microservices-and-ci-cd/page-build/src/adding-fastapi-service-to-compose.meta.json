@@ -1,0 +1,33 @@
+{
+  "id": "adding-fastapi-service-to-compose",
+  "title": "Adding the FastAPI service and its database to Compose",
+  "minutes": 15,
+  "examples": {
+    "notifier": "services:\n  notifier:\n    build: ./notifier\n    environment:\n      DATABASE_URL: postgresql://mail:${MAIL_PW}@notifier-db:5432/mail\n  notifier-db:\n    image: postgres:18\n    environment:\n      POSTGRES_DB: mail\n      POSTGRES_USER: mail\n      POSTGRES_PASSWORD: ${MAIL_PW}\n    volumes:\n      - notifier-data:/var/lib/postgresql\nvolumes:\n  notifier-data:\n"
+  },
+  "editors": {
+    "2": {
+      "lang": "yaml",
+      "indent": "  ",
+      "keys": "<kbd>Tab</kbd> indents · <kbd>Esc</kbd> then <kbd>Tab</kbd> leaves",
+      "file": "compose.yaml",
+      "steps": 4,
+      "starter": "services:\n  api:\n    build: ./backend\n    ports:\n      - \"127.0.0.1:8080:8080\"\n  db:\n    image: postgres:18\n    volumes:\n      - pgdata:/var/lib/postgresql\n  reports:\n    build: ./reports\n    environment:\n      # TODO: point DATABASE_URL at reports' own database\n  reports-db:\n    image: postgres:18\n    # TODO: keep its data in its own named volume\n    environment:\n      # TODO: database and user reports, password from .env\nvolumes:\n  pgdata:\n  # TODO: declare that volume\n",
+      "alt": "Editor activity: complete compose.yaml. Given: services api and db, and reports built from ./reports with an empty environment; reports-db with image postgres:18; a top-level volumes key with pgdata. Under four TODO comments: point DATABASE_URL at reports' own database; keep reports-db's data in its own named volume; give reports-db the database and user reports with the password from .env; declare that volume. In the editor, Tab indents by two spaces and Shift+Tab outdents; press Escape, then Tab, to leave the editor.",
+      "noscript": "<p><strong>Task:</strong> add <code>reports</code> and its own database to this <code>compose.yaml</code>; the practice <code>.env</code> sets the password variable.</p><pre>services:\n  api:\n    build: ./backend\n    ports:\n      - &quot;127.0.0.1:8080:8080&quot;\n  db:\n    image: postgres:18\n    volumes:\n      - pgdata:/var/lib/postgresql\n  reports:\n    build: ./reports\n    environment:\n      # TODO: point DATABASE_URL at reports' own database\n  reports-db:\n    image: postgres:18\n    # TODO: keep its data in its own named volume\n    environment:\n      # TODO: database and user reports, password from .env\nvolumes:\n  pgdata:\n  # TODO: declare that volume\n</pre><p><strong>Supported:</strong> maps, lists, quoted or plain values, <code>${NAME}</code> and comments.</p><p><strong>How to compare:</strong> the URL names reports' own database service; the database and user are reports; no password is in the file; the volume is its own, named and declared.</p>"
+    },
+    "4": {
+      "lang": "yaml",
+      "indent": "  ",
+      "keys": "<kbd>Tab</kbd> indents · <kbd>Esc</kbd> then <kbd>Tab</kbd> leaves",
+      "file": "compose.yaml",
+      "steps": 2,
+      "starter": "services:\n  # api, db and reports-db: unchanged, not shown\n  reports:\n    build: ./reports\n    # TODO: api's calls are refused: fix how reports starts\n    command: fastapi dev app/main.py --port 8000\n    environment:\n      # TODO: reach reports' own database from this container\n      DATABASE_URL: postgresql://reports:${REPORTS_DB_PASSWORD}@localhost:5432/reports\n",
+      "alt": "Editor activity: fix the reports service in compose.yaml. Given: reports built from ./reports, started with the command fastapi dev app/main.py --port 8000, with a DATABASE_URL whose host is localhost; api, db and reports-db are unchanged and not shown. Under two TODO comments: fix how reports starts so api's calls are not refused; reach reports' own database from this container. In the editor, Tab indents by two spaces and Shift+Tab outdents; press Escape, then Tab, to leave the editor.",
+      "noscript": "<p><strong>Task:</strong> fix this <code>reports</code> service so <code>api</code> can reach it and it can reach its own database.</p><pre>services:\n  # api, db and reports-db: unchanged, not shown\n  reports:\n    build: ./reports\n    # TODO: api's calls are refused: fix how reports starts\n    command: fastapi dev app/main.py --port 8000\n    environment:\n      # TODO: reach reports' own database from this container\n      DATABASE_URL: postgresql://reports:${REPORTS_DB_PASSWORD}@localhost:5432/reports\n</pre><p><strong>Supported:</strong> maps, lists, quoted or plain values, <code>${NAME}</code> and comments.</p><p><strong>How to compare:</strong> the start command makes the server listen on every address; the URL host is the database service's name.</p>"
+    }
+  },
+  "shared": [
+    "compose-lite.js"
+  ]
+}

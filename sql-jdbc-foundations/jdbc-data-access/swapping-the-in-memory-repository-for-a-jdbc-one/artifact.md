@@ -8,28 +8,25 @@
 
 ## Teaching
 
-### Start with a guess
+`JdbcCustomerRepository` implements `CustomerRepository`. Callers see no difference, so only the line that constructs the repository changes.
 
-In the Java course, a service used a repository only through its interface, backed by a `HashMap`. Now the data moves into PostgreSQL. Practice prediction, not scored.
+|  | `InMemoryCustomerRepository` | `JdbcCustomerRepository` |
+| --- | --- | --- |
+| Storage | A `HashMap` inside the running program | The `customers` table in PostgreSQL |
+| What `save` does | Keeps the customer in the map | Inserts a row; PostgreSQL generates its id |
+| The line in `Main` | `new CustomerService(new InMemoryCustomerRepository())` | `new CustomerService(new JdbcCustomerRepository())` |
 
-```
-interface CustomerRepository {
-    Optional<Customer> findById(long id);
-    Customer save(Customer c);
-}
-// Main
-var service = new CustomerService(new InMemoryCustomerRepository());
-```
+JDBC methods throw the checked `SQLException`, which the interface does not declare, and a class that implements an interface cannot add a checked exception to its methods. So catch it inside the JDBC class and rethrow an unchecked exception of your own, such as `RepositoryException`.
 
-### Same interface, new storage
+Mapping runs both ways. `save` binds fields to the `?` parameters in placeholder order, counted from 1; `findById` reads columns into a new object. Here `INSERT` is `"INSERT INTO customers (name, city) VALUES (?, ?)"`. Preparing it with `Statement.RETURN_GENERATED_KEYS` lets `ps.getGeneratedKeys()` return the generated key after `executeUpdate()`: move to its row with `next()`, then read the id PostgreSQL gave the new row.
 
-`JdbcCustomerRepository implements CustomerRepository`. Callers see no difference, so only the line that constructs the repository changes. JDBC methods throw the checked `SQLException`, which the interface does not declare: catch it inside the JDBC class and rethrow an unchecked exception of your own, such as `RepositoryException`.
+| Resource | Holds until it is closed |
+| --- | --- |
+| `Connection` | A session on the PostgreSQL server |
+| `PreparedStatement` | Driver memory, and server resources only in some cases, such as server-prepared statements |
+| `ResultSet` | Driver memory (by default pgJDBC reads the whole result into memory on the Java side), and server resources only when fetching through a cursor |
 
-Mapping runs both ways. `save` binds fields to parameters in placeholder order; `findById` reads columns into a new object.
-
-### Close every resource
-
-A `Connection` holds a session on the PostgreSQL server until it is closed. A `PreparedStatement` and `ResultSet` hold driver memory (by default pgJDBC reads the whole result into memory on the Java side), and server resources only in some cases, such as server-prepared statements or fetching through a cursor. Declare them in try-with-resources headers and Java closes them when the block ends, even when an exception is thrown, in the reverse order they were opened.
+Declare them in try-with-resources headers and Java closes them when the block ends, even when an exception is thrown, in the reverse order they were opened.
 
 ```
 try (Connection conn = Db.connect();
@@ -43,25 +40,9 @@ try (Connection conn = Db.connect();
 
 Closing a statement also closes its current `ResultSet`, if one exists. A connection opened without try-with-resources leaks on every call, until PostgreSQL refuses new connections.
 
-### Apply it: close order
+The interface also declares `List<Customer> findAll();`, with no `throws` clause. Once the JDBC class implements it, `Main` builds the service with `new CustomerService(new JdbcCustomerRepository())` and nothing else changes.
 
-Resources close in the opposite order to the one they were opened in.
-
-## Model
-
-One interface, two implementations (simulated: no Java or database runs here)
-
-### CustomerService
-
-- uses `CustomerRepository` only
-- unchanged by the swap
-
-### Implementations
-
-- `InMemoryCustomerRepository`: `HashMap`
-- `JdbcCustomerRepository`: `customers` table
-
-Open server resources: 0
+A query that returns many rows needs all three resources: the connection, the statement and the result set. Each `rs.next()` moves to the next row and returns false after the last one. When the block ends they close in reverse: the result set, then the statement, then the connection.
 
 ## Recap
 
@@ -69,28 +50,54 @@ Open server resources: 0
 - Open the connection, statement and result set in try-with-resources; they close in reverse order, even on an exception.
 - Implement the same interface and catch `SQLException` inside, so only the line that constructs the repository changes.
 
-Next topic: Testing a repository against a provided test database
+The Quick reference keeps this syntax handy.
 
 ## Cheat sheet
 
-|  |  |
-| --- | --- |
-| Method | JDBC shape |
-| `findById` | `SELECT ... WHERE id = ?`, `setLong(1, id)`, `if (rs.next())` map, else `Optional.empty()` |
-| `save` | `INSERT ... VALUES (?, ?)`, setters in column order, `executeUpdate()` |
-| Every method | try-with-resources; `catch (SQLException e)` then rethrow unchecked |
+Where to act: The empty line under the first TODO.
 
-Optional time: about 3 minutes, in addition to the topic time
+Next step: The placeholders follow the column list `(name, city)`, counted from 1.
 
-Success criteria: your outline names the SQL, the setters in order and the resources in try-with-resources.
+Another hint Hint 2 of 2 for Activity 2
 
-Outline `save(Customer c)` for the JDBC repository: the statement, the setters and the resources. Nothing here is checked or counted.
+Where to act: The empty line under the second TODO.
 
-Your outline (optional) public Customer save(Customer c) { // SQL: // setters: }
+Next step: The record's constructor takes id, name and city; the id comes from `keys`.
+
+- This practice editor reads the text of one Java method and checks the JDBC calls this activity is about. It does not compile or run Java, and there is no PostgreSQL server here: Output is simulated from what your code says it does, using this page's sample rows, and driver and server messages are shortened from pgJDBC and PostgreSQL. A slip that javac would reject, such as a missing semicolon, can still pass here. Correct code written in a very different shape may be reported as not readable here; that is a limit of this editor, not a mistake in your code.
+- Every Run starts again from the starting data. Run is deterministic and bounded: no network, no files and no real database.
+
+Where to act: The `try {` line under the first TODO.
+
+Next step: Move the two declarations into the parentheses after `try`, separated by a semicolon.
+
+Another hint Hint 2 of 2 for Activity 3
+
+Where to act: The `ResultSet` line under the second TODO.
+
+Next step: Wrap it in its own `try ( … ) { }` around the code that reads it.
+
+- This practice editor reads the text of one Java method and checks the JDBC calls this activity is about. It does not compile or run Java, and there is no PostgreSQL server here: Output is simulated from what your code says it does, using this page's sample rows, and driver and server messages are shortened from pgJDBC and PostgreSQL. A slip that javac would reject, such as a missing semicolon, can still pass here. Correct code written in a very different shape may be reported as not readable here; that is a limit of this editor, not a mistake in your code.
+- Every Run starts again from the starting data. Run is deterministic and bounded: no network, no files and no real database.
+
+Where to act: The empty line under the first TODO.
+
+Next step: Use the header shape from the activity before, with the query's `ResultSet` opened in a header too.
+
+Another hint Hint 2 of 2 for Activity 4
+
+Where to act: The empty line under the last TODO.
+
+Next step: The `catch` at the end of `save` shows how to keep the interface unchanged.
+
+- This practice editor reads the text of one Java method and checks the JDBC calls this activity is about. It does not compile or run Java, and there is no PostgreSQL server here: Output is simulated from what your code says it does, using this page's sample rows, and driver and server messages are shortened from pgJDBC and PostgreSQL. A slip that javac would reject, such as a missing semicolon, can still pass here. Correct code written in a very different shape may be reported as not readable here; that is a limit of this editor, not a mistake in your code.
+- Every Run starts again from the starting data. Run is deterministic and bounded: no network, no files and no real database.
+
+Quick reference Close Cheat sheet Repository syntax from this topic, with generic examples Command or syntaxWhat it doesExample `try (A a = …; B b = …) { … }`Closes `b`, then `a`, when the block ends, even on an exception`try (var in = Files.newBufferedReader(src); var out = Files.newBufferedWriter(dst)) { … }` closes `out`, then `in` `ps.setString(`i`,`value`)`Binds placeholder i, counted from 1 in the order of the column list`INSERT INTO products (title, price) VALUES (?, ?)`: the title is placeholder 1 `rs.getString("`label`")`Reads a column of the current row by its label`new Product(rs.getLong("id"), rs.getString("title"))` `ps.getGeneratedKeys()`After `executeUpdate()`, returns the generated key when the statement was prepared with `Statement.RETURN_GENERATED_KEYS`; call `next()` before reading it`try (ResultSet keys = ps.getGeneratedKeys()) { … }` `catch (SQLException e) { throw new`X`(…, e); }`Keeps the checked exception out of a signature the interface fixes, and keeps the cause`throw new IllegalStateException("load failed", e);`
 
 ## Sources
 
-Checked against these live official sources on 2026-11-09 for Java SE 25. This page never runs Java, JDBC or a database: wiring and close order are simulated, and the editor checks patterns in your text rather than compiling it.
+Checked against these live official sources on 2026-11-09 for Java SE 25. This page never runs Java, JDBC or a database: the editors read your method's text rather than compiling it, and the open and close log is simulated.
 
 - The Java Tutorials: The try-with-resources Statement (reverse close order)
 - Java SE 25 API: Statement.close also closes its current ResultSet
@@ -101,16 +108,16 @@ Checked against these live official sources on 2026-11-09 for Java SE 25. This p
 
 ### predict
 
-Prediction (practice, not scored): only the line in Main that constructs the repository changes, to new CustomerService(new JdbcCustomerRepository()). The service talks only to the interface, so its methods and constructor stay the same, and the interface does not need throws SQLException because the JDBC class catches it and rethrows an unchecked exception.
+Question: you have written JdbcCustomerRepository. What else must change for the service to use it? Options: every CustomerService method, to add the SQL; the interface, so each method declares throws SQLException; the service constructor's parameter type; only the line in Main that constructs the repository. Answer: only the line in Main that constructs the repository. The service depends on the interface, so only the object you pass in changes.
 
 ### explore
 
-Activity: wire and map. Main constructs new CustomerService(new JdbcCustomerRepository()); the service still receives the interface. In save, INSERT INTO customers (name, city) VALUES (?, ?) binds customer.city() as parameter 2, because placeholders follow the column list. In findById, the id comes from rs.getLong("id"); column indexes start at 1, so getLong(0) is invalid, and the id column is a number, not a string.
+Typed editor activity. JdbcCustomerRepository.java holds save(Customer c), which prepares INSERT with RETURN_GENERATED_KEYS, runs executeUpdate and opens the generated keys. One TODO sits above an empty line before executeUpdate, and one above an empty line after keys.next(). Bind the customer's name and city to the two placeholders, then return a Customer with the generated id and the customer's name and city. Run simulates save(new Customer(0, "Dee", "Hull")) against the three sample customers.
 
-### terminal
+### explore
 
-Editor activity: stop the leak in findById. Declare Connection conn = Db.connect() and PreparedStatement ps = conn.prepareStatement(...) in one try-with-resources header, call ps.setLong(1, id), then open ResultSet rs = ps.executeQuery() in its own try-with-resources, and keep catch (SQLException e) rethrowing RepositoryException. Plain local variables are never closed, so each call leaks a connection.
+Typed editor activity. JdbcCustomerRepository.java holds findById(long id). The connection and statement are plain local variables inside a try with no resources, and the result set is a plain local opened after setLong. One TODO sits directly above the try line and one directly above the ResultSet line. Open the connection and statement in a try-with-resources header and the result set in its own try-with-resources after setLong, keeping the catch. Run simulates findById(2) and prints what opened and closed.
 
-### mcq
+### explore
 
-Apply question: try-with-resources closes in reverse order of opening, so the ResultSet closes first (inner try ends), then the PreparedStatement, then the Connection. Retry: closing a Statement also closes its current ResultSet, so rs is closed when ps closes, but declaring it in try-with-resources keeps the intent clear.
+Typed final activity. JdbcCustomerRepository.java holds findAll(), which creates the list all and the SQL text, then returns all. One TODO sits above an empty line for the resources, one above an empty line for the rows, and one above an empty line for the catch. Open the connection, statement and result set so all three close, add a Customer to all for each row, and catch SQLException so the signature matches the interface. Run simulates Main building the service with the JDBC repository and listing the three sample customers.

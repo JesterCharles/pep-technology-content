@@ -8,8 +8,6 @@
 
 ## Teaching
 
-### Connect, then keep values out of the SQL text
-
 Read the connection string from the environment, so it stays out of your source and differs per machine: `os.environ["DATABASE_URL"]`. Pass it to `psycopg.connect`.
 
 Then run a query with `%s` placeholders and a separate sequence of values. psycopg keeps values apart from the SQL text, so a value is never parsed as SQL: `%s` plays the part of `?` in a JDBC `PreparedStatement`, and psycopg sends each one to the server as a numbered slot (`$1`, `$2`, ...). Use `%s` for every type, never put quotes around it, and pass a tuple even for one value: `(name,)`.
@@ -22,7 +20,21 @@ with psycopg.connect(conninfo) as conn:
         rows = cur.fetchall()
 ```
 
-### The three parts of a safe lookup
+| How the query is built | SQL text sent | Values sent |
+| --- | --- | --- |
+| An f-string or `+` with the value | Contains the customer text | None |
+| The `%` operator into the string | Contains the customer text | None |
+| A `%s` placeholder and a tuple | Fixed, with `%s` | The customer text, separately |
+
+Like JDBC with autocommit off, psycopg starts a transaction with the first statement. Leaving `with psycopg.connect(...) as conn:` normally commits. Leaving it because of an exception rolls back, and the exception keeps propagating. Either way the connection closes.
+
+Without a `with` block you must call `conn.commit()` yourself. If you close the connection without committing, the work is lost. The cursor block only closes the cursor; it does not commit.
+
+| How the block ends | What psycopg does |
+| --- | --- |
+| A clean exit from `with psycopg.connect(...)` | Commits, then closes |
+| An exception inside the block | Rolls back, closes, and the exception keeps propagating |
+| Leaving a `with conn.cursor()` block | Closes the cursor only; nothing commits |
 
 A lookup needs three things: a connection string from the environment, a `with` block around the connection, and `execute` with `%s` plus a tuple of values. Then `fetchall()` returns a list of row tuples.
 
@@ -36,12 +48,6 @@ with psycopg.connect(conninfo) as conn:
         rows = cur.fetchall()
 ```
 
-### A connection block is a transaction
-
-Like JDBC with autocommit off, psycopg starts a transaction with the first statement. Leaving `with psycopg.connect(...) as conn:` normally commits. Leaving it because of an exception rolls back, and the exception keeps propagating. Either way the connection closes.
-
-Without a `with` block you must call `conn.commit()` yourself. If you close the connection without committing, the work is lost. The cursor block only closes the cursor; it does not commit.
-
 ## Recap
 
 - Read the connection string from an environment variable; never hard-code credentials.
@@ -49,53 +55,50 @@ Without a `with` block you must call `conn.commit()` yourself. If you close the 
 - Leaving `with psycopg.connect(...)` commits on a clean exit, rolls back on an exception, and closes the connection.
 - A cursor block closes the cursor only. Without a connection block you must call `commit()` yourself.
 
+The Quick reference keeps this syntax handy.
+
 ## Cheat sheet
 
-A bank teller reads a form with a printed box for the amount. Whatever you write in that box is treated as an amount, even if you write an instruction to empty the vault. A handwritten letter that mixes requests and details leaves the teller guessing which is which.
-
-Separate values are the printed box; a formatted string is the handwritten letter.
-
-Where to act: The SQL text box in the simulator.
+Where to act: The SQL text line in the simulator.
 
 Next step: Look for the customer text inside the SQL text, then switch modes and look again.
 
-Where to act: The ___ line in find_orders.
+Where to act: The table above the question, row by row.
 
-Next step: Copy the structure of the users-by-city example in this activity, then change the SQL.
+Next step: Find how this block ends, then read what psycopg does to the open transaction in that case.
 
-Another hint Hint 2 of 2 for Activity 3
+Where to act: The `___` lines in `find_orders`.
 
-Where to act: The execute call.
+Next step: Work through the users-by-city example's parts in order: connection string, the two `with` blocks, then `execute`.
+
+Another hint Hint 2 of 2 for Activity 4
+
+Where to act: The `execute` call.
 
 Next step: Check that the value arrives as a second argument, and that it is a tuple even though there is only one value.
 
-Optional time: about 2 minutes
+- This lesson simulator does not run Python or contact a database. It reads the connect, cursor, execute and fetch shape and traces it over sample rows.
+- Code in another form may show a problem even when it is valid Python.
+- It does not cover `conn.execute(…)` without a cursor block, or named `%(name)s` placeholders.
 
-Success criteria: State which rows remain if the two inserts above run in separate `with psycopg.connect(...)` blocks and only the second block raises.
-
-```
-conninfo = os.environ["DATABASE_URL"]
-with psycopg.connect(conninfo) as conn:
-    with conn.cursor() as cur:
-        cur.execute("SELECT id FROM t WHERE a = %s AND b = %s", (a, b))
-        rows = cur.fetchall()
-# clean exit: COMMIT, then close. exception: ROLLBACK, then close.
-```
+Quick reference Close Cheat sheet psycopg syntax from this topic, with generic examples Command or syntaxWhat it doesExample `os.environ["`NAME`"]`Reads an environment variable; `KeyError` if it is missing`token = os.environ["API_TOKEN"]` `with psycopg.connect(`dsn`) as conn:`Opens a connection: a clean exit commits, an exception rolls back`with psycopg.connect(dsn) as db:` `with conn.cursor() as cur:`Opens a cursor; closing it does not commit`with db.cursor() as c:` `cur.execute(`sql`,`params`)`Runs SQL; each `%s` takes one value from the tuple`c.execute("DELETE FROM carts WHERE id = %s", (cart_id,))` `cur.fetchall()`Returns the result rows as a list of tuples`rows = c.fetchall()` `conn.commit()`Commits by hand when there is no connection block`db.commit()`
 
 ## Sources
 
-Sources checked on 2026-11-04. This page was checked against these official pages.
+Checked against these official psycopg and PostgreSQL pages on 2026-11-04.
 
 - psycopg 3: Basic module usage
 - psycopg 3: Passing parameters to SQL queries
 - psycopg 3: Transactions management
 - PostgreSQL: libpq connection strings
+- psycopg 3: sql, SQL string composition
+- psycopg 3: Differences from psycopg2
 
 ## Static interaction alternatives
 
 ### predict
 
-Prediction: a user-supplied value containing a quote is formatted into a SQL string. Decide what the database receives.
+Question: name holds the user text x'; DROP TABLE orders; -- and the code runs cur.execute with an f-string that puts name inside quotes in SELECT * FROM orders WHERE customer = '...'. What does PostgreSQL receive? Options: the SELECT with name passed separately; one SQL string where the quote ends the literal and the rest runs as SQL; nothing, because psycopg raises an error; the SELECT with the quote escaped. Answer: one SQL string; the quote ends the literal and the rest runs as SQL, because the f-string built the text before psycopg saw it.
 
 ### explore
 
@@ -103,12 +106,12 @@ Simulator: with an f-string, the customer text is merged into the SQL text and v
 
 ### mcq
 
-Question: explain why passing values separately stops user text from changing a statement.
-
-### terminal
-
-Coding task: write a function that connects using an environment variable and runs a parameterized SELECT.
+Question: why does cur.execute(sql, (name,)) stop that text from changing the statement? Options: psycopg removes dangerous words; the tuple makes the text read-only; parameters only work on SELECT; SQL text and values reach the server separately, so the value is never parsed as SQL.
 
 ### mcq
 
-Question: two inserts run inside a connection block, then an exception is raised. Decide how many rows remain.
+Question: inside with psycopg.connect(conninfo) as conn, two inserts run into an empty orders table, then raise ValueError("bad batch"). How many rows does orders hold afterwards? Options: two, each execute commits; one, the first insert committed; zero, the exception rolls back both inserts; two, the block commits regardless.
+
+### explore
+
+Coding activity: finish find_orders so that it reads the connection string from the DATABASE_URL environment variable, opens the connection and a cursor in with blocks, runs a parameterized SELECT on orders filtered on customer, and returns the fetched rows.

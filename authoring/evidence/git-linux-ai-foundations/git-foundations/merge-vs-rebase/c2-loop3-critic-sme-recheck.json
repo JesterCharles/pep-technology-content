@@ -1,0 +1,120 @@
+{
+  "schemaVersion": 1,
+  "role": "sme",
+  "author": "independent technology SME critic subagent (fresh context, read-only), correction loop 3 recheck of merge-vs-rebase",
+  "reviewedPath": "git-linux-ai-foundations/git-foundations/merge-vs-rebase/artifact.html",
+  "reviewedSha256": "4bb4eda53c0e10ea1a4ad68251db585b5d08cf7626bf0218d56b82df1b9082c9",
+  "artifactHashes": {
+    "artifact.html": "4bb4eda53c0e10ea1a4ad68251db585b5d08cf7626bf0218d56b82df1b9082c9",
+    "artifact.gift": "b9363197f7a8da846d4e29c721920ef7f6169cf6bbbcbb238efcef351dde03ed",
+    "video-artifact.md": "98f7755ab39e8ea29c5a1b0a9c89f345909f95be6313f26b0604be25f14350c9"
+  },
+  "findings": [
+    {
+      "id": "C2S-MR-07",
+      "severity": "high",
+      "location": {
+        "file": "git-linux-ai-foundations/git-foundations/merge-vs-rebase/artifact.html",
+        "selector": "script GITSIM G.rebase (kit/git-engine.js line 620: if(R.isAncestor(onto,me)){... is up to date ...}); reached from #cmd-4 and #cmd-5"
+      },
+      "claim": "Contract §5 (simulated output must be what Git prints) on the topic's core misconception. After the branch has merged main, git rebase main prints \"Current branch <b> is up to date.\" and changes nothing, because the kit treats \"main is an ancestor of HEAD\" as up to date. Git 2.56 does not: with a merge commit between main and HEAD the history is not linear, so it drops the merge and replays the branch's own commits on main with new ids (\"Successfully rebased and updated refs/heads/<b>.\"). git-rebase(1): \"By default, a rebase will simply drop merge commits from the todo list, and put the rebased commits into a single, linear branch.\" Reproduced with the a4 scenario (filters with two commits pushed to origin/filters, main moved on): git merge --no-edit main, then git rebase main, gives \"Rebasing (1/2)Rebasing (2/2)Successfully rebased and updated refs/heads/filters.\" and both filter commits get new ids, exactly what a4 teaches never to do to shared commits. In the page, a4 git merge main ; git rebase main ; git log --oneline --all prints \"Current branch filters is up to date.\", replies \"Command run.\", and then completes the activity with credit (\"...Lee is building on them. All done.\"). In a5 on wishlist (shared) the same pair prints \"up to date\" and gets \"Naming your own branch as the base leaves nothing to replay...\", which is false too (the learner named main). A learner who tries both commands is taught that a rebase after a merge is harmless, while at work it rewrites the commits teammates have.",
+      "evidence": [
+        {
+          "url": "https://git-scm.com/docs/git-rebase",
+          "section": "REBASING MERGES (\"By default, a rebase will simply drop merge commits from the todo list, and put the rebased commits into a single, linear branch.\"; same text in the Git 2.56.0 git-rebase.html shipped with Git for Windows)",
+          "retrievedAt": "2026-12-02T14:15:09Z"
+        },
+        {
+          "url": "local oracle: git 2.56.0.windows.4, scratch-sme-B/oracle/a4 and r4",
+          "section": "merge main into a branch with commits of its own, then git rebase main: exit 0, branch commits rewritten; plain repeat of a finished linear rebase prints \"Current branch wishlist is up to date.\"",
+          "retrievedAt": "2026-12-02T14:15:09Z"
+        }
+      ],
+      "recommendation": "Kit G.rebase: print \"Current branch X is up to date.\" only when onto is an ancestor of HEAD and every commit in onto..HEAD has one parent (linear). Otherwise rebase as Git does: replay the non-merge commits of onto..HEAD in order onto onto, drop the merge commits, print \"Successfully rebased and updated refs/heads/X.\" and set ev.rebased. The page checks then see a real rebase: a4 gets its existing \"The rebase gave both filter commits new ids...\" reply and no credit, and a5 wishlist gets the shared-commits reply. Add a4 and a5 \"git merge main ; git rebase main\" to e7/merge-vs-rebase.json (expect fail; a4 must not complete after git log --oneline --all). Kit change: rebuild every kit page and rerun its E7 file.",
+      "reviewedSha256": "4bb4eda53c0e10ea1a4ad68251db585b5d08cf7626bf0218d56b82df1b9082c9"
+    },
+    {
+      "id": "C2S-MR-08",
+      "severity": "medium",
+      "location": {
+        "file": "git-linux-ai-foundations/git-foundations/merge-vs-rebase/artifact.html",
+        "selector": "script TOPIC check(): step 3 line \"if(ev.sub==='rebase'&&ev.uptodate){return on==='reviews'?'Naming your own branch as the base...'\" and step 5 \"if(ev.sub==='rebase'&&ev.uptodate&&on!=='main')\" (specs/merge-vs-rebase.engine.js lines 82 and 108)"
+      },
+      "claim": "E1 false reason. Any up-to-date rebase off main is answered \"Naming your own branch as the base leaves nothing to replay. Name the branch whose latest commits should sit underneath.\" even when the learner named main. a3: git rebase main (rebased, ticks rebase) then git rebase main again prints the true \"Current branch reviews is up to date.\" and gets that reply. a5: git switch sizes ; git rebase main ; git rebase main, and on wishlist git rebase main ; git rebase main (the second run after the \"Press Restart activity\" reply), get it too. The learner did name the base branch, so the reason is untrue and the next step repeats what they did. Git 2.56 prints \"Current branch wishlist is up to date.\" for the repeat, as the terminal does; only the reply is wrong.",
+      "evidence": [
+        {
+          "url": "local oracle: git 2.56.0.windows.4, scratch-sme-B/oracle/r3",
+          "section": "git rebase main twice on a linear branch: second run \"Current branch wishlist is up to date.\"",
+          "retrievedAt": "2026-12-02T14:15:09Z"
+        }
+      ],
+      "recommendation": "Use the \"own branch\" reply only when the named base is the current branch (ev.argv names R.head.branch). Otherwise reply: C(on)+' already sits on the latest '+C('main')+', so there was nothing to replay.' (a5 on wishlist: add ' Its commits are shared, so press Restart activity and bring main in with a merge.' when the first rebase already rewrote them). Add the a3 and a5 repeat cases to the E7 file.",
+      "reviewedSha256": "4bb4eda53c0e10ea1a4ad68251db585b5d08cf7626bf0218d56b82df1b9082c9"
+    },
+    {
+      "id": "C2S-MR-09",
+      "severity": "low",
+      "location": {
+        "file": "git-linux-ai-foundations/git-foundations/merge-vs-rebase/artifact.html",
+        "selector": "#activity-2 and #activity-3 .term (kit attempt rule)"
+      },
+      "claim": "Attempt rule, R4 check \"a correct route never shows the note\": look-around commands count as failed checks. a2: git merge coupon, then the hint's \"check the commit list\" with git log --oneline --all and git log --oneline --graph --all, shows \"You can go on with Continue now and come back to this task later. It stays open, with no credit, until it passes.\" before git merge banner completes the task. a3: git status then git log --oneline --all (to see the commits before rebasing) shows it before git rebase main and git log --oneline complete the task. The note is true, but it appears on a correct route.",
+      "evidence": [
+        {
+          "url": "local: scratch-sme-B/mr.txt, routes \"a2 correct + log check (hint)\" and \"a3 inspect first then rebase\"",
+          "section": "headless run on the pinned bytes",
+          "retrievedAt": "2026-12-02T14:15:09Z"
+        }
+      ],
+      "recommendation": "Return {progress:true} from the page run hook for successful git log and git status runs (read-only, and the hints ask for them), so only wrong or refused commands count.",
+      "reviewedSha256": "4bb4eda53c0e10ea1a4ad68251db585b5d08cf7626bf0218d56b82df1b9082c9"
+    }
+  ],
+  "recheck": {
+    "of": "authoring/evidence/git-linux-ai-foundations/git-foundations/merge-vs-rebase/critic-sme.json",
+    "items": [
+      {
+        "findingId": "C2S-MR-01",
+        "status": "resolved",
+        "file": "git-linux-ai-foundations/git-foundations/merge-vs-rebase/artifact.html",
+        "reviewedSha256": "4bb4eda53c0e10ea1a4ad68251db585b5d08cf7626bf0218d56b82df1b9082c9",
+        "note": "r1 high. On wishlist (a5), git rebase main sizes prints \"Successfully rebased and updated refs/heads/sizes.\" and ticks sizes only; git switch wishlist + git merge main then completes. From main in a3, git rebase main reviews + git log --oneline ticks rebase and ids, as Git 2.56 does."
+      },
+      {
+        "findingId": "C2S-MR-02",
+        "status": "resolved",
+        "file": "git-linux-ai-foundations/git-foundations/merge-vs-rebase/artifact.html",
+        "reviewedSha256": "4bb4eda53c0e10ea1a4ad68251db585b5d08cf7626bf0218d56b82df1b9082c9",
+        "note": "r1 high. A bare git merge in a2/a3 gets \"With no branch named, Git does not know what to bring in...\" and a bare git rebase on reviews prints Git's full no-tracking message and gets \"...does not know what to build on...\". Unchanged from r3."
+      },
+      {
+        "findingId": "C2S-MR-03",
+        "status": "resolved",
+        "file": "git-linux-ai-foundations/git-foundations/merge-vs-rebase/artifact.html",
+        "reviewedSha256": "4bb4eda53c0e10ea1a4ad68251db585b5d08cf7626bf0218d56b82df1b9082c9",
+        "note": "a3 git rebase main + git log --oneline main..reviews lists the rebased commits and ticks ids, as git-log range semantics give."
+      },
+      {
+        "findingId": "C2S-MR-04",
+        "status": "resolved",
+        "file": "git-linux-ai-foundations/git-foundations/merge-vs-rebase/artifact.html",
+        "reviewedSha256": "4bb4eda53c0e10ea1a4ad68251db585b5d08cf7626bf0218d56b82df1b9082c9",
+        "note": "Teaching text unchanged from r3 (artifact.md byte-identical): origin/ names move \"the last time your Git talked to it (a fetch, pull or push)\"."
+      },
+      {
+        "findingId": "C2S-MR-05",
+        "status": "resolved",
+        "file": "git-linux-ai-foundations/git-foundations/merge-vs-rebase/artifact.html",
+        "reviewedSha256": "4bb4eda53c0e10ea1a4ad68251db585b5d08cf7626bf0218d56b82df1b9082c9",
+        "note": "a3 git rebase main reviews extra prints Git 2.56's first usage line with an honest note; git rebase main nosuch prints \"fatal: no such branch/commit 'nosuch'\". Both get the true refused reply."
+      },
+      {
+        "findingId": "C2S-MR-06",
+        "status": "resolved",
+        "file": "git-linux-ai-foundations/git-foundations/merge-vs-rebase/artifact.html",
+        "reviewedSha256": "4bb4eda53c0e10ea1a4ad68251db585b5d08cf7626bf0218d56b82df1b9082c9",
+        "note": "A bare git merge on main (a2) and reviews (a3) prints \"fatal: No remote for the current branch.\" and gets the specific \"Name the branch to bring in after git merge.\" reply."
+      }
+    ]
+  }
+}

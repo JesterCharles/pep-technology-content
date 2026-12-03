@@ -8,90 +8,85 @@
 
 ## Teaching
 
-Actuator is a Spring Boot module that adds ready-made endpoints for checking a running app. It is new here, so guess; the next activity explains.
-
-You add `spring-boot-starter-actuator` to a service with a database, and call `GET /actuator/health`.
-
-To see which component is down, turn on component visibility:
-
-```
-management.endpoint.health.show-components=always
-```
-
-Now `/actuator/health` lists contributors such as `db` and `diskSpace`, each with a status. Aggregate status is `DOWN` if a contributor is down.
-
-Set `show-details` only for trusted callers, using `when-authorized`, because details can reveal database products and sizes.
-
-A platform (the system that starts, restarts and routes traffic to your service) calls health URLs regularly; each call is a probe. For platforms, liveness answers "should this process be restarted?", and readiness answers "should it receive traffic?". Since Spring Boot 4.0 they are on by default, in any environment, at `/actuator/health/liveness` and `/actuator/health/readiness`. Set `management.endpoint.health.probes.enabled=false` to turn them off.
-
 By default, only `health` is exposed over HTTP, because other endpoints can contain sensitive data. Add only what you use:
 
 ```
 management.endpoints.web.exposure.include=health,info
 ```
 
-Never expose everything with `*` on a public port. `env`, `threaddump` and `loggers` can reveal internals or let callers change log levels.
+Never expose everything with `*` on a public port. Some endpoints reveal internals or let callers change settings:
 
-A teammate sets `management.endpoints.web.exposure.include=*` on a public port "so ops can see everything".
+| Endpoint | What a caller can do with it |
+| --- | --- |
+| `env` | Read configuration details of the running app |
+| `threaddump` | See what every thread in the app is doing |
+| `loggers` | Read log levels, and change them |
+
+A platform (the system that starts, restarts and routes traffic to your service) calls health URLs regularly; each call is a probe. Two probes answer different questions:
+
+| Probe | The question it answers | If it fails | URL |
+| --- | --- | --- | --- |
+| Liveness | Should this process be restarted? | The platform restarts the process | `/actuator/health/liveness` |
+| Readiness | Should it receive traffic? | The platform stops sending it traffic, and it can recover without a restart | `/actuator/health/readiness` |
+
+Since Spring Boot 4.0 both are on by default, in any environment. Set `management.endpoint.health.probes.enabled=false` to turn them off.
+
+When readiness goes `DOWN`, you want to know which part is down. Turn on component visibility:
+
+```
+management.endpoint.health.show-components=always
+```
+
+Now `/actuator/health` lists contributors such as `db` and `diskSpace`, each with a status, and the aggregate is `DOWN` if a contributor is down. Set `show-details` only for trusted callers, using `when-authorized`, because details can reveal database products and sizes.
+
+A property can also be passed when you start the app, as an argument after the jar. For a billing app on port 9090:
+
+```
+java -jar billing.jar --server.port=9090
+curl localhost:9090/actuator/health
+```
 
 ## Recap
 
-Every activity is answered, but this topic is not complete yet: 0 of 4 activities are done. Open an activity that did not pass and use Restart activity to try it again.
+- `/actuator/health` shows the aggregate by default; turn on component visibility to see each contributor, such as `db`.
+- Only `health` is exposed over HTTP by default, so add other endpoints deliberately and never `*` on a public port.
+- Liveness decides restarts and readiness decides traffic: a database outage belongs in readiness, because a restart cannot fix it.
+- Pass a property when you start an app with `--name=value` after the jar.
 
-- `/actuator/health` shows the aggregate; turn on `show-components` to see contributors.
-- Only health is exposed by default, so add others deliberately.
-- Liveness decides restarts, and readiness decides traffic.
+The Quick reference keeps this syntax handy.
 
 ## Cheat sheet
 
-Where to act: Use the command box under the log.
+Some Actuator endpoints show configuration and can change settings, not just report health. If every endpoint is reachable on a public port, what could an outsider see or change?
 
-Next step: In the second labelled line, find the key the first line does not have, and look inside it for `db`.
+A failing liveness probe makes the platform restart the process, and a failing readiness probe only takes the instance out of routing. Would a restart fix a database outage, and which probe would cause one?
 
-Printed alternative: Default: {"groups":["liveness","readiness"],"status":"UP"}. With show-components=always: {"components":{"db":{"status":"UP"},"diskSpace":{"status":"UP"},"livenessState":{"status":"UP"},"ping":{"status":"UP"},"readinessState":{"status":"UP"},"ssl":{"status":"UP"}},"groups":["liveness","readiness"],"status":"UP"}.
+Use the command line under the log. The reading shows how to pass a property when you start an app: read the health endpoint after each start.
 
-Where to act: Toggle where the database check is included.
-
-Next step: Which probe causes a restart, and which only stops traffic?
-
-Printed alternative: Database check in readiness only: traffic stops, with no restart. In liveness too: the platform restarts the process repeatedly. In neither: traffic keeps arriving and requests fail.
-
-- Starter: `spring-boot-starter-actuator`.
-- `management.endpoints.web.exposure.include=health,info`
-- `management.endpoint.health.probes.enabled=false` turns the probes off; they are on by default in Spring Boot 4.
+Quick reference Close Cheat sheet Actuator starter, endpoints and properties from this topic, with generic examples Command or syntaxWhat it doesExample `spring-boot-starter-actuator`The starter that adds the Actuator endpointsA dependency in the build file `/actuator/health`The aggregate health status; the only endpoint exposed over HTTP by default`curl localhost:8080/actuator/health` `management.endpoints.web.exposure.include=ids`Chooses which endpoints are exposed over HTTP`...exposure.include=health,info` `management.endpoint.health.show-details=value`Controls whether health shows each component's details`...show-details=when-authorized` `/actuator/health/liveness` and `/readiness`The restart probe and the traffic probe, on by default in Spring Boot 4`curl localhost:8080/actuator/health/readiness` `management.endpoint.health.probes.enabled=false`Turns the liveness and readiness probes offIn `application.properties` `--property=value`Passes a property when starting the app`java -jar shop.jar --server.port=9090` The practice terminal on this page answers with canned responses; nothing runs.
 
 ## Sources
 
-Status: Sources checked on 30 November 2026.
+Checked against these live sources on 2026-11-30.
 
-- https://docs.spring.io/spring-boot/4.1/reference/actuator/endpoints.html
-- https://docs.spring.io/spring-boot/4.1/reference/actuator/enabling.html
-- https://github.com/spring-projects/spring-boot/wiki/Spring-Boot-4.0-Migration-Guide
+- Spring Boot reference: Endpoints
+- Spring Boot reference: Enabling production-ready features
+- Spring Boot 4.0 Migration Guide
 
 ## Static interaction alternatives
 
 ### predict
 
-**Why each option is right or wrong**
-
-- **A. Correct answer:** Right. Component and detail visibility default to never.
-- **B. Not this one:** That requires `show-components` or `show-details` to be set.
-- **C. Not this one:** Only health is exposed over HTTP by default, and it shows a summary.
-- **D. Not this one:** The health endpoint is exposed by default.
-
-### terminal
-
-**Printed alternative:** Default: {"groups":["liveness","readiness"],"status":"UP"}. With show-components=always: {"components":{"db":{"status":"UP"},"diskSpace":{"status":"UP"},"livenessState":{"status":"UP"},"ping":{"status":"UP"},"readinessState":{"status":"UP"},"ssl":{"status":"UP"}},"groups":["liveness","readiness"],"status":"UP"}.
-
-### explore
-
-**Printed alternative:** Database check in readiness only: traffic stops, with no restart. In liveness too: the platform restarts the process repeatedly. In neither: traffic keeps arriving and requests fail.
+Question: you add spring-boot-starter-actuator to a service with a database and call GET /actuator/health. What does the default response show? Options: only the overall status and group names, such as {"status":"UP"}, with no components; the status of every component including the database and its connection details; every Actuator endpoint listed with metrics; a 404 because nothing is exposed by default. Answer: only the overall status and group names. Component and detail visibility default to never.
 
 ### mcq
 
-**Why each option is right or wrong**
+Question: a teammate sets management.endpoints.web.exposure.include=* on a public port so ops can see everything. What is the risk? Options: none, because Actuator hides every secret in all of its endpoints; it only slows the app down a little; the application will refuse to start; internals and log-level controls become reachable, so expose only what you need. Answer: the last. Endpoints such as env, threaddump and loggers can reveal internals or change log levels.
 
-- **A. Not this one:** Values are masked by default, but other endpoints still reveal internals, and loggers can change log levels.
-- **B. Not this one:** The problem here is exposure, not speed.
-- **C. Not this one:** It starts normally, which is why the risk is easy to miss.
-- **D. Correct answer:** Right. These can reveal internals or change log levels. Keep the list minimal, and behind authentication.
+### mcq
+
+Question: during a database outage, which setup stops traffic to an instance without restarting its process? Options: readiness includes the database and liveness does not; both include the database; liveness includes the database and readiness does not; neither includes the database. Answer: readiness includes the database and liveness does not. A failing readiness probe removes the instance from routing until the database returns, with no restart. A failing liveness probe restarts the process, which cannot fix a database outage.
+
+### terminal
+
+Practice terminal for app.jar on localhost:8080, with canned responses. java -jar app.jar starts it with default health settings, and curl localhost:8080/actuator/health then prints {"groups":["liveness","readiness"],"status":"UP"}. Starting it with the property management.endpoint.health.show-components=always, as an argument after the jar or with -D before -jar, and reading the endpoint again prints the same status plus a components object listing db, diskSpace, livenessState, ping, readinessState and ssl, each with status UP. A new start replaces the running app. curl with no app running prints a connection error.

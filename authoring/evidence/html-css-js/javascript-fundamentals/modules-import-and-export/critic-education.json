@@ -1,38 +1,52 @@
 {
   "schemaVersion": 1,
   "role": "education",
-  "author": "Avocet (independent education critic subagent, fresh context, read-only)",
+  "author": "Claude Sonnet conformance checker (subagent, fresh context, read-only; new-flow conformance round 1)",
+  "reviewedAt": "2026-12-02",
+  "reviewedHead": "79cc3956fae7a4645d8615c0c4d81fc1323deb77",
   "reviewedPath": "html-css-js/javascript-fundamentals/modules-import-and-export/artifact.html",
-  "reviewedSha256": "726b06e65d39f6008f351ffd7475e1fe1962253042b645d884894869f2169bb0",
+  "reviewedSha256": "158f57b4aef3ea42d2dc1e1299b4858c9f1e253e7901ae2aacf8708243b9186f",
   "artifactHashes": {
-    "artifact.html": "726b06e65d39f6008f351ffd7475e1fe1962253042b645d884894869f2169bb0",
+    "artifact.html": "158f57b4aef3ea42d2dc1e1299b4858c9f1e253e7901ae2aacf8708243b9186f",
     "artifact.gift": "e50b6620934162c1797d0cd16812fd9b83390c1fc3e4d7050ee4620662095222",
     "video-artifact.md": "863964f041ccb891c4cd3e7c036f9ed6a26b0a6e973f1d172f03b9980a7a1e8f"
   },
+  "scope": "Conformance of the page to the context-first flow contract (hc-engine@2). Static review of page digests, overlay, fn.js and probes against origin/main, with greps for back-links, confidence and time claims. No browser was run, so multi-file editors were read, not clicked. This is a conformance review, not a full re-run of the original topic critics.",
+  "verdict": "conforms",
+  "sourceNote": "Summarises conformance-edu-r1.md (0 HIGH). Original ids E4, E10, E11. Open MEDIUM/LOW items are recorded, not fixed in this landing because artifact.html bytes are final.",
   "findings": [
     {
-      "id": "C2-EDU-mod-01",
-      "severity": "medium",
-      "location": {
-        "file": "html-css-js/javascript-fundamentals/modules-import-and-export/artifact.html",
-        "line": 924
-      },
-      "claim": "E1 (★) / E5: in activity 3 (window.PEP_FN.a3.check), a learner who retypes an import line and leaves off `.js` gets a raw error with a wrong location. Rewriting both import lines is what the task asks for; the starter's own paths already read `\"./text.js\"`, so this happens only on a retype. With `import slugify from \"./text\";` the learner sees \"Not yet: The run stopped: TypeError: Failed to resolve module specifier \\\"./text\\\". You have one more try\". The error is untranslated, gives no next step, and Problems points at \"main.js line 8\" although main.js has 4 lines (variants-avocet-starter-and-extra.txt). The page teaches this exact rule (\"In a browser, the path needs its `./` and usually its `.js` extension\"), and the braces mismatches already get specific nudges, so the path slip is the one gap. Known limit, not a separate finding: a bare `\"text.js\"` (no `./`) passes, although a browser rejects it; per contract §5 rule 4 this is low at most.",
-      "evidence": [],
-      "recommendation": "Add a branch in `check`, for example: `if (r.err && /resolve module specifier/.test(r.fmt(r.err))) return { ok: false, msg: 'The path after `from` must name the file the way the browser sees it: start with `./` and include `.js`. Check the end of each import line.' };`. If the engine can report the import's own line instead of line 8, do that too. This fix and mod-02 together cost about 0.25 of the page's 0.49 minutes of slack, even if feedback text is counted.",
-      "reviewedSha256": "726b06e65d39f6008f351ffd7475e1fe1962253042b645d884894869f2169bb0"
-    },
-    {
-      "id": "C2-EDU-mod-02",
+      "id": "C3-E4-mod",
       "severity": "low",
       "location": {
-        "file": "html-css-js/javascript-fundamentals/modules-import-and-export/artifact.html",
-        "selector": "#activity-2 [data-pep-teaching] p:first-of-type"
+        "file": "html-css-js/javascript-fundamentals/modules-import-and-export/artifact.html"
       },
-      "claim": "A5: this is the one page in the module with no link back to Java, although the learner's Java `import` habit is exactly what this page needs to adjust. In Java, `public` classes are visible to any importer and an import names a package and class. In JavaScript a file shares only what it exports, and an import names a file path. Every other topic in the module anchors on a Java comparison (`final`, lambdas, streams, `long`).",
+      "claim": "Finals are close repeats of the previous hands-on task. MOD A5 is A3 without the alias, and A3's reading line 4 already shows `import anyName, { exact } from`; the final hint also says \"One line can hold both\". SCO A5 repeats A3 (per-call private state). Difficulty fits the old MCQ but adds little new practice.",
       "evidence": [],
-      "recommendation": "Add one clause to activity 2's first paragraph, for example: \"Unlike Java, where an import names a package and class, a JavaScript import names a file path and can only take what that file exports.\" That is about 25 words (about 0.12 minutes), which fits the page's 0.49 minutes of slack (worst path 13.51, label 14) together with mod-01.",
-      "reviewedSha256": "726b06e65d39f6008f351ffd7475e1fe1962253042b645d884894869f2169bb0"
+      "recommendation": "Optional: MOD A5 drop \"One line can hold both\" from the hint; SCO A5 keep as is or add a second scorer requirement (reset).",
+      "reviewedSha256": "158f57b4aef3ea42d2dc1e1299b4858c9f1e253e7901ae2aacf8708243b9186f"
+    },
+    {
+      "id": "C3-E10-mod",
+      "severity": "low",
+      "location": {
+        "file": "html-css-js/javascript-fundamentals/modules-import-and-export/artifact.html"
+      },
+      "claim": "Multi-file editors only read, not clicked: logic shows A2/A3/A5 compare the non-entry file with whitespace-squashed source (edits to comments or spacing are fine); A2/A3/A5 valid alternatives such as `import * as ns` plus `ns.default` are rejected by the `bare` regexes (rare). Probes cannot edit a non-active tab.",
+      "evidence": [],
+      "recommendation": "Add a probe that edits the second tab once the harness supports it; no change needed now.",
+      "reviewedSha256": "158f57b4aef3ea42d2dc1e1299b4858c9f1e253e7901ae2aacf8708243b9186f"
+    },
+    {
+      "id": "C3-E11-mod",
+      "severity": "low",
+      "location": {
+        "file": "html-css-js/javascript-fundamentals/modules-import-and-export/artifact.html"
+      },
+      "claim": "`.pep-static` answer text for finals is shown in print (engine-wide, same as reference).",
+      "evidence": [],
+      "recommendation": "None for this module.",
+      "reviewedSha256": "158f57b4aef3ea42d2dc1e1299b4858c9f1e253e7901ae2aacf8708243b9186f"
     }
   ]
 }

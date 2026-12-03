@@ -1,0 +1,192 @@
+<main id="lesson" class="pep-main" data-pep-responsive data-pep-guidance-contract data-pep-anatomy="path" data-pep-flow="context-first" data-pep-complete="false" data-pep-current-activity="1" data-pep-unlocked-through="1" data-pep-required-minutes="{{MINUTES}}">
+<header class="pep-topicbar">
+  <h1>Unit tests with JUnit, written test-first: arrange, act, assert, assertThrows</h1>
+  <div class="pep-topicbar__progress" id="progress" data-pep-progress><span id="prog-text">3 activities · about {{MINUTES}} min</span><span class="pep-progress pep-js-only" aria-hidden="true"><span class="seg is-current"></span><span class="seg"></span><span class="seg"></span></span></div>
+  <div class="pep-topicbar__actions">
+    <details class="pep-objectives" data-pep-objectives>
+      <summary aria-controls="pep-objectives-body" aria-label="Topic objectives"><svg class="pep-objectives__icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="8.25" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10 9v5" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/><circle cx="10" cy="6.25" r="1.1" fill="currentColor"/></svg>Objectives</summary>
+      <div id="pep-objectives-body"><ul>
+        <li>Write a failing JUnit test before the code, then make it pass</li>
+        <li>Structure a test as arrange, act and assert with <code>assertEquals</code> and <code>assertTrue</code></li>
+        <li>Test that code throws the expected exception with <code>assertThrows</code></li>
+      </ul></div>
+    </details>
+    <a class="pep-quickref-trigger pep-noprint" id="quickref-btn" href="#pep-quickref" aria-haspopup="dialog" aria-label="Quick reference" data-pep-quickref-open><svg class="pep-objectives__icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><rect x="3.75" y="2.75" width="12.5" height="14.5" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M7 7h6M7 10h6M7 13h4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>Quick ref</a>
+  </div>
+</header>
+<nav class="pep-path-home pep-noprint" aria-label="Activities" data-pep-path-home><ol class="pep-path" data-pep-path>
+  <li class="pep-path__row" data-pep-path-row="1"><a class="pep-path__link" id="step-link-1" href="#activity-1" data-pep-activity-link aria-current="step"><span class="pep-path__n" aria-hidden="true">1</span><span class="pep-path__title">What a unit test checks, and why you write it first</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+  <li class="pep-path__row" data-pep-path-row="2"><a class="pep-path__link" id="step-link-2" href="#activity-2" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">2</span><span class="pep-path__title">Write a failing test, then make it pass</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+  <li class="pep-path__row" data-pep-path-row="3"><a class="pep-path__link" id="step-link-3" href="#activity-3" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">3</span><span class="pep-path__title">Test that a call is refused with assertThrows</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+</ol></nav>
+
+<section class="pep-activity" id="activity-1" data-pep-activity data-pep-activity-kind="context" aria-labelledby="teach-1-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="true">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-1-h" tabindex="-1">What a unit test checks, and why you write it first</h2>
+      <div class="pep-context" data-pep-context>
+        <p>A unit test is a small method that checks one behavior of your code. In Java you write it with JUnit, and Maven or your IDE runs every test and reports each one as passed or failed. Writing the test before the code, and watching it fail first, proves it can catch the missing behavior. Here you write a test for a wallet before its <code>deposit</code> works, make it pass, then test that a too-large withdrawal is refused.</p>
+      </div>
+    </div></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="activity">
+      <div class="control q pep-guess" data-restore="1">
+        <fieldset data-interaction="predict" data-pep-predict id="predict-fs" aria-describedby="guess-q" data-static-alt="Question: a bug means counter.total() returns 3 after two scans. The test creates a Counter, calls scan() twice and then assertEquals(2, counter.total()). What does JUnit report? Options: the test passes, because assertEquals only checks that both values are numbers; the test fails: expected: &lt;2&gt; but was: &lt;3&gt;; the test fails: expected: &lt;3&gt; but was: &lt;2&gt;; the test does not compile, because total() has a bug. Answer: the test fails: expected: &lt;2&gt; but was: &lt;3&gt;. The first argument is the expected value and the second is the actual value the code produced.">
+          <legend class="pep-task-lead" id="guess-q">A bug means <code>counter.total()</code> returns <code>3</code> after two scans. What does JUnit report?</legend>
+          <pre class="ex pep-guess__code"><code>@Test
+void countsTwoScans() {
+    Counter counter = new Counter();
+    counter.scan();
+    counter.scan();
+    assertEquals(2, counter.total());
+}</code></pre>
+          <div class="opts"><label class="opt"><input type="radio" name="predict" value="a"><span class="ot">The test passes, because <code>assertEquals</code> only checks that both values are numbers</span></label><label class="opt"><input type="radio" name="predict" value="b"><span class="ot">The test fails: <code>expected: &lt;2&gt; but was: &lt;3&gt;</code></span></label><label class="opt"><input type="radio" name="predict" value="c"><span class="ot">The test fails: <code>expected: &lt;3&gt; but was: &lt;2&gt;</code></span></label><label class="opt"><input type="radio" name="predict" value="d"><span class="ot">The test does not compile, because <code>total()</code> has a bug</span></label></div>
+        </fieldset>
+      </div>
+      <div class="feedback" id="fb-1" data-pep-feedback aria-live="polite"></div>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
+    </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+  </div>
+</section>
+
+<section class="pep-activity" id="activity-2" data-pep-activity data-pep-answer-sensitive="java" data-pep-answer-targets="deposit" aria-labelledby="teach-2-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-2-h" tabindex="-1">Write a failing test, then make it pass</h2>
+      <div data-pep-teaching>
+        <p>A unit test is a small method that checks one behavior. In JUnit you mark it with <code>@Test</code> and give it a <code>void</code> return type; it may leave out <code>public</code>, but it must not be <code>private</code>.</p>
+        <p>Write it in three parts:</p>
+        <div class="pep-table-wrap"><table class="pep-table">
+          <caption class="vh">The three parts of a unit test</caption>
+          <thead><tr><th scope="col">Part</th><th scope="col">What it does</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Arrange</th><td>Create the object and inputs.</td></tr>
+            <tr><th scope="row">Act</th><td>Call the one method being tested.</td></tr>
+            <tr><th scope="row">Assert</th><td>Compare the result with <code>assertEquals(expected, actual)</code>, or check a condition with <code>assertTrue(condition)</code>.</td></tr>
+          </tbody>
+        </table></div>
+        <p>Test-first means writing that test <em>before</em> the code. Run it and watch it fail (red), which proves it can catch the missing behavior. Then write just enough code to make it pass (green).</p>
+        <details class="pep-optional pep-optional--anecdote" data-pep-optional="anecdote" data-section-skip>
+          <summary><span>Another way to think about it</span><span class="pep-optional__cue">Optional example</span></summary>
+          <div class="pep-optional__body">
+            <p data-pep-anecdote-story>Before cutting a shelf to length, a carpenter pencils a mark on the wall where it must end. Each trial fit shows the gap until the board finally meets the mark, and then the job is done.</p>
+            <p data-pep-anecdote-map>A failing test is that pencil mark: it states the goal first, and the work is finished when the code meets it.</p>
+          </div>
+        </details>
+      </div>
+    </div></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="code">
+      <div id="task-2" class="task" data-pep-task data-pep-may-stall>
+        <h3>Your task</h3>
+        <p class="pep-task-lead" id="task-2-lead">In <code>WalletTest.java</code>, write a test for <code>deposit</code>, press <strong>Run tests</strong> to see it fail (red) while <code>deposit</code> is empty, then fill in <code>deposit</code> until it passes (green).</p>
+        <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="test"><span>One <code>@Test</code> method in <code>WalletTest</code> creates a <code>Wallet</code>, calls <code>deposit</code>, then asserts on <code>balance()</code>, and it fails (red) while <code>deposit</code> is empty</span><span class="st"></span></li><li data-goal="deposit"><span><code>deposit</code> adds <code>amount</code> to <code>balance</code>, so every test passes (green), the checker's own tests with other amounts included</span><span class="st"></span></li></ul></section>
+        <details class="pep-hint" data-pep-hint data-pep-hint-for="task-2" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 3 for Activity 2</span></summary><div class="pep-hint__body"><span data-pep-hint-target>Inside the braces of <code>class WalletTest</code>, under its TODO.</span> <span data-pep-hint-step>Start with the annotation <code>@Test</code> on its own line, then a method header such as <code>void depositAddsToBalance()</code> with an empty pair of braces; the three parts go inside.</span>
+          <details class="pep-hint" data-pep-hint data-pep-hint-for="task-2" data-pep-hint-order="2" data-section-skip><summary><span>Another hint</span><span class="pep-hint__ordinal">Another hint, 2 of 3 for Activity 2</span></summary><div class="pep-hint__body"><span data-pep-hint-target>Inside your new test method.</span> <span data-pep-hint-step>Arrange: declare a <code>Wallet</code> variable set to a new <code>Wallet</code>. Act: on the next line, call <code>deposit</code> on that variable with a positive number you choose.</span>
+            <details class="pep-hint" data-pep-hint data-pep-hint-for="task-2" data-pep-hint-order="3" data-section-skip><summary><span>Another hint</span><span class="pep-hint__ordinal">Another hint, 3 of 3 for Activity 2</span></summary><div class="pep-hint__body"><span data-pep-hint-target>The last line of your test, and later the body of <code>deposit</code>.</span> <span data-pep-hint-step>Assert with <code>assertEquals</code>: the amount you deposited is the expected value, and calling <code>balance()</code> on the same wallet is the actual. After the red run, make <code>deposit</code> add its parameter to the <code>balance</code> field.</span></div></details>
+          </div></details>
+        </div></details>
+      </div>
+      <div class="pep-js-only control" data-restore="2">
+        <fieldset class="pep-coder" data-interaction="explore" id="cf-2" aria-labelledby="task-2-lead" data-static-alt="Practice JUnit editor. WalletTest.java holds a Wallet class whose deposit method is empty, with a TODO to add amount to balance after the test fails, and an empty WalletTest class with a TODO to write one @Test method: arrange, act, assert. Task: write one @Test method that arranges a new Wallet, acts by calling deposit with a positive amount and asserts balance() with assertEquals or assertTrue; run it and see it fail because deposit is empty; then write deposit so it adds amount to balance and run again until the test passes. Checks: arrange, act and assert appear in order and the test fails while deposit is empty; every test passes with your deposit, and the checker's own tests with other amounts also pass.">
+          <legend class="vh">Write and run WalletTest.java</legend>
+          {{EDITOR:2:WalletTest}}
+        </fieldset>
+      </div>
+      <noscript data-pep-no-js data-section-skip><div class="pep-expected"><p><strong>Practice editor, reading version.</strong> JavaScript is off, so nothing runs here. Work in your IDE or with Maven.</p><p><strong>Task:</strong> in <code>WalletTest</code>, write one <code>@Test</code> method that arranges a new <code>Wallet</code>, calls <code>deposit</code> with a positive amount and asserts <code>balance()</code> with <code>assertEquals</code> or <code>assertTrue</code>. Run it and see it fail, because <code>deposit</code> is empty. Then make <code>deposit</code> add <code>amount</code> to <code>balance</code> and run again: the test now passes.</p><p><strong>Starter, WalletTest.java:</strong></p><pre><code>{{STARTER:2}}</code></pre></div></noscript>
+      <div class="feedback" id="fb-2" data-pep-feedback aria-live="polite"></div>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
+    </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+  </div>
+</section>
+
+<section class="pep-activity" id="activity-3" data-pep-activity data-pep-answer-sensitive="java" data-pep-answer-targets="withdrawingTooMuchIsRefused" aria-labelledby="teach-3-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-3-h" tabindex="-1">Test that a call is refused with assertThrows</h2>
+      <div data-pep-teaching>
+        <p>Some behavior is “this call must be refused”. <code>assertThrows(ExpectedType.class, () -&gt; call)</code> runs the code inside the lambda and passes only if it throws that exception type or a subtype. It fails when nothing is thrown or when a different type is thrown, and it returns the exception so you can check its message.</p>
+        <p>The lambda matters: written as <code>() -&gt; ticket.cancel()</code>, the call happens <em>inside</em> <code>assertThrows</code>. A bare call on the line before would throw first and stop the test with an error.</p>
+        <p>For example, <code>assertThrows(ArithmeticException.class, () -&gt; divide(1, 0));</code> passes when dividing by zero throws.</p>
+      </div>
+      <section data-pep-where-fits aria-labelledby="on-the-job-3"><h2 id="on-the-job-3">On the job</h2>
+        <p data-pep-fit-decision><strong>Decision:</strong> Write the test before the code, or write the code first and test it afterwards?</p>
+        <p data-pep-fit-good><strong>Use it when:</strong> A small behavior you can state up front, such as “depositing 30 into an empty wallet leaves a balance of 30”, or a reported bug you can reproduce in a test before fixing it.</p>
+        <p data-pep-fit-boundary><strong>→ Choose something else when:</strong> You are still exploring an unfamiliar library or screen and cannot yet say what the right result is: try a short throwaway experiment first, then write tests for the behavior you decide to keep.</p>
+        <p data-pep-fit-work><strong>At work:</strong> Teams usually expect a change to come with tests, and a failing test stops the merge.</p>
+        <p data-pep-fit-interview><strong>In interviews:</strong> Expect "how would you write a unit test for this method?"</p>
+      </section>
+    </div>
+    <section class="recap is-pending" id="recap" data-pep-recap aria-labelledby="recap-h">
+      <h3 id="recap-h" tabindex="-1">What you can now do</h3>
+      <ul>
+        <li>A JUnit test is a non-private <code>void</code> method marked <code>@Test</code>; static imports from <code>Assertions</code> give you <code>assertEquals</code>, <code>assertTrue</code> and <code>assertThrows</code>.</li>
+        <li>Arrange the objects, act with one call, then assert: <code>assertEquals(expected, actual)</code> puts the expected value first.</li>
+        <li>Test-first: write the test, watch it fail (red), then write just enough code to pass (green).</li>
+        <li><code>assertThrows(Type.class, () -&gt; call)</code> passes only when the lambda throws that type or a subtype, and returns the exception.</li>
+      </ul>
+      <p>The Quick reference keeps this syntax handy.</p>
+    </section></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="code">
+      <div id="task-3" class="task" data-pep-task data-pep-may-stall>
+        <h3>Your task</h3>
+        <p class="pep-task-lead" id="task-3-lead">Read <code>Account.java</code>, then fill in <code>withdrawingTooMuchIsRefused</code> in <code>AccountTest.java</code> so it checks that withdrawing more than the balance is refused, and run it until it passes.</p>
+        <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="arrange"><span>The test arranges an <code>Account</code> with an opening balance you choose</span><span class="st"></span></li><li data-goal="refuse"><span><code>assertThrows</code> gets <code>IllegalStateException.class</code> and a lambda that calls <code>withdraw</code>; the test passes, and it fails if <code>withdraw</code> did nothing</span><span class="st"></span></li></ul></section>
+        <details class="pep-hint" data-pep-hint data-pep-hint-for="task-3" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 2 for Activity 3</span></summary><div class="pep-hint__body"><span data-pep-hint-target>The body of <code>withdrawingTooMuchIsRefused</code> inside <code>class AccountTest</code>.</span> <span data-pep-hint-step>Arrange an <code>Account</code> opened with a small balance, such as 100, so that some withdrawal is clearly too large.</span>
+          <details class="pep-hint" data-pep-hint data-pep-hint-for="task-3" data-pep-hint-order="2" data-section-skip><summary><span>Another hint</span><span class="pep-hint__ordinal">Another hint, 2 of 2 for Activity 3</span></summary><div class="pep-hint__body"><span data-pep-hint-target>The assert line of that test.</span> <span data-pep-hint-step>Call <code>assertThrows</code> with the exception class from <code>withdraw</code>’s <code>throw</code> statement followed by <code>.class</code>, then a lambda <code>() -&gt;</code> that calls <code>withdraw</code> with more than the balance.</span></div></details>
+        </div></details>
+      </div>
+      {{READONLY:3:Account.java}}
+      <div class="pep-js-only control" data-restore="3">
+        <fieldset class="pep-coder" data-interaction="explore" id="cf-3" aria-labelledby="task-3-lead" data-static-alt="Practice JUnit editor. Account.java (read-only) has a withdraw method that throws IllegalStateException with the message insufficient funds when the amount is greater than the balance. AccountTest.java starts with one empty test method, withdrawingTooMuchIsRefused, with a TODO to arrange an Account with an opening balance and a TODO to use assertThrows to check that a too-large withdrawal is refused. Checks: the test arranges an Account; assertThrows uses IllegalStateException.class with a lambda calling withdraw, the test passes, and it fails if withdraw did nothing.">
+          <legend class="vh">Write and run AccountTest.java</legend>
+          {{EDITOR:3:AccountTest}}
+        </fieldset>
+      </div>
+      <noscript data-pep-no-js data-section-skip><div class="pep-expected"><p><strong>Practice editor, reading version.</strong> JavaScript is off, so nothing runs here. Work in your IDE or with Maven.</p><p><strong>Task:</strong> <code>Account.withdraw</code> throws <code>IllegalStateException</code> when the amount is larger than the balance. In <code>AccountTest</code>, fill in <code>withdrawingTooMuchIsRefused</code> so it arranges an <code>Account</code> and uses <code>assertThrows</code> with that exception class and a lambda that withdraws too much. It should pass.</p><p><strong>Starter, AccountTest.java:</strong></p><pre><code>{{STARTER:3}}</code></pre></div></noscript>
+      <details class="pep-optional pep-optional--challenge" data-pep-optional="challenge" data-section-skip><summary>Challenge (optional)</summary><div class="pep-optional__body">
+        <p data-pep-optional-time><strong>Optional time:</strong> about 3 minutes, in addition to the required activity.</p>
+        <p>In the same editor, add a second test that keeps the exception <code>assertThrows</code> returns and checks its message with <code>assertEquals</code>.</p>
+        <p data-pep-success-criteria><strong>Success criteria:</strong> Both tests pass, and the second one fails if you change the expected message text by one letter.</p>
+      </div></details>
+      <div class="feedback" id="fb-3" data-pep-feedback aria-live="polite"></div>
+      <section class="pep-callout pep-done q" id="done-panel" aria-labelledby="done-h" hidden>
+        <h3 id="done-h" tabindex="-1"><svg class="pep-done__icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="8.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M6 10.5l2.8 2.8L14.2 7.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Topic complete</h3>
+        <p>You wrote a test before its code, watched it go red and then green, and tested that a call is refused with <code>assertThrows</code>.</p>
+        <p><strong>Next:</strong> take the topic quiz.</p>
+      </section>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
+    </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+  </div>
+</section>
+
+<div class="pep-activity-actions pep-js-only" role="group" aria-label="Activity navigation" data-pep-activity-nav>
+  <button type="button" class="ghost" id="reset" data-pep-reset>Restart activity</button>
+  <button type="button" class="ghost" id="previous-activity" data-pep-previous disabled>Previous activity</button>
+  <button type="button" class="primary" id="next-activity" data-pep-next data-pep-next-mode="continue" disabled>Continue</button>
+</div>
+
+<dialog id="pep-quickref" class="pep-quickref" data-pep-quickref data-section-skip aria-labelledby="pep-quickref-title">
+  <div class="pep-quickref__head"><h2 id="pep-quickref-title">Quick reference</h2><button type="button" class="ghost" data-pep-quickref-close>Close</button></div>
+  <section class="pep-quickref__part" data-pep-cheat-sheet aria-labelledby="cheat-h">
+    <h3 id="cheat-h">Cheat sheet</h3>
+    <div class="pep-table-wrap"><table class="pep-table">
+      <caption class="vh">JUnit syntax from this topic, with generic examples</caption>
+      <thead><tr><th scope="col">Command or syntax</th><th scope="col">What it does</th><th scope="col">Example</th></tr></thead>
+      <tbody>
+        <tr><th scope="row"><code>import org.junit.jupiter.api.Test;</code><br><code>import static org.junit.jupiter.api.Assertions.*;</code></th><td>Brings in <code>@Test</code> and the assertions</td><td>The first two lines of a test file</td></tr>
+        <tr><th scope="row"><code>@Test</code></th><td>Marks a <code>void</code>, non-private method as a test</td><td><code>@Test void addsTax() { … }</code></td></tr>
+        <tr><th scope="row"><code>assertEquals(<var>expected</var>, <var>actual</var>)</code></th><td>Fails when the two values differ; expected first</td><td><code>assertEquals(120, total);</code></td></tr>
+        <tr><th scope="row"><code>assertTrue(<var>condition</var>)</code></th><td>Fails when the condition is false</td><td><code>assertTrue(total &gt; 100);</code></td></tr>
+        <tr><th scope="row"><code>assertThrows(<var>Type</var>.class, () -&gt; <var>call</var>)</code></th><td>Passes only when the call throws that type or a subtype; returns the exception</td><td><code>assertThrows(IllegalArgumentException.class, () -&gt; price.withTax(-1));</code></td></tr>
+      </tbody>
+    </table></div>
+    <p class="pep-quickref__note">The practice runner on this page reads a small Java subset: classes and interfaces with fields, constructors and methods; <code>if</code>/<code>else</code>, for-each over a <code>List</code>, <code>return</code> and <code>throw</code>; <code>String</code>, <code>int</code>, <code>long</code>, <code>double</code>, <code>boolean</code>, <code>List</code> and <code>Map</code>; and lambdas. It knows JUnit Jupiter <code>@Test</code>, <code>@BeforeEach</code> and the common <code>Assertions</code> methods. Anything else shows <em>Not supported here</em>: that is a limit of this page, not a claim that the Java is wrong. <em>Error</em> is used only where javac or JUnit certainly rejects the code. It is not javac or the JUnit Platform: it runs tests in source order (JUnit itself does not promise an order), shortens failure messages, and does not perform every compile-time check. Confirm real projects with Maven or your IDE.</p>
+  </section>
+  <section class="pep-quickref__part sources" data-pep-sources aria-labelledby="sources-h">
+    <h3 id="sources-h">Sources and review date</h3>
+    <p>Claims on this page were checked against these official sources, retrieved 2026-12-03 (JUnit 6.1.3). The practice runner imitates JUnit Jupiter for a small Java subset; it is not the JUnit Platform.</p><ul>{{SOURCES}}</ul>
+  </section>
+</dialog>
+</main>

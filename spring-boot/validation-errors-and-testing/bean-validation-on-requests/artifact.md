@@ -8,19 +8,6 @@
 
 ## Teaching
 
-Request validation is new here, so guess; the next activity explains.
-
-A request record has constraints, and a handler accepts it:
-
-```
-record NewWorkshop(@NotBlank String title, @Positive int capacity) {}
-
-@PostMapping("/workshops")
-Workshop create(@Valid @RequestBody NewWorkshop body) { return service.create(body); }
-```
-
-A client sends `{"title":" ","capacity":-3}`.
-
 Add `spring-boot-starter-validation`. Constraints from `jakarta.validation.constraints` go on request DTO fields, and `@Valid` on the parameter turns checking on.
 
 | Constraint | Fails when |
@@ -32,7 +19,7 @@ Add `spring-boot-starter-validation`. Constraints from `jakarta.validation.const
 
 With no `@Valid`, annotations are ignored for a request body, and bad data reaches your service.
 
-Like NOT NULL and CHECK in your SQL tables, these constraints state the rule once; a failure becomes the 400 you chose by hand in Java Foundations.
+Like `NOT NULL` and `CHECK` in your SQL tables, these constraints state the rule once; a failure becomes the 400 you chose by hand in Java Foundations.
 
 Validation checks every constraint and collects every failure, so the exception lists every failing field; an error handler (later in this module) can return them in the 400 body. A `@RequestBody` failure raises `MethodArgumentNotValidException`, which becomes 400.
 
@@ -51,77 +38,52 @@ Workshop one(@PathVariable @Positive long id) { ... }
 
 That uses Spring method validation, which raises `HandlerMethodValidationException`, also 400 by default.
 
-A record has `@NotBlank String title`, and the handler is `create(@RequestBody NewWorkshop body)` with no `@Valid`. A client posts `{"title":""}`.
+A record with constraints does nothing on its own: without a trigger, a blank name reaches your code and the service runs as if nothing were wrong. The code compiles normally, which is why the mistake is easy to miss.
+
+The two places a rule can sit are applied differently:
+
+| Where the rule is | What applies it |
+| --- | --- |
+| A field of a request record | `@Valid` on the handler's `@RequestBody` parameter |
+| A single method parameter, such as a path variable | The constraint on that parameter itself, through Spring method validation |
 
 ## Recap
 
-Every activity is answered, but this topic is not complete yet: 0 of 4 activities are done. Open an activity that did not pass and use Restart activity to try it again.
-
 - Constraints describe the rule; `@Valid` on a request body triggers it.
 - Failures produce 400 before the handler body runs, and the exception lists every failing field.
-- Constraints on parameters use method validation.
+- A constraint on a single method parameter, such as a path variable, uses method validation.
+
+The Quick reference keeps this syntax handy.
 
 ## Cheat sheet
 
-Where to act: Start with the two record components.
+Work through the TODOs from the top, with the constraint table beside you. Each constraint goes right before the component it checks; the trigger goes beside `@RequestBody` on the handler's parameter.
 
-Next step: Each constraint goes right before the component it checks.
+Test each request against each constraint in turn. Check the title rule first, then the capacity rule, and remember the size limit.
 
-Another hint Hint 2 of 2 for Activity 2
+Each TODO is one row of the table above. The record already has its rules: which handler parameter still ignores them, and which parameter has no rule of its own yet?
 
-Where to act: Then look at the handler parameter.
-
-Next step: Find the parameter Spring builds from the JSON; the trigger goes right beside `@RequestBody`.
-
-Printed alternative: Make email non-blank and a valid email, make seats positive, and trigger validation on the request body; the constraint table in the teaching panel names the annotations. Starter file: `NewBooking.java`.
-
-Where to act: Test each request against each constraint in turn.
-
-Next step: Check the title rule first, then the capacity rule. Remember the size limit.
-
-- Starter: `spring-boot-starter-validation`.
-- `@NotBlank`, `@Size`, `@Email`, `@Positive`.
-- `MethodArgumentNotValidException` and `HandlerMethodValidationException`.
+Quick reference Close Cheat sheet Validation annotations and exceptions from this topic, with generic examples Command or syntaxWhat it doesExample `spring-boot-starter-validation`Starter that adds Bean Validation to the buildAdd it as a dependency `@NotBlank`Rejects null, empty and whitespace-only text`@NotBlank String city` `@Size(max = n)`Rejects text longer than n`@Size(max = 40) String note` `@Email`Rejects text that is not shaped like an email`@Email String contact` `@Positive`Rejects zero and negative numbers`@Positive int quantity` `@Valid` beside `@RequestBody`Checks the body against its record's constraints`@Valid @RequestBody NewItem item` `MethodArgumentNotValidException`Raised when a request body fails validationStatus 400 by default `HandlerMethodValidationException`Raised when a method-parameter constraint failsStatus 400 by default The practice editors on this page check code against each task's checklist; they do not compile or run it.
 
 ## Sources
 
-Status: Sources checked on 30 November 2026.
+Checked against these live sources on 2026-11-30.
 
-- https://docs.spring.io/spring-boot/reference/io/validation.html
-- https://docs.spring.io/spring-framework/reference/core/validation/beanvalidation.html
-- https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-controller/ann-validation.html
-- https://jakarta.ee/specifications/bean-validation/3.1/
+- Spring Boot reference: Validation
+- Spring Framework reference: Java Bean Validation
+- Spring Framework reference: Validation in Spring MVC controllers
+- Jakarta Bean Validation 3.1 specification
 
 ## Static interaction alternatives
 
 ### predict
 
-**Why each option is right or wrong**
+Question: a client sends {"title":" ","capacity":-3} to a handler create(@Valid @RequestBody NewWorkshop body), where NewWorkshop is record NewWorkshop(@NotBlank String title, @Positive int capacity). What does it get back? Options: status 200 because the JSON parsed; status 400 because validation fails before the handler body runs; status 500 because -3 throws inside the service; status 400 but only for capacity because blank strings are allowed. Answer: status 400 because validation fails before the handler body runs. @Valid triggers validation while Spring turns the JSON into the parameter, so the service is never called, and both fields fail.
 
-- **A. Not this one:** Parsing and validating are separate steps.
-- **B. Correct answer:** Right. `@Valid` triggers validation while Spring turns the JSON into the method's parameter, so the service is never called.
-- **C. Not this one:** The service never runs.
-- **D. Not this one:** `@NotBlank` rejects blank strings, so both fields fail.
+### explore
 
-### terminal
+Practice editor. Starter, NewBooking.java: the record NewBooking with a String email and an int seats, each with a TODO above it, and a POST /bookings handler create(@RequestBody NewBooking body) that returns service.book(body), with a TODO above it. Run checks the code against the three checklist items; it does not compile or run it.
 
-**Printed alternative:** Make email non-blank and a valid email, make seats positive, and trigger validation on the request body; the constraint table in the teaching panel names the annotations. Starter file: `NewBooking.java`.
+### explore
 
-### drag
-
-**Answer and reason for each row**
-
-- **`{"title":"Intro","capacity":10}`: 200.** Both constraints pass.
-- **`GET /workshops/0`: 400 id.** 0 fails `@Positive` on the path variable.
-- **`{"title":"Spring Boot Advanced","capacity":5}`: 400 title.** The title is over 10 characters.
-- **`{"title":"Intro","capacity":0}`: 400 capacity.** Zero is not positive.
-- **`{"title":" ","capacity":-1}`: 400 title and capacity.** Whitespace fails `@NotBlank`, and -1 fails `@Positive`.
-
-### mcq
-
-**Why each option is right or wrong**
-
-- **A. Not this one:** Constraints need a trigger, such as `@Valid` here.
-- **B. Not this one:** A record has no such behavior of its own.
-- **C. Correct answer:** Right. `@Valid` is what triggers validation here, so the blank title reaches your code.
-- **D. Not this one:** It compiles normally, which is why this mistake is easy to miss.
+Practice editor. Starter, RoomController.java: the record NewRoom with a @NotBlank String name and a @Positive int seats; a POST /rooms handler addRoom(@RequestBody NewRoom body) that returns service.add(body), with a TODO above it; and a GET /rooms/{id} handler room(@PathVariable long id) that returns service.find(id), with a TODO above it. Run checks the code against the two checklist items; it does not compile or run it.

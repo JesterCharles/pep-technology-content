@@ -8,17 +8,6 @@
 
 ## Teaching
 
-Think about two separate failures: the API answers with status 500, and the API server is switched off. Fetching data showed when `fetch` rejects, so predict from that, or guess.
-
-```
-try {
-  const res = await fetch("/api/orders");
-  console.log("status", res.status);
-} catch (err) {
-  console.log("no response");
-}
-```
-
 A network failure rejects the `fetch` promise. An HTTP error fulfills it with `ok` false. In the Spring Boot course, `ProblemDetail` sent errors as RFC 9457 problem details: JSON of content type `application/problem+json` with `type`, `title`, `status`, `detail` and `instance`.
 
 `title` summarizes the kind of problem, and `detail` explains this occurrence. Do not assume every error body is JSON: a gateway (a server in front of your API) may send HTML.
@@ -42,128 +31,89 @@ A rejection means nothing arrived, so point to the connection and offer a retry.
 
 “401 or 403?” is a classic interview question; Spring Security sends both.
 
-A page shows "Check your internet connection" during a backend outage, and users are confused because their connection works. The gateway is returning a 502 with an HTML page.
-
-```
-try {
-  const res = await fetch(url);
-  const data = await res.json();
-  show(data);
-} catch (err) {
-  showMessage("Check your internet connection");
-}
-```
+A page shows "No connection" during a backend outage, and users are confused because their connection works. The gateway is answering 502 with an HTML page. `fetch` fulfills, so the failure is not in the request: it is `res.json()`, which tries to parse HTML, rejects, and lands in the `catch` that blames the network. The page should tell users the server failed, and say "No connection" only when no answer arrives.
 
 ## Recap
 
-A rejection means no response arrived. An HTTP error fulfills with `ok` false, and you read it yourself. RFC 9457 problem details carry `type`, `title`, `status` and `detail` as `application/problem+json`, but check the content type first because not every error body is JSON. Choose a message according to who can act next.
+- A rejection means no response arrived. An HTTP error fulfills with `ok` false, and you read it yourself.
+- RFC 9457 problem details carry `type`, `title`, `status` and `detail` as `application/problem+json`, but check the content type first because not every error body is JSON.
+- Check `res.ok` before `res.json()`, and choose each message by who can act next.
+
+The Quick reference keeps this syntax handy.
 
 ## Cheat sheet
 
-What is logged in each case?
+The readout for the 502 scenario.
 
-- Both log `no response`: not correct. That treats a 500 as a rejection. The server did answer.
-- 500 logs `status 500`; server off logs `no response`: correct. A 500 is still a response, so `fetch` fulfills. With the server off, no response exists, so `fetch` rejects with a `TypeError`.
-- Both log a status: not correct. With the server off, there is no status to log.
-- 500 logs `no response`, and server off logs `status 0`: not correct. That is reversed, and a failed `fetch` gives no response object.
-
-Where to act: The readout for the 502 scenario.
-
-Next step: Note the content type, and consider what `res.json()` would do with that body.
+Note the content type, and consider what `res.json()` would do with that body.
 
 A 200 reaches the success branch. A 404 fulfills with ok false and a problem body you can read. A 502 with HTML fulfills with ok false, and res.json() would reject, so check the content type first. A switched-off server rejects fetch with a TypeError.
 
-Where to act: After the `await fetch` line.
+After the `await fetch` line.
 
-Next step: Handle `res.ok` first and return early. The remaining code only sees failures.
+Handle `res.ok` first and return early. The remaining code only sees failures.
 
 Another hint Hint 2 of 2 for Activity 3
 
-Where to act: Where you handle failures.
+Where you handle failures.
 
-Next step: Read the content type header before calling `res.json()`, so an HTML body never reaches the parser.
+Read the content type header before calling `res.json()`, so an HTML body never reaches the parser.
 
-async function loadOrder(id) { const res = await fetch("/api/orders/" + id); ___ } loadOrder(404).then((r) => console.log(r));
+async function loadOrder(id) { const res = await fetch("/api/orders/" + id); // TODO: On success, return ok true and // the parsed data. // TODO: On failure, return ok false. A // problem+json body gives its title, // status and detail; anything else // gives "Server error" and the status. } loadOrder(404).then((r) => console.log(r));
 
-Test res.ok and return the data. Otherwise read the content type header. If it includes application/problem+json, parse the body and return its title, detail and status. Otherwise return the generic title with the status.
+After the fetch, if res.ok return { ok: true, data: await res.json() }. If the content-type includes application/problem+json, parse it and return { ok: false, title, status, detail }. Otherwise return { ok: false, title: "Server error", status: res.status } without parsing the body.
 
-Where to act: The rows with 401 and 403.
+The rows with 401 and 403.
 
-Next step: Ask whether the server knows who the user is yet. One status means it does not; the other means it does, and still refuses.
+Ask whether the server knows who the user is yet. One status means it does not; the other means it does, and still refuses.
 
-- 400 with `detail` naming a blank field: Show the problem detail so they can fix the input. The person can correct this, and the `detail` says how.
+- 400 with detail naming a blank field: Show the problem detail so they can fix the input. The person can correct this, and the detail says how.
 - 401 on a protected page: Ask them to sign in. 401 means the request lacks valid authentication.
 - 403 for a signed-in user: Say they do not have permission. The server knows who they are and refuses. Signing in again will not help.
 - 503 from the API: Apologize and suggest trying again later. This is a server-side condition, so do not blame the person.
-- `fetch` rejects with a `TypeError`: Say the server cannot be reached and offer a retry. No response arrived, so no status or detail exists.
+- fetch rejects with a TypeError: Say the server cannot be reached and offer a retry. No response arrived, so no status or detail exists.
 
-What is the best fix?
+The line under the TODO.
 
-- Check `res.ok` and the content type before calling `res.json()`: correct. `res.json()` rejects with a `SyntaxError` on HTML, which lands in the same `catch` as a real network failure. Checking first separates the cases.
-- Replace `res.json()` with `JSON.parse(res)`: not correct. `res` is a Response object, so that fails too.
-- Add a second `catch` block for HTTP errors, after the first one: not correct. A `try` statement has only one `catch`. Separate the cases before parsing.
-- Have the gateway return 200 so that `catch` is not reached: not correct. That hides a real failure from every client and monitor.
+The 502 body is HTML, so `res.json()` throws. Check `res.ok` before it, log, and stop.
 
-```
-const res = await fetch(url);       // rejects: no response
-if (res.ok) return res.json();
-const type = res.headers.get("content-type") || "";
-if (type.includes("problem+json")) {
-  const { title, detail, status } = await res.json();
-}
-```
+async function showOrder(id) { try { const res = await fetch("/api/orders/" + id); // TODO: Output must show "Server // error 502" for order 8. const data = await res.json(); console.log("order", data.id); } catch (err) { console.log("No connection"); } } showOrder(7).then(() => showOrder(8));
+
+After the fetch, test res.ok. When it is false, log "Server error" with res.status and return before res.json(). Order 7 then logs order 7, and the 502 for order 8 logs Server error 502 instead of the connection message.
+
+Quick reference Close Cheat sheet Error handling pieces from this topic, with generic examples SyntaxWhat it doesExample `fetch` rejectsNo response arrived at all`catch (err) { /* offer a retry */ }` `res.ok` falseA response arrived: read it yourself`if (!res.ok) { /* handle */ }` `res.headers.get("content-type")`Tells you whether the body is a problem`type.includes("problem+json")` `title`, `detail`, `status`Fields of a ProblemDetail body`const { title, detail } = await res.json()`
 
 ## Sources
 
-- MDN: Response.ok, retrieved 2026-11-04
-- Spring Framework: Error responses, retrieved 2026-11-04
-- RFC 9110: HTTP semantics, retrieved 2026-11-04
-- RFC 9457: Problem Details for HTTP APIs, retrieved 2026-11-04
+Retrieved from these live sources on 2026-11-04 and re-checked on 2026-11-30.
 
-Sources checked on 2026-11-04 and re-checked on 2026-11-30.
+- MDN: Response.ok
+- Spring Framework: Error responses
+- RFC 9110: HTTP semantics
+- RFC 9457: Problem Details for HTTP APIs
 
 ## Static interaction alternatives
 
 ### predict
 
-### Static alternative
-
-What is logged in each case?
-
-- Both log `no response`: not correct. That treats a 500 as a rejection. The server did answer.
-- 500 logs `status 500`; server off logs `no response`: correct. A 500 is still a response, so `fetch` fulfills. With the server off, no response exists, so `fetch` rejects with a `TypeError`.
-- Both log a status: not correct. With the server off, there is no status to log.
-- 500 logs `no response`, and server off logs `status 0`: not correct. That is reversed, and a failed `fetch` gives no response object.
+Question: the code awaits fetch("/api/orders"), logs "status" and res.status, and logs "no response" in a catch. What does it log when the API answers 500, and when the server is off? Options: both log no response; 500 logs status 500 and server off logs no response; both log a status; 500 logs no response and server off logs status 0. Answer: 500 logs status 500, and server off logs no response. A 500 is a response, so fetch fulfills; with the server off there is no response, so fetch rejects.
 
 ### explore
-
-### Static alternative
 
 A 200 reaches the success branch. A 404 fulfills with ok false and a problem body you can read. A 502 with HTML fulfills with ok false, and res.json() would reject, so check the content type first. A switched-off server rejects fetch with a TypeError.
 
 ### terminal
 
-### Static alternative
-
-Test res.ok and return the data. Otherwise read the content type header. If it includes application/problem+json, parse the body and return its title, detail and status. Otherwise return the generic title with the status.
+After the fetch, if res.ok return { ok: true, data: await res.json() }. If the content-type includes application/problem+json, parse it and return { ok: false, title, status, detail }. Otherwise return { ok: false, title: "Server error", status: res.status } without parsing the body.
 
 ### explore
 
-### Static alternative
-
-- 400 with `detail` naming a blank field: Show the problem detail so they can fix the input. The person can correct this, and the `detail` says how.
+- 400 with detail naming a blank field: Show the problem detail so they can fix the input. The person can correct this, and the detail says how.
 - 401 on a protected page: Ask them to sign in. 401 means the request lacks valid authentication.
 - 403 for a signed-in user: Say they do not have permission. The server knows who they are and refuses. Signing in again will not help.
 - 503 from the API: Apologize and suggest trying again later. This is a server-side condition, so do not blame the person.
-- `fetch` rejects with a `TypeError`: Say the server cannot be reached and offer a retry. No response arrived, so no status or detail exists.
+- fetch rejects with a TypeError: Say the server cannot be reached and offer a retry. No response arrived, so no status or detail exists.
 
-### mcq
+### terminal
 
-### Static alternative
-
-What is the best fix?
-
-- Check `res.ok` and the content type before calling `res.json()`: correct. `res.json()` rejects with a `SyntaxError` on HTML, which lands in the same `catch` as a real network failure. Checking first separates the cases.
-- Replace `res.json()` with `JSON.parse(res)`: not correct. `res` is a Response object, so that fails too.
-- Add a second `catch` block for HTTP errors, after the first one: not correct. A `try` statement has only one `catch`. Separate the cases before parsing.
-- Have the gateway return 200 so that `catch` is not reached: not correct. That hides a real failure from every client and monitor.
+After the fetch, test res.ok. When it is false, log "Server error" with res.status and return before res.json(). Order 7 then logs order 7, and the 502 for order 8 logs Server error 502 instead of the connection message.

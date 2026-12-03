@@ -1,0 +1,78 @@
+{
+  "schemaVersion": 1,
+  "role": "sme",
+  "author": "independent technology SME critic subagent (fresh context, read-only), first new-flow conformance review of the context-first re-authoring, reviewed commit d353a430c15f7cb740fba2ba5413b601658c8347",
+  "reviewedPath": "java-foundations/methods-and-recursion/two-pointers-reversing-and-counting/artifact.html",
+  "reviewedSha256": "192ceeb74a0b51d42f627c13a48db900600e86f525376d4a680abd105483289d",
+  "artifactHashes": {
+    "artifact.html": "192ceeb74a0b51d42f627c13a48db900600e86f525376d4a680abd105483289d",
+    "artifact.gift": "b328f4e8400622e615e5ba296a0e9b647de5aeefc7d778b82890ea4c2b1f071a",
+    "video-artifact.md": "97b99af7173375c917068f22d76b5e5f3e225462326b65ffa4a1dc8678080ced"
+  },
+  "findings": [
+    {
+      "id": "MRS-TWP-01",
+      "severity": "medium",
+      "location": {
+        "file": "java-foundations/methods-and-recursion/two-pointers-reversing-and-counting/artifact.html",
+        "selector": "#activity-3 (count check message)"
+      },
+      "claim": "The counting diagnosis keys on probe values (aaa -> 2 or level -> 3) and blames the middle character: 'it also ran with i and j on the middle character... Keep the condition i < j' even when the learner's condition IS `i < j`. Verified bug: a counter that forgets `j--` (JDK 25.0.5: level -> 1, aaa -> 2) and a counter that adds 2 per pair (level -> 4) both get that message. Learner impact: told to fix a condition that is already right. Evidence: E7 extra tp-x: 'count i<j without moving j' -> 'For level it counts 1: ... Keep the condition i < j'; 'n += 2' -> 'For level it counts 4: the loop also ran with i and j on the middle character'; JDK: cnoj(\"aaa\")=2, cnoj(\"level\")=1",
+      "evidence": [],
+      "recommendation": "Choose the middle-character message only when the learner's loop condition is `<=` (inspect the loop condition AST), otherwise use the generic 'for level it counts X; they should give 2 and 0' line, and add a 'move both indexes: i++ and j--' hint when an index is never updated.",
+      "reviewedSha256": "192ceeb74a0b51d42f627c13a48db900600e86f525376d4a680abd105483289d"
+    },
+    {
+      "id": "MRS-TWP-02",
+      "severity": "medium",
+      "location": {
+        "file": "java-foundations/methods-and-recursion/two-pointers-reversing-and-counting/artifact.html",
+        "selector": "#activity-3 (reverse check, last message)"
+      },
+      "claim": "When reverse is right for 'drawer' but wrong for another probe word (odd length, 'a', empty), the message prints 'reverse(\"drawer\") gives reward; it should give reward.', a contradictory sentence. Reproduced with a method that returns the constant 'reward'; any reversal that works for even length only does the same. Evidence: E7 extra tp-x: hard-coded outputs -> 'reverse(\"drawer\") gives reward; it should give reward.'",
+      "evidence": [],
+      "recommendation": "Name the first probe word that failed (the index k with RX[k] !== vals[k]) and its actual and expected values.",
+      "reviewedSha256": "192ceeb74a0b51d42f627c13a48db900600e86f525376d4a680abd105483289d"
+    },
+    {
+      "id": "MRS-TWP-03",
+      "severity": "medium",
+      "location": {
+        "file": "java-foundations/methods-and-recursion/two-pointers-reversing-and-counting/artifact.html",
+        "selector": "#activity-3 Problems pane"
+      },
+      "claim": "The classic array mistake `chars.length()` (arrays have a length field, not a method) is reported as 'Not supported here: array methods are not supported in this practice editor. This is a limit of the practice compiler, not a mistake', but real javac 25.0.5 rejects it: `cannot find symbol  symbol: method length()  location: variable chars of type char[]`. The learner is told their genuine error is the editor's limit. (Together with an `s.length` mistake the editor reports only the second error.) Contract 5 reserves 'not supported here' for valid Java. Evidence: JDK 25.0.5 javac on the same file: error line 5 cannot find symbol method length() on char[]; editor: 'Not supported here, line 5: array methods ...'",
+      "evidence": [],
+      "recommendation": "Report `.length()` on a char[]/array receiver as javac does: 'cannot find symbol' (method length(), variable chars of type char[]) with the hint 'arrays use .length without parentheses'; keep 'not supported' only for real array methods the subset lacks.",
+      "reviewedSha256": "192ceeb74a0b51d42f627c13a48db900600e86f525376d4a680abd105483289d"
+    },
+    {
+      "id": "MRS-TWP-04",
+      "severity": "low",
+      "location": {
+        "file": "java-foundations/methods-and-recursion/two-pointers-reversing-and-counting/artifact.html",
+        "selector": "#activity-3 task and check"
+      },
+      "claim": "A reversal with one loop variable and its mirror (`for (int i = 0; i < c.length / 2; i++) swap c[i] and c[c.length - 1 - i]`) and a counter with `s.charAt(s.length() - 1 - i)` are correct and common but are rejected ('not with two indexes'), consistent with the task's explicit two-index requirement. Scope note, not an error. Evidence: E7 extra: single-index mirror reverse and count -> 'not with two indexes'",
+      "evidence": [],
+      "recommendation": "None needed; optionally mention in the hint that the second index must be its own variable.",
+      "reviewedSha256": "192ceeb74a0b51d42f627c13a48db900600e86f525376d4a680abd105483289d"
+    },
+    {
+      "id": "MRS-TWP-05",
+      "severity": "low",
+      "location": {
+        "file": "java-foundations/methods-and-recursion/two-pointers-reversing-and-counting/artifact.html",
+        "selector": "#activity-3 Problems pane"
+      },
+      "claim": "javac reports flow errors (missing return statement) only when attribution succeeds; the editor lists a missing return together with type errors, so the error set differs from javac's (on a test file the editor listed 4 errors including missing return statement and missed the chars.length() one; javac listed 4 errors with chars.length() and no missing return). Already a known adapter limit (no caret, counts); recorded for the PR only. Evidence: JDK 25.0.5 vs editor on a file with chars.length(), String t = chars[0], s.length and a missing return",
+      "evidence": [],
+      "recommendation": "None for now.",
+      "reviewedSha256": "192ceeb74a0b51d42f627c13a48db900600e86f525376d4a680abd105483289d"
+    }
+  ],
+  "recheck": {
+    "of": "authoring/evidence/java-foundations/methods-and-recursion/two-pointers-reversing-and-counting/critic-sme.json",
+    "items": []
+  }
+}

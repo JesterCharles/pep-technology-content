@@ -8,111 +8,83 @@
 
 ## Teaching
 
-Web-layer tests are new here, so guess; the next activity explains.
-
-A test performs a request with no server running:
-
-```
-@WebMvcTest(WorkshopController.class)
-class T {
-  @Autowired MockMvc mvc;
-}
-```
-
-Use a `@TestConfiguration` to give the slice a simple fake service. `MockMvc` then performs requests without a network, and you assert on status, headers and JSON.
-
-```
-mvc.perform(get("/bookings/3"))
-   .andExpect(status().isOk())
-   .andExpect(header().string("Content-Type", containsString("json")))
-   .andExpect(jsonPath("$.email").value("a@b.c"));
-```
-
-Register the fake as a bean in a nested test configuration:
+A `@WebMvcTest` loads the controller but not its service, so the test supplies one. A hand-written fake in a nested `@TestConfiguration` registers it as a bean for this test only:
 
 ```
 @TestConfiguration
 static class Fakes {
-  @Bean WorkshopService service() { return new FakeWorkshopService(); }
+  @Bean WorkshopService service() {
+    return new FakeWorkshopService();
+  }
 }
 ```
 
-`FakeWorkshopService` returns Intro for id 7 and throws `WorkshopNotFound` for any other id.
+`FakeWorkshopService` returns the workshop `Intro` for id 7 and throws `WorkshopNotFound` for any other id. The controller answers that exception with a 404.
 
 A failure message says what kind of problem you have:
 
 ```
 Status expected:<200> but was:<404>
-
 JSON path "$.title" expected:<Intro> but was:<Other>
 ```
 
 A status failure usually means routing, a thrown exception or an error handler. A JSON value failure means the request succeeded, and the data or mapping is wrong. Test the error paths too, for example a 404 from a fake service that finds nothing, and a 400 from an invalid body.
 
-A 400 usually means the request input was rejected, for example by validation, before the handler ran.
+MockMvc performs requests without a network, and you assert on the status, headers and JSON of the result:
 
-You need a test that a controller returns 404 when `service.get(99)` finds nothing. No database is involved, and the team wants a hand-written fake here (like the in-memory ones you wrote in Java Foundations, registered as a bean), so the test needs no mocking library.
+```
+mvc.perform(get("/bookings/3"))
+  .andExpect(status().isOk())
+  .andExpect(header().string("Content-Type",
+      containsString("json")))
+  .andExpect(jsonPath("$.email").value("a@b.c"));
+```
+
+| Matcher | What it reads |
+| --- | --- |
+| `status()` | The HTTP status of the response |
+| `header()` | A response header, such as the content type |
+| `jsonPath()` | A value in the JSON body, found with a path such as `$.email` |
+
+The test class below already registers `FakeWorkshopService`: it returns `Intro` for id 7 and throws `WorkshopNotFound` for any other id, which the controller answers with a 404.
 
 ## Recap
 
-Every activity is answered, but this topic is not complete yet: 0 of 4 activities are done. Open an activity that did not pass and use Restart activity to try it again.
+- Test a controller with `@WebMvcTest` and `MockMvc`: the slice loads the web layer, and you supply its collaborators.
+- Assert the status, headers and JSON with `andExpect`.
+- Supply a fake service from a `@TestConfiguration`, so the 404 path is testable with no database.
+- Tell a status failure from a JSON value failure, and read a 400 on a POST as rejected input.
 
-- `@WebMvcTest` loads the web layer for a controller; you supply its collaborators.
-- Assert status, headers and JSON with `andExpect`.
-- Status failures and JSON failures point to different causes.
+The Quick reference keeps this syntax handy.
 
 ## Cheat sheet
 
-Where to act: Start after `mvc`.
+The slice starts only the web layer, and the controller still needs a service. What is the simplest way to put a service you control into that slice with no real database?
 
-Next step: Use `perform`, then one `andExpect` per assertion.
+Compare each row with the teaching panel. Is it a status or a JSON value? For a status, did the request even reach the handler?
 
-Printed alternative: Perform the GET, and assert the status and the JSON title with andExpect. Starter file: `WorkshopWebTest.java`.
+Work through the TODOs from the top, with the bookings example beside you. Each assertion is one `andExpect` call. Which matcher reads the status, and which reads a value in the JSON? The second test follows the same pattern.
 
-Where to act: Compare each row with the teaching panel.
-
-Next step: Is it a status or a JSON value? For a status, did the request even reach the handler?
-
-- `jsonPath("$.field").value(...)`
-- `MockMvcTester` is an alternative with fluent assertions.
-- Test modules: `spring-boot-starter-webmvc-test`.
+Quick reference Close Cheat sheet MockMvc test syntax and failure messages from this topic, with generic examples Command or syntaxWhat it doesExample `@WebMvcTest(`Controller`.class)`Loads only the web layer for that controller`@WebMvcTest(TeamController.class)` `@Autowired MockMvc mvc;`The object that sends requests into the slice, with no server`mvc.perform(get("/teams/1"))` `@TestConfiguration`Registers beans, such as a fake service, for the test onlyOn a nested `static class` `.andExpect(status().`isX`())`Asserts the response status`.andExpect(status().isCreated())` `header().string("`name`",`matcher`)`Asserts a response header`header().string("Content-Type", containsString("json"))` `jsonPath("$.`field`").value(`x`)`Asserts one value in the JSON body`jsonPath("$.name").value("Ops")` `MockMvcTester`An AssertJ alternative with fluent assertions`assertThat(mvc.get().uri("/teams/1"))` `spring-boot-starter-webmvc-test`The test module that provides these classesA `test`-scope dependency `Status expected:<a> but was:<b>`A status failure: check routing, a thrown exception or an error handlerA request answered something else `JSON path ... expected ... but was`A value failure: the status passed, so check the data or mappingThe right status with a wrong field The practice editor on this page checks code against the task's checklist; it does not compile or run it.
 
 ## Sources
 
-Status: Sources checked on 30 November 2026.
+Checked against these live sources on 2026-11-30.
 
-- https://docs.spring.io/spring-boot/reference/testing/spring-boot-applications.html
-- https://docs.spring.io/spring-framework/reference/testing/mockmvc.html
-- https://docs.spring.io/spring-framework/reference/testing/mockmvc/assertj.html
+- Spring Boot reference: Testing Spring Boot applications
+- Spring Framework reference: MockMvc
+- Spring Framework reference: MockMvc with AssertJ
 
 ## Static interaction alternatives
 
 ### predict
 
-**Why each option is right or wrong**
-
-- **A. Not this one:** That is `@SpringBootTest`.
-- **B. Correct answer:** Right. It is a slice: the service must be supplied by a fake or mock bean.
-- **C. Not this one:** It does start a Spring context, limited to the web layer.
-- **D. Not this one:** MockMvc calls the MVC layer directly with no real network.
-
-### terminal
-
-**Printed alternative:** Perform the GET, and assert the status and the JSON title with andExpect. Starter file: `WorkshopWebTest.java`.
-
-### drag
-
-**Answer and reason for each row**
-
-- **`Status expected:<200> but was:<404>`: Routing or handler outcome.** The path may not match, or a handler answered 404.
-- **`JSON path "$.title" expected:<Intro> but was:<Other>`: Data or mapping.** The request succeeded with a different value.
-- **`Status expected:<201> but was:<400>` on a POST with a blank title: Request input.** Validation rejected the body before the handler ran.
+Question: a test class is annotated @WebMvcTest(WorkshopController.class) and has an @Autowired MockMvc. What does @WebMvcTest load? Options: the whole application, including the database; only the web layer for that controller, no services or repositories; nothing from Spring at all; a real Tomcat on port 8080. Answer: only the web layer for that controller. It is a slice, so the service must be supplied by a fake or mock bean. The whole application is what @SpringBootTest loads, the slice does start a Spring context, and MockMvc calls the MVC layer directly with no real network.
 
 ### mcq
 
-**Why each option is right or wrong**
+Question: a controller must answer 404 when its service finds nothing for id 99. There is no database, and the team wants a hand-written fake. How do you supply the service? Options: start the real database and insert data; leave the service out because @WebMvcTest creates a real one; a @TestConfiguration with a fake service that throws not found for 99; make the controller static. Answer: the @TestConfiguration fake. A simple fake in the slice proves the mapping with no real service or database; a database makes the test far heavier, the slice does not load services so startup fails without a bean, and controllers are not static.
 
-- **A. Not this one:** That turns a focused web test into a far heavier one.
-- **B. Not this one:** The slice does not load services, so startup fails without a bean.
-- **C. Correct answer:** Right. A simple fake in the slice proves the mapping, with no real service or database.
-- **D. Not this one:** That is not how controllers work.
+### explore
+
+Practice editor. Starter, WorkshopWebTest.java: a @WebMvcTest class for WorkshopController with an autowired MockMvc and a comment that the Fakes configuration supplies the fake service. A readsOne test has a TODO to perform GET /workshops/7 above a ResultActions line, a TODO to assert status 200, and a TODO to assert that $.title is Intro. A last TODO asks for a second test that GET /workshops/99 gives 404. Run checks the code against the four checklist items; it does not compile or run it.

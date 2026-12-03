@@ -1,0 +1,190 @@
+<body>
+<noscript><div class="nojs"><p>This topic needs JavaScript for its practice editors and checks. Turn JavaScript on to take part. Every activity below is still readable in order, with its task and the recap.</p></div></noscript>
+<main id="lesson" class="pep-main" data-pep-responsive data-pep-guidance-contract data-pep-anatomy="path" data-pep-flow="context-first" data-pep-complete="false" data-pep-current-activity="1" data-pep-unlocked-through="1" data-pep-required-minutes="@@MINUTES@@">
+<header class="pep-topicbar">
+  <h1>Handling 401 and 403: redirect and sign out</h1>
+  <div class="pep-topicbar__progress" id="progress" data-pep-progress><span id="prog-text">4 activities · about @@MINUTES@@ min</span><span class="pep-progress pep-js-only" aria-hidden="true"><span class="seg is-current"></span><span class="seg"></span><span class="seg"></span><span class="seg"></span></span></div>
+  <div class="pep-topicbar__actions">
+    <details class="pep-objectives" data-pep-objectives>
+      <summary aria-controls="pep-objectives-body" aria-label="Topic objectives">@@ICON_OBJ@@Objectives</summary>
+      <div id="pep-objectives-body"><ul>
+        <li>State the general HTTP meanings of 401 (the request lacks valid authentication credentials) and 403 (the server understood the request but refuses it), then apply the project API contract: 401 means sign in again, 403 means keep the session and show not-authorized</li>
+        <li>On a 401, clear the client-side authentication state and redirect to the login page, remembering the page to return to, and distinguish that from the server ending an HttpOnly cookie session</li>
+        <li>On a 403, show a not-allowed message instead of signing the user out</li>
+      </ul></div>
+    </details>
+    <a class="pep-quickref-trigger pep-noprint" id="quickref-btn" href="#pep-quickref" aria-haspopup="dialog" aria-label="Quick reference" data-pep-quickref-open>@@ICON_QR@@Quick ref</a>
+  </div>
+</header>
+<nav class="pep-path-home pep-noprint" aria-label="Activities" data-pep-path-home><ol class="pep-path" data-pep-path>
+  <li class="pep-path__row" data-pep-path-row="1"><a class="pep-path__link" id="step-link-1" href="#activity-1" data-pep-activity-link aria-current="step"><span class="pep-path__n" aria-hidden="true">1</span><span class="pep-path__title">How to react to a 403</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+  <li class="pep-path__row" data-pep-path-row="2"><a class="pep-path__link" id="step-link-2" href="#activity-2" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">2</span><span class="pep-path__title">Match each refusal to the right reaction</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+  <li class="pep-path__row" data-pep-path-row="3"><a class="pep-path__link" id="step-link-3" href="#activity-3" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">3</span><span class="pep-path__title">Handle 401 and 403 in one function</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+  <li class="pep-path__row" data-pep-path-row="4"><a class="pep-path__link" id="step-link-4" href="#activity-4" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">4</span><span class="pep-path__title">Separate signing out on screen from the server</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+</ol></nav>
+
+<section class="pep-activity" id="activity-1" data-pep-activity data-pep-activity-kind="context" aria-labelledby="teach-1-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="true">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-1-h" tabindex="-1">How to react to a 403</h2>
+      <div class="pep-context" data-pep-context>
+        <p>A signed-in app gets refused sometimes, and two status codes look alike while needing opposite handling. A 401 says the server does not know who you are, and a 403 says it knows and still refuses. Your Spring Boot endpoints returned both, and you chose a message for each in the HTML, CSS &amp; JS course. Here the front end has to react to each one. First, a guess about the 403 case.</p>
+      </div>
+    </div></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="activity">
+      <div class="control q pep-guess" data-restore="1">
+        <fieldset data-interaction="predict" data-pep-predict id="predict-fs" aria-describedby="guess-q" data-static-alt="Question: an editor with a valid session opens an admin-only page and the API answers 403. What should the app do? Options: sign them out and send them to the login page; retry the request a few times until the server lets it through; show a blank page; keep them signed in and show a not-allowed message. Decide from what a 403 tells the app about the session.">
+          <legend class="pep-task-lead" id="guess-q">An editor with a valid session opens an admin-only page, and the API answers 403. What should the app do?</legend>
+          <pre class="pep-code" aria-label="Code for the question"><code>// the page's request
+const res = await fetch('/api/admin/reports');
+// res.status is 403, and the session is still valid</code></pre>
+          <div class="opts"><label class="opt"><input type="radio" name="predict" value="signout"><span class="ot">Sign them out and send them to the login page</span></label><label class="opt"><input type="radio" name="predict" value="retry"><span class="ot">Retry the request a few times until the server lets it through</span></label><label class="opt"><input type="radio" name="predict" value="blank"><span class="ot">Show a blank page</span></label><label class="opt"><input type="radio" name="predict" value="message"><span class="ot">Keep them signed in and show a not-allowed message</span></label></div>
+        </fieldset>
+      </div>
+      <div class="feedback" id="fb-1" data-pep-feedback aria-live="polite"></div>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
+    </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+  </div>
+</section>
+
+<section class="pep-activity" id="activity-2" data-pep-activity aria-labelledby="teach-2-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-2-h" tabindex="-1">Match each refusal to the right reaction</h2>
+      <div data-pep-teaching>
+        <p>In the Spring Boot course, your role-protected endpoints answered 401 to a caller with no token and 403 to a signed-in user without the role, and on the HTML, CSS &amp; JS page <em>Handling HTTP errors and ProblemDetail responses</em> you chose a message for each. Now the front end has to react to them.</p>
+        <p>General HTTP meanings: <strong>401 Unauthorized</strong> means the request lacks valid authentication credentials. <strong>403 Forbidden</strong> means the server understood the request and refuses it; a 403 alone does not prove who you are.</p>
+        <p>This project's API contract then makes them simple: <strong>401 means sign in again</strong>, and <strong>403 means keep the session and show not-authorized</strong>. Check your own API's contract, since servers can vary.</p>
+        <p>At a venue, a guard asks for a ticket when you have none, and you can go and get one. If your ticket is fine but this room is staff only, getting another ticket will not help. The first is fixed by proving who you are; the second is not.</p>
+      </div>
+      
+    </div></div></div>
+    <div class="pep-region pep-region--workspace" id="a2-workspace" data-pep-workspace="activity">
+      <div id="task-2" class="task" data-pep-task>
+        <h3>Your task</h3>
+        <p class="pep-task-lead" id="task-2-lead">Choose the pair of reactions that matches the project API contract for 401 and for 403.</p>
+        <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="contract"><span>You match each status to its reaction.</span><span class="st"></span></li></ul></section>
+      </div>
+      <div class="control q pep-mcq">
+        <fieldset data-pep-mcq data-interaction="mcq" id="a2-mcq" aria-describedby="a2-q" data-static-alt="Question: which pair of reactions matches the project API contract? Options: on 401 clear client auth state and redirect to login, on 403 keep the session and show not-authorized; on 401 keep the session and show not-authorized, on 403 clear auth and redirect to login; on both clear auth and redirect to login; on 401 clear auth and redirect to login, on 403 do nothing. Decide using the contract in the reading.">
+          <legend id="a2-q">Which pair of reactions matches the project API contract?</legend>
+          <div class="opts"><label class="opt"><input type="radio" name="a2-pick" value="right"><span class="ot">On 401: clear auth state and redirect to login. On 403: keep the session and show not-authorized.</span></label><label class="opt"><input type="radio" name="a2-pick" value="swapped"><span class="ot">On 401: keep the session and show not-authorized. On 403: clear auth state and redirect to login.</span></label><label class="opt"><input type="radio" name="a2-pick" value="both"><span class="ot">On 401 and on 403: clear auth state and redirect to login.</span></label><label class="opt"><input type="radio" name="a2-pick" value="silent"><span class="ot">On 401: clear auth state and redirect to login. On 403: do nothing.</span></label></div>
+        </fieldset>
+        <div class="row"><button type="button" class="pep-btn pep-btn--primary pep-needs-js" id="a2-check" data-pep-check>Check</button></div>
+      </div>
+      <div class="pep-feedback feedback" id="fb-2" data-pep-feedback aria-live="polite"></div>
+      <noscript data-pep-no-js data-section-skip><p><strong>Reading this without JavaScript.</strong> This question needs JavaScript to check your pick. The reading above gives what you need to decide.</p></noscript>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
+    </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+  </div>
+</section>
+
+<section class="pep-activity" id="activity-3" data-pep-activity aria-labelledby="teach-3-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-3-h" tabindex="-1">Handle 401 and 403 in one function</h2>
+      <div data-pep-teaching>
+        <p>A status handler is a plain function: it branches on the status and calls the right function for each case.</p>
+        <pre class="pep-code"><code>function onSaveStatus(status, { showSaved, retryLater }) {
+  if (status === 201) showSaved();
+  else if (status === 503) retryLater();
+}</code></pre>
+        <p>Send people back where they were. On a 401, pass the current location, from React Router's <code>useLocation()</code>, along; after sign-in, the login page reads <code>location.state?.from</code> and navigates there:</p>
+        <pre class="pep-code"><code>go('/sign-in', { state: { from: location }, replace: true });</code></pre>
+        <p>Note what clearing auth state means. Clearing the user from your app does not end the server's session: an <code>HttpOnly</code> cookie cannot be removed by JavaScript. Ending that session takes a logout request to the server.</p>
+      </div>
+      <section data-pep-where-fits aria-labelledby="on-the-job-3"><h2 id="on-the-job-3">On the job</h2>
+        <p data-pep-fit-decision><strong>Decision:</strong> After signing in again, return people to where they were, or to the home page?</p>
+        <p data-pep-fit-good><strong>Use it when:</strong> A 401 interrupted them mid-task, such as an expired session on the orders page; take them back there so they do not have to find their place again.</p>
+        <p data-pep-fit-boundary><strong>→ Choose something else when:</strong> There is no page to return to, such as when they opened the login page directly; send them to the home page instead.</p>
+        <p data-pep-fit-work><strong>At work:</strong> Bug reports such as “my session expired, and after signing in I was back on the home page” land on this redirect and status-handling code.</p>
+        <p data-pep-fit-interview><strong>In interviews:</strong> Interviewers often ask for the difference between 401 and 403 and how a front end should react to each; Activities 1 to 3 practise exactly that.</p>
+      </section>
+    </div></div></div>
+    <div class="pep-region pep-region--workspace" id="a3-workspace" data-pep-workspace="code" data-pep-answer-sensitive="javascript-editor" data-pep-answer-targets="handleStatus">
+      <div id="task-3" class="task" data-pep-task data-pep-may-stall>
+        <h3>Your task</h3>
+        <p class="pep-task-lead" id="task-3-lead">Ticket: put the app's reaction to 401 and 403 in one function that every request can call.</p>
+        <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="r401"><span>401 clears auth and navigates to <code>/login</code>, remembering <code>from</code>.</span><span class="st"></span></li><li data-goal="r403"><span>403 shows not-allowed, with no sign-out and no redirect.</span><span class="st"></span></li><li data-goal="other"><span>Other statuses, such as 500, trigger none of these.</span><span class="st"></span></li></ul></section>
+        <details class="pep-hint" data-pep-hint data-pep-hint-for="task-3" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 1 for Activity 3</span></summary><div class="pep-hint__body"><p data-pep-hint-target>Where to act: the body of <code>handleStatus</code>.</p><p data-pep-hint-step>Branch on the status value. Each branch calls one or two of the functions in the second parameter; the navigate call's second argument is an options object, so copy the shape from the reading.</p></div></details>
+      </div>
+      <p class="rt-note">Check runs your function with stand-in callbacks that record each call.</p>
+      @@EDITOR:3@@
+      <div class="pep-feedback" id="fb-3" data-pep-feedback aria-live="polite"></div>
+      <noscript data-pep-no-js data-section-skip><p><strong>Reading this without JavaScript.</strong> The editor and its checks need JavaScript. The task and checklist above still describe what to build.</p></noscript>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
+    </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+  </div>
+</section>
+
+<section class="pep-activity" id="activity-4" data-pep-activity aria-labelledby="teach-4-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-4-h" tabindex="-1">Separate signing out on screen from the server</h2>
+      <div data-pep-teaching>
+        <p>Two different things can be called “signing out”. <strong>Client-side:</strong> forget the user in app state and go to the login page. <strong>Server-side:</strong> the server ends the session, which for an <code>HttpOnly</code> cookie takes a logout request, since scripts cannot touch that cookie. A Sign out button needs both.</p>
+        <p>A Sign out button that only clears the user in app state leaves the server session valid, and the cookie still goes out with every request until the server ends it. (Spring Security expects a CSRF token on a logout POST by default; the practice code leaves it out to keep the exercise small, and a real cookie-session app would send it.) The page below provides its own <code>handleStatus</code>, which reacts to a 401 or a 403 as in the last activity, so every request can call it.</p>
+      </div>
+      
+    </div>
+    <section class="recap is-pending" id="recap" data-pep-recap aria-labelledby="recap-h">
+      <h3 id="recap-h" tabindex="-1">What you can now do</h3>
+      <p id="complete-msg" class="complete pep-js-only"></p>
+      <ul>
+        <li>In general, 401 means the request lacks valid authentication credentials, and 403 means the server understood and refuses.</li>
+        <li>Under the project API contract, 401 means sign in again, and 403 means keep the session and show not-authorized.</li>
+        <li>On a 401, clear client auth state and redirect to login, remembering the page to return to.</li>
+        <li>Clearing client state is not the same as ending an <code>HttpOnly</code> cookie session, which needs a request to the server.</li>
+      </ul>
+      <p>The Quick reference keeps this syntax handy.</p>
+    </section></div></div>
+    <div class="pep-region pep-region--workspace" id="a4-workspace" data-pep-workspace="code" data-pep-answer-sensitive="javascript-editor" data-pep-answer-targets="loadOrders signOut">
+      <div id="task-4" class="task" data-pep-task data-pep-may-stall>
+        <h3>Your task</h3>
+        <p class="pep-task-lead" id="task-4-lead">Make a request helper that hands a refusal to <code>handleStatus</code>, and a sign-out that ends the session on the server too.</p>
+        <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="refusal"><span><code>loadOrders</code> hands a failed response to <code>handleStatus</code>, so a 401 or a 403 gets its reaction.</span><span class="st"></span></li><li data-goal="orders"><span>A good response returns the orders and triggers none of those reactions.</span><span class="st"></span></li><li data-goal="signout"><span><code>signOut</code> asks the server to end the session, then clears auth and goes to <code>/login</code>.</span><span class="st"></span></li></ul></section>
+        <details class="pep-hint" data-pep-hint data-pep-hint-for="task-4" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 1 for Activity 4</span></summary><div class="pep-hint__body"><p data-pep-hint-target>Where to act: the TODO lines in <code>loadOrders</code>, then the one in <code>signOut</code>.</p><p data-pep-hint-step>A response has an <code>ok</code> flag and a <code>status</code>. The logout is a request of its own, so make it before you forget the user on screen.</p></div></details>
+      </div>
+      <p class="rt-note">Check runs both functions against a fake <code>fetch</code> and stand-in callbacks that record each call.</p>
+      @@EDITOR:4@@
+      <div class="pep-feedback" id="fb-4" data-pep-feedback aria-live="polite"></div>
+      @@DONE_PANEL@@
+      <noscript data-pep-no-js data-section-skip><p><strong>Reading this without JavaScript.</strong> The editor and its checks need JavaScript. The task and checklist above still describe what to build.</p></noscript>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
+    </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+  </div>
+</section>
+
+<div class="pep-activity-actions pep-js-only" role="group" aria-label="Activity navigation" data-pep-activity-nav>
+  <button type="button" class="ghost" id="reset" data-pep-reset>Restart activity</button>
+  <button type="button" class="ghost" id="previous-activity" data-pep-previous disabled>Previous activity</button>
+  <button type="button" class="primary" id="next-activity" data-pep-next data-pep-next-mode="continue">Continue</button>
+</div>
+
+<dialog id="pep-quickref" class="pep-quickref" data-pep-quickref data-section-skip aria-labelledby="pep-quickref-title">
+  <div class="pep-quickref__head"><h2 id="pep-quickref-title">Quick reference</h2><button type="button" class="ghost" data-pep-quickref-close>Close</button></div>
+  <section class="pep-quickref__part" data-pep-cheat-sheet aria-labelledby="cheat-h">
+    <h3 id="cheat-h">Cheat sheet</h3>
+    <div class="pep-table-wrap"><table class="pep-table">
+      <caption class="vh">Status handling and sign-out, with generic examples</caption>
+      <thead><tr><th scope="col">Command or syntax</th><th scope="col">What it does</th><th scope="col">Example</th></tr></thead>
+      <tbody>
+        <tr><th scope="row"><code>res.status</code></th><td>The response's status code</td><td><code>if (res.status === 404) …</code></td></tr>
+        <tr><th scope="row"><code>res.ok</code></th><td>True for a 2xx response</td><td><code>if (!res.ok) report(res.status);</code></td></tr>
+        <tr><th scope="row"><code>navigate(</code><var>path</var><code>, { state, replace })</code></th><td>Goes to a page, carrying state</td><td><code>go('/sign-in', { state: { from: location }, replace: true })</code></td></tr>
+        <tr><th scope="row"><code>useLocation()</code></th><td>The current location object</td><td><code>const location = useLocation();</code></td></tr>
+        <tr><th scope="row"><code>location.state?.from</code></th><td>Where the visitor was before the redirect</td><td><code>const back = location.state?.from ?? '/';</code></td></tr>
+        <tr><th scope="row"><code>fetch(url, { method: 'POST' })</code></th><td>Sends a request that changes state on the server</td><td><code>fetch('/api/notes', { method: 'POST' })</code></td></tr>
+      </tbody>
+    </table></div>
+  </section>
+  <section class="pep-quickref__part sources" data-pep-sources aria-labelledby="sources-h">
+    <h3 id="sources-h">Sources and review date</h3>
+    <p>Official sources checked on 2 December 2026.</p><ul><li><a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status/401" rel="noopener">MDN: 401 Unauthorized</a> (meaning of 401)</li><li><a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status/403" rel="noopener">MDN: 403 Forbidden</a> (meaning of 403)</li><li><a href="https://reactrouter.com/api/hooks/useNavigate" rel="noopener">React Router: useNavigate</a> (<code>state</code> and <code>replace</code> options)</li><li><a href="https://www.rfc-editor.org/rfc/rfc9110.html" rel="noopener">RFC 9110: HTTP Semantics</a> (status code definitions)</li></ul>
+  </section>
+</dialog>
+</main>

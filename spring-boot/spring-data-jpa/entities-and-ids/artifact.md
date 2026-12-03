@@ -8,29 +8,17 @@
 
 ## Teaching
 
-Entities are new here, so guess.
+Each annotation maps one part of the class:
 
-An entity uses a database-generated id:
+| Annotation | What it does |
+| --- | --- |
+| `@Entity` | Marks a persistent class. |
+| `@Table(name = "table")` | Names the table when the default does not fit. |
+| `@Id` | Marks the primary key, as in your SQL course `CREATE TABLE`. |
+| `@GeneratedValue` | Lets the database or provider assign the id. |
+| `@Column(options)` | Renames a column or adds constraints, such as `nullable = false`. |
 
-```
-@Entity
-class Workshop {
-  @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
-  private Long id;
-  private String title;
-  protected Workshop() { }
-  Workshop(String title) { this.title = title; }
-}
-
-Workshop w = new Workshop("Intro");
-System.out.println(w.getId());
-w = repository.save(w);
-System.out.println(w.getId());
-```
-
-`@Entity` marks a persistent class. `@Id` marks the primary key, as in your SQL course `CREATE TABLE`. `@GeneratedValue` lets the database or provider assign it. `@Table` and `@Column` rename things or add constraints when defaults do not fit.
-
-JPA needs a no-argument constructor (public or protected) so that it can create instances when loading rows.
+JPA also needs a no-argument constructor, `public` or `protected`, so it can create instances when loading rows. A mapped workshop:
 
 ```
 @Entity
@@ -38,92 +26,85 @@ JPA needs a no-argument constructor (public or protected) so that it can create 
 class Workshop {
   @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
   private Long id;
-  protected Workshop() { }
 
   @Column(nullable = false, length = 80)
   private String title;
+
+  protected Workshop() { }
 }
 ```
 
-`save` asks whether the entity is new. For an entity without a version field, a `null` id (or a primitive `0`) counts as new, so it calls `persist` (JPA's call for a new entity) and an insert follows. Otherwise it calls `merge` (JPA's call that copies your object onto the stored row), and an update follows if something changed.
+`save` first asks whether the entity is new. For an entity without a version field, a `null` id (or a primitive `0`) counts as new. Otherwise it is treated as an existing row:
 
-`IDENTITY`: the database assigns the id on insert; `SEQUENCE`: Hibernate reads a sequence first; `AUTO`: Hibernate chooses.
+| State before save | What save calls | SQL that follows |
+| --- | --- | --- |
+| Id is `null` | `persist`, JPA's call for a new entity | An insert; the database or provider assigns the id. |
+| Id of an existing row, a field changed | `merge`, JPA's call that copies your object onto the stored row | An update. |
+| Id of an existing row, nothing changed | `merge` | A select, and no write. |
 
-A generated id is `null` until saved, so `equals` and `hashCode` based on the id change after saving and break a `HashSet`. Base them on a stable business key, or on the id with a constant `hashCode`.
+How the id is generated is a separate choice:
 
-An entity overrides `equals` and `hashCode` using only `id`. Code adds a new, unsaved entity to a `HashSet`, saves it, then asks `set.contains(entity)`.
+| Strategy | How the id is assigned |
+| --- | --- |
+| `IDENTITY` | The database assigns it when the row is inserted. |
+| `SEQUENCE` | Hibernate reads a database sequence first, which lets it batch inserts. |
+| `AUTO` | Hibernate chooses a strategy for the database. |
+
+Always use the entity that `save` returns: it carries the generated id.
+
+A generated id is `null` until `save` runs, so an `equals` and `hashCode` built on it change at that moment. That breaks hash-based collections:
+
+```
+Set<Booking> set = new HashSet<>();
+Booking b = new Booking("ana@example.com");
+set.add(b);               // id is null: hashed as null
+b = repository.save(b);   // the insert sets the id
+set.contains(b);          // false: the hash changed
+```
+
+The set stored the entity in the bucket for its old hash, so the lookup after saving looks in a different bucket and misses it. Base `equals` and `hashCode` on a stable business key, a field that is set before saving and does not change afterwards. (Some projects instead keep the id in `equals` and return a constant from `hashCode`; this task uses the business key.)
 
 ## Recap
 
-Every activity is answered, but this topic is not complete yet: 0 of 4 activities are done. Open an activity that did not pass and use Restart activity to try it again.
+- `@Entity`, `@Id` and a no-argument constructor make a class persistent; `@Table` and `@Column` rename things or add constraints.
+- `save` inserts a new entity and merges an existing one, based on whether the entity counts as new.
+- A generated id is `null` before saving, so `equals` and `hashCode` built on it change when `save` runs; use a stable field, and always use the entity `save` returns.
 
-- `@Entity`, `@Id` and a no-argument constructor make a class persistent.
-- `save` inserts a new entity and merges an existing one, based on `isNew`.
-- A generated id is `null` before saving, so be careful with `equals` and `hashCode`.
+The Quick reference keeps this syntax handy.
 
 ## Cheat sheet
 
-Where to act: Work from the top of the class down.
+Work through the TODOs from the top of the class down. The first TODO has two parts, being an entity and naming its table. For the last one, JPA creates objects when loading rows, before it sets any field: what must exist for that?
 
-Next step: The first TODO has two parts, being an entity and naming its table; each later TODO needs one annotation or one member.
+Find the row of the table that matches the state in the question. Which id value makes save think the entity is not new?
 
-Another hint Hint 2 of 2 for Activity 2
+Read both methods and ask which field changes when save runs. The other field is set before saving and does not change afterwards.
 
-Where to act: Look at the last TODO.
-
-Next step: JPA creates objects when loading rows, before it sets fields. What must exist for that?
-
-Printed alternative: Add the entity and table annotations, a generated Long id, a non-null column for email, and a no-argument constructor. Starter file: `Booking.java`.
-
-Where to act: Change one control at a time.
-
-Next step: Which id value makes `save` think the entity is not new?
-
-Printed alternative: Null id: insert. Existing id with changed title: update. Existing id with no change: a select, and no write.
-
-- `IDENTITY`, `SEQUENCE` and `AUTO` are the common strategies.
-- Always use the entity `save` returns.
+Quick reference Close Cheat sheet Mapping annotations and save behaviour from this topic, with generic examples Command or syntaxWhat it doesExample `@Entity`Marks a persistent classOn `class Team` `@Table(name = "table")`Names the table when the default does not fit`@Table(name = "teams")` `@Id`Marks the primary key`@Id private Long id;` `@GeneratedValue(strategy = S)`Lets the database or provider assign the id`GenerationType.IDENTITY` `@Column(options)`Adds constraints to a column`@Column(nullable = false, length = 80)` No-argument constructorLets JPA create instances when it loads rows; `public` or `protected``protected Team() { }` `save`Inserts when the entity is new, otherwise merges; use the returned entity`team = repository.save(team);` `Persistable<ID>`Lets an entity with a client-assigned id tell `save` whether it is new`boolean isNew()` The practice editors on this page check code against each task's checklist; they do not compile or run it.
 
 ## Sources
 
-Status: Sources checked on 30 November 2026.
+Checked against these live sources on 2026-11-30.
 
-- https://docs.spring.io/spring-data/jpa/reference/jpa/entity-persistence.html
-- https://jakarta.ee/specifications/persistence/3.2/
-- https://docs.hibernate.org/orm/7.4/introduction/html_single/
-- https://docs.hibernate.org/orm/7.4/userguide/html_single/
+- Spring Data JPA: Persisting entities
+- Jakarta Persistence 3.2
+- Hibernate ORM 7.4: Introduction
+- Hibernate ORM 7.4: User guide
 
 ## Static interaction alternatives
 
 ### predict
 
-**Why each option is right or wrong**
-
-- **A. Not this one:** The type is `Long`, a reference, so unset is `null`. A primitive `long` would be 0.
-- **B. Not this one:** `new` runs your constructor. Nothing assigns an id there.
-- **C. Not this one:** `save` returns the saved entity, with its id set.
-- **D. Correct answer:** Right. A new entity has no id until the insert runs and returns one.
-
-### terminal
-
-**Printed alternative:** Add the entity and table annotations, a generated Long id, a non-null column for email, and a no-argument constructor. Starter file: `Booking.java`.
+Question: a Workshop entity has a Long id with IDENTITY generation. Code creates new Workshop("Intro"), prints getId(), calls repository.save(w), and prints getId() again. What do the two lines show? Options: 0 then a generated number; a number both times; null both times; null then a generated number. Answer: null, then a generated number. A new entity has no id until the insert runs and returns one.
 
 ### explore
 
-**Printed alternative:** Null id: insert. Existing id with changed title: update. Existing id with no change: a select, and no write.
-
-### drag
-
-**Strategy and save, row by row**
-
-- **Strategy for an auto-increment column: `IDENTITY`.** The database assigns the id during the insert. `SEQUENCE` asks a sequence before the insert, and `AUTO` lets the provider choose.
-- **How save chooses: by asking whether the entity is new.** A null id means new, so `persist` and an insert follow; otherwise `merge`, and an update if something changed.
+Practice editor. Starter, Booking.java: a TODO above the class to make it an entity mapped to the table bookings; the class Booking with a TODO for a generated Long id, a TODO above a private String email field for a required column, a TODO for the constructor JPA needs, and a constructor Booking(String email). Run checks the code against the four checklist items; it does not compile or run it.
 
 ### mcq
 
-**Why each option is right or wrong**
+Question: a Booking with the id of an existing row (7) has a changed email, and repository.save(booking) is called. What does Hibernate do? Options: inserts a second row; does nothing; treats it as existing and updates row 7; throws because the id is taken. Answer: it updates row 7. An existing id means the entity is not new, so save merges it and an update follows because a field changed.
 
-- **A. Correct answer:** Right. The entity sits in the bucket for its old hash, so the lookup misses it.
-- **B. Not this one:** A hash set first looks in the bucket for the current hash, which has changed.
-- **C. Not this one:** Saving works. The problem appears later, in the hash lookup.
-- **D. Not this one:** JPA does not rearrange your Java collections this way.
+### explore
+
+Practice editor. Starter, Booking.java: a class with a Long id and a String email field, a protected no-argument constructor and a constructor taking the email; a TODO and an equals method that compares the id; a TODO and a hashCode method that hashes the id. Run checks the code against the two checklist items; it does not compile or run it.
