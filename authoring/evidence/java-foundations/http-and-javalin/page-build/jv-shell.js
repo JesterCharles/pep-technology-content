@@ -22,7 +22,7 @@
      a typed Map<String, String|Object> local in a handler is read as var (its value must be a map);
      Collections.singletonMap(k, v) is read as Map.of(k, v);
      in the method body: a typed Handler local (lambda, anonymous class or method reference) passed to a route call,
-       and a String, int or var local holding a literal, which handlers may read;
+       and a String, int or var local holding a literal, which handlers may read and a route may use as its path;
      static void helper methods that take a Context, beside the method, referenced as <cls>::<name>. */
 var MJ = (function () {
   'use strict';
@@ -109,7 +109,7 @@ var MJ = (function () {
   /* Run the method's body as if the app had called it inside Javalin.create; problem positions map back into the editor. */
   function send(src, app, reqs) { reqs = reqs || app.reqs;
     try { return run(src, app, reqs); } catch (x) { if (x instanceof JV.Problem) { if (x.ed !== undefined) { x.pos = x.ed; } return { problem: problem(x) }; } throw x; } }
-  function run(src, app, reqs) { var R = rewrite(src), k = R.k, t = R.t, w = method(src, k, app), cfg = w.cfg, locals = {}, hands = {}, splices = [], mm;
+  function run(src, app, reqs) { var R = rewrite(src), k = R.k, t = R.t, w = method(src, k, app), cfg = w.cfg, locals = {}, hands = {}, others = {}, splices = [], mm;
     statements(k, w.bs, w.be).forEach(function (s) { var ks = k.slice(s.a, s.b), ts = t.slice(s.a, s.b);
       if ((mm = new RegExp('^(?:final\\s+)?Handler\\s+' + ID + '\\s*=\\s*').exec(ks))) { var nm = mm[1];
         if (nm === cfg || locals[nm]) { throw P('error', 'variable ' + nm + ' is already defined in method ' + app.method, s.a); }
@@ -128,14 +128,29 @@ var MJ = (function () {
         if (mm[2] === cfg || locals[mm[2]]) { throw P('error', 'variable ' + mm[2] + ' is already defined in method ' + app.method, s.a); }
         if ((ty === 'String' && typeof v !== 'string') || (ty === 'int' && typeof v !== 'number')) { throw P('error', 'incompatible types: the value cannot be stored in a ' + ty + ' variable', s.a); }
         locals[mm[2]] = { p: s.a, kind: 'value', v: v }; t = fill(t, s.a, s.b); return; }
-      if ((mm = new RegExp('^' + cfg.replace(/\$/g, '\\$') + '\\s*\\.\\s*routes\\s*\\.\\s*\\w+\\s*\\(\\s*"[^"\\n]*"\\s*,\\s*' + ID + '\\s*\\)\\s*;$').exec(ks))) { var hn = mm[1], at = s.a + ks.lastIndexOf(hn);
+      /* Any other local declaration stays for JV, which reports it (a limit) before any later use of its name. */
+      if ((mm = new RegExp('^(?:final\\s+)?[A-Za-z_$][\\w$.<>,\\s\\[\\]]*?\\s' + ID + '\\s*=').exec(ks))) { others[mm[1]] = 1; return; }
+      /* A route's path may be a String local holding a literal (written in place, like a Handler local); any other
+         expression there is valid Java this editor does not read, so it is a limit, never a compile error. */
+      var rp = new RegExp('^' + cfg.replace(/\$/g, '\\$') + '\\s*\\.\\s*routes\\s*\\.\\s*(\\w+)\\s*\\(').exec(ks);
+      if (rp && rp[1] !== 'exception') { var a0 = rp[0].length, q0 = a0, d0 = 0, c0;
+        for (; q0 < ks.length; q0++) { c0 = ks.charAt(q0); if ('([{'.indexOf(c0) >= 0) { d0++; } else if (')]}'.indexOf(c0) >= 0) { if (!d0) { break; } d0--; } else if (c0 === ',' && !d0) { break; } }
+        var arg = ks.slice(a0, q0), pv = arg.trim(), at0 = s.a + a0 + Math.max(0, arg.search(/\S/));
+        if (ks.charAt(q0) === ',' && pv && !/^"[^"\n]*"$/.test(pv)) {
+          if (/^[A-Za-z_$][\w$]*$/.test(pv)) {
+            if (hands[pv]) { throw P('error', 'incompatible types: Handler cannot be converted to String (the first argument is the path)', at0); }
+            if (others[pv]) { return; } if (!locals[pv]) { throw P('error', 'cannot find symbol: variable ' + pv, at0); }
+            if (typeof locals[pv].v !== 'string') { throw P('error', 'incompatible types: int cannot be converted to String (the first argument is the path)', at0); }
+            splices.push({ a: at0, b: at0 + pv.length, text: JSON.stringify(locals[pv].v), o: at0 }); }
+          else { throw P('limit', 'a route path written as an expression; write the path as a string in double quotes, such as "/books", or a String local that holds one', at0); } } }
+      if ((mm = new RegExp('^' + cfg.replace(/\$/g, '\\$') + '\\s*\\.\\s*routes\\s*\\.\\s*\\w+\\s*\\(\\s*(?:"[^"\\n]*"|[A-Za-z_$][\\w$]*)\\s*,\\s*' + ID + '\\s*\\)\\s*;$').exec(ks))) { var hn = mm[1], at = s.a + ks.lastIndexOf(hn);
         if (hands[hn]) { splices.push({ a: at, b: at + hn.length, text: hands[hn].text, o: hands[hn].o }); return; }
-        if (locals[hn]) { throw P('error', 'incompatible types: ' + hn + ' is not a Handler', at); }
+        if (others[hn]) { return; } if (locals[hn]) { throw P('error', 'incompatible types: ' + hn + ' is not a Handler', at); }
         throw P('error', 'cannot find symbol: variable ' + hn, at); } });
     /* The JV program: the fixed routes, then the body with each Handler local written in place of its name. */
     var pre = 'var app = Javalin.create(' + cfg + ' -> {\n' + (app.fixed ? app.fixed.split('CFG').join(cfg) + '\n' : ''), whole = pre, segs = [], cur = w.bs;
     function add(str, o) { segs.push({ s: whole.length, e: whole.length + str.length, o: o }); whole += str; }
-    splices.forEach(function (sp) { add(t.slice(cur, sp.a), cur); add(sp.text, sp.o); cur = sp.b; }); add(t.slice(cur, w.be), cur);
+    splices.sort(function (x, y) { return x.a - y.a; }).forEach(function (sp) { add(t.slice(cur, sp.a), cur); add(sp.text, sp.o); cur = sp.b; }); add(t.slice(cur, w.be), cur);
     whole += '\n}).start(7070);';
     function ed(p) { if (p < pre.length) { return w.bs; } for (var q = 0; q < segs.length; q++) { if (p >= segs[q].s && p < segs[q].e) { return segs[q].o + p - segs[q].s; } } return w.be; }
     /* World: the topic's own, plus the literal locals (as names) and the learner's helpers (as method references). */
