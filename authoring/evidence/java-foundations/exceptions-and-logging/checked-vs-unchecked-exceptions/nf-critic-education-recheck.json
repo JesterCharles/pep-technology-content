@@ -1,0 +1,90 @@
+{
+  "schemaVersion": 1,
+  "role": "education",
+  "author": "independent education critic subagent (fresh context, read-only), first new-flow conformance review of the context-first re-authoring, reviewed commit 1f38775a407c7b7b81f31ed51c5dee267725ba7c",
+  "reviewedPath": "java-foundations/exceptions-and-logging/checked-vs-unchecked-exceptions/artifact.html",
+  "reviewedSha256": "8a0cad02a7178011ebd6bdb0836504e8488276096795cfee37bfea53fea65030",
+  "artifactHashes": {
+    "artifact.html": "8a0cad02a7178011ebd6bdb0836504e8488276096795cfee37bfea53fea65030",
+    "artifact.gift": "95152ecad8085d9e493f5e182e85672b8aadd397a120a393bd61da6a51d5afd2",
+    "video-artifact.md": "4a2f6a1cab785b74e46bf3299c1fbfcf580e09d9ae23d00d289a81eb6889afe7"
+  },
+  "findings": [
+    {
+      "id": "XE-CHK-01",
+      "severity": "high",
+      "location": {
+        "file": "java-foundations/exceptions-and-logging/checked-vs-unchecked-exceptions/artifact.html",
+        "selector": "#activity-4 editor (Notes.java), Problems / feedback"
+      },
+      "claim": "Common correct code is rejected with a false syntax error that blames the learner. A fallback message built from the file, `return \"could not read \" + file;` inside `catch (IOException e)`, gives 'It did not compile. Line 6: ';' expected. A statement is missing its ; at the end of this line.' And `throw new UncheckedIOException(\"cannot read \" + file, e);` gives 'Line 6: ',' expected.' Both are valid Java (the task asks for 'a non-empty fallback message or an unchecked wrapper', and a message naming the file is a natural choice). The learner is told they made a syntax mistake, loses an assessed attempt and cannot find a fix. Course rule: valid Java outside the runner's subset must say 'not supported here' and never blame the learner (the same page already does this correctly for java.io.IOException and finally). Evidence: e7run with scratchpad exc-edu1/chk.x.cases.mjs: 'fallback concatenation with file' -> \"';' expected\"; 'UncheckedIOException msg+cause' -> \"',' expected\"; contrast: the same editor reports 'its limit, not your mistake' for a qualified java.io.IOException and for finally",
+      "evidence": [],
+      "recommendation": "Make the checker treat a + concatenation inside a catch return/throw message as either supported (string literal joined with identifiers) or as a 'limit' problem. At minimum route any token sequence the catch grammar cannot read to kind 'limit', not 'expected ;' / 'expected ,'.",
+      "reviewedSha256": "8a0cad02a7178011ebd6bdb0836504e8488276096795cfee37bfea53fea65030"
+    },
+    {
+      "id": "XE-CHK-02",
+      "severity": "high",
+      "location": {
+        "file": "java-foundations/exceptions-and-logging/checked-vs-unchecked-exceptions/artifact.html",
+        "selector": "#activity-3 (MJ.mcq, second miss)"
+      },
+      "claim": "undefined Evidence: probe scratchpad exc-edu1/complete.mjs: after 2 misses A3 completed=false settled=false; after solving A4 progress text 'Activity 4 of 4 · 3 of 4 done'; #done-panel not visible; feedback text: '...This check stays open: Restart activity to try it again.You can go on with Continue now and come back to this task later. It stays open until it passes.'; STATUS.md HOLD note already lists this as an open cross-module item",
+      "evidence": [],
+      "recommendation": "In the shared MJ.mcq reveal path set the activity to settled and completed-without-credit (credit 0, canContinue true), keep the checklist line To do, recompute page completion so Topic complete shows when the other activities are done, and change the feedback to the settle wording (no 'stays open: Restart' sentence). Same fix as the cross-module rule; do it once in exc-shell.js.",
+      "reviewedSha256": "8a0cad02a7178011ebd6bdb0836504e8488276096795cfee37bfea53fea65030"
+    },
+    {
+      "id": "XE-CHK-03",
+      "severity": "medium",
+      "location": {
+        "file": "java-foundations/exceptions-and-logging/checked-vs-unchecked-exceptions/artifact.html",
+        "selector": "#activity-4 editor (Notes.java)"
+      },
+      "claim": "Several common correct handlers get the 'practice checker cannot read part of this method' limit message: `e.printStackTrace(); return \"missing\";` (very common beginner habit), multi-catch `catch (IOException | RuntimeException e)`, `var text = ...` in place of the two kept lines, and the single-expression `return Files.readString(file)....`. The message is the correct 'limit, not your mistake' kind, but the learner is stuck without a hint of what is accepted (the accepted-forms sentence exists only in the no-JavaScript reading version). The `var`/single-expression forms break the task's own 'keep the two lines' constraint, so those are fine; printStackTrace and multi-catch are not task violations. Evidence: e7run with chk.x.cases.mjs: printStackTrace, multi-catch, var local, single-expression -> limit message",
+      "evidence": [],
+      "recommendation": "Accept `e.printStackTrace();` as an ignored statement before the return, or say in the limit message which catch bodies are read (one return of a string literal, or one throw new ... with the caught exception).",
+      "reviewedSha256": "8a0cad02a7178011ebd6bdb0836504e8488276096795cfee37bfea53fea65030"
+    },
+    {
+      "id": "XE-CHK-04",
+      "severity": "medium",
+      "location": {
+        "file": "java-foundations/exceptions-and-logging/checked-vs-unchecked-exceptions/artifact.html",
+        "selector": "#activity-1 guess and #activity-3 MCQ (both forms)"
+      },
+      "claim": "GIFT proximity. The A1 guess (an unreported checked call, options include 'compiles with a warning') has the same shape and the same keyed idea as GIFT 'o2 unreported sleep' (including the 'compiles with a warning' distractor). The A3 MCQ's two forms (user-picked file that may have been deleted -> checked IOException; typo in caller's own code -> unchecked IllegalArgumentException) restate GIFT 'o3 recoverable failure' and 'o3 programming bug' with new names but the same keyed options. The topic quiz is then a repeat of page items, not retention practice. This is main's content, kept; the rename loadSettings -> importOrders did not change the scenario. Evidence: artifact.gift items 'o2 unreported sleep', 'o3 recoverable failure', 'o3 programming bug'; page A3 stems: importOrders(Path file) / setDiscount(int percent)",
+      "evidence": [],
+      "recommendation": "Change the scenarios and domains of the page items (not the concept taught) so no stem or key restates a GIFT item, e.g. a different checked failure (network/database) and a different bug-in-caller case; drop the 'compiles with a warning' distractor from the A1 guess or rephrase.",
+      "reviewedSha256": "8a0cad02a7178011ebd6bdb0836504e8488276096795cfee37bfea53fea65030"
+    },
+    {
+      "id": "XE-CHK-05",
+      "severity": "medium",
+      "location": {
+        "file": "java-foundations/exceptions-and-logging/checked-vs-unchecked-exceptions/artifact.html",
+        "selector": "On the job card in #activity-4's reading column"
+      },
+      "claim": "T08 On the job card has only 'Use it when' and 'Choose something else when'; the required 'At work' and 'In interviews' rows are missing on this path page. Known Phase B item (STATUS.md), confirmed on the pushed bytes. Evidence: page text of the On the job card",
+      "evidence": [],
+      "recommendation": "Add short answer-free 'At work' and 'In interviews' rows for checked-vs-unchecked (stage F gate-required work).",
+      "reviewedSha256": "8a0cad02a7178011ebd6bdb0836504e8488276096795cfee37bfea53fea65030"
+    },
+    {
+      "id": "XE-CHK-06",
+      "severity": "low",
+      "location": {
+        "file": "java-foundations/exceptions-and-logging/checked-vs-unchecked-exceptions/artifact.html",
+        "selector": "#activity-1 guess options"
+      },
+      "claim": "The correct option is the only one written as compiler output ('javac stops: unreported exception IOException; must be caught or declared to be thrown'), so the guess is answerable by style rather than by thinking. Minor. Evidence: screenshot of A1",
+      "evidence": [],
+      "recommendation": "Phrase all four options in the same register (e.g. 'It does not compile' vs 'It compiles, then ...').",
+      "reviewedSha256": "8a0cad02a7178011ebd6bdb0836504e8488276096795cfee37bfea53fea65030"
+    }
+  ],
+  "recheck": {
+    "of": "authoring/evidence/java-foundations/exceptions-and-logging/checked-vs-unchecked-exceptions/critic-education.json",
+    "items": []
+  }
+}
