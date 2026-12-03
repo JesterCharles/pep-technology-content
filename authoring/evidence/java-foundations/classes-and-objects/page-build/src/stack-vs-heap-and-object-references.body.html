@@ -1,0 +1,259 @@
+<main id="lesson" class="pep-main" data-pep-responsive data-pep-guidance-contract data-pep-anatomy="path" data-pep-flow="context-first" data-pep-complete="false" data-pep-current-activity="1" data-pep-unlocked-through="1" data-pep-required-minutes="{{MINUTES}}">
+<header class="pep-topicbar">
+  <h1>Stack vs heap and object references</h1>
+  <div class="pep-topicbar__progress" id="progress" data-pep-progress><span id="prog-text">4 activities · about {{MINUTES}} min</span><span class="pep-progress pep-js-only" aria-hidden="true"><span class="seg is-current"></span><span class="seg"></span><span class="seg"></span><span class="seg"></span></span></div>
+  <div class="pep-topicbar__actions">
+    <details class="pep-objectives" data-pep-objectives>
+      <summary aria-controls="pep-objectives-body" aria-label="Topic objectives"><svg class="pep-objectives__icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="8.25" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10 9v5" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/><circle cx="10" cy="6.25" r="1.1" fill="currentColor"/></svg>Objectives</summary>
+      <div id="pep-objectives-body"><ul>
+        <li>Draw where local variables, objects and references live for a short program</li>
+        <li>Predict the effect of two references pointing to the same object</li>
+        <li>Explain when an object becomes unreachable and eligible for garbage collection</li>
+      </ul></div>
+    </details>
+    <a class="pep-quickref-trigger pep-noprint" id="quickref-btn" href="#pep-quickref" aria-haspopup="dialog" aria-label="Quick reference" data-pep-quickref-open><svg class="pep-objectives__icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><rect x="3.75" y="2.75" width="12.5" height="14.5" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M7 7h6M7 10h6M7 13h4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>Quick ref</a>
+  </div>
+</header>
+<nav class="pep-path-home pep-noprint" aria-label="Activities" data-pep-path-home><ol class="pep-path" data-pep-path>
+  <li class="pep-path__row" data-pep-path-row="1"><a class="pep-path__link" id="step-link-1" href="#activity-1" data-pep-activity-link aria-current="step"><span class="pep-path__n" aria-hidden="true">1</span><span class="pep-path__title">Two variables, one object</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+  <li class="pep-path__row" data-pep-path-row="2"><a class="pep-path__link" id="step-link-2" href="#activity-2" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">2</span><span class="pep-path__title">Stack frames and the heap</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+  <li class="pep-path__row" data-pep-path-row="3"><a class="pep-path__link" id="step-link-3" href="#activity-3" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">3</span><span class="pep-path__title">Reachable or not</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+  <li class="pep-path__row" data-pep-path-row="4"><a class="pep-path__link" id="step-link-4" href="#activity-4" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">4</span><span class="pep-path__title">Java passes references by value</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+</ol></nav>
+
+<section class="pep-activity" id="activity-1" data-pep-activity data-pep-activity-kind="context" aria-labelledby="teach-1-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="true">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-1-h" tabindex="-1">Two variables, one object</h2>
+      <div class="pep-context" data-pep-context>
+        <p>You have already seen two variables share one object. To debug object code, you need a picture of where things live: each method call keeps its local variables in a frame, while every object made by <code>new</code> lives elsewhere, and variables only point to it. That picture explains why a change through one variable shows up through another. Here you draw a memory diagram, find objects no code can reach, and trace a reference passed into a method.</p>
+      </div>
+    </div></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="activity">
+      <div class="control q pep-guess" data-restore="1">
+        <fieldset data-interaction="predict" data-pep-predict id="predict-fs" aria-describedby="guess-q" data-static-alt="Question: class Crate has an int field load. In main, a gets a new Crate with load 1, then Crate b = a, then b.load = 5, and the program prints a.load. What does the last line print? Options: 1; 5; 6; a compile error. Answer: 5. b = a copies the reference, so both variables refer to the same object, and setting load through b changes that one object.">
+          <legend class="pep-task-lead" id="guess-q">What does the last line print?</legend>
+          <pre class="ex pep-guess__code"><code>class Crate {
+    int load;
+}
+// inside main:
+Crate a = new Crate();
+a.load = 1;
+Crate b = a;
+b.load = 5;
+System.out.println(a.load);</code></pre>
+          <div class="opts"><label class="opt"><input type="radio" name="predict" value="a"><span class="ot"><code>1</code></span></label><label class="opt"><input type="radio" name="predict" value="b"><span class="ot"><code>5</code></span></label><label class="opt"><input type="radio" name="predict" value="c"><span class="ot"><code>6</code></span></label><label class="opt"><input type="radio" name="predict" value="d"><span class="ot">A compile error</span></label></div>
+        </fieldset>
+      </div>
+      <div class="feedback" id="fb-1" data-pep-feedback aria-live="polite"></div>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
+    </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+  </div>
+</section>
+
+<section class="pep-activity" id="activity-2" data-pep-activity aria-labelledby="teach-2-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-2-h" tabindex="-1">Stack frames and the heap</h2>
+      <div data-pep-teaching>
+        <p>Each method call gets a <strong>frame</strong> on the <strong>stack</strong>. The frame holds that call's parameters and local variables, and it disappears when the call returns. Every object made by <code>new</code> lives on the <strong>heap</strong>, together with its fields. A local variable of a class type holds only a <strong>reference</strong>: an arrow to an object on the heap.</p>
+        <figure class="pep-figure"><svg viewBox="0 0 360 136" role="img" aria-labelledby="fig-sh-t fig-sh-d"><title id="fig-sh-t">Stack frame and heap after the Activity 1 program</title><desc id="fig-sh-d">The main method's frame on the stack holds two reference variables, a and b. Both arrows point to one Crate object on the heap whose load field is 5.</desc>
+          <text class="label" x="8" y="20">Stack: frame of main</text>
+          <rect class="node" x="8" y="32" width="150" height="40" rx="8"/><text class="small" x="20" y="57">a</text><circle class="arrow" cx="140" cy="52" r="4"/>
+          <rect class="node" x="8" y="80" width="150" height="40" rx="8"/><text class="small" x="20" y="105">b</text><circle class="arrow" cx="140" cy="100" r="4"/>
+          <text class="label" x="214" y="20">Heap</text>
+          <rect class="node is-focus" x="214" y="40" width="138" height="64" rx="8"/><text class="label" x="226" y="66">Crate</text><text class="small" x="226" y="90">load = 5</text>
+          <path class="edge" d="M140 52 H206"/><path class="arrow" d="M214 52 l-10 -6 v12 z"/>
+          <path class="edge" d="M140 100 H180 V92 H206"/><path class="arrow" d="M214 92 l-10 -6 v12 z"/>
+        </svg><figcaption>The program from Activity 1: two references on the stack, one object on the heap.</figcaption></figure>
+        <p>This is the model the Java Virtual Machine Specification describes. A running JVM may optimize where data really sits, but it never changes what your program can observe.</p>
+      </div>
+    </div></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="activity">
+      <div id="task-2" class="task" data-pep-task data-pep-may-stall>
+        <h3>Your task</h3>
+        <p class="pep-task-lead" id="task-2-lead">Draw the memory diagram a teammate would sketch to explain this code, then sort each part into the place it lives.</p>
+        <pre class="ex"><code>// inside main:
+Crate a = new Crate(); // Crate 1
+a.load = 4;
+Crate b = a;
+Crate c = new Crate(); // Crate 2
+c.load = 9;
+int n = 7;</code></pre>
+        <p>On paper, draw a frame for <code>main</code> with a slot per variable, a box per object with its <code>load</code>, and an arrow from each reference variable to its object; then compare each scenario here with your sketch.</p>
+        <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="frame"><span>Every <strong>Frame of main (stack)</strong> part goes in on the first try</span><span class="st"></span></li><li data-goal="box1"><span>Every <strong>Crate 1 (heap)</strong> part goes in on the first try</span><span class="st"></span></li><li data-goal="box2"><span>Every <strong>Crate 2 (heap)</strong> part goes in on the first try</span><span class="st"></span></li></ul></section>
+        <details class="pep-hint" data-pep-hint data-pep-hint-for="task-2" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 1 for Activity 2</span></summary><div class="pep-hint__body"><span data-pep-hint-target>The scenario card, just above the three lane buttons.</span> <span data-pep-hint-step>Trace the program line by line. A variable declared in <code>main</code> goes in the frame, a field goes in the object its variable refers to, and an arrow ends at the object whose reference the variable was given. For a line with no <code>new</code>, ask where that reference came from.</span></div></details>
+      </div>
+      <div class="pep-js-only control" data-restore="2">
+        <div class="pep-scenario">
+          <p class="sub" id="ln-count-2"></p>
+          <fieldset id="lf-2" data-interaction="drag" data-static-alt="Expected results and why. n and its value 7: frame of main; a local variable. The variable b: frame of main; it holds a reference. The load field holding 4: Crate 1; a refers to the first object. The load field holding 9: Crate 2; c refers to the second object. The arrow from b: ends at Crate 1, because b = a copies a's reference. The arrow from c: ends at Crate 2, the object from the second new Crate().">
+            <legend id="ln-legend-2"><span class="pep-scenario__label">Scenario</span> <span id="ln-name-2"></span></legend>
+            <div class="lanebtns" id="ln-btns-2"></div>
+          </fieldset>
+        </div>
+        <figure class="model" aria-label="Your memory diagram so far"><div class="lanes" id="lanes-2"></div></figure>
+      </div>
+      <noscript data-pep-no-js data-section-skip><div class="pep-expected"><p><strong>Expected results and why.</strong></p><ul>
+        <li><code>n</code> and its value 7: frame of <code>main</code>; a local variable.</li>
+        <li>The variable <code>b</code>: frame of <code>main</code>; it holds a reference.</li>
+        <li>The <code>load</code> field holding 4: Crate 1; <code>a</code> refers to the first object.</li>
+        <li>The <code>load</code> field holding 9: Crate 2; <code>c</code> refers to the second object.</li>
+        <li>The arrow from <code>b</code>: ends at Crate 1, because <code>b = a</code> copies <code>a</code>'s reference.</li>
+        <li>The arrow from <code>c</code>: ends at Crate 2, the object from the second <code>new Crate()</code>.</li>
+      </ul></div></noscript>
+      <div class="feedback" id="fb-2" data-pep-feedback aria-live="polite"></div>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
+    </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+  </div>
+</section>
+
+<section class="pep-activity" id="activity-3" data-pep-activity aria-labelledby="teach-3-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-3-h" tabindex="-1">Reachable or not</h2>
+      <div data-pep-teaching>
+        <p>An object is <strong>reachable</strong> while a chain of references leads to it from a variable that running code can still use, such as a local variable the running method will still use. When no such chain is left, the object is <strong>unreachable</strong>: no code can ever use it again, so it is <strong>eligible for garbage collection</strong>. The JVM reclaims its memory when it chooses, possibly never; you cannot force it.</p>
+        <p>Reassigning a variable or setting it to <code>null</code> removes one reference: after <code>Crate p = new Crate(); p = null;</code> no variable reaches that crate, so it is eligible. An object created by <code>new</code> but never stored has no reference at all.</p>
+        <details class="pep-optional pep-optional--anecdote" data-pep-optional="anecdote" data-section-skip><summary><span>Another way to think about it</span> <span class="pep-optional__cue">Optional example</span></summary><div class="pep-optional__body">
+          <p data-pep-anecdote-story>Balloons at a fair are tied to strings that children hold. A child may let go of one string, but the balloon stays as long as anyone still holds a string tied to it. A balloon with no string held by anyone drifts off and is gone for good, whenever the wind happens to take it.</p>
+          <p data-pep-anecdote-map>Strings are references; a balloon nobody holds is unreachable, and when it leaves is not up to you.</p>
+        </div></details>
+      </div>
+    </div></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="activity">
+      <div id="task-3" class="task" data-pep-task data-pep-may-stall>
+        <h3>Your task</h3>
+        <p class="pep-task-lead" id="task-3-lead">Which crates are eligible for garbage collection at the line marked <code>here</code>?</p>
+        <pre class="ex" id="q-3-1"><code>Crate a = new Crate(); // Crate 1
+Crate b = new Crate(); // Crate 2
+Crate c = new Crate(); // Crate 3
+new Crate();           // Crate 4
+Crate d = b;
+a = c;
+b = null;
+// here</code></pre>
+        <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="answer"><span>Exactly the unreachable crates are ticked; a wrong first set brings one retry</span><span class="st"></span></li></ul></section>
+        <details class="pep-hint" data-pep-hint data-pep-hint-for="task-3" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 2 for Activity 3</span></summary><div class="pep-hint__body"><span data-pep-hint-target>The four crates listed in the comments, against the last three lines of code.</span> <span data-pep-hint-step>Trace which variable refers to which crate after every line: <code>d = b</code> adds a reference, while <code>a = c</code> and <code>b = null</code> each move or remove one.</span>
+          <details class="pep-hint" data-pep-hint data-pep-hint-for="task-3" data-pep-hint-order="2" data-section-skip><summary><span>Another hint</span><span class="pep-hint__ordinal">Another hint, 2 of 2 for Activity 3</span></summary><div class="pep-hint__body"><span data-pep-hint-target>Each crate in turn, at the marked line.</span> <span data-pep-hint-step>A crate is eligible only if no variable at all refers to it at that point. Count the variables still pointing at each crate; a count of zero means eligible.</span></div></details>
+        </div></details>
+      </div>
+      <div class="pep-js-only control" data-restore="3">
+        <fieldset id="ms-3" data-interaction="mcq" aria-labelledby="task-3-lead" data-static-alt="Expected results and why. Crate 1 and Crate 4 are eligible. Crate 1's only reference moved away with a = c; Crate 4 was never stored. Crate 2 is still referenced by d, and Crate 3 by a and c.">
+          <legend class="vh">Unreachable at the marked line: tick every one that applies</legend>
+          <div class="opts"><label class="opt is-box"><input type="checkbox" name="m-3" value="b1" aria-describedby="q-3-1"><span class="ot">Crate 1</span></label><label class="opt is-box"><input type="checkbox" name="m-3" value="b2" aria-describedby="q-3-1"><span class="ot">Crate 2</span></label><label class="opt is-box"><input type="checkbox" name="m-3" value="b3" aria-describedby="q-3-1"><span class="ot">Crate 3</span></label><label class="opt is-box"><input type="checkbox" name="m-3" value="b4" aria-describedby="q-3-1"><span class="ot">Crate 4</span></label></div>
+        </fieldset>
+        <p><button type="button" class="pep-btn primary" id="apply-3">Check choices</button></p>
+      </div>
+      <noscript data-pep-no-js data-section-skip><div class="pep-expected"><p><strong>Expected results and why.</strong> Crate 1 and Crate 4 are eligible. Crate 1's only reference moved away with <code>a = c</code>; Crate 4 was never stored. Crate 2 is still referenced by <code>d</code>, and Crate 3 by <code>a</code> and <code>c</code>.</p></div></noscript>
+      <div class="feedback" id="fb-3" data-pep-feedback aria-live="polite"></div>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
+    </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+  </div>
+</section>
+
+<section class="pep-activity" id="activity-4" data-pep-activity aria-labelledby="teach-4-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-4-h" tabindex="-1">Java passes references by value</h2>
+      <div data-pep-teaching>
+        <p>Java passes every argument by value. For an object, the value copied into the parameter is the reference, so the method's parameter and the caller's variable point at the same object, but reassigning the parameter moves only the method's own copy.</p>
+      </div>
+      <section data-pep-where-fits aria-labelledby="on-the-job-4"><h2 id="on-the-job-4">On the job</h2>
+        <p data-pep-fit-decision><strong>Decision:</strong> Share one object, or give each part of the code its own?</p>
+        <p data-pep-fit-good><strong>Use it when:</strong> Every holder should see the same changes, like one shopping cart shown on two screens.</p>
+        <p data-pep-fit-boundary><strong>→ Choose something else when:</strong> One part must change its data without affecting another; make a second object with <code>new</code> and copy the fields.</p>
+        <p data-pep-fit-work><strong>At work:</strong> A bug where changing one variable also changes another is often two references to one object; a memory diagram finds it.</p>
+        <p data-pep-fit-interview><strong>In interviews:</strong> Expect "stack versus heap" and "is Java pass-by-value?"</p>
+      </section>
+    </div>
+    <section class="recap is-pending" id="recap" data-pep-recap aria-labelledby="recap-h">
+      <h3 id="recap-h" tabindex="-1">What you can now do</h3>
+      <ul>
+        <li>Each method call has a frame on the stack holding its parameters and local variables.</li>
+        <li>Objects made by <code>new</code>, with their fields, live on the heap; reference variables hold arrows to them.</li>
+        <li>Copying a reference makes two arrows to one object, so a change through either is seen through both.</li>
+        <li>An object with no remaining chain of references is unreachable and eligible for garbage collection; the JVM decides when, if ever, to reclaim it.</li>
+      </ul>
+      <p>The Quick reference keeps these terms handy.</p>
+    </section></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="activity">
+      <div id="task-4" class="task" data-pep-task>
+        <h3>Your task</h3>
+        <p class="pep-task-lead" id="task-4-lead">A classic interview trace: what does the last line print?</p>
+        <div id="q-4-1" tabindex="-1"><pre class="ex"><code>static void grow(Crate x) {
+    x.load = x.load + 1;
+    x = new Crate();
+    x.load = 100;
+}
+// inside main:
+Crate a = new Crate();
+a.load = 1;
+grow(a);
+System.out.println(a.load);</code></pre></div>
+        <div id="q-4-2" tabindex="-1" hidden><p class="pep-task-q">Retry, same question, new code:</p><pre class="ex"><code>static void swap(Crate x, Crate y) {
+    Crate t = x;
+    x = y;
+    y = t;
+}
+// inside main:
+Crate a = new Crate();
+a.load = 1;
+Crate b = new Crate();
+b.load = 2;
+swap(a, b);
+System.out.println(
+    a.load + " " + b.load);</code></pre></div>
+        <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="answer"><span>The printed line is right; a wrong first answer brings one retry on new code</span><span class="st"></span></li></ul></section>
+      </div>
+      <div class="pep-js-only control" data-restore="4">
+        <fieldset id="mf-4" data-interaction="mcq" aria-labelledby="task-4-lead" data-static-alt="Expected results and why. It prints 2: the parameter x holds a copy of the reference, so x.load + 1 changes the caller's crate; then x = new Crate() points only the parameter at a new crate, which receives 100. Retry: it prints 1 2, because swap exchanges its own parameter copies, not a and b.">
+          <legend class="vh">What prints?</legend>
+          <div class="opts" id="g-4-1"><label class="opt"><input type="radio" name="a-4-1" value="one" aria-describedby="q-4-1"><span class="ot"><code>1</code></span></label><label class="opt"><input type="radio" name="a-4-1" value="hundred" aria-describedby="q-4-1"><span class="ot"><code>100</code></span></label><label class="opt"><input type="radio" name="a-4-1" value="hundred1" aria-describedby="q-4-1"><span class="ot"><code>101</code></span></label><label class="opt"><input type="radio" name="a-4-1" value="two" aria-describedby="q-4-1"><span class="ot"><code>2</code></span></label></div>
+          <div class="opts" id="g-4-2" hidden><label class="opt"><input type="radio" name="a-4-2" value="same" aria-describedby="q-4-2"><span class="ot"><code>1 2</code></span></label><label class="opt"><input type="radio" name="a-4-2" value="swapped" aria-describedby="q-4-2"><span class="ot"><code>2 1</code></span></label><label class="opt"><input type="radio" name="a-4-2" value="ones" aria-describedby="q-4-2"><span class="ot"><code>1 1</code></span></label><label class="opt"><input type="radio" name="a-4-2" value="twos" aria-describedby="q-4-2"><span class="ot"><code>2 2</code></span></label></div>
+        </fieldset>
+        <p><button type="button" class="pep-btn primary" id="apply-4">Check answer</button></p>
+      </div>
+      <noscript data-pep-no-js data-section-skip><div class="pep-expected"><p><strong>Expected results and why.</strong> It prints <code>2</code>: the parameter <code>x</code> holds a copy of the reference, so <code>x.load + 1</code> changes the caller's crate; then <code>x = new Crate()</code> points only the parameter at a new crate, which receives 100. Retry: it prints <code>1 2</code>, because <code>swap</code> exchanges its own parameter copies, not <code>a</code> and <code>b</code>.</p></div></noscript>
+      <div class="feedback" id="fb-4" data-pep-feedback aria-live="polite"></div>
+      <section class="pep-callout pep-done q" id="done-panel" aria-labelledby="done-h" hidden>
+        <h3 id="done-h" tabindex="-1"><svg class="pep-done__icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="8.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M6 10.5l2.8 2.8L14.2 7.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Topic complete</h3>
+        <p>You drew where variables and objects live, found objects no code can reach, and traced a reference passed into a method.</p>
+        <p><strong>Next:</strong> take the topic quiz.</p>
+      </section>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
+    </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+  </div>
+</section>
+
+<div class="pep-activity-actions pep-js-only" role="group" aria-label="Activity navigation" data-pep-activity-nav>
+  <button type="button" class="ghost" id="reset" data-pep-reset>Restart activity</button>
+  <button type="button" class="ghost" id="previous-activity" data-pep-previous disabled>Previous activity</button>
+  <button type="button" class="primary" id="next-activity" data-pep-next data-pep-next-mode="continue" disabled>Continue</button>
+</div>
+
+<dialog id="pep-quickref" class="pep-quickref" data-pep-quickref data-section-skip aria-labelledby="pep-quickref-title">
+  <div class="pep-quickref__head"><h2 id="pep-quickref-title">Quick reference</h2><button type="button" class="ghost" data-pep-quickref-close>Close</button></div>
+  <section class="pep-quickref__part" data-pep-cheat-sheet aria-labelledby="cheat-h">
+    <h3 id="cheat-h">Cheat sheet</h3>
+    <div class="pep-table-wrap"><table class="pep-table">
+      <caption class="vh">Memory terms from this topic</caption>
+      <thead><tr><th scope="col">Term</th><th scope="col">Meaning</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Stack frame</th><td>Parameters and local variables of one call</td></tr>
+        <tr><th scope="row">Heap</th><td>Every object and array, with its fields</td></tr>
+        <tr><th scope="row">Alias</th><td><code>Crate b = a;</code> gives two references to one object</td></tr>
+        <tr><th scope="row">Drop a reference</th><td><code>b = null;</code> or reassign the variable</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+  <section class="pep-quickref__part sources" data-pep-sources aria-labelledby="sources-h">
+    <h3 id="sources-h">Sources and review date</h3>
+    <p>Claims on this page were checked against these live official pages on 2026-11-26, for Java SE 25.</p><ul>{{SOURCES}}</ul>
+  </section>
+</dialog>
+</main>

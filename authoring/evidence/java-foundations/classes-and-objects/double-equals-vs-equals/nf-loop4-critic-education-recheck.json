@@ -1,0 +1,57 @@
+{
+  "schemaVersion": 1,
+  "role": "education",
+  "author": "independent education critic subagent (fresh context, read-only), recheck after correction loop 4 of the context-first re-authoring, reviewed commit ab35154c91b250d076d633efedc197debec2dc14",
+  "reviewedPath": "java-foundations/classes-and-objects/double-equals-vs-equals/artifact.html",
+  "reviewedSha256": "35234552e17b59a5c1c484cefc8b07e1bbdc445880aba028f22c1a9550d5db54",
+  "artifactHashes": {
+    "artifact.html": "35234552e17b59a5c1c484cefc8b07e1bbdc445880aba028f22c1a9550d5db54",
+    "artifact.gift": "5f6aa16273bef6511195300134e2ec96acbf2936422ad184197bb40a236c34b5",
+    "video-artifact.md": "0c9af91eddb6b147e69474c60d42743edff99dbde6ec9a6181b5fd48fdcbe2b1"
+  },
+  "findings": [
+    {
+      "id": "COE-R5-DEQ-01",
+      "severity": "high",
+      "location": {
+        "file": "double-equals-vs-equals/artifact.html",
+        "selector": "#activity-4 editor (Menu.choose with a helper)"
+      },
+      "claim": "The core misconception (== on Strings) passes all three goals, with the accepted-unchecked note, when the == sits inside a helper whose body is branchy: if/return, if/else, a flag assigned in an if, a negated if, a nested if, or && onto a boolean local. Evidence: Probe N1: `if (isStop(command))` with `private static boolean isStop(String c) { if (c == \"stop\") { return true; } return false; }` gives goals stop/count/help all ticked and 'This practice editor cannot fully check this form, so it is accepted unchecked.'; Same pass for N5 (if/else returning true/false), N6 (boolean r=false; if (c == \"stop\") r = true; return r;), N7 (if (c != \"stop\") return false; return true;), N17 (nested if), N18 (ok = ok && c == \"stop\"), and M16 in deq5 (helper pick with if (c == \"stop\")).; Contrast: the same == in a one-expression helper (N3 ternary, N4 boolean local, N8 String local, N9 && null check, M9, M10, M13) fails correctly, and the equals twins of N1/N2 pass; the correct if/return helper also gets the unchecked note, so the learner cannot tell the two apart.",
+      "evidence": [],
+      "recommendation": "Positively detect (J.sure) any == or != with a String literal operand, or a String-typed parameter or local operand, anywhere in the file, including inside helper bodies the evaluator cannot run; only the fail-open path for correct helpers should remain. A plain scan of the helper source for `== \"` or `!= \"` is enough for the shown forms.",
+      "reviewedSha256": "35234552e17b59a5c1c484cefc8b07e1bbdc445880aba028f22c1a9550d5db54"
+    },
+    {
+      "id": "COE-R5-DEQ-02",
+      "severity": "low",
+      "location": {
+        "file": "double-equals-vs-equals/artifact.html",
+        "selector": "#activity-4 editor (Menu.choose)"
+      },
+      "claim": "Valid but off-pattern comparisons are rejected: equalsIgnoreCase, compareTo(...) == 0 and count <= 0 or count < 1 for the int test. Evidence: G8/G9: stop and help goals not ticked, 'Compare the text of command with \"stop\" by calling equals.'; G10/G11: count goal not ticked, 'Keep the comparison count == 0.'",
+      "evidence": [],
+      "recommendation": "Acceptable as the task pins equals and count == 0; optionally treat these as unchecked forms.",
+      "reviewedSha256": "35234552e17b59a5c1c484cefc8b07e1bbdc445880aba028f22c1a9550d5db54"
+    }
+  ],
+  "recheck": {
+    "of": "authoring/evidence/java-foundations/classes-and-objects/double-equals-vs-equals/critic-education.json",
+    "items": [
+      {
+        "findingId": "COE-DEQ-01",
+        "status": "resolved",
+        "file": "java-foundations/classes-and-objects/double-equals-vs-equals/artifact.html",
+        "reviewedSha256": "35234552e17b59a5c1c484cefc8b07e1bbdc445880aba028f22c1a9550d5db54",
+        "note": "E7 24 variants, 0 unexpected. == on a String in choose directly, through alias, boolean local, constant, ternary, literal-first, != and one- and two-level straight-line helpers is rejected; correct forms pass. A new fail-open gap is raised as COE-R5-DEQ-01."
+      },
+      {
+        "findingId": "EDU-ENG-02",
+        "status": "resolved",
+        "file": "java-foundations/classes-and-objects/double-equals-vs-equals/artifact.html",
+        "reviewedSha256": "35234552e17b59a5c1c484cefc8b07e1bbdc445880aba028f22c1a9550d5db54",
+        "note": "Fail and limit messages are specific; limit wording reads 'That is its limit, not your mistake.' No blame for accepted-unchecked forms."
+      }
+    ]
+  }
+}

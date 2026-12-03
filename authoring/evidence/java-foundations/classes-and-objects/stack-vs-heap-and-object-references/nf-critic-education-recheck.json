@@ -1,0 +1,78 @@
+{
+  "schemaVersion": 1,
+  "role": "education",
+  "author": "independent education critic subagent (fresh context, read-only), first new-flow conformance review of the context-first re-authoring, reviewed commit 8dfd8cb39095a4e1f7afd0dfdf2f2186bba70ac2",
+  "reviewedPath": "java-foundations/classes-and-objects/stack-vs-heap-and-object-references/artifact.html",
+  "reviewedSha256": "8103f817e567f18912769195fc47168611d996e039f4ea33daa062a989a3e4bf",
+  "artifactHashes": {
+    "artifact.html": "8103f817e567f18912769195fc47168611d996e039f4ea33daa062a989a3e4bf",
+    "artifact.gift": "2ba3677cc9e7b6f25b756548089e6a210a6fa896a0515e75032f6faae03d9e9e",
+    "video-artifact.md": "13666cd9369d51cf33678cc779b974ecf9abeb8d9f86fd19cee1dffffdedc643"
+  },
+  "findings": [
+    {
+      "id": "COE-SVH-01",
+      "severity": "high",
+      "location": {
+        "file": "java-foundations/classes-and-objects/stack-vs-heap-and-object-references/artifact.html",
+        "selector": "#activity-4 #apply-4 (MJ.mcq final), #done-panel, #next-activity"
+      },
+      "claim": "Page broken: the conceptual final MCQ dead-ends. After two misses (100, then 2 1) the answer is revealed, #apply-4 is disabled, the activity stays settled=false, completed=false, Continue is disabled and the Topic complete panel never appears (data-pep-complete=false). The learner cannot finish the topic without Restart activity and a correct answer. Violates the HOLD rule (second miss settles completed, credit 0, Topic complete reachable). Evidence: headless drive: \"FINAL MCQ after 2 misses: attempts=2 settled=false completed=false credit=0 continue=false | complete=false donePanelVisible=false | btn disabled: true\"; right first try -> complete=true, panel visible",
+      "evidence": [],
+      "recommendation": "Make the second miss settle the activity: set data-pep-settled=true, data-pep-completed=true, data-pep-credit=0 and keep Continue open (port the methods-module settle path, commit e1d8426c, into jc-engine MJ.mcq and re-embed). Then re-drive: two MCQ misses, pass the editor, expect data-pep-complete=true and the Topic complete panel visible. For the final activity the settle must also mark the topic complete and show #done-panel.",
+      "reviewedSha256": "8103f817e567f18912769195fc47168611d996e039f4ea33daa062a989a3e4bf"
+    },
+    {
+      "id": "COE-SVH-02",
+      "severity": "high",
+      "location": {
+        "file": "java-foundations/classes-and-objects/stack-vs-heap-and-object-references/artifact.html",
+        "selector": "#activity-3 multi-select widget in topic.js (#apply-3, freed line)"
+      },
+      "claim": "Page broken for the A3 two-miss path: after the second wrong set the widget explains every box and locks, with settled=false, completed=false, credit 0 (Continue open, \"freed\" message says \"This check stays open, with no credit\"). Passing A4 correctly afterwards still leaves data-pep-complete=false and no Topic complete panel, so a double miss in A3 blocks the topic even when A4 is answered right. Evidence: svh2.mjs: A3 two misses then A4 right -> \"A4 completed=true complete=false panel false\"",
+      "evidence": [],
+      "recommendation": "In the topic widget, on the second miss settle completed with credit 0 (same engine call as the MCQ fix) and change the freed text to say the check is settled with no credit; re-drive A3 two-miss then A4 right and expect Topic complete.",
+      "reviewedSha256": "8103f817e567f18912769195fc47168611d996e039f4ea33daa062a989a3e4bf"
+    },
+    {
+      "id": "COE-SVH-03",
+      "severity": "medium",
+      "location": {
+        "file": "java-foundations/classes-and-objects/stack-vs-heap-and-object-references/artifact.html",
+        "selector": "<script> comment, line 1115"
+      },
+      "claim": "Authoring comment ships in learner source: \"the frozen GIFT bank asks about class Box { int size; } (o2 rebind, o3 lost object)\". It names the quiz's scenarios. Low-stakes practice quiz, so medium; should not ship. Evidence: grep GIFT artifact.html -> line 1115",
+      "evidence": [],
+      "recommendation": "Strip authoring comments from the embedded script.",
+      "reviewedSha256": "8103f817e567f18912769195fc47168611d996e039f4ea33daa062a989a3e4bf"
+    },
+    {
+      "id": "COE-SVH-04",
+      "severity": "low",
+      "location": {
+        "file": "java-foundations/classes-and-objects/stack-vs-heap-and-object-references/artifact.html",
+        "selector": "#activity-1 guess, #activity-3 reading, #recap"
+      },
+      "claim": "Answer-safety verdicts. A1 guess (a/b alias, prints 5) is the concept of GIFT o2 \"shared array\" (y = x) with different type and values; mselect lost-object trace (a = c, b = null, unstored new) teaches GIFT o3 \"lost object\" with different code and four crates; A3 reading and recap (\"no remaining chain of references ... JVM decides when, if ever\") paraphrase the concept GIFT o3 \"eligible\" keys. Names are Crate/load, not Box/size. All are main's teaching with changed names; no page item states a keyed answer. ACCEPTED, no change. Final MCQ is allowed (purely conceptual page, no editor on main); activity count 4 = main; rule 7 conforms. Evidence: grep class Box, size, int[] x in body and topic.js: only the build comment (COE-SVH-03)",
+      "evidence": [],
+      "recommendation": "None.",
+      "reviewedSha256": "8103f817e567f18912769195fc47168611d996e039f4ea33daa062a989a3e4bf"
+    },
+    {
+      "id": "COE-SVH-05",
+      "severity": "low",
+      "location": {
+        "file": "java-foundations/classes-and-objects/stack-vs-heap-and-object-references/artifact.html",
+        "selector": "#activity-2 lane sort"
+      },
+      "claim": "After a miss the lane round ends with Sort again and Continue stays closed until a flawless round (no settle path). Not a block (unlimited retries, reshuffled order). The A4 reading is one sentence before the first trace question; acceptable as on main. Evidence: jc-svh/drive: lane after a miss continue=false, again visible",
+      "evidence": [],
+      "recommendation": "Optional as for the sibling pages.",
+      "reviewedSha256": "8103f817e567f18912769195fc47168611d996e039f4ea33daa062a989a3e4bf"
+    }
+  ],
+  "recheck": {
+    "of": "authoring/evidence/java-foundations/classes-and-objects/stack-vs-heap-and-object-references/critic-education.json",
+    "items": []
+  }
+}

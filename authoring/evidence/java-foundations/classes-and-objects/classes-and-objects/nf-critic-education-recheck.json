@@ -1,0 +1,90 @@
+{
+  "schemaVersion": 1,
+  "role": "education",
+  "author": "independent education critic subagent (fresh context, read-only), first new-flow conformance review of the context-first re-authoring, reviewed commit 8dfd8cb39095a4e1f7afd0dfdf2f2186bba70ac2",
+  "reviewedPath": "java-foundations/classes-and-objects/classes-and-objects/artifact.html",
+  "reviewedSha256": "e88c7ec530515bd7a2be525f1eafaa46b574be22fe47120d131390f88ccd58c7",
+  "artifactHashes": {
+    "artifact.html": "e88c7ec530515bd7a2be525f1eafaa46b574be22fe47120d131390f88ccd58c7",
+    "artifact.gift": "e0a88f5bb707cf52b51b490b2ed13271aaf5d96a653117b7d2d71c640e62c3c2",
+    "video-artifact.md": "6e3048a06dc9256d6fed591ab9252396064b05eadb6ad151bf96f2317f0fadea"
+  },
+  "findings": [
+    {
+      "id": "COE-CLS-01",
+      "severity": "high",
+      "location": {
+        "file": "java-foundations/classes-and-objects/classes-and-objects/artifact.html",
+        "selector": "#activity-3 (MCQ) -> #done-panel; widget: authoring/evidence/java-foundations/classes-and-objects/page-build/src jsr-shell.js mcq() + engine.js complete()"
+      },
+      "claim": "A learner who misses the Activity 3 MCQ twice can never reach Topic complete. After the second miss the widget reveals the answer and locks, but the section stays data-pep-completed=false, settled=false, credit=0 (Continue opens only as a bypass). The learner then passes the Activity 4 editor (completed, credit 1) and the page still shows \"Activity 4 of 4 · 3 of 4 done\": #done-panel stays hidden and #next-activity is disabled, so the topic cannot be finished short of going Previous, Restart activity and answering correctly. This breaks the course MCQ settle rule (after the second miss the MCQ reveals, locks and settles as completed with credit 0, Continue open, Topic complete reachable). Page broken. Evidence: Driver (review/r1/scratch/full.mjs classes-and-objects three two): lane miss+Sort again OK, lane solved, \"mcq two misses: attempts=2 settled=false completed=false credit=0 continue=true\", A4 solved \"completed=true credit=1\", then \"done-panel hidden attr: true | visible: false\", next-activity [Continue, disabled]. Control run (ctl.mjs, MCQ answered right on try 1): A3 completed=true credit=1, done-panel visible, \"Topic complete\" text shown.; e7\\jc-widgets.mjs run: \"mcq wrong 2: attempts=2 completed=false continue=true | button disabled: true\".",
+      "evidence": [],
+      "recommendation": "In the shared MCQ widget (page-build/src/jsr-shell.js mcq(), second-miss branch, and the engine hook in engine.js): on the second miss call the engine settle path for activity n: completed=true, settled=true, credit=0, missed=true (the engine already renders missed as a settled segment, class is-settled), canContinue=true, unlocked advanced, then run the existing \"all activities completed -> pageDone\" test so the Topic complete panel appears after Activity 4. Keep the revealed answer and the locked options; reword the freed line to say the check is settled with no credit and Restart activity can retry it. Rebuild all 9 pages of the module (same engine) and re-run e7\\jc-widgets.mjs plus a full-path driver ending at #done-panel.",
+      "reviewedSha256": "e88c7ec530515bd7a2be525f1eafaa46b574be22fe47120d131390f88ccd58c7"
+    },
+    {
+      "id": "COE-CLS-02",
+      "severity": "medium",
+      "location": {
+        "file": "java-foundations/classes-and-objects/classes-and-objects/artifact.html",
+        "selector": "#activity-4 editor, goal \"objects\""
+      },
+      "claim": "Valid Java for \"two Book objects\" is rejected with a message that blames the learner's form instead of saying it is not supported here: `Book a = new Book(), b = new Book();` and `var a = new Book();` leave the objects goal open with \"The checker looks for a second line of the form `Book name = new Book();`\" / \"...lines of the form...\". Contract section 5 asks for \"not supported here\" on valid Java outside the subset. (An array of Book is also refused, which fits the task's \"each in its own variable\".) Evidence: review/r1/scratch/co.cases.mjs: EXTRA multi-declarator -> ✓fields ✓islong ·objects; EXTRA var -> ·objects",
+      "evidence": [],
+      "recommendation": "In the objects check, count `Book a = new Book(), b = new Book();` (comma declarators) and `var x = new Book();`, or return J.limit(...) (\"a declaration of several variables in one line / var\") instead of the form message.",
+      "reviewedSha256": "e88c7ec530515bd7a2be525f1eafaa46b574be22fe47120d131390f88ccd58c7"
+    },
+    {
+      "id": "COE-CLS-03",
+      "severity": "medium",
+      "location": {
+        "file": "java-foundations/classes-and-objects/classes-and-objects/artifact.html",
+        "selector": "#activity-4 editor, goal \"fields\""
+      },
+      "claim": "Code that javac rejects passes all three goals: `private String title; private int pages;` in Book, with `a.title = ...` in the separate top-level class Shelf, is a compile error (private access) but shows \"Your Book class declares...\" as right. The page says the checker does not compile, and access is taught two topics later, so impact is limited to learners who add private from habit. Evidence: co.cases.mjs: EXTRA private fields used from Shelf -> ✓fields ✓islong ✓objects (BAD, expected fail)",
+      "evidence": [],
+      "recommendation": "Either add a check that fields set from Shelf are not private (message pointing to the access-modifiers topic), or return J.limit for private fields set from another class.",
+      "reviewedSha256": "e88c7ec530515bd7a2be525f1eafaa46b574be22fe47120d131390f88ccd58c7"
+    },
+    {
+      "id": "COE-CLS-04",
+      "severity": "medium",
+      "location": {
+        "file": "java-foundations/classes-and-objects/classes-and-objects/artifact.html",
+        "selector": "#activity-4 (final editor)"
+      },
+      "claim": "The final editor never settles: engine.js frees Continue after two failed checks only for non-final editors (E.n<N), so on the last activity the topic completes only by passing the checker. A learner whose valid code lands in a \"not supported here\" limit, or who cannot solve it after all three hints, has no way to finish the topic (Restart/hints only). Not a high because the task is solvable with the hints and main's editor was not final; flagged for the coordinator's cross-module settle rule. Evidence: engine.js line 162: if(!done&&!s.completed&&!s.canContinue&&s.attempts>=2&&E.n<N){s.canContinue=true; ...}",
+      "evidence": [],
+      "recommendation": "Decide once for all modules whether a final hands-on editor settles after repeated misses (completed, credit 0, Topic complete reachable) and apply it in the engine; no per-page change.",
+      "reviewedSha256": "e88c7ec530515bd7a2be525f1eafaa46b574be22fe47120d131390f88ccd58c7"
+    },
+    {
+      "id": "COE-CLS-05",
+      "severity": "low",
+      "location": {
+        "file": "authoring/catalog/java-foundations/classes-and-objects/classes-and-objects/topic.json",
+        "selector": "minutes.basis"
+      },
+      "claim": "minutes.basis still describes the pre-draft page (it mentions a second confidence rating, which the drafts removed); modeledP50/worst path were not re-estimated (STATUS: no Windows python). Evidence: topic.json minutes.basis text: \"...a wrong first apply answer and its retry with a second confidence rating...\"",
+      "evidence": [],
+      "recommendation": "Stage F: finalize-minutes.mjs with an honest basis for the new page shape.",
+      "reviewedSha256": "e88c7ec530515bd7a2be525f1eafaa46b574be22fe47120d131390f88ccd58c7"
+    },
+    {
+      "id": "COE-CLS-06",
+      "severity": "low",
+      "location": {
+        "file": "java-foundations/classes-and-objects/classes-and-objects/artifact.html",
+        "selector": "#activity-2 lane item \"highlight desk in Lamp desk = new Lamp();\""
+      },
+      "claim": "Carry-over verdict (reference-variable lane item vs GIFT o3 \"reference variable\"): ACCEPT. Identifiers differ (Lamp desk vs Car myCar), it is main's item, and no page item asks the GIFT question. The reading line \"Fields you never set start at a default: 0, false, null\" and the Book/pages editor class share vocabulary with GIFT o1 field default but no item asks new Book().pages; accept as teaching. No literal GIFT identifier (Rect, Dog, Rex, Car, myCar) appears in body, topic.js or starters. Evidence: grep of GIFT identifiers over classes-and-objects.body.html/topic.js/starters.json: no hits",
+      "evidence": [],
+      "recommendation": "None.",
+      "reviewedSha256": "e88c7ec530515bd7a2be525f1eafaa46b574be22fe47120d131390f88ccd58c7"
+    }
+  ],
+  "recheck": {
+    "of": "authoring/evidence/java-foundations/classes-and-objects/classes-and-objects/critic-education.json",
+    "items": []
+  }
+}

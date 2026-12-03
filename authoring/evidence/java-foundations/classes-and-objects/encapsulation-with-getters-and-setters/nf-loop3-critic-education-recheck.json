@@ -1,0 +1,78 @@
+{
+  "schemaVersion": 1,
+  "role": "education",
+  "author": "independent education critic subagent (fresh context, read-only), recheck after correction loop 3 of the context-first re-authoring, reviewed commit bbc98726d5ef3e0cbd54bf4bb343f443013f2c5f",
+  "reviewedPath": "java-foundations/classes-and-objects/encapsulation-with-getters-and-setters/artifact.html",
+  "reviewedSha256": "ae0171b5fa05c50ab357d41837338d43c31cf25a02fa08fc155f1293c9cb6d0c",
+  "artifactHashes": {
+    "artifact.html": "ae0171b5fa05c50ab357d41837338d43c31cf25a02fa08fc155f1293c9cb6d0c",
+    "artifact.gift": "f18166bf162fbb67287fea1b39333724c46c05a6a855f87cc24391b68f5f9559",
+    "video-artifact.md": "fedfebf3afaabf8aa5f3155d105ba3c8705f3888cf4be445fb49e780c061aa56"
+  },
+  "findings": [
+    {
+      "id": "COE-R4-ENC-01",
+      "severity": "medium",
+      "location": {
+        "file": "java-foundations/classes-and-objects/encapsulation-with-getters-and-setters/artifact.html",
+        "selector": "#activity-4 (setter range check, arithmetic written inside the if)"
+      },
+      "claim": "When a literal bound is followed by arithmetic inside the if, the checker still treats the range as proven. A wrong bound passes (target > 30 + 5, > 30 - 1, > 30 * 2, < 10 + 5) and the done text then claims 'No caller can now store a target outside 10 to 30', which is false for that code. Correct forms (>= 30 + 1, <= 10 - 1) get 'This test also refuses 30/10, which is allowed'. Evidence: E7 own variants: 'target < 10 || target > 30 + 5', '> 30 - 1', '> 30 * 2', '< 10 + 5 || target > 30' all complete A4 with all three goals ticked; 'target >= 30 + 1' and 'target <= 10 - 1' (correct) fail with the 'also refuses' blame; 'target > 29 + 1' (correct) gets the limit message, so the guard only fires when a bound is not matched at all",
+      "evidence": [],
+      "recommendation": "Declared-name form of the same kind as r3 ENC-01 (arithmetic bounds): carry as a PR medium. Extend the arithmetic guard to any if whose condition holds an arithmetic operator next to a bound literal, whether or not low and high matched.",
+      "reviewedSha256": "ae0171b5fa05c50ab357d41837338d43c31cf25a02fa08fc155f1293c9cb6d0c"
+    },
+    {
+      "id": "COE-R4-ENC-02",
+      "severity": "medium",
+      "location": {
+        "file": "java-foundations/classes-and-objects/encapsulation-with-getters-and-setters/artifact.html",
+        "selector": "#activity-4 (named constant bounds)"
+      },
+      "claim": "A named constant whose initializer is arithmetic (private static final int MAX = 10 + 20;) used as `target > MAX` is valid correct code but fails with 'Values above 30 still get through.', a wrong-bound diagnosis blaming the learner. Evidence: E7 own variant 'r4 constant arithmetic MAX = 10 + 20': field and get ticked, set not, feedback 'Values above 30 still get through.'; literal-initialized constants (MIN = 10, MAX = 30, also in a valid() helper) pass",
+      "evidence": [],
+      "recommendation": "Same kind as r3 ENC-01: carry as a PR medium. Give the limit message when a constant bound has a non-literal initializer.",
+      "reviewedSha256": "ae0171b5fa05c50ab357d41837338d43c31cf25a02fa08fc155f1293c9cb6d0c"
+    }
+  ],
+  "recheck": {
+    "of": "authoring/evidence/java-foundations/classes-and-objects/encapsulation-with-getters-and-setters/critic-education.json",
+    "items": [
+      {
+        "findingId": "COE-ENC-01",
+        "status": "resolved",
+        "file": "java-foundations/classes-and-objects/encapsulation-with-getters-and-setters/artifact.html",
+        "reviewedSha256": "ae0171b5fa05c50ab357d41837338d43c31cf25a02fa08fc155f1293c9cb6d0c",
+        "note": "jcmcq2-b2 ALL OK at HEAD. E7 26 variants, 0 unexpected. Delta 864088d8..HEAD on the page is only the jc-names meta hash, the embedded jsr-names.js script and topic checker config; artifact.gift, video-artifact.md and artifact.md unchanged; 0 GIFT/answer attributes in the built page."
+      },
+      {
+        "findingId": "COE-ENC-02",
+        "status": "resolved",
+        "file": "java-foundations/classes-and-objects/encapsulation-with-getters-and-setters/artifact.html",
+        "reviewedSha256": "ae0171b5fa05c50ab357d41837338d43c31cf25a02fa08fc155f1293c9cb6d0c",
+        "note": "Built page has 0 GIFT hits and 0 data-pep-answer/data-answer/data-correct at HEAD."
+      },
+      {
+        "findingId": "EDU-ENG-02",
+        "status": "resolved",
+        "file": "java-foundations/classes-and-objects/encapsulation-with-getters-and-setters/artifact.html",
+        "reviewedSha256": "ae0171b5fa05c50ab357d41837338d43c31cf25a02fa08fc155f1293c9cb6d0c",
+        "note": "Recap markup untouched by the delta; hidden until completion; no answer text at load."
+      },
+      {
+        "findingId": "C2-EDU-ENC-01",
+        "status": "resolved",
+        "file": "java-foundations/classes-and-objects/encapsulation-with-getters-and-setters/artifact.html",
+        "reviewedSha256": "ae0171b5fa05c50ab357d41837338d43c31cf25a02fa08fc155f1293c9cb6d0c",
+        "note": "'This test also refuses 10, which is allowed' still fires for a constant bound <= MIN with MIN = 10; own wrong-constant, lo=11 local and && helper cases fail with correct diagnoses."
+      },
+      {
+        "findingId": "COE-R3-ENC-01",
+        "status": "resolved",
+        "file": "java-foundations/classes-and-objects/encapsulation-with-getters-and-setters/artifact.html",
+        "reviewedSha256": "ae0171b5fa05c50ab357d41837338d43c31cf25a02fa08fc155f1293c9cb6d0c",
+        "note": "The reported form (helper with a computed local, int span = 30 - 10; t > 10 + span) and `int hi = 10 + 20` and `5 * 2` low bounds now give the not-supported limit message, not a bound diagnosis. Residual arithmetic forms are reported as COE-R4-ENC-01 and -02 (medium)."
+      }
+    ]
+  }
+}

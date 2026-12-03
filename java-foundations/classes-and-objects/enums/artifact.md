@@ -8,22 +8,13 @@
 
 ## Teaching
 
-Enums are new here, so guess what this program prints.
-
 ```
-enum Size { SMALL, MEDIUM, LARGE }
-
-// inside main:
-System.out.println(Size.valueOf("LARGE").ordinal());
-```
-
-```
-enum Volume { LOW, HIGH }
+enum Volume { QUIET, LOUD }
 void setVolume(Volume v) { ... }
 
-static final int LEVEL_LOW = 0;
-static final int LEVEL_HIGH = 2;
-void setLevel(int level) { ... }
+static final int GAIN_QUIET = 0;
+static final int GAIN_LOUD = 2;
+void setGain(int gain) { ... }
 ```
 
 With `int` constants, the names are just labels for numbers, so any `int` is accepted. With the enum, only `Volume` values are accepted.
@@ -55,11 +46,11 @@ enum Planet {
 
 `Planet.EARTH.gravity()` returns `1.0`. Here `switch (this)` picks the case for the constant the method was called on.
 
-A `switch` expression, one that produces a value, must cover every constant or have a `default`, so the compiler can promise a result. An ordinary `switch` statement over enum constants may leave some out; for those, nothing runs.
-
 ## Model
 
 An enum declares a type whose only values are a fixed list of named constants. A variable of type `Size` can hold only `Size.SMALL`, `Size.MEDIUM`, `Size.LARGE` or `null`, and the compiler enforces that (this is called type safety). Compare two ways to say how loud a speaker is:
+
+A `switch` expression, one that produces a value, must cover every constant or have a `default`, so the compiler can promise a result. An ordinary `switch` statement over enum constants may leave some out; for those, nothing runs.
 
 ## Recap
 
@@ -68,59 +59,50 @@ An enum declares a type whose only values are a fixed list of named constants. A
 - Enum constants can carry data through a field, a non-public constructor and methods.
 - A switch expression over an enum must cover every constant or have a `default`; a plain switch statement need not.
 
+The Quick reference keeps this syntax handy.
+
 ## Cheat sheet
 
-Where to act: The scenario card, just above the two lane buttons.
-
-Next step: Find the parameter type of the method being called, then ask whether the argument's type matches it exactly. A name spelled in a `String` is not a constant.
-
-Where to act: The constant list, then the space under comments 2 to 5.
-
-Next step: Follow the `Planet` example in the same order: arguments in parentheses after each constant, then the field, the constructor and the two methods.
-
-Another hint Another hint, 2 of 2 for Activity 3
-
-Where to act: The constructor under comment 3.
-
-Next step: Its name is the enum's name, it takes one `int`, and it has no access modifier; use `this.` because the parameter can share the field's name.
+The scenario card, just above the two lane buttons. Find the parameter type of the method being called, then ask whether the argument's type matches it exactly. A name spelled in a `String` is not a constant.
 
 Optional time: about 2 minutes, in addition to this topic's time.
 
-In your IDE, add a fifth constant, `HALF_DOLLAR(50)`, to your `Coin` enum without changing `label()`, and read the compiler's message.
+In your IDE, add a fifth constant, `BISHOP(3)`, to your `Piece` enum without changing `label()`, and read the compiler's message.
 
 Success criteria: the compiler rejects `label()` until it has a case for the new constant, and you can say why that is a benefit.
 
-|  |  |
-| --- | --- |
-| Declare | `enum Light { RED, YELLOW, GREEN }` |
-| With data | `MERCURY(0.38), EARTH(1.0);` plus field, constructor, method |
-| Name lookup | `Size.valueOf("LARGE")` |
-| Switch | `case RED -> "stop";` |
+The constant list, then the space under the other `TODO`s. Follow the `Planet` example in the same order: arguments in parentheses after each constant, then the field, the constructor and the two methods.
+
+Another hint Another hint, 2 of 2 for Activity 4
+
+The constructor, under the third `TODO`. Its name is the enum's name, it takes one `int`, and it has no access modifier; use `this.` because the parameter can share the field's name.
+
+Quick reference Close Cheat sheet Enum syntax from this topic TaskSyntax Declare`enum Light { RED, YELLOW, GREEN }` With data`MERCURY(0.38), EARTH(1.0);` plus field, constructor, method Name lookup`Size.valueOf("LARGE")` Switch`case RED -> "stop";` The practice checker on this page reads the classes, enums, fields, constructors and methods of a file and compares them with the task. It does not compile or run code: try your programs in your IDE.
 
 ## Sources
 
-Claims on this page were checked against the live official pages below on 30 November 2026 (UTC), for Java SE 25. Links open outside this lesson.
+Claims on this page were checked against these live official pages on 2026-11-30, for Java SE 25.
 
-- Java Language Specification SE 25, chapter 8: Classes: enum classes (8.9): enum constants, bodies with fields, constructors and methods, and enum constructors that must not be public or protected (8.9.2).
-- Java Language Specification SE 25, chapter 14: Blocks, Statements, and Patterns: the switch statement and which switch statements must be exhaustive (14.11.1.1, 14.11.2).
-- Java Language Specification SE 25, chapter 15: Expressions: switch expressions must be exhaustive (15.28.1).
-- Enum (Java SE 25 API): ordinal returns the position in the declaration with the first constant at 0; valueOf requires an exact name match and throws IllegalArgumentException otherwise.
-- Dev.java: Enums: declaring enums, adding fields, constructors and methods, and using enums in switch.
+- Java Language Specification SE 25, chapter 8: Classes
+- Java Language Specification SE 25, chapter 14: Blocks, Statements, and Patterns
+- Java Language Specification SE 25, chapter 15: Expressions
+- Enum (Java SE 25 API)
+- Dev.java: Enums
 
 ## Static interaction alternatives
 
 ### predict
 
-Expected results and why. It prints 2 . valueOf("LARGE") returns the constant named exactly LARGE , and ordinal() counts from 0 in declaration order. A name that does not match exactly, such as "large" , would throw IllegalArgumentException .
+Question: enum Size { SMALL, MEDIUM, LARGE }; in main, System.out.println(Size.valueOf("LARGE").ordinal());. What does the last line print? Options: 3; LARGE; 2; an exception. Answer: 2. valueOf("LARGE") returns the constant named exactly LARGE, and ordinal() counts from 0 in declaration order.
 
 ### drag
 
-Expected results and why. Compiles: setVolume(Volume.HIGH) and also setLevel(42) , because any int fits. Rejected: setVolume("HIGH") and setVolume(2) because the types do not match.
-
-### explore
-
-Practice editor, reading version. JavaScript is off, so the editor cannot check code here. Work on paper or in your IDE. Task: give PENNY , NICKEL , DIME and QUARTER the values 1, 5, 10 and 25; add a private final int cents field, a constructor that stores the value, a method int cents() that returns it, and a method String label() that returns a switch on this with one case per constant and no default . Starter, Coin.java: enum Coin { // 1. Give each constant its value in cents: // 1, 5, 10, 25. PENNY, NICKEL, DIME, QUARTER; // 2. Add a private final int field named cents. // 3. Add a constructor that stores the value. // 4. Add a method int cents() that returns it. // 5. Add a method String label() that // returns switch (this) with one case // per constant and no default. } What the practice editor reads: top-level classes and enums with constants, fields, constructors and methods; it checks declarations and statement shapes, and reports anything else as not supported. How to compare: Coin.DIME.cents() must return 10 and Coin.QUARTER.cents() 25 . A public constructor would not compile, and a field without final could be changed later. Remove one case from label() , with no default , and the switch would not compile.
+Expected results and why. Compiles: setVolume(Volume.LOUD) and also setGain(42), because any int fits. Rejected: setVolume("LOUD") and setVolume(2) because the types do not match.
 
 ### mcq
 
-Expected results and why. The switch expression is a compile error: it has no case for GREEN and no default , and a switch expression must cover every constant. Retry: the switch statement compiles and prints nothing for GREEN , because a plain switch statement over enum constants need not be exhaustive.
+Expected results and why. The switch expression is a compile error: it has no case for GREEN and no default, and a switch expression must cover every constant. Retry: the switch statement compiles and prints nothing for GREEN, because a plain switch statement over enum constants need not be exhaustive.
+
+### explore
+
+Practice editor. Starter, Piece.java: enum Piece with the constants PAWN, KNIGHT, ROOK and QUEEN and five TODOs: give each constant its points 1, 3, 5 and 9; add a private final int field named points; add a constructor that stores the value; add int points() that returns it; add String label() that returns switch (this) with one case per constant and no default. Check reads the enum's constants, fields, constructor and methods and compares them with the task; it does not compile or run the code.

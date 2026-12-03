@@ -1,0 +1,69 @@
+{
+  "schemaVersion": 1,
+  "role": "education",
+  "author": "independent education critic subagent (fresh context, read-only), recheck after correction loop 4 of the context-first re-authoring, reviewed commit ab35154c91b250d076d633efedc197debec2dc14",
+  "reviewedPath": "java-foundations/classes-and-objects/classes-and-objects/artifact.html",
+  "reviewedSha256": "6564b67e6f5eaaaab298e167e32d5a0ad23cc9f4de1f59e36dcbadce6cdbe790",
+  "artifactHashes": {
+    "artifact.html": "6564b67e6f5eaaaab298e167e32d5a0ad23cc9f4de1f59e36dcbadce6cdbe790",
+    "artifact.gift": "e0a88f5bb707cf52b51b490b2ed13271aaf5d96a653117b7d2d71c640e62c3c2",
+    "video-artifact.md": "6e3048a06dc9256d6fed591ab9252396064b05eadb6ad151bf96f2317f0fadea"
+  },
+  "findings": [
+    {
+      "id": "COE-R5-CLS-01",
+      "severity": "high",
+      "location": {
+        "file": "java-foundations/classes-and-objects/classes-and-objects/artifact.html",
+        "selector": "#activity-4 (objects goal)"
+      },
+      "claim": "The core misconception (a second variable that aliases the first object) passes with the positive done text when the alias is made by reassignment after two new lines: `Book a = new Book(); Book b = new Book(); b = a; a.title = \"Dune\"; b.title = \"Emma\";` (also `a = b;`). Both books are one object, yet all three goals tick and the feedback says each new Book() made a separate object. Pre-existing at bbc98726 (same result), so not an F3c regression, but it is the page's core misconception. Evidence: probe p-coe2 'two new then b = a' and 'a = b': goals ✓fields ✓islong ✓objects, feedback 'each new Book() in main made a separate object with its own title'; same result on the bbc98726 build",
+      "evidence": [],
+      "recommendation": "In the objects test, treat any plain assignment `a = b;` between the two book variables (after their declarations) as positively wrong (J.sure) with the second-line message.",
+      "reviewedSha256": "6564b67e6f5eaaaab298e167e32d5a0ad23cc9f4de1f59e36dcbadce6cdbe790"
+    },
+    {
+      "id": "COE-R5-CLS-02",
+      "severity": "high",
+      "location": {
+        "file": "java-foundations/classes-and-objects/classes-and-objects/artifact.html",
+        "selector": "#activity-4 (objects goal, F3c fail-open)"
+      },
+      "claim": "Fail-open lets the aliasing misconception through behind a helper: main calling `Book a = fill(x, ...)`/`make(...)` where the helper returns an existing object (a shared static, or its own argument) ticks all goals with the 'accepted unchecked' note, although both variables hold one object. Evidence: probe 'alias via factory returning shared static' and 'alias via factory that returns its argument': ✓fields ✓islong ✓objects, note 'cannot fully check this form'; probe 'factory with new but returns a different static' also passes; a helper that does `return new Book()` passes, which is correct",
+      "evidence": [],
+      "recommendation": "Fail open on a factory only when the helper itself runs `new Book()` and returns that object on each call; a helper that returns a parameter, a static or a field is positively not a fresh object.",
+      "reviewedSha256": "6564b67e6f5eaaaab298e167e32d5a0ad23cc9f4de1f59e36dcbadce6cdbe790"
+    },
+    {
+      "id": "COE-R5-CLS-03",
+      "severity": "medium",
+      "location": {
+        "file": "java-foundations/classes-and-objects/classes-and-objects/artifact.html",
+        "selector": "#activity-4 (objects goal)"
+      },
+      "claim": "Valid declare-then-assign (`Book a; a = new Book();`), and array-initializer creation (`Book[] s = { new Book(), new Book() };`) are rejected with the line-form message, not the fail-open note. The message names the expected form, so the learner is told what to write; no misconception involved. Evidence: probe 'OK main with sep decl and assign' and 'OK arrays of new': ·objects, 'The checker looks for lines of the form Book name = new Book();'",
+      "evidence": [],
+      "recommendation": "Carry as a PR note, or give the limit wording for these forms.",
+      "reviewedSha256": "6564b67e6f5eaaaab298e167e32d5a0ad23cc9f4de1f59e36dcbadce6cdbe790"
+    }
+  ],
+  "recheck": {
+    "of": "authoring/evidence/java-foundations/classes-and-objects/classes-and-objects/critic-education.json",
+    "items": [
+      {
+        "findingId": "COE-CLS-01",
+        "status": "resolved",
+        "file": "java-foundations/classes-and-objects/classes-and-objects/artifact.html",
+        "reviewedSha256": "6564b67e6f5eaaaab298e167e32d5a0ad23cc9f4de1f59e36dcbadce6cdbe790",
+        "note": "Two-miss driver ALL OK at ab35154c (credit 0 settled, Topic complete, Restart+right credit 1, 0 page errors). E7 39 variants 0 unexpected. Page delta is only script and meta hash."
+      },
+      {
+        "findingId": "EDU-ENG-02",
+        "status": "resolved",
+        "file": "java-foundations/classes-and-objects/classes-and-objects/artifact.html",
+        "reviewedSha256": "6564b67e6f5eaaaab298e167e32d5a0ad23cc9f4de1f59e36dcbadce6cdbe790",
+        "note": "Recap markup untouched (equal outside script/meta); shown only after completion; no answer text in the page."
+      }
+    ]
+  }
+}

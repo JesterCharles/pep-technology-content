@@ -1,0 +1,59 @@
+{
+  "schemaVersion": 1,
+  "role": "sme",
+  "author": "independent technology SME critic subagent (fresh context, read-only), recheck after correction loop 4 of the context-first re-authoring, reviewed commit ab35154c91b250d076d633efedc197debec2dc14",
+  "reviewedPath": "java-foundations/classes-and-objects/string-immutability/artifact.html",
+  "reviewedSha256": "f023f4b411affed082e77db682f5f7a364c64cac12c0c127c6e33b348e3b2609",
+  "artifactHashes": {
+    "artifact.html": "f023f4b411affed082e77db682f5f7a364c64cac12c0c127c6e33b348e3b2609",
+    "artifact.gift": "3cae8c47e32c60121cdc530b418934638f95f69ec461b2650e68a9f90efc4826",
+    "video-artifact.md": "8c6b881286626d29032fe6111ae5cbd9aa4eb18317efec42be06f790aba77f25"
+  },
+  "findings": [
+    {
+      "id": "COS-R5-STR-01",
+      "severity": "high",
+      "location": {
+        "file": "java-foundations/classes-and-objects/string-immutability/artifact.html",
+        "selector": "#activity-4 editor, fail-open path"
+      },
+      "claim": "The core misconception (a String rebuilt with + in a loop, no StringBuilder) passes with the fail-open note when it sits in a form the checker cannot follow: recursion with no loop, or a String-concat helper reached through an ambiguous overload. Evidence: Probe H9: `if (n == 0) return \"\"; return numbers(n - 1) + n + \",\";` ticks builder, append and ret, shows 'This practice editor cannot fully check this form, so it is accepted unchecked', Continue opens.; Probe M7: `return build(n + 0);` with build(int) doing `line = line + i + \",\"` in a loop and a second overload build(String): all goals ticked with the same note.; Contrast: the same concat loop in a plain helper, behind a local, constant, ternary, try/catch, switch, early-return, second helper, lambda, String.format or instance helper is rejected (probes M1-M12, H1-H8, H10-H14).",
+      "evidence": [],
+      "recommendation": "Narrow fail-open for this editor: tick builder/append only if a StringBuilder is detected somewhere in the method or followed helper. Do not tick the builder goals when the code contains String + or += in a recursive call or when no `new StringBuilder` appears anywhere. The two-line change keeps the 'cannot follow' note for genuine unknowns. If the coordinator ruling accepts this as the limit, record it as a known limit.",
+      "reviewedSha256": "f023f4b411affed082e77db682f5f7a364c64cac12c0c127c6e33b348e3b2609"
+    }
+  ],
+  "recheck": {
+    "of": "authoring/evidence/java-foundations/classes-and-objects/string-immutability/critic-sme.json",
+    "items": [
+      {
+        "findingId": "CO-SME-01",
+        "status": "resolved",
+        "file": "java-foundations/classes-and-objects/string-immutability/artifact.html",
+        "reviewedSha256": "f023f4b411affed082e77db682f5f7a364c64cac12c0c127c6e33b348e3b2609",
+        "note": "Page text unchanged vs bbc98726 (digest identical; diff is the meta line plus the embedded script only). jcmcq2-b2.mjs prints ALL OK, restart+right gives credit 1."
+      },
+      {
+        "findingId": "C2-SME-STR-01",
+        "status": "resolved",
+        "file": "java-foundations/classes-and-objects/string-immutability/artifact.html",
+        "reviewedSha256": "f023f4b411affed082e77db682f5f7a364c64cac12c0c127c6e33b348e3b2609",
+        "note": "E7 28/28 expected on HEAD (F3, F3b, F3c cases). My 11 correct-form probes (returned local, var, helper, constant, builder alias, renamed param, sep local, non-final static sep, local before helper, final copy) all pass."
+      },
+      {
+        "findingId": "C2-SME-STR-02",
+        "status": "resolved",
+        "file": "java-foundations/classes-and-objects/string-immutability/artifact.html",
+        "reviewedSha256": "f023f4b411affed082e77db682f5f7a364c64cac12c0c127c6e33b348e3b2609",
+        "note": "Compile-error case still reports 'does not compile'; error path untouched by F3c."
+      },
+      {
+        "findingId": "COS-R4-STR-01",
+        "status": "resolved",
+        "file": "java-foundations/classes-and-objects/string-immutability/artifact.html",
+        "reviewedSha256": "f023f4b411affed082e77db682f5f7a364c64cac12c0c127c6e33b348e3b2609",
+        "note": "`String r = build(n); return r;` and `var r = build(n); return r;` now pass with the builder-and-loop helper (E7 F3c cases and my C10 local-before-helper form)."
+      }
+    ]
+  }
+}

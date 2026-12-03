@@ -1,0 +1,90 @@
+{
+  "schemaVersion": 1,
+  "role": "education",
+  "author": "independent education critic subagent (fresh context, read-only), first new-flow conformance review of the context-first re-authoring, reviewed commit 8dfd8cb39095a4e1f7afd0dfdf2f2186bba70ac2",
+  "reviewedPath": "java-foundations/classes-and-objects/constructors/artifact.html",
+  "reviewedSha256": "587774ae69f8e28d573cc0694c93dc4873798c05fd2748c7b9091d2195a8a7a6",
+  "artifactHashes": {
+    "artifact.html": "587774ae69f8e28d573cc0694c93dc4873798c05fd2748c7b9091d2195a8a7a6",
+    "artifact.gift": "b4b007ad154b40fa9425d0b28d4f8d9ed02fbb6c046fc3ebdb1c902cb88b43de",
+    "video-artifact.md": "b34e7839be3c6a375657a987337a95630493f0acc984a03b11828174c8dab672"
+  },
+  "findings": [
+    {
+      "id": "COE-CTR-01",
+      "severity": "high",
+      "location": {
+        "file": "java-foundations/classes-and-objects/constructors/artifact.html",
+        "selector": "#activity-3 (MCQ) -> #done-panel; widget: authoring/evidence/java-foundations/classes-and-objects/page-build/src jsr-shell.js mcq() + engine.js complete()"
+      },
+      "claim": "A learner who misses the Activity 3 MCQ twice can never reach Topic complete. After the second miss the widget reveals the answer and locks, but the section stays data-pep-completed=false, settled=false, credit=0 (Continue opens only as a bypass). The learner then passes the Activity 4 editor (completed, credit 1) and the page still shows \"Activity 4 of 4 · 3 of 4 done\": #done-panel stays hidden and #next-activity is disabled, so the topic cannot be finished short of going Previous, Restart activity and answering correctly. This breaks the course MCQ settle rule (after the second miss the MCQ reveals, locks and settles as completed with credit 0, Continue open, Topic complete reachable). Page broken. Evidence: Driver (review/r1/scratch/full.mjs constructors a b): lane miss+Sort again OK, lane solved, \"mcq two misses: attempts=2 settled=false completed=false credit=0 continue=true\", A4 solved \"completed=true credit=1\", then \"done-panel hidden attr: true | visible: false\", next-activity [Continue, disabled]. Control run (ctl.mjs, MCQ answered right on try 1): A3 completed=true credit=1, done-panel visible, \"Topic complete\" text shown.; e7\\jc-widgets.mjs run: \"mcq wrong 2: attempts=2 completed=false continue=true | button disabled: true\".",
+      "evidence": [],
+      "recommendation": "In the shared MCQ widget (page-build/src/jsr-shell.js mcq(), second-miss branch, and the engine hook in engine.js): on the second miss call the engine settle path for activity n: completed=true, settled=true, credit=0, missed=true (the engine already renders missed as a settled segment, class is-settled), canContinue=true, unlocked advanced, then run the existing \"all activities completed -> pageDone\" test so the Topic complete panel appears after Activity 4. Keep the revealed answer and the locked options; reword the freed line to say the check is settled with no credit and Restart activity can retry it. Rebuild all 9 pages of the module (same engine) and re-run e7\\jc-widgets.mjs plus a full-path driver ending at #done-panel.",
+      "reviewedSha256": "587774ae69f8e28d573cc0694c93dc4873798c05fd2748c7b9091d2195a8a7a6"
+    },
+    {
+      "id": "COE-CTR-02",
+      "severity": "medium",
+      "location": {
+        "file": "authoring/catalog/java-foundations/classes-and-objects/constructors/topic.json",
+        "selector": "career.interviewProbe"
+      },
+      "claim": "topic.json still says \"Activities 2 and 4 practise it\" while the page On the job row (correctly) says \"Activities 2 and 3\" after the MCQ moved to Activity 3. A catalog-versus-page comparison (T08) can fail and the catalog text points to the editor, not the MCQ. Evidence: topic.json line 74 vs page On the job \"In interviews\" row",
+      "evidence": [],
+      "recommendation": "Change career.interviewProbe to \"Activities 2 and 3\".",
+      "reviewedSha256": "587774ae69f8e28d573cc0694c93dc4873798c05fd2748c7b9091d2195a8a7a6"
+    },
+    {
+      "id": "COE-CTR-03",
+      "severity": "low",
+      "location": {
+        "file": "java-foundations/classes-and-objects/constructors/artifact.html",
+        "selector": "#activity-3 retry (Fan) and #activity-2 lane items (Cup, Mug)"
+      },
+      "claim": "Carry-over verdict (Cup/Mug lane items and Fan retry vs GIFT o3 \"no constructor\" / \"lost default\"): ACCEPT with a note. Same concept, different identifiers and types (Fan{int speed} vs Lamp{boolean on}); the retry is the same shape as GIFT o3 \"no constructor\" and states the same answer (default constructor supplied), but nothing is literal. Heater keeps `boolean on` from the renamed Lamp. Evidence: GIFT o3 no constructor: class Lamp { boolean on; }; page retry: class Fan { int speed; } -> new Fan()",
+      "evidence": [],
+      "recommendation": "Optional: rename the Heater field away from `on` (e.g. `boolean lit`) so the first MCQ class is not the old GIFT class with a new name.",
+      "reviewedSha256": "587774ae69f8e28d573cc0694c93dc4873798c05fd2748c7b9091d2195a8a7a6"
+    },
+    {
+      "id": "COE-CTR-04",
+      "severity": "low",
+      "location": {
+        "file": "java-foundations/classes-and-objects/constructors/artifact.html",
+        "selector": "#activity-1 guess"
+      },
+      "claim": "Carry-over verdict (guess `x = x` vs GIFT o1 initialize fields): ACCEPT. The guess explains the self-assignment distractor, not the keyed `this.name = name` answer, uses Point(x, y), and the A2 reading teaching `this.x = x` is concept teaching, not an item. Prologue carry-over: a prologue assigning a field before `this(...)` stays a limit; checked with JDK 25.0.5 javac: `this.seat = 0; this(event, 0);` compiles, and with `int seat = 5;` javac says \"cannot assign initialized field\", which matches the checker's message, so the limit and the error are both truthful. Evidence: WSL javac 25.0.5: accepted without initializer; \"error: cannot assign initialized field 'seat' before supertype constructor has been called\" with initializer",
+      "evidence": [],
+      "recommendation": "None.",
+      "reviewedSha256": "587774ae69f8e28d573cc0694c93dc4873798c05fd2748c7b9091d2195a8a7a6"
+    },
+    {
+      "id": "COE-CTR-05",
+      "severity": "medium",
+      "location": {
+        "file": "java-foundations/classes-and-objects/constructors/artifact.html",
+        "selector": "#activity-4 (final editor)"
+      },
+      "claim": "The final editor never settles: engine.js frees Continue after two failed checks only for non-final editors (E.n<N), so on the last activity the topic completes only by passing the checker. A learner whose valid code lands in a \"not supported here\" limit, or who cannot solve it after all three hints, has no way to finish the topic (Restart/hints only). Not a high because the task is solvable with the hints and main's editor was not final; flagged for the coordinator's cross-module settle rule. Evidence: engine.js line 162: if(!done&&!s.completed&&!s.canContinue&&s.attempts>=2&&E.n<N){s.canContinue=true; ...}",
+      "evidence": [],
+      "recommendation": "Decide once for all modules whether a final hands-on editor settles after repeated misses (completed, credit 0, Topic complete reachable) and apply it in the engine; no per-page change.",
+      "reviewedSha256": "587774ae69f8e28d573cc0694c93dc4873798c05fd2748c7b9091d2195a8a7a6"
+    },
+    {
+      "id": "COE-CTR-06",
+      "severity": "low",
+      "location": {
+        "file": "authoring/catalog/java-foundations/classes-and-objects/constructors/topic.json",
+        "selector": "minutes.basis"
+      },
+      "claim": "minutes.basis still describes the pre-draft page (it mentions a second confidence rating, which the drafts removed); modeledP50/worst path were not re-estimated (STATUS: no Windows python). Evidence: topic.json minutes.basis text: \"...a wrong first apply answer and its retry with a second confidence rating...\"",
+      "evidence": [],
+      "recommendation": "Stage F: finalize-minutes.mjs with an honest basis for the new page shape.",
+      "reviewedSha256": "587774ae69f8e28d573cc0694c93dc4873798c05fd2748c7b9091d2195a8a7a6"
+    }
+  ],
+  "recheck": {
+    "of": "authoring/evidence/java-foundations/classes-and-objects/constructors/critic-education.json",
+    "items": []
+  }
+}
