@@ -3,6 +3,7 @@
 
 $CATEGORY: sql-jdbc-foundations/reporting-indexes-and-review/window-functions-top-n-per-group
 
+// [tag:foundational] [tag:practice] [tag:sql-jdbc-foundations] [tag:window-functions-top-n-per-group]
 ::o1 rows kept::sales has 12 rows across 3 regions. How many rows does SELECT region, amount, SUM(amount) OVER (PARTITION BY region) FROM sales return? {
 ~3 #Not quite. Three rows is what GROUP BY region would return.
 =12 #Correct. A window function adds a value to every row; it never folds rows together.
@@ -10,6 +11,7 @@ $CATEGORY: sql-jdbc-foundations/reporting-indexes-and-review/window-functions-to
 ~36 #Not quite. PARTITION BY groups rows for the calculation; it does not repeat them.
 }
 
+// [tag:foundational] [tag:practice] [tag:sql-jdbc-foundations] [tag:window-functions-top-n-per-group]
 ::o1 what PARTITION BY does::In ROW_NUMBER() OVER (PARTITION BY dept ORDER BY salary DESC), what does PARTITION BY dept do? {
 =It restarts the numbering at 1 for each department #Correct. Each department is its own window, so each gets its own 1, 2, 3.
 ~It sorts the final result by department #Not quite. Sorting the output needs the query's own ORDER BY.
@@ -17,6 +19,7 @@ $CATEGORY: sql-jdbc-foundations/reporting-indexes-and-review/window-functions-to
 ~It removes departments with only one employee #Not quite. PARTITION BY filters nothing.
 }
 
+// [tag:foundational] [tag:practice] [tag:sql-jdbc-foundations] [tag:window-functions-top-n-per-group]
 ::o2 filter the number::Why can you not write WHERE ROW_NUMBER() OVER (PARTITION BY dept ORDER BY salary DESC) \= 1 directly? {
 ~Because ROW_NUMBER can only be used with GROUP BY #Not quite. ROW_NUMBER needs OVER, not GROUP BY.
 ~It works, but it is slow #Not quite. PostgreSQL rejects it with an error.
@@ -24,6 +27,7 @@ $CATEGORY: sql-jdbc-foundations/reporting-indexes-and-review/window-functions-to
 =Window functions are computed after WHERE, so PostgreSQL rejects them in WHERE #Correct. The error is "window functions are not allowed in WHERE"; compute the number in a subquery or CTE, then filter it outside.
 }
 
+// [tag:foundational] [tag:practice] [tag:sql-jdbc-foundations] [tag:window-functions-top-n-per-group]
 ::o2 top two per group::A CTE ranked computes rn \= ROW_NUMBER() OVER (PARTITION BY dept ORDER BY salary DESC). Which outer query returns the two best-paid employees in each department? {
 ~SELECT * FROM ranked ORDER BY salary DESC LIMIT 2 #Not quite. LIMIT 2 keeps two rows for the whole table, not two per department.
 ~SELECT * FROM ranked WHERE rn \= 2 #Not quite. That keeps only the second-best in each department.
@@ -31,6 +35,7 @@ $CATEGORY: sql-jdbc-foundations/reporting-indexes-and-review/window-functions-to
 ~SELECT dept, MAX(salary) FROM ranked GROUP BY dept #Not quite. That gives one value per department, not two employees.
 }
 
+// [tag:foundational] [tag:practice] [tag:sql-jdbc-foundations] [tag:window-functions-top-n-per-group]
 ::o3 RANK with ties::Scores in one group, highest first, are 90, 90 and 80. What does RANK() give them? {
 ~1, 2, 3 #Not quite. That is ROW_NUMBER, which never gives a tie the same number.
 =1, 1, 3 #Correct. Tied rows share a rank, and the next rank skips the places the tie used.
@@ -38,6 +43,7 @@ $CATEGORY: sql-jdbc-foundations/reporting-indexes-and-review/window-functions-to
 ~1, 2, 2 #Not quite. The two 90s are tied, so they share the first rank.
 }
 
+// [tag:foundational] [tag:practice] [tag:sql-jdbc-foundations] [tag:window-functions-top-n-per-group]
 ::o3 DENSE_RANK with ties::Scores in one group, highest first, are 70, 70, 70 and 60. What does DENSE_RANK() give the 60? {
 =2 #Correct. DENSE_RANK leaves no gaps, so the next distinct score after the tie gets 2.
 ~4 #Not quite. 4 is what RANK and ROW_NUMBER give it, because three rows come first.
@@ -45,6 +51,7 @@ $CATEGORY: sql-jdbc-foundations/reporting-indexes-and-review/window-functions-to
 ~1 #Not quite. 60 is lower than 70, so it ranks after the tie.
 }
 
+// [tag:foundational] [tag:practice] [tag:sql-jdbc-foundations] [tag:window-functions-top-n-per-group]
 ::o3 ROW_NUMBER and ties::Two employees in one department earn the same top salary, and the query uses ROW_NUMBER() OVER (PARTITION BY dept ORDER BY salary DESC). Which statement is true? {
 ~Both get 1 #Not quite. Sharing a number is what RANK and DENSE_RANK do.
 ~The query fails because of the tie #Not quite. Ties are allowed; they only make the order of the tied rows unspecified.
