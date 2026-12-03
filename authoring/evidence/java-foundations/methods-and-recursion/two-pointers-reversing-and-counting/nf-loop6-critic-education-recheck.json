@@ -1,0 +1,83 @@
+{
+  "schemaVersion": 1,
+  "role": "education",
+  "author": "independent education critic subagent (fresh context, read-only), recheck after correction loop 6 of the context-first re-authoring, reviewed commit 6a5dad4909cf93e05fa5d42fea75f82636f651d3",
+  "reviewedPath": "java-foundations/methods-and-recursion/two-pointers-reversing-and-counting/artifact.html",
+  "reviewedSha256": "23ce8df9afad1ad8dfcfccc84b4978cc1ce1d541fe2aabad07fada688eb4582c",
+  "artifactHashes": {
+    "artifact.html": "23ce8df9afad1ad8dfcfccc84b4978cc1ce1d541fe2aabad07fada688eb4582c",
+    "artifact.gift": "b328f4e8400622e615e5ba296a0e9b647de5aeefc7d778b82890ea4c2b1f071a",
+    "video-artifact.md": "97b99af7173375c917068f22d76b5e5f3e225462326b65ffa4a1dc8678080ced"
+  },
+  "findings": [
+    {
+      "id": "FUE-TWP-01",
+      "severity": "medium",
+      "location": {
+        "file": "java-foundations/methods-and-recursion/two-pointers-reversing-and-counting/artifact.html",
+        "selector": "#fb-3 (reverse diagnosis)"
+      },
+      "claim": "Reclassification high to medium decidedBy: coordinator, 2026-12-03 (a coordinator decision, not the critic's own rating; the critic's report rated it high). Reason: the wrong code is correctly rejected; only the stated reason is false. The critic's original finding (rated high): A reverse whose swap helper takes values (the pass-by-value pitfall this module teaches) gets a false diagnosis: it is told the loop runs past the middle and swaps every pair twice, when the loop stops correctly and the swap never reaches the array. Any unqualified call in a loop is treated as a possible swap, so this falls through to the 'swapped twice' branch. Evidence: Probe: static void swap(char a, char b){char t=a;a=b;b=t;} and reverse loops while (i < j) { swap(chars[i], chars[j]); i++; j--; }. Feedback: 'reverse(\"drawer\") comes back unchanged: the loop runs past the middle, so every pair is swapped twice. Stop when i and j meet or cross.' The loop condition is already i < j, so following the advice changes nothing.",
+      "evidence": [],
+      "recommendation": "See claim.",
+      "reviewedSha256": "23ce8df9afad1ad8dfcfccc84b4978cc1ce1d541fe2aabad07fada688eb4582c"
+    },
+    {
+      "id": "FUE-TWP-02",
+      "severity": "low",
+      "location": {
+        "file": "java-foundations/methods-and-recursion/two-pointers-reversing-and-counting/artifact.html",
+        "selector": "#fb-3 (reverse diagnosis)"
+      },
+      "claim": "Two further unchanged-word shapes get a message that is not true for them: a no-op assignment in the loop is told 'swapped twice'; a full-length loop that swaps through a qualified helper is told 'nothing in the loop swaps'. Evidence: while (i < j) { chars[i] = chars[i]; chars[j] = chars[j]; i++; j--; } -> 'the loop runs past the middle, so every pair is swapped twice'. Full-length for (i < n) { Main.swap(c, i, n - 1 - i); } -> 'nothing in the loop swaps chars[i] and chars[j]' (swaps() ignores calls that have an object, so the real swap is missed). Also a swap on a second array while returning the first gets 'swapped twice'. All contrived.",
+      "evidence": [],
+      "recommendation": "See claim.",
+      "reviewedSha256": "23ce8df9afad1ad8dfcfccc84b4978cc1ce1d541fe2aabad07fada688eb4582c"
+    },
+    {
+      "id": "FUE-TWP-03",
+      "severity": "low",
+      "location": {
+        "file": "java-foundations/methods-and-recursion/two-pointers-reversing-and-counting/artifact.html",
+        "selector": "#fb-3 (reverse check, twoIdx)"
+      },
+      "claim": "A correct do-while reversal guarded for the empty word is rejected as 'not two indexes'. twoIdx() and nested() test node kind 'dowhile', but the parser emits 'do', so the loop is never seen. Evidence: static String reverse(String s){ char[] chars = s.toCharArray(); int i = 0, j = chars.length - 1; if (s.isEmpty()) { return s; } do { char t = chars[i]; chars[i] = chars[j]; chars[j] = t; i++; j--; } while (i < j); return new String(chars); } compiles on javac 25 and prints 'reward' for 'drawer', yet feedback: 'That reverses the word, but this task asks for two indexes...'. Without the empty guard it is correctly rejected (AIOOBE on \"\"). Pre-dates the round (pepjava.js do-kind vs topic.js dowhile).",
+      "evidence": [],
+      "recommendation": "See claim.",
+      "reviewedSha256": "23ce8df9afad1ad8dfcfccc84b4978cc1ce1d541fe2aabad07fada688eb4582c"
+    }
+  ],
+  "recheck": {
+    "of": "authoring/evidence/java-foundations/methods-and-recursion/two-pointers-reversing-and-counting/critic-education.json",
+    "items": [
+      {
+        "findingId": "EDU-003",
+        "status": "resolved",
+        "file": "java-foundations/methods-and-recursion/two-pointers-reversing-and-counting/artifact.html",
+        "reviewedSha256": "23ce8df9afad1ad8dfcfccc84b4978cc1ce1d541fe2aabad07fada688eb4582c",
+        "note": "E7 runs: count with i<=j gets the middle-character note; count++ always, constant return, unrelated print + len/2 all fail with 'gives N; should give 0'. Correct forms (no braces, ternary, continue) pass; all pass forms compile under javac 25 and print reward/0/level/2."
+      },
+      {
+        "findingId": "EDU-009",
+        "status": "resolved",
+        "file": "java-foundations/methods-and-recursion/two-pointers-reversing-and-counting/artifact.html",
+        "reviewedSha256": "23ce8df9afad1ad8dfcfccc84b4978cc1ce1d541fe2aabad07fada688eb4582c",
+        "note": "Loop that only moves i and j and returns the array now fails: 'nothing in the loop swaps chars[i] and chars[j]'. return s fails with 'returns the word unchanged'. Half-copy chars[j]=chars[i] fails 'letters are lost'. Real swaps (temp, helper swap(char[],..), arithmetic, compound index) pass."
+      },
+      {
+        "findingId": "FUE-TP-01",
+        "status": "resolved",
+        "file": "java-foundations/methods-and-recursion/two-pointers-reversing-and-counting/artifact.html",
+        "reviewedSha256": "23ce8df9afad1ad8dfcfccc84b4978cc1ce1d541fe2aabad07fada688eb4582c",
+        "note": "Probe: fail A2 twice, Continue, fail final twice, pass final, then pass A2: the stale 'complete when Activity 2 is done too' line is gone from #fb-3 and done panel shows. Focus stays on BODY when A2 is the last pass (no move to done panel), noted only."
+      },
+      {
+        "findingId": "FUE-TP-02",
+        "status": "open",
+        "file": "java-foundations/methods-and-recursion/two-pointers-reversing-and-counting/artifact.html",
+        "reviewedSha256": "23ce8df9afad1ad8dfcfccc84b4978cc1ce1d541fe2aabad07fada688eb4582c",
+        "note": "Probe: A2 open via two empty Checks, final failed twice, then A2 passed (final still failing). #fb-3 still ends 'complete when this task passes and Activity 2 is done too' while A2 shows 'Correct'. Line is not cleared until the next final check."
+      }
+    ]
+  }
+}

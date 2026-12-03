@@ -1,0 +1,78 @@
+{
+  "schemaVersion": 1,
+  "role": "sme",
+  "author": "independent technology SME critic subagent (fresh context, read-only), recheck after correction loop 6 of the context-first re-authoring, reviewed commit 6a5dad4909cf93e05fa5d42fea75f82636f651d3",
+  "reviewedPath": "java-foundations/methods-and-recursion/static-members-and-methods/artifact.html",
+  "reviewedSha256": "67805af3e45fcd6785e0ccdb70ef10af5fdd851145324c6cd2eedaa840d93ee2",
+  "artifactHashes": {
+    "artifact.html": "67805af3e45fcd6785e0ccdb70ef10af5fdd851145324c6cd2eedaa840d93ee2",
+    "artifact.gift": "fec095541a86285ac319f2873558eb9580437dabcdd423856aff1574eb112875",
+    "video-artifact.md": "9b5962cc71bff33b0e0d744d2ca43330aaf8f4583ed7d1d99f397249754dfa54"
+  },
+  "findings": [
+    {
+      "id": "FUS-ST-NEW-01",
+      "severity": "low",
+      "location": {
+        "file": "java-foundations/methods-and-recursion/static-members-and-methods/artifact.html",
+        "selector": "#activity-3 (check, count goal)"
+      },
+      "claim": "A helper that returns the count, printed as println(report()), is rejected with 'main prints the count itself', which is false: the count is read from Temperature.conversions, just inside a helper. Evidence: Valid under javac 25 (68.0, 212.0, 2). Main: static int report(){ return Temperature.conversions; } main: println(Temperature.toFahrenheit(20)); println(Temperature.toFahrenheit(100)); println(report()); -> calls ticked, count not ticked, feedback 'main prints the count itself. Print Temperature.conversions, so it follows the calls.' The task says print Temperature.conversions inside main, so rejection is defensible, but the sentence misdescribes the code.",
+      "evidence": [],
+      "recommendation": "See claim.",
+      "reviewedSha256": "67805af3e45fcd6785e0ccdb70ef10af5fdd851145324c6cd2eedaa840d93ee2"
+    },
+    {
+      "id": "FUS-ST-NEW-02",
+      "severity": "low",
+      "location": {
+        "file": "java-foundations/methods-and-recursion/static-members-and-methods/artifact.html",
+        "selector": "#activity-3 (check, calls goal)"
+      },
+      "claim": "Calls held in a third class (class Report { static void show(double c){ println(Temperature.toFahrenheit(c)); } }, with Report.show(20); Report.show(100); in main) are rejected with 'main does not call toFahrenheit yet', which is false. Evidence: Valid javac 25 (68.0, 212.0, 2). Feedback 'main does not call toFahrenheit yet. Call it through its class name...' and both goals unticked; the check only scans Main's methods. Contrived for a 5-line task, and the task says inside main.",
+      "evidence": [],
+      "recommendation": "See claim.",
+      "reviewedSha256": "67805af3e45fcd6785e0ccdb70ef10af5fdd851145324c6cd2eedaa840d93ee2"
+    }
+  ],
+  "recheck": {
+    "of": "authoring/evidence/java-foundations/methods-and-recursion/static-members-and-methods/critic-sme.json",
+    "items": [
+      {
+        "findingId": "SME-001",
+        "status": "resolved",
+        "file": "java-foundations/methods-and-recursion/static-members-and-methods/artifact.html",
+        "reviewedSha256": "67805af3e45fcd6785e0ccdb70ef10af5fdd851145324c6cd2eedaa840d93ee2",
+        "note": "E7 run of 26 A3 variants. A literal count println(2) fails ('main prints the count itself'); calls must go through Temperature and each printed value must show the returned value; count must read Temperature.conversions in main. Wrong-habit forms (bare, object, own copy, one call) fail with fitting messages. A2 explanation questions still gate. Only literal-typed results with discarded calls pass (see FUS-ST-01)."
+      },
+      {
+        "findingId": "MRS-ST-01",
+        "status": "resolved",
+        "file": "java-foundations/methods-and-recursion/static-members-and-methods/artifact.html",
+        "reviewedSha256": "67805af3e45fcd6785e0ccdb70ef10af5fdd851145324c6cd2eedaa840d93ee2",
+        "note": "Labelled output passes: '0 C = 32.0 F' lines with 'Conversions: 3', and '20 C = 68.0' lines with 'Count: 2' both tick calls and count; javac 25 prints exactly those lines."
+      },
+      {
+        "findingId": "FUS-ST-01",
+        "status": "open",
+        "file": "java-foundations/methods-and-recursion/static-members-and-methods/artifact.html",
+        "reviewedSha256": "67805af3e45fcd6785e0ccdb70ef10af5fdd851145324c6cd2eedaa840d93ee2",
+        "note": "Still credited: Temperature.toFahrenheit(20); Temperature.toFahrenheit(100); println(68.0); println(212.0); println(Temperature.conversions); gives 'All match: each call goes through the class name'. Check matches printed values to returns, not to the printed expression. Contrived (learner must know the results), no limit note."
+      },
+      {
+        "findingId": "FUS-ST-02",
+        "status": "resolved",
+        "file": "java-foundations/methods-and-recursion/static-members-and-methods/artifact.html",
+        "reviewedSha256": "67805af3e45fcd6785e0ccdb70ef10af5fdd851145324c6cd2eedaa840d93ee2",
+        "note": "Counted from the trace now. for (int c=0;c<=100;c+=50) with labelled println and 'Conversions: '+conversions, c=20..100 step 80, for-each over double[] cs, for-each over new double[]{20,100}, and a while loop all pass 'All match'. javac 25 ran them (3 or 2 conversions). A loop that runs once gives 'One call so far' (true)."
+      },
+      {
+        "findingId": "FUS-ST-03",
+        "status": "resolved",
+        "file": "java-foundations/methods-and-recursion/static-members-and-methods/artifact.html",
+        "reviewedSha256": "67805af3e45fcd6785e0ccdb70ef10af5fdd851145324c6cd2eedaa840d93ee2",
+        "note": "Helper static void show(double c){println(Temperature.toFahrenheit(c));} with show(20); show(100); passes; helper String describe(c) also passes. Object-call inside a helper still fails with the class-name message. The report() helper part is now FUS-ST-NEW below (task says print conversions in main)."
+      }
+    ]
+  }
+}
