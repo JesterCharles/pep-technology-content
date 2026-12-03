@@ -4,7 +4,9 @@
       the options lock. A right answer settles the question; a revealed one sets x.settled, and the activity then settles
       without credit (settled, completed, credit 0, grade 0, Continue open). Feedback marks the correct answer and explains
       why each other option is wrong. Restart unlocks the options of the current activity again.
-   3. Feedback that is already block HTML (<p>, <ul>) is not wrapped in another <p>. */
+   3. Feedback that is already block HTML (<p>, <ul>) is not wrapped in another <p>.
+   4. FINAL-CONTINUE: the last activity shows no Continue; after 2 failed checks it says how to go on (code or answer wording),
+      and when an earlier activity is still open it names it, both then and when the final passes (FINAL-CONTINUE-WORDING). */
 (function(){
 'use strict';
 var d=document,main=d.getElementById('lesson');
@@ -40,9 +42,9 @@ function progress(){var done=0,segs=qa('#progress .seg');
   A.forEach(function(s,i){if(s.completed){done++;}
     segs[i].className='seg'+(s.completed?(s.missed?' is-settled':' is-done'):(i+1===S.step?' is-current':''));});
   $('prog-text').textContent=(pageDone?'Topic complete':'Activity '+S.step+' of '+N)+' · '+done+' of '+N+' done · about '+MIN+' min';
-  /* The final step, once the topic is complete, ends with the Topic complete panel instead of Continue. */
+  /* The final step has no Continue; once the topic is complete it ends with the Topic complete panel. */
   var dp=$('done-panel');if(dp){dp.hidden=!(pageDone&&S.step===N);}
-  nextBtn.hidden=pageDone&&S.step===N;}
+  nextBtn.hidden=S.step===N;}
 function render(){
   acts.forEach(function(sec,i){sec.hidden=(i+1!==S.step);});
   links.forEach(function(a,i){var n=i+1;
@@ -159,11 +161,19 @@ Object.keys(TOPIC.code).forEach(function(k){makeEditor(+k);});
 
 function ticks(){Object.keys(ED).forEach(function(k){var E=ED[k];qa('#activity-'+k+' .goals li').forEach(function(li){var g=li.getAttribute('data-goal'),on=!!E.g[g];li.classList.toggle('done',on);li.querySelector('.st').textContent=on?'Done':'To do';});});}
 function left(E){return E.cfg.goals.filter(function(g){return !E.g[g];});}
+/* Earlier activities still open, named for the last activity's lines: "Activity 2", "Activities 2 and 3". */
+function openBefore(){var o=[];for(var i=0;i<N-1;i++){if(!A[i].completed){o.push(i+1);}}
+  return o.length?(o.length===1?'Activity '+o[0]:'Activities '+o.slice(0,-1).join(', ')+' and '+o[o.length-1]):'';}
 /* The final activity ends with the Topic complete panel, so it gets no "All done." line of its own. */
 function finish(E,msg){var done=!left(E).length,wasDone=pageDone,s=A[E.n-1],freed='';ticks();
   /* After 2 failed checks Continue unlocks; the task stays open and can still be completed later. */
   if(!done&&!s.completed&&!s.canContinue&&s.attempts>=2&&E.n<N){s.canContinue=true;unlocked=Math.max(unlocked,E.n+1);
     freed='<p>You can go on with Continue now and come back to this task later. It stays open until it passes.</p>';}
+  /* The last activity has no Continue: after 2 failed checks it says so, and how to go on. */
+  if(!done&&!s.completed&&s.attempts>=2&&E.n===N){var ob=openBefore(),how='Read the feedback, '+(E.cfg.file?'change your code':'change your answer')+' and check again, or use Restart activity to start from the '+(E.cfg.file?'starter code':'beginning')+'.';
+    freed=ob?'<p>This is the last activity. '+how+' The topic is complete when this task passes and '+ob+(/^Activities/.test(ob)?' are':' is')+' done too.</p>':'<p>This is the last activity, so the topic is complete when this task passes. '+how+'</p>';}
+  /* The last activity is done (passed or settled) while an earlier one is still open: say so, and how to go back. */
+  if(E.n===N&&(done||s.completed)){var ob2=openBefore();if(ob2){freed+='<p>'+(done?'This task passes. ':'')+'The topic is complete when '+ob2+(/^Activities/.test(ob2)?' are':' is')+' done too: go back to '+(/^Activities/.test(ob2)?'them':'it')+' with the progress list.</p>';}}
   say((/^<(p|ul|div)[ >]/.test(msg)?msg:'<p>'+msg+'</p>')+freed+(done&&E.n!==N?'<p><strong>All done.</strong></p>':''),E.n);
   if(done&&!A[E.n-1].completed){complete(E.n,1);}else{render();}
   /* The topic just finished: focus moves to the completion panel, whose heading announces it once. */

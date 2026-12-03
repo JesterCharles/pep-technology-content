@@ -12,8 +12,11 @@ var WM=(function(){
  function arith(x,m){if(!m){return false;}var ls=x.src.split('\n').slice(m.line-1,m.endLine).join('\n').replace(/\/\/[^\n]*/g,'');return /\b\d+\s*\*\s*3\s*\+\s*5\b/.test(ls);}
  function rets(x,name){var r=x.pj.run(x.src,{trace:true,maxTrace:4000,maxDepth:1000}),v=[];
   (r.trace||[]).forEach(function(ev){var f=ev.frames[ev.frames.length-1];if(ev.kind==='return'&&f&&f.name==='Main.'+name){v.push(ev.ret);}});return v;}
+ /* Arguments of each call of Main.<name> made directly from main, in run order. */
+ function called(x,name){var r=x.pj.run(x.src,{trace:true,maxTrace:4000,maxDepth:1000}),a=[];
+  (r.trace||[]).forEach(function(ev){var fs=ev.frames,f=fs[fs.length-1],c=fs[fs.length-2];if(ev.kind==='call'&&f&&f.name==='Main.'+name&&c&&c.name==='Main.main'){a.push(f.vars[0]?Number(f.vars[0].value):NaN);}});return a;}
  function inOrder(vals,want){var k=0;vals.forEach(function(v){if(k<want.length&&num(v,want[k])){k++;}});return k===want.length;}
- return {meths:meths,mainOf:mainOf,num:num,same:same,callsTo:callsTo,probe:probe,show:show,arith:arith,rets:rets,inOrder:inOrder};
+ return {meths:meths,mainOf:mainOf,num:num,same:same,callsTo:callsTo,probe:probe,show:show,arith:arith,rets:rets,inOrder:inOrder,called:called};
 })();
 var TOPIC={
 acts:['predict','candidate','extract'],
@@ -48,15 +51,18 @@ code:{
   var vals=ms.filter(function(m){return m.type!=='void'&&m.params.length===1;});
   var prs=ms.filter(function(m){return m.type==='void'&&m.params.length===1&&/^(int|long)$/.test(m.params[0].type);});
   vals.forEach(function(m){if(hit){return;}var p=WM.probe(x,['System.out.println(Main.'+m.name+'(2));','System.out.println(Main.'+m.name+'(4));','System.out.println(Main.'+m.name+'(7));']);
-   if(WM.same(p,[11,17,26])){hit=m;}else if(!bad){bad={m:m,got:p};}});
+   if(WM.same(p,[11,17,26])){hit=m;}else if(!bad){var q=WM.probe(x,['Main.'+m.name+'(2);']);bad={m:m,got:p,prints:!!q&&q.some(function(l){return l!=='';})};}});
   prs.forEach(function(m){if(ph){return;}var p=WM.probe(x,['Main.'+m.name+'(4);']),uses=hit&&WM.callsTo(x,m.body,hit.name).length>0;
    if(WM.same(p,[17])&&uses){ph=m;}else if(!pbad){pbad={m:m,got:p,uses:uses};}});
-  var cs=ph?WM.callsTo(x,main&&main.body,ph.name):[],args=cs.map(function(c){var a=c.args&&c.args[0];return a&&a.k==='lit'?Number(a.v):NaN;});
-  var noArith=!WM.arith(x,main),three=cs.length===3&&args[0]===2&&args[1]===4&&args[2]===7;
+  /* MRS-WM-03: the calls are read from the run (a loop over 2, 4 and 7 counts), not from call sites in the source. */
+  var args=ph?WM.called(x,ph.name):[];
+  var noArith=!WM.arith(x,main),three=args.length===3&&args[0]===2&&args[1]===4&&args[2]===7;
   g.value=hit?1:0;g.printer=ph?1:0;g.calls=ph&&three&&noArith&&WM.same(got,[11,17,26])?1:0;
   if(!ms.length){return 'There are no methods besides '+C('main')+' yet. Declare both methods above '+C('main')+'.';}
   if(!hit){
    if(bad&&WM.same(bad.got,[11,17,26],true)){return C(bad.m.name+'(2)')+' gives '+C(bad.got[0])+', a '+C('double')+'. The output must still read 11, 17 and 26, so the price method returns an '+C('int')+'.';}
+   /* MRS-WM-02: a value method that prints its own result. */
+   if(bad&&bad.prints){return C(bad.m.name)+' prints inside itself. Let it only return the price; the '+C('void')+' method does the printing.';}
    if(bad){return C(bad.m.name+'(2)')+' gives '+(bad.got&&bad.got.length?C(bad.got[0]):'no value')+'; 2 items cost 11: 3 per item plus a fee of 5.';}
    var other=ms.filter(function(m){return m.type!=='void';})[0];
    if(other){return C(other.name)+' takes '+other.params.length+' value'+(other.params.length===1?'':'s')+'. Only the quantity changes from line to line, so it is the one parameter.';}

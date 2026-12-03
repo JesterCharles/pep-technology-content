@@ -43,6 +43,16 @@ function q(s){return '"'+s+'"';}
 function probe(x,name,words){var p=x.probe('class PepProbe { public static void main(String[] a) { '+words.map(function(w){return 'System.out.println("[" + Main.'+name+'('+q(w)+') + "]");';}).join(' ')+' } }');
  if(!p){return null;}p.vals=p.got.map(function(l){return l.replace(/^\[|\]$/g,'');});return p;}
 function sorted(s){return s.split('').sort().join('');}
+/* MRS-TWP-01: the count diagnosis reads the loop: the two-index loop, whether each index moves, a loop over the whole word. */
+function idxLoop(m){var L=null;PepJava.walk(m.node.body,function(n){var c=n.cond;if(!L&&(n.k==='while'||n.k==='for'||n.k==='do')&&c&&c.k==='bin'&&/^(<|<=|>|>=)$/.test(c.op)&&c.a.k==='name'&&c.b.k==='name'&&c.a.name!==c.b.name){L=n;}});return L;}
+function moved(L,v){var hit=false;PepJava.walk(L,function(e){if((e.k==='incdec'||e.k==='assign')&&isN(e.target,v)){hit=true;}});return hit;}
+function whole(m){var hit=false;PepJava.walk(m.node.body,function(n){if((n.k==='while'||n.k==='for'||n.k==='do')&&n.cond&&!half(n.cond)){PepJava.walk(n.cond,function(e){if((e.k==='call'||e.k==='field')&&e.name==='length'){hit=true;}});}});return hit;}
+/* MRS-TWP-02: name the first probe word that came out wrong, with what it gave and what it should give. */
+function wrongWord(x,name,words,want,vals,thrown,odd){var C=x.C,k=0;while(k<words.length-1&&vals[k]===want[k]){k++;}
+ var w=words[k],str=want.some(function(v){return isNaN(Number(v));}),show=function(v){return C(str?q(v):v);};
+ var call=C(name+'('+q(w)+')'),gave=vals[k]===undefined?(thrown?' stops with '+C(thrown):' gives nothing'):' gives '+show(vals[k]);
+ var why=w===''?' The empty word has no characters, so the loop body must not run at all.':odd&&w.length%2?' With an odd length the two indexes meet on the middle character, which has no other character to pair with.':'';
+ return call+gave+'; it should give '+show(want[k])+'.'+why;}
 return {
 acts:['context','trace','write'],
 predict:{correct:'c',
@@ -61,6 +71,9 @@ code:{
    var more=g.pick&&!g.traced?'Now step the tracer to line 13 and read <code>i</code> and <code>j</code> in the Variables pane.':'';
    return m.html+(more?'<p>'+more+'</p>':'');}},
  3:{file:'Main.java',cls:'Main',goals:['reverse','count','calls'],check:function(x){var C=x.C,g=x.g,got=x.got;
+  /* MRS-TWP-03: .length() on an array is javac's "cannot find symbol"; say what to write instead. */
+  var al=x.stage==='error'&&(x.diags||[]).filter(function(dg){return dg.arrLen;})[0];
+  if(al){return 'It did not compile. Line '+al.line+': '+C('cannot find symbol')+'. '+C(al.arrLen.name)+' is a '+C(al.arrLen.type)+', and an array has a '+C('length')+' field, not a '+C('length()')+' method: write '+C(al.arrLen.name+'.length')+', without parentheses.';}
   if(x.stage==='error'||x.stage==='limit'||!x.r2||!x.r2.res){return null;}
   g.reverse=g.count=g.calls=0;
   var an=x.r2.res.analysis,rv=pickM(an,'String'),ct=pickM(an,'int'),msgs=[];
@@ -76,21 +89,23 @@ code:{
      rOk?'That reverses the word, but this task asks for two indexes, one starting at each end: loop while the front index is below the back one, and swap '+C('chars[i]')+' and '+C('chars[j]')+'.':
      v==='drawer'?C(rv.name+'("drawer")')+' comes back unchanged: the loop runs past the middle, so every pair is swapped twice. Stop when '+C('i')+' and '+C('j')+' meet or cross.':
      v!==null&&sorted(v)!==sorted('drawer')?'Some letters are lost: '+C(rv.name+'("drawer")')+' gives '+C(v)+'. A character was overwritten before it was copied: keep one in a temporary variable first.':
-     C(rv.name+'("drawer")')+' gives '+C(v===null?'nothing':v)+'; it should give '+C('reward')+'.');}}
+     wrongWord(x,rv.name,RW,RX,pr.vals,pr.thrown,true));}}
   /* Count: main's two words plus words that catch the middle letter, every-pair counting and an empty word. */
   var CW=['drawer','level','abba','aaa','abcda',''],CX=['0','2','2','1','1','0'];
   if(!ct){msgs.push('Add a '+C('static int')+' method that takes a '+C('String')+' and returns the number of equal mirrored pairs.');}
   else{var pc=probe(x,ct.name,CW),cOk=pc&&pc.ran&&CX.every(function(w,k){return pc.vals[k]===w;}),c2=twoIdx(ct);
    g.count=cOk&&c2&&!nested(ct)?1:0;
-   if(!g.count){var tc=pc&&pc.thrown,cv=pc?pc.vals:[];
+   if(!g.count){var tc=pc&&pc.thrown,cv=pc?pc.vals:[],L=idxLoop(ct),still=L?[L.cond.a.name,L.cond.b.name].filter(function(v){return !moved(L,v);}):[];
     msgs.push(!pc?C(ct.name)+' could not be called with a word: keep one '+C('String')+' parameter.':
      /IndexOutOfBounds/.test(tc||'')?C(ct.name)+' stopped with '+C(tc)+': an index went outside the word, so the loop kept going after '+C('i')+' and '+C('j')+' crossed. Loop while '+C('i < j')+'.':
      pc.stopped?'The loop in '+C(ct.name)+' never ends: move '+C('i')+' up and '+C('j')+' down on each pass.':
-     nested(ct)||cv[3]==='3'?C(ct.name)+' compares characters that are not mirrors ('+C('"aaa"')+' gives '+C(cv[3])+'): compare each character only with its mirror, one pair per pass, in one loop.':
-     cv[1]==='3'||cv[3]==='2'?'For '+C('"level"')+' it counts '+C(cv[1])+': the loop also ran with '+C('i')+' and '+C('j')+' on the middle character, which pairs it with itself. Keep the condition '+C('i < j')+'.':
-     cv[1]==='4'?'For '+C('"level"')+' it counts 4: each pair is counted twice, because the loop walks the whole word. Stop when '+C('i')+' and '+C('j')+' meet or cross.':
+     /* MRS-TWP-01: each diagnosis below reads the method's own loop, never the probe values. */
+     nested(ct)?C(ct.name)+' compares characters that are not mirrors: compare each character only with its mirror, one pair per pass, in one loop.':
+     L&&/^(<=|>=)$/.test(L.cond.op)?'Your loop runs while '+C(L.cond.a.name+' '+L.cond.op+' '+L.cond.b.name)+', so in an odd-length word such as '+C('"level"')+' it also runs with both indexes on the middle character, which pairs it with itself. Loop while '+C(L.cond.a.name+' '+L.cond.op.charAt(0)+' '+L.cond.b.name)+'.':
+     L&&still.length?'The loop never changes '+still.map(function(v){return C(v);}).join(' or ')+': move both indexes on each pass, the front one up and the back one down.':
      cOk?'That counts the pairs, but this task asks for two indexes, one starting at each end: loop while the front index is below the back one.':
-     'For '+C('"level"')+' it counts '+C(cv[1]||'nothing')+' and for '+C('"drawer"')+' '+C(cv[0]||'nothing')+'; they should give 2 and 0.');}}
+     !L&&whole(ct)?'The loop walks the whole word, so it compares each mirrored pair twice, once from each end. Use two indexes, one starting at each end, and loop while the front index is below the back one.':
+     wrongWord(x,ct.name,CW,CX,cv,pc.thrown));}}
   /* main: both methods called, and the last value on each Output line reads reward, 0, level, 2. */
   var last=got.map(function(l){var w=l.trim().split(/\s+/);return w[w.length-1];}),want=['reward','0','level','2'];
   var called=rv&&ct&&fromMain(an,rv.name)&&fromMain(an,ct.name);

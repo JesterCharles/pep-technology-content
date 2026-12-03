@@ -53,17 +53,19 @@ code:{
   var cs=SM.nodes(x,main&&main.body,function(e){return e.k==='call'&&e.name==='toFahrenheit';});
   var via=cs.filter(function(c){return c.obj&&c.obj.typeRef==='Temperature';});
   var rs=SM.rets(x,'Temperature.toFahrenheit'),n=rs.length;
-  var printed=n>=2&&got.length>=n&&rs.every(function(v,i){return got[i]===v;});
+  /* MRE-SM-03, MRS-ST-01: a labelled line ("20 C = 68.0", "Conversions: 2") shows its value when the value is a whole number in it. */
+  var shows=function(l,v){v=String(v);return l===v||new RegExp('(^|[^\\d.\\-])'+v.replace(/[.\-]/g,'\\$&')+'(?!\\.?\\d)').test(String(l||''));};
+  var printed=n>=2&&got.length>=n&&rs.every(function(v,i){return shows(got[i],v);});
   var reads=SM.nodes(x,main&&main.body,function(e){return e.k==='field'&&e.name==='conversions'&&e.fieldCls==='Temperature'&&e.staticRef;}).length>0;
   g.calls=!own&&via.length>=2&&via.length===cs.length&&printed?1:0;
-  g.count=g.calls&&reads&&got.length===n+1&&got[n]===String(n)?1:0;
+  g.count=g.calls&&reads&&got.length===n+1&&shows(got[n],n)?1:0;
   if(own){return C('Main')+' now has its own '+C('toFahrenheit')+'. Remove it and call the one in '+C('Temperature')+' through its class name.';}
   if(!cs.length){return C('main')+' does not call '+C('toFahrenheit')+' yet. Call it through its class name, as '+C('Math.max(3, 7)')+' is called, and print the result.';}
   if(via.length<cs.length){return 'It works, but '+C('toFahrenheit')+' is '+C('static')+': call it through the class name '+C('Temperature')+', with no object.';}
   if(via.length<2){return 'One '+C('Temperature.toFahrenheit')+' call so far. Print the result of a second one.';}
   if(!printed){return 'Print each '+C('toFahrenheit')+' result: Output should show the converted values first, then the count.';}
   if(!g.count){
-   if(got.length===n+1&&got[n]===String(n)&&!reads){return C('main')+' prints the count itself. Print '+C('Temperature.conversions')+', so it follows the calls.';}
+   if(got.length===n+1&&shows(got[n],n)&&!reads){return C('main')+' prints the count itself. Print '+C('Temperature.conversions')+', so it follows the calls.';}
    return 'The last line reads '+(got.length>n?C(got[got.length-1]):'nothing')+'. After '+n+' calls, '+C('Temperature.conversions')+' is '+n+': print it as the last line.';}
   return 'All match: each call goes through the class name, and the one shared '+C('conversions')+' counted every call.';}}}
 };

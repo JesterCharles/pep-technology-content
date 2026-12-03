@@ -28,12 +28,19 @@ code:{
   if(!got.length){return 'The calls run, but nothing is printed: print each result so you can compare it with what you expected.';}
   /* SME-007: a result counts as shown only when the returned value itself reaches Output, not a hand-typed literal next to a
      discarded call. A tagged copy (each of letterGrade's returned strings prefixed with a marker) shows which lines carry it. */
-  var TAG='§',mut=x.src.replace(/return(\s*)"(invalid|A|B|C or below)"/g,'return$1"'+TAG+'$2"'),mr=x.pj.run(mut,{maxDepth:1000}),
-   mgot=mr&&mr.compiled&&!mr.exception&&!mr.stopped?String(mr.out||'').split('\n'):null;
-  var shown=function(c){if(c.ret===null){return false;}if(mgot){return mgot.some(function(l){return l.indexOf(TAG+c.ret)>=0;});}return got.some(function(l){return l.indexOf(c.ret)>=0;});};
-  calls.forEach(function(c){if(shown(c)){g[kind(c.s)]=1;}});
-  var hidden=calls.filter(function(c){return !shown(c);})[0];
-  if(hidden){return C('letterGrade('+hidden.s+')')+' returns '+C(hidden.ret)+', but no Output line shows it: print each call\'s result.';}
+  /* MRS-MP-01, MRE-MP-02: the tag now marks one call at a time (the K-th call's returned string only), so a call counts as
+     shown only when its own exact value reaches Output, never through another call's equal value or a typed label. A call
+     counts as checked (a self-checking test, such as printing letterGrade(85).equals("B") or ok/FAIL from a helper) when
+     tagging its value changes Output and the program compares Strings. A run that cannot be tagged shows nothing. */
+  var TAG='§',plainSrc=x.src.replace(/\/\/[^\n]*/g,''),compares=/\.(equals|equalsIgnoreCase|compareTo)\s*\(/.test(plainSrc);
+  var tagged=function(k){var mut=x.src.replace(/return(\s*)"(invalid|A|B|C or below)"/g,'return$1(pepCallK++ == '+k+' ? "'+TAG+'" : "") + "$2"').replace(/(\bclass\s+Main\b[^{]*\{)/,'$1 static int pepCallK = 0;'),
+   mr=x.pj.run(mut,{maxDepth:1000});return mr&&mr.compiled&&!mr.exception&&!mr.stopped?String(mr.out||''):null;};
+  var orig=x.r2&&x.r2.res?String(x.r2.res.out||''):got.join('\n');
+  calls.forEach(function(c,k){if(c.ret===null||k>=12){c.shown=c.checked=false;return;}var o=tagged(k);
+   c.shown=o!==null&&o.split('\n').some(function(l){return l.indexOf(TAG+c.ret)>=0;});c.checked=!c.shown&&o!==null&&compares&&o!==orig;});
+  calls.forEach(function(c){if(c.shown||c.checked){g[kind(c.s)]=1;}});
+  var hidden=calls.filter(function(c){return !c.shown&&!c.checked;})[0];
+  if(hidden){return C('letterGrade('+hidden.s+')')+' returns '+C(hidden.ret)+', but no Output line shows it: print each call\'s result, or compare it with the grade you expect and print that check.';}
   if(!g.ordinary){return 'No test uses an ordinary score yet: try one well between the limits in the method\'s conditions.';}
   if(!g.boundary){return 'No test uses a boundary score yet: try a number from one of the conditions, where the grade changes.';}
   if(!g.invalid){return 'No test uses an invalid score yet: try one below 0 or above 100.';}

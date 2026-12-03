@@ -15,14 +15,16 @@ code:{
   if(x.stage!=='ran'){g.run=0;return null;}
   var src=x.src.replace(/\/\/[^\n]*/g,''),args=[],m,re=/System\.out\.println\s*\(([^;]*)\)\s*;/g;
   while((m=re.exec(src))){args.push(m[1]);}
-  var typed=args.some(function(a){return /^\s*"?-?[\d.]+[dDfF]?"?\s*$/.test(a);});
-  var has3=got.some(function(l){return /(^|[^\d.])3$/.test(l);}),has35=got.some(function(l){return /3\.5$/.test(l);});
+  /* A typed answer: a bare number, or a string literal holding only numbers ("3 3.5"). */
+  var typed=args.some(function(a){return /^\s*"?-?[\d.]+[dDfF]?"?\s*$/.test(a)||/^\s*"[\d.\s-]*"\s*$/.test(a);});
+  /* MRS-AI-01: both results may share one line ("3 3.5", "int: 3 and double: 3.5"): each is found as a whole number anywhere in Output. */
+  var has3=got.some(function(l){return /(^|[^\d.])3(?![\d.])/.test(l);}),has35=got.some(function(l){return /(^|[^\d.])3\.5(?!\d)/.test(l);});
   g.run=has3&&has35&&!typed?1:0;
   if(typed){return 'Print the expressions themselves, such as '+C('7 / 2')+': the run is the evidence, not a number you type.';}
   if(!got.length||got.every(function(l){return l==='';})){return 'Nothing printed yet. Under the '+C('TODO')+', print '+C('7 / 2')+', then '+C('7 / 2.0')+', and run again.';}
-  if(!has3){return 'Your run prints '+C(got.join(' / '))+'. Also print '+C('7 / 2')+', two '+C('int')+' values, on its own line.';}
-  if(!has35){return 'Your run prints '+C(got.join(' / '))+'. Now also print '+C('7 / 2.0')+' and compare the two lines.';}
-  return 'Your run prints both. Compare the two lines with the claim, then answer the question below.';},
+  if(!has3){return 'Your run prints '+C(got.join(' / '))+'. Also print '+C('7 / 2')+', two '+C('int')+' values.';}
+  if(!has35){return 'Your run prints '+C(got.join(' / '))+'. Now also print '+C('7 / 2.0')+' and compare the two results.';}
+  return 'Your run prints both. Compare the two results with the claim, then answer the question below.';},
   apply:function(x){
    var m=x.mcq('a2','b',{
     a:'Not quite. Run the experiment again and read Output: the first line is 3, not 3.5.',
