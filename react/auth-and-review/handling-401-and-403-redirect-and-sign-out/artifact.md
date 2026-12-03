@@ -8,13 +8,13 @@
 
 ## Teaching
 
-A signed-in app gets refused sometimes. Two status codes look similar and need opposite handling. You chose a message for each in the HTML, CSS & JS course; answer from memory, and Activity 2 explains.
-
 In the Spring Boot course, your role-protected endpoints answered 401 to a caller with no token and 403 to a signed-in user without the role, and on the HTML, CSS & JS page Handling HTTP errors and ProblemDetail responses you chose a message for each. Now the front end has to react to them.
 
 General HTTP meanings: 401 Unauthorized means the request lacks valid authentication credentials. 403 Forbidden means the server understood the request and refuses it; a 403 alone does not prove who you are.
 
 This project's API contract then makes them simple: 401 means sign in again, and 403 means keep the session and show not-authorized. Check your own API's contract, since servers can vary.
+
+At a venue, a guard asks for a ticket when you have none, and you can go and get one. If your ticket is fine but this room is staff only, getting another ticket will not help. The first is fixed by proving who you are; the second is not.
 
 A status handler is a plain function: it branches on the status and calls the right function for each case.
 
@@ -31,73 +31,60 @@ Send people back where they were. On a 401, pass the current location, from Reac
 go('/sign-in', { state: { from: location }, replace: true });
 ```
 
-Note what clearing auth state means. Clearing the user from your app does not end the server's session: an HttpOnly cookie cannot be removed by JavaScript. Ending that session takes a logout request to the server.
+Note what clearing auth state means. Clearing the user from your app does not end the server's session: an `HttpOnly` cookie cannot be removed by JavaScript. Ending that session takes a logout request to the server.
 
-Two different things can be called "signing out". Client-side: forget the user in app state and go to the login page. Server-side: the server ends the session, which for an HttpOnly cookie takes a logout request, since scripts cannot touch that cookie. A Sign out button needs both.
+Two different things can be called “signing out”. Client-side: forget the user in app state and go to the login page. Server-side: the server ends the session, which for an `HttpOnly` cookie takes a logout request, since scripts cannot touch that cookie. A Sign out button needs both.
+
+A Sign out button that only clears the user in app state leaves the server session valid, and the cookie still goes out with every request until the server ends it. (Spring Security expects a CSRF token on a logout POST by default; the practice code leaves it out to keep the exercise small, and a real cookie-session app would send it.) The page below provides its own `handleStatus`, which reacts to a 401 or a 403 as in the last activity, so every request can call it.
 
 ## Recap
 
-In general, 401 means the request lacks valid authentication credentials, and 403 means the server understood and refuses. Under the project API contract, 401 means sign in again, and 403 means keep the session and show not-authorized. On a 401, clear client auth state and redirect to login, remembering the page to return to. Clearing client state is not the same as ending an HttpOnly cookie session, which needs a request to the server.
+- In general, 401 means the request lacks valid authentication credentials, and 403 means the server understood and refuses.
+- Under the project API contract, 401 means sign in again, and 403 means keep the session and show not-authorized.
+- On a 401, clear client auth state and redirect to login, remembering the page to return to.
+- Clearing client state is not the same as ending an `HttpOnly` cookie session, which needs a request to the server.
+
+The Quick reference keeps this syntax handy.
 
 ## Cheat sheet
 
-Static version: a signed-in editor with a valid session gets a 403 on an admin page. Compare keeping the session with a not-allowed message, signing out, retrying, and a blank page. Then compare with Activity 2.
+Where to act: the body of `handleStatus`.
 
-At a venue, a guard asks for a ticket when you have none, and you can go and get one. If your ticket is fine but this room is staff only, getting another ticket will not help.
+Branch on the status value. Each branch calls one or two of the functions in the second parameter; the navigate call's second argument is an options object, so copy the shape from the reading.
 
-The first is fixed by proving who you are; the second is not.
+function handleStatus(status, { clearAuth, navigate, showNotAllowed, location }) { // TODO: on 401, clear auth, then go to /login (remember from, replace) // TODO: on 403, show not-allowed and keep the session // TODO: leave every other status alone }
 
-Where to act: The two reaction lists.
+Where to act: the TODO lines in `loadOrders`, then the one in `signOut`.
 
-Next step: For each status, ask whether signing in again could fix the problem.
+A response has an `ok` flag and a `status`. The logout is a request of its own, so make it before you forget the user on screen.
 
-Without JavaScript the lab cannot run. On paper, write down what the app should do for a 401 and for a 403 under the project API contract, and what would go wrong if you swapped them.
+// handleStatus(status, handlers) is provided by the page: it reacts to a 401 or a 403. async function loadOrders(fetch, handlers) { const res = await fetch('/api/orders'); // TODO: if the response is not ok, let handleStatus react // TODO: otherwise return the orders (the parsed JSON) return null; } async function signOut(fetch, { clearAuth, navigate }) { // TODO: POST /api/logout, then clear auth and go to /login }
 
-Where to act: The body of `handleStatus`.
-
-Next step: Branch on the status value. Each branch calls one or two of the functions in the second parameter.
-
-Another hint Hint 2 of 2 for Activity 3
-
-Where to act: The `navigate` call.
-
-Next step: Its second argument is an options object. Copy the shape from the teaching text.
-
-Without JavaScript the editor cannot run. Starter: handleStatus is empty. On paper, write the branch for 401 and the branch for 403, using the navigate shape in the teaching text. When scripted, the function runs with recorded callbacks.
-
-Static version: a Sign out button only clears user state and redirects, with an HttpOnly cookie in use. Decide whether the server session is over, and what a complete sign out needs.
-
-```
-// 401: forget the user, go to sign-in, remember where they were
-// 403: keep the user, show a not-allowed message
-// other statuses: not an auth problem, handle them elsewhere
-
-// after sign-in: go(location.state?.from ?? '/', { replace: true });
-```
+Quick reference Close Cheat sheet Status handling and sign-out, with generic examples Command or syntaxWhat it doesExample `res.status`The response's status code`if (res.status === 404) …` `res.ok`True for a 2xx response`if (!res.ok) report(res.status);` `navigate(`path`, { state, replace })`Goes to a page, carrying state`go('/sign-in', { state: { from: location }, replace: true })` `useLocation()`The current location object`const location = useLocation();` `location.state?.from`Where the visitor was before the redirect`const back = location.state?.from ?? '/';` `fetch(url, { method: 'POST' })`Sends a request that changes state on the server`fetch('/api/notes', { method: 'POST' })`
 
 ## Sources
 
-Official sources checked on 30 November 2026:
+Official sources checked on 2 December 2026.
 
-- developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status/401: Status
-- developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status/403: Status
-- reactrouter.com/api/hooks/useNavigate: Signature
-- www.rfc-editor.org/rfc/rfc9110.html: 15.5.2 401 Unauthorized; 15.5.4 403 Forbidden
+- MDN: 401 Unauthorized (meaning of 401)
+- MDN: 403 Forbidden (meaning of 403)
+- React Router: useNavigate (`state` and `replace` options)
+- RFC 9110: HTTP Semantics (status code definitions)
 
 ## Static interaction alternatives
 
 ### predict
 
-Static version: a signed-in editor with a valid session gets a 403 on an admin page. Compare keeping the session with a not-allowed message, signing out, retrying, and a blank page. Then compare with Activity 2.
-
-### explore
-
-Without JavaScript the lab cannot run. On paper, write down what the app should do for a 401 and for a 403 under the project API contract, and what would go wrong if you swapped them.
-
-### terminal
-
-Without JavaScript the editor cannot run. Starter: handleStatus is empty. On paper, write the branch for 401 and the branch for 403, using the navigate shape in the teaching text. When scripted, the function runs with recorded callbacks.
+Question: an editor with a valid session opens an admin-only page and the API answers 403. What should the app do? Options: sign them out and send them to the login page; retry the request a few times until the server lets it through; show a blank page; keep them signed in and show a not-allowed message. Decide from what a 403 tells the app about the session.
 
 ### mcq
 
-Static version: a Sign out button only clears user state and redirects, with an HttpOnly cookie in use. Decide whether the server session is over, and what a complete sign out needs.
+Question: which pair of reactions matches the project API contract? Options: on 401 clear client auth state and redirect to login, on 403 keep the session and show not-authorized; on 401 keep the session and show not-authorized, on 403 clear auth and redirect to login; on both clear auth and redirect to login; on 401 clear auth and redirect to login, on 403 do nothing. Decide using the contract in the reading.
+
+### terminal
+
+Practice editor holding handleStatus.js. handleStatus takes a status number and an object with clearAuth, navigate, showNotAllowed and location, and has three TODO comments with no code under them yet. The task is to react to a 401 by clearing auth and navigating to /login with the current location as from in the state and replace set, to react to a 403 by showing the not-allowed message without clearing auth or redirecting, and to do nothing for any other status such as 500. Use the status-handler shape in the reading; the check calls the function with stand-in callbacks that record each call.
+
+### terminal
+
+Practice editor holding requests.js. handleStatus is provided by the page and is not shown; it reacts to 401 and 403. loadOrders takes fetch and the handlers, fetches /api/orders, and has two TODO comments before a placeholder return of null. signOut takes fetch and an object with clearAuth and navigate, and has one TODO comment. The task is to pass a failed response's status to handleStatus, return the parsed orders for a good response, and make signOut ask the server to end the session with a POST before it clears auth and goes to /login. Use the status and sign-out ideas in the reading; the check runs both against a fake fetch and stand-in callbacks.

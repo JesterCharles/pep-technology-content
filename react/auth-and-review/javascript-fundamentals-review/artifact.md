@@ -8,9 +8,7 @@
 
 ## Teaching
 
-This review page revisits the JavaScript from the HTML, CSS & JS course that React code leans on. Interviewers often show a snippet like this and ask what it logs; answer from memory.
-
-Quick reminders: destructuring pulls out named values and can collect the rest; spread copies properties or items into a new object or array, with later entries overriding; arrow functions without braces return their expression, and a returned object needs parentheses; map transforms every item, filter keeps some. None of these mutate the original.
+Quick reminders: destructuring pulls out named values and can collect the rest; spread copies properties or items into a new object or array, with later entries overriding; arrow functions without braces return their expression, and a returned object needs parentheses; `map` transforms every item, `filter` keeps some. None of these mutate the original.
 
 For example, this copies an account without its `password` and builds cards from unsold items, leaving both originals unchanged:
 
@@ -25,87 +23,68 @@ const cards = items.filter(item => !item.sold).map(item => ({ heading: item.titl
 - A rejected promise (network failure) jumps to `catch`.
 - A non-2xx response does not reject: `fetch` resolves, and you must check `res.ok` yourself.
 
-Modules: a file has at most one default export, imported with no braces under any name, and many named exports, imported with braces under their exact name. For example, `import Page from './page.js';` and `import { Footer } from './page.js';`, which can also share one line, default name first.
-
 What does each line give back, and where does a failure go? Async code pauses but still runs top to bottom. Non-2xx statuses travel the normal path until you check them.
+
+Modules: a file has at most one default export, imported with no braces under any name, and many named exports, imported with braces under their exact name. For example, `import Page from './page.js';` and `import { Footer } from './page.js';`, which can also share one line, default name first.
 
 ## Recap
 
-Destructuring pulls out values, and collects the rest; spread copies into new objects and arrays; arrow functions without braces return their expression; `map` transforms and `filter` keeps, without mutating. In async code, a rejected promise jumps to the nearest `catch`, while a non-2xx response does not reject, so check `res.ok`. Modules import a default with no braces, and named exports with braces and the exact name.
+- Destructuring pulls out values and collects the rest; spread copies into new objects and arrays; arrow functions without braces return their expression; `map` transforms and `filter` keeps, without mutating.
+- In async code, a rejected promise jumps to the nearest `catch`, while a non-2xx response does not reject, so check `res.ok`.
+- Modules import a default with no braces, and named exports with braces and the exact name.
+
+The Quick reference keeps these forms handy.
 
 ## Cheat sheet
 
-Static version: from a user with name, role and age, destructure name and the rest, then spread rest into a new object with role set to user. Work out what name and next hold, then compare with the recap.
+The `map` callback parameter.
 
-Where to act: The `map` callback parameter.
-
-Next step: You can destructure in the parameter itself, taking name and collecting the rest.
+You can destructure in the parameter itself, taking name and collecting the rest.
 
 Another hint Hint 2 of 2 for Activity 2
 
-Where to act: The object returned from the callback.
+The object returned from the callback.
 
-Next step: Spread what you collected, and add the new property. Remember that returning an object from an arrow function directly needs parentheses around it.
+Spread what you collected, and add the new property. Returning an object directly from an arrow function needs parentheses around it.
 
-Without JavaScript the editor cannot run. Starter: summarize returns its input. On paper, use filter to keep active users, and map with destructuring and spread to build objects with an upper-case label and no name. When scripted, the code runs on frozen input.
+function summarize(users) { // TODO: Keep the active users, then build the new objects. return users; }
 
-Where to act: The Scenario list, then the Step button.
+The import line in `src/App.jsx`.
 
-Next step: Follow the highlighted line in each scenario. Which line handled each failure?
+Look at each export in `math.js` in turn, and decide on braces or no braces. Two import lines work, and so does one line with the default name first.
 
-Without JavaScript the tracer cannot run. Code: load awaits fetch, returns a message if res.ok is false, and otherwise returns the JSON, with a catch returning another message. On paper, trace it for a 200, a 500 and a network failure.
+// --- src/math.js --- export default function add(a, b) { return a + b; } export const PI = 3.14; // --- src/App.jsx --- // TODO: Bring in add and PI the way math.js exports them. import { add }, PI from 'math.js'; export default function App() { return <p>{add(1, PI)}</p>; }
 
-Where to act: The import line in `src/App.jsx`.
-
-Next step: Look at each export in math.js in turn, and decide on braces or no braces. Two import lines work, and so does one line with the default name first.
-
-Without JavaScript the editor cannot run. math.js has a default export add and a named export PI. On paper, write one import line that brings in both from your own file, and compare with the teaching example.
-
-Static version: load awaits fetch with no try and catch inside, and the caller uses .catch. The fetch rejects. Trace where the rejection goes, then compare with Activity 3.
-
-```
-const { name, ...rest } = user;
-const next = { ...rest, role: 'user' };
-const labels = users.filter(u => u.active).map(u => u.name);
-
-try {
-  const res = await fetch(url);
-  if (!res.ok) { /* non-2xx */ }
-} catch (e) { /* rejected */ }
-
-export default function Page() {}
-export const PI = 3.14;
-import Page, { PI } from './page.js';
-```
+Quick reference Close Cheat sheet JavaScript syntax this review revisits, with generic examples Command or syntaxWhat it doesExample `const {` a`, ...`rest `} =` objPulls out a and collects the other properties`const { id, ...fields } = item;` `{ ...`obj`,` key`:` value `}`Copies an object; a later property overrides`const next = { ...fields, done: true };` list`.filter(`fn`).map(`fn`)`Keeps some items, then transforms every kept item; the list is not changed`rows.filter(r => r.open).map(r => r.title)` `=> ({ ... })`An arrow function that returns an object literal`items.map(i => ({ id: i.id }))` `try { await fetch(`url`) } catch (e) {}`A rejected promise jumps to `catch``catch (e) { setError(e.message); }` `if (!res.ok)`Catches a non-2xx response, which does not reject`if (!res.ok) throw new Error(res.status);` `export default` / `export`One default export; any number of named exports`export default function Page() {}` `import` X `from` / `import {` X `} from`Default import with any name; named import in braces, exact name`import Page from './page.js';`
 
 ## Sources
 
-Official sources checked on 30 November 2026:
+Official sources checked on 2 December 2026.
 
-- developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Modules: Exporting module features; Importing features into your script; Default exports versus named exports
-- developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/map: Description
-- developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/Destructuring: Syntax; Description
-- developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/Spread_syntax: Description
-- developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Statements/async_function: Description
+- MDN: JavaScript modules (Exporting module features; Importing features into your script; Default exports versus named exports)
+- MDN: Array.prototype.map (Description)
+- MDN: Destructuring (Syntax; Description)
+- MDN: Spread syntax (Description)
+- MDN: async function (Description)
 
 ## Static interaction alternatives
 
 ### predict
 
-Static version: from a user with name, role and age, destructure name and the rest, then spread rest into a new object with role set to user. Work out what name and next hold, then compare with the recap.
+Question: given const user = { name: 'Ada', role: 'admin', age: 30 }; const { name, ...rest } = user; const next = { ...rest, role: 'user' }; console.log(name, next); what is logged? Options: Ada and { role: 'admin', age: 30 }; Ada and { name: 'Ada', role: 'user', age: 30 }; Ada and { role: 'user', age: 30 }; undefined and { role: 'user', age: 30 }. Commit to one, then read Activity 2.
 
 ### terminal
 
-Without JavaScript the editor cannot run. Starter: summarize returns its input. On paper, use filter to keep active users, and map with destructuring and spread to build objects with an upper-case label and no name. When scripted, the code runs on frozen input.
-
-### explore
-
-Without JavaScript the tracer cannot run. Code: load awaits fetch, returns a message if res.ok is false, and otherwise returns the JSON, with a catch returning another message. On paper, trace it for a 200, a 500 and a network failure.
-
-### terminal
-
-Without JavaScript the editor cannot run. math.js has a default export add and a named export PI. On paper, write one import line that brings in both from your own file, and compare with the teaching example.
+Practice editor holding a function summarize(users) that currently returns users unchanged, under a TODO comment. The users are objects with id, name and active properties. Task: return only the active users, each as a new object that keeps the other properties, has no name, and has a label property holding the name in upper case, without changing the input array or its objects.
 
 ### mcq
 
-Static version: load awaits fetch with no try and catch inside, and the caller uses .catch. The fetch rejects. Trace where the rejection goes, then compare with Activity 3.
+Question: in an async function with try around await fetch(url), then if (!res.ok) return 'server said no', then return await res.json(), and a catch that returns 'request failed', the server answers with status 500. What handles it? Options: the !res.ok check; the catch block; nothing, it is ignored. Work it out from the two failure kinds in the reading.
+
+### mcq
+
+Question: load is an async function that awaits fetch('/api/items'), throws if !res.ok, and returns res.json(); the caller does load().catch(err => setError(err.message)). What happens when fetch rejects because the server is down? Options: the rejection leaves load and the outer catch gets it; load quietly returns undefined and nothing is reported; the page crashes; the !res.ok line throws Status with no number. Work it out from the reading.
+
+### terminal
+
+Practice editor holding two files. src/math.js has export default function add and export const PI. src/App.jsx starts with one broken import line under a TODO comment, which brings in add and PI with the wrong form and a path that is not your own file, then renders add(1, PI). Task: fix the import line so each name is imported the way math.js exports it, from your own file.
