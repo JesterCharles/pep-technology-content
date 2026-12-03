@@ -49,7 +49,7 @@ The Quick reference keeps the three risks handy.
 
 Use the two questions in the reading. Is the failing check about this record, this action, or who the caller is?
 
-A role check answers who may call the endpoint, not whose record comes back. If every customer holds the role `USER`, what stops one customer from asking for another customer's order id?
+A role check answers who may call the endpoint, not whose record comes back. When `hasRole` runs, does it look at which order id was requested, or only at the caller?
 
 The reading shows a lookup that takes the customer as well as the id. Which parameter of `get` does the plain lookup ignore?
 
@@ -74,4 +74,4 @@ Question: a team adds hasRole("USER") to GET /orders/** and believes that closes
 
 ### explore
 
-Practice editor. Starter, OrderService.java: an OrderService class with an OrderRepository field set by its constructor, and a comment that the repository can look up by id, or by id and owner together. A TODO above the get method asks for a lookup by id and owner, not id alone. The method get(long id, String owner) returns the order found by id alone, or throws OrderNotFound. Run checks the code against the checklist item; it does not compile or run it.
+Practice editor. Starter, OrderService.java: an OrderService class with an OrderRepository field set by its constructor, and a comment that the repository has findById(id) and findByIdAndOwner(id, owner). A TODO above the get method asks for a lookup by id and owner, not id alone. The method get(long id, String owner) returns the order found by id alone, or throws OrderNotFound. Run checks the code against the checklist item; it does not compile or run it.
