@@ -3,7 +3,7 @@
 
 $CATEGORY: collections-streams/lambdas-and-streams/streams-over-data-loaded-from-the-database
 
-// [tag:foundational] [tag:practice] [tag:collections-streams] [tag:streams-over-data-loaded-from-the-database]
+// [tag:foundational] [tag:practice] [tag:collections-streams] [tag:lambdas-and-streams] [tag:streams-over-data-loaded-from-the-database]
 ::o1 cursor start::Right after executeQuery returns a ResultSet, where is its cursor? {
 ~On the first row#Not quite. Reading a column before calling next() fails, because no row is current yet.
 ~After the last row#Not quite. The cursor reaches that position only when next() returns false.
@@ -11,7 +11,7 @@ $CATEGORY: collections-streams/lambdas-and-streams/streams-over-data-loaded-from
 =Before the first row#Correct. The first call to next() moves the cursor onto row one.
 }
 
-// [tag:foundational] [tag:practice] [tag:collections-streams] [tag:streams-over-data-loaded-from-the-database]
+// [tag:foundational] [tag:practice] [tag:collections-streams] [tag:lambdas-and-streams] [tag:streams-over-data-loaded-from-the-database]
 ::o1 end of rows::What does rs.next() return once the last row has already been read? {
 ~null#Not quite. next() returns a boolean, never null.
 =false#Correct. false ends the while (rs.next()) loop.
@@ -19,7 +19,7 @@ $CATEGORY: collections-streams/lambdas-and-streams/streams-over-data-loaded-from
 ~It always throws SQLException#Not quite. Running out of rows is reported with false, not an exception.
 }
 
-// [tag:foundational] [tag:practice] [tag:collections-streams] [tag:streams-over-data-loaded-from-the-database]
+// [tag:foundational] [tag:practice] [tag:collections-streams] [tag:lambdas-and-streams] [tag:streams-over-data-loaded-from-the-database]
 ::o1 pipeline result::orders is a list of Order records. A stream over it keeps orders whose status equals "OPEN", then calls map(Order\:\:code), sorted() and toList(). What does the result hold? {
 ~The open Order records, sorted#Not quite. map(Order\:\:code) replaced each Order with its code before sorting.
 ~Every code, in ascending order#Not quite. filter dropped the orders that are not open.
@@ -27,7 +27,7 @@ $CATEGORY: collections-streams/lambdas-and-streams/streams-over-data-loaded-from
 ~The codes of the open orders, in list order#Not quite. sorted() orders the codes before toList collects them.
 }
 
-// [tag:foundational] [tag:practice] [tag:collections-streams] [tag:streams-over-data-loaded-from-the-database]
+// [tag:foundational] [tag:practice] [tag:collections-streams] [tag:lambdas-and-streams] [tag:streams-over-data-loaded-from-the-database]
 ::o2 terminal operation::Which of these operations is terminal, so it starts the pipeline? {
 =count()#Correct. count produces a result, so it starts the pipeline; it may even use a known size without visiting elements.
 ~filter(...)#Not quite. filter is intermediate\: it returns a new stream and does no work yet.
@@ -35,7 +35,7 @@ $CATEGORY: collections-streams/lambdas-and-streams/streams-over-data-loaded-from
 ~sorted()#Not quite. sorted is intermediate; it runs only when a terminal operation pulls elements.
 }
 
-// [tag:foundational] [tag:practice] [tag:collections-streams] [tag:streams-over-data-loaded-from-the-database]
+// [tag:foundational] [tag:practice] [tag:collections-streams] [tag:lambdas-and-streams] [tag:streams-over-data-loaded-from-the-database]
 ::o2 traverse again::A stream s over the list rows has already run count(). How do you traverse rows a second time? {
 ~Call s.toList() on the same stream#Not quite. Reusing s throws IllegalStateException.
 =Call rows.stream() again to get a new stream#Correct. A stream is single-use, but the list can make as many streams as you need.
@@ -43,7 +43,7 @@ $CATEGORY: collections-streams/lambdas-and-streams/streams-over-data-loaded-from
 ~Nothing; a stream can be traversed any number of times#Not quite. A stream may be used only once.
 }
 
-// [tag:foundational] [tag:practice] [tag:collections-streams] [tag:streams-over-data-loaded-from-the-database]
+// [tag:foundational] [tag:practice] [tag:collections-streams] [tag:lambdas-and-streams] [tag:streams-over-data-loaded-from-the-database]
 ::o3 reduce in SQL::A report needs only the number of SHIPPED orders per region and uses no other row data. Where should that reduction happen? {
 ~In the stream, after loading every order#Not quite. That loads rows the program never uses.
 ~In SQL, with HAVING for the status#Not quite. HAVING filters groups; WHERE filters rows.
@@ -51,7 +51,7 @@ $CATEGORY: collections-streams/lambdas-and-streams/streams-over-data-loaded-from
 =In SQL, with WHERE for the status and GROUP BY region with COUNT#Correct. The program needs only the reduced result, so the database returns just the counts.
 }
 
-// [tag:foundational] [tag:practice] [tag:collections-streams] [tag:streams-over-data-loaded-from-the-database]
+// [tag:foundational] [tag:practice] [tag:collections-streams] [tag:lambdas-and-streams] [tag:streams-over-data-loaded-from-the-database]
 ::o3 having::Which SQL clause keeps only the groups whose total passes a limit? {
 ~WHERE#Not quite. WHERE filters single rows before any groups exist.
 ~GROUP BY#Not quite. GROUP BY forms the groups but does not drop any.
