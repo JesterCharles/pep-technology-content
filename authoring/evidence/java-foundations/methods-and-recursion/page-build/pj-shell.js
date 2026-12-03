@@ -63,8 +63,9 @@ var MJ = (function () {
       });
     }
     /* A JDK class outside the practice subset shows up as "cannot find symbol"; javac would find it, so report a limit.
-       Object joined the list for review r1 MRS-OV-01 (a describe(Object) overload is valid Java). */
-    var JDK = /^(Object|StringBuilder|StringBuffer|Arrays|ArrayList|LinkedList|List|HashMap|TreeMap|Map|HashSet|Set|Scanner|Collections|Objects|Optional|Random|LocalDate|Character|Integer|Long|Double|Boolean|java)$/;
+       Object joined the list for review r1 MRS-OV-01 (a describe(Object) overload is valid Java), CharSequence for r5
+       FUS-OV-01 (a describe(CharSequence) overload). */
+    var JDK = /^(Object|CharSequence|StringBuilder|StringBuffer|Arrays|ArrayList|LinkedList|List|HashMap|TreeMap|Map|HashSet|Set|Scanner|Collections|Objects|Optional|Random|LocalDate|Character|Integer|Long|Double|Boolean|java)$/;
     var sym = hard[0] && /^cannot find symbol/.test(hard[0].message) ? String((hard[0].extra || []).join(' ')).match(/symbol:\s+(?:class|variable)\s+(\w+)/) : null;
     var jdk = sym && JDK.test(sym[1]) ? [sym[0], sym[1] === 'java' ? 'A fully qualified JDK name' : sym[1]] : null;
     if (jdk) { var jp = posOfLine(src, hard[0].line), jm = jdk[1] + " is not supported in this practice editor"; lines.push(['w', file + ':' + hard[0].line + ': ' + jm]); return { compiled: false, limit: { pos: jp, msg: jm }, lines: lines, compile: { ok: false, diags: [], limit: { pos: jp, msg: jm }, unit: c.unit } }; }

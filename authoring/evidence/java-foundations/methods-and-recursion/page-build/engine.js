@@ -6,7 +6,10 @@
       why each other option is wrong. Restart unlocks the options of the current activity again.
    3. Feedback that is already block HTML (<p>, <ul>) is not wrapped in another <p>.
    4. FINAL-CONTINUE: the last activity shows no Continue; after 2 failed checks it says how to go on (code or answer wording),
-      and when an earlier activity is still open it names it, both then and when the final passes (FINAL-CONTINUE-WORDING). */
+      and when an earlier activity is still open it names it, both then and when the final passes (FINAL-CONTINUE-WORDING).
+   5. FINAL-CONTINUE-WORDING rule 4: the topic becomes complete in one place, nowDone() (a pass, a settled MCQ, or an earlier
+      activity completed last); it clears the final's "is done too" line, and focus moves to the Topic complete heading
+      as soon as that panel shows (at once on the last activity, else on arriving there). */
 (function(){
 'use strict';
 var d=document,main=d.getElementById('lesson');
@@ -22,7 +25,7 @@ var CHECK='<svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d
 function kindOf(n){return acts[n-1].getAttribute('data-pep-activity-kind')||'task';}
 function free(n){var k=kindOf(n);return k==='context'||k==='guess';}
 function blank(n){return {attempts:0,settled:false,completed:false,credit:0,grade:0,canContinue:free(n),missed:false};}
-var A=acts.map(function(_,i){return blank(i+1);}),unlocked=1,pageDone=false;
+var A=acts.map(function(_,i){return blank(i+1);}),unlocked=1,pageDone=false,doneFocus=false;
 var S={step:1,guessed:false};
 var SNAP={};qa('[data-restore="1"]').forEach(function(n){SNAP['1']=n.innerHTML;});
 function section(n){return acts[n-1];}
@@ -57,7 +60,10 @@ function render(){
   $('recap').classList.toggle('is-pending',!pageDone);
   ticks();progress();reflect();openNote();
   var E=ED[S.step];if(E&&E.gutter){E.gutter();if(E.ta.pepCodeHighlight){E.ta.pepCodeHighlight.refresh();}}
-  Object.keys(ED).forEach(function(k){var X=ED[k];if(X.cfg.render){X.cfg.render(api(X,{}));}});}
+  Object.keys(ED).forEach(function(k){var X=ED[k];if(X.cfg.render){X.cfg.render(api(X,{}));}});
+  /* jm (rule 4): the first render that shows the Topic complete panel moves focus to its heading; true when it did. */
+  if(doneFocus&&pageDone&&S.step===N){var dh=$('done-h');if(dh){doneFocus=false;dh.focus();return true;}}
+  return false;}
 /* Once the final task passes, name any activity still open (JBE-RFP-R3-02); hidden when the topic completes. */
 function openNote(){var fb=$('fb-'+N);if(!fb){return;}var el=$('open-note');
   if(!el){el=d.createElement('p');el.id='open-note';el.className='open-note';el.hidden=true;fb.parentNode.insertBefore(el,fb.nextSibling);}
@@ -79,8 +85,8 @@ function go(n,mode,focus){
   S.step=n;
   try{if(mode==='push'){history.pushState({activity:n},'','#activity-'+n);}else if(mode==='replace'){history.replaceState({activity:n},'','#activity-'+n);}}
   catch(e){if(mode&&location.hash!=='#activity-'+n){location.hash='activity-'+n;}}
-  render();
-  if(focus){var h=section(n).querySelector('h2[tabindex]');if(h){h.focus();}}
+  var moved=render();
+  if(focus&&!moved){var h=section(n).querySelector('h2[tabindex]');if(h){h.focus();}}
   return true;}
 function fromHash(){var m=/^#activity-(\d+)$/.exec(location.hash);return m?+m[1]:0;}
 function historyChanged(){var n=fromHash();if(n===S.step){return;}if(!go(n,null,false)){go(S.step,'replace',false);}}
@@ -89,11 +95,13 @@ addEventListener('hashchange',historyChanged);
 function complete(n,grade){var s=A[n-1];
   if(!s.completed){s.completed=true;s.settled=true;s.canContinue=true;s.credit=1;s.grade=grade;s.missed=false;}
   unlocked=Math.max(unlocked,Math.min(n+1,N));
-  if(A.every(function(x){return x.completed;})&&!pageDone){pageDone=true;}
-  render();}
+  if(A.every(function(x){return x.completed;})&&!pageDone){nowDone();}
+  return render();}
 /* jm: a revealed multiple-choice answer settles its activity without credit; Continue opens. */
 function settle(n){var s=A[n-1];if(s.completed){return;}s.completed=true;s.settled=true;s.canContinue=true;s.credit=0;s.grade=0;s.missed=true;
-  unlocked=Math.max(unlocked,Math.min(n+1,N));if(A.every(function(y){return y.completed;})){pageDone=true;}}
+  unlocked=Math.max(unlocked,Math.min(n+1,N));if(A.every(function(y){return y.completed;})&&!pageDone){nowDone();}}
+/* jm (rule 4): the one place the topic becomes complete. The final's "is done too" line is no longer true, so it goes. */
+function nowDone(){pageDone=true;doneFocus=true;var f=fbFor(N);if(f){qa('[data-open-line]',f).forEach(function(p){p.parentNode.removeChild(p);});}}
 function attempt(n){var s=A[n-1];if(!s.completed){s.attempts++;}}
 
 /* Activity 1: an optional plain guess. One button reads Continue, then Check once an option is picked, then Continue. */
@@ -165,7 +173,7 @@ function left(E){return E.cfg.goals.filter(function(g){return !E.g[g];});}
 function openBefore(){var o=[];for(var i=0;i<N-1;i++){if(!A[i].completed){o.push(i+1);}}
   return o.length?(o.length===1?'Activity '+o[0]:'Activities '+o.slice(0,-1).join(', ')+' and '+o[o.length-1]):'';}
 /* The final activity ends with the Topic complete panel, so it gets no "All done." line of its own. */
-function finish(E,msg){var done=!left(E).length,wasDone=pageDone,s=A[E.n-1],freed='';ticks();
+function finish(E,msg){var done=!left(E).length,s=A[E.n-1],freed='';ticks();
   /* After 2 failed checks Continue unlocks; the task stays open and can still be completed later. */
   if(!done&&!s.completed&&!s.canContinue&&s.attempts>=2&&E.n<N){s.canContinue=true;unlocked=Math.max(unlocked,E.n+1);
     freed='<p>You can go on with Continue now and come back to this task later. It stays open until it passes.</p>';}
@@ -173,12 +181,10 @@ function finish(E,msg){var done=!left(E).length,wasDone=pageDone,s=A[E.n-1],free
   if(!done&&!s.completed&&s.attempts>=2&&E.n===N){var ob=openBefore(),how='Read the feedback, '+(E.cfg.file?'change your code':'change your answer')+' and check again, or use Restart activity to start from the '+(E.cfg.file?'starter code':'beginning')+'.';
     freed=ob?'<p>This is the last activity. '+how+' The topic is complete when this task passes and '+ob+(/^Activities/.test(ob)?' are':' is')+' done too.</p>':'<p>This is the last activity, so the topic is complete when this task passes. '+how+'</p>';}
   /* The last activity is done (passed or settled) while an earlier one is still open: say so, and how to go back. */
-  if(E.n===N&&(done||s.completed)){var ob2=openBefore();if(ob2){freed+='<p>'+(done?'This task passes. ':'')+'The topic is complete when '+ob2+(/^Activities/.test(ob2)?' are':' is')+' done too: go back to '+(/^Activities/.test(ob2)?'them':'it')+' with the progress list.</p>';}}
+  if(E.n===N&&(done||s.completed)){var ob2=openBefore();if(ob2){freed+='<p data-open-line>'+(done?'This task passes. ':'')+'The topic is complete when '+ob2+(/^Activities/.test(ob2)?' are':' is')+' done too: go back to '+(/^Activities/.test(ob2)?'them':'it')+' with the progress list.</p>';}}
   say((/^<(p|ul|div)[ >]/.test(msg)?msg:'<p>'+msg+'</p>')+freed+(done&&E.n!==N?'<p><strong>All done.</strong></p>':''),E.n);
-  if(done&&!A[E.n-1].completed){complete(E.n,1);}else{render();}
-  /* The topic just finished: focus moves to the completion panel, whose heading announces it once. */
-  if(pageDone&&!wasDone&&S.step===N){var dh=$('done-h');if(dh){dh.focus();return true;}}
-  return false;}
+  /* The topic just finished: render moves focus to the completion panel, whose heading announces it once (rule 4). */
+  return done&&!A[E.n-1].completed?complete(E.n,1):render();}
 
 /* A practice terminal runs commands on the editor's current text; the topic's term() turns the result into feedback. */
 function runTerminal(box){var n=+box.getAttribute('data-term'),E=ED[n],inp=box.querySelector('input'),line=inp.value,H=E.hist,before=left(E).length;
