@@ -7,11 +7,11 @@
 <meta name="pep:module" content="spring-data-jpa">
 <meta name="pep:topic" content="Repositories, derived queries and @Query">
 <meta name="pep:topic-id" content="repositories-derived-queries-and-at-query">
-<meta name="pep:budget-minutes" content="10">
+<meta name="pep:budget-minutes" content="11">
 <meta name="pep:source" content="authoring/evidence/spring-boot/spring-data-jpa/repositories-derived-queries-and-at-query/sources.json">
 <meta name="sb-engine" content="base.css sha256:b1e16c6c088ebaa000769a96a9cb57444d7528007cff3576edd9ef502191e33b">
 <meta name="sb-engine" content="editor.css sha256:572f54043176913f853abe665bcda38ae610054b197fb7bc14371ac9b965805e">
-<meta name="sb-engine" content="engine.js sha256:28e87998fd1693e58f9fd5f8ee34c80731455ad9f1aed6b97b7ff157ea57cab7">
+<meta name="sb-engine" content="engine.js sha256:033a56ecf103990c439569a6ee8526f84946c8b624455363c876aa354227e05b">
 <title>Repositories, derived queries and @Query · Spring Data JPA and API Layers</title>
 <script>document.documentElement.classList.add('pep-js');</script>
 <style>
@@ -528,10 +528,10 @@ textarea.pep-ch-on.pep-ch-ime { -webkit-text-fill-color: currentColor !important
 </head>
 <body>
 <noscript><div class="nojs"><p>This topic needs JavaScript for its practice editors and terminal. Turn JavaScript on to take part. Every activity below is still readable in order, with its task and the recap.</p></div></noscript>
-<main id="lesson" class="pep-main" data-pep-responsive data-pep-guidance-contract data-pep-anatomy="path" data-pep-flow="context-first" data-pep-complete="false" data-pep-current-activity="1" data-pep-unlocked-through="1" data-pep-required-minutes="10">
+<main id="lesson" class="pep-main" data-pep-responsive data-pep-guidance-contract data-pep-anatomy="path" data-pep-flow="context-first" data-pep-complete="false" data-pep-current-activity="1" data-pep-unlocked-through="1" data-pep-required-minutes="11">
 <header class="pep-topicbar">
   <h1>Repositories, derived queries and @Query</h1>
-  <div class="pep-topicbar__progress" id="progress" data-pep-progress><span id="prog-text">4 activities · about 10 min</span><span class="pep-progress pep-js-only" aria-hidden="true"><span class="seg is-current"></span><span class="seg"></span><span class="seg"></span><span class="seg"></span></span></div>
+  <div class="pep-topicbar__progress" id="progress" data-pep-progress><span id="prog-text">4 activities · about 11 min</span><span class="pep-progress pep-js-only" aria-hidden="true"><span class="seg is-current"></span><span class="seg"></span><span class="seg"></span><span class="seg"></span></span></div>
   <div class="pep-topicbar__actions">
     <details class="pep-objectives" data-pep-objectives>
       <summary aria-controls="pep-objectives-body" aria-label="Topic objectives"><svg class="pep-objectives__icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="8.25" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10 9v5" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/><circle cx="10" cy="6.25" r="1.1" fill="currentColor"/></svg>Objectives</summary>
@@ -1035,7 +1035,7 @@ function checkMcq(n){var P=MQ[n],s=A[n-1],name='choice-'+n,ch=checked(name),btn=
   if(btn){btn.disabled=true;}
   var ok=ch===P.correct,html='<p class="verdict">'+(ok?(s.attempts===1?'Right.':'Right on the second try.'):'Not this one either.')+'</p><p><strong>Correct answer:</strong> '+optHtml(right)+(ok?' (your answer). ':'. ')+P.why[P.correct]+'</p><p><strong>Why each other option is wrong:</strong></p><ul>';
   ins.forEach(function(i){if(i.value===P.correct){return;}html+='<li><span class="on">'+optHtml(i)+'</span>'+(i.value===ch?' (your answer)':'')+': '+P.why[i.value]+'</li>';});
-  complete(n,ok&&s.attempts===1?1:0);if(!ok){s.missed=true;render();}
+  if(ok){s.right=true;}complete(n,ok&&s.attempts===1?1:0);if(!ok){s.missed=true;render();}
   say(html+'</ul>',n);}
 
 /* Code activities: an editor whose text the practice compiler reads, a checklist that ticks from what actually ran. */
@@ -1081,7 +1081,10 @@ function makeOther(n,cfg){if(cfg.canned&&!cfg.sim){cfg.sim=cannedSim(cfg.canned)
   ED[n]=E;E.reset();return E;}
 Object.keys(TOPIC.code).forEach(function(k){makeEditor(+k);});
 
-function ticks(){Object.keys(ED).forEach(function(k){var E=ED[k];qa('#activity-'+k+' .goals li').forEach(function(li){var g=li.getAttribute('data-goal'),on=!!E.g[g];li.classList.toggle('done',on);li.querySelector('.st').textContent=on?'Done':'To do';});});}
+/* An MCQ activity's checklist has one goal (data-goal="answer"); it ticks only when a pick is right. */
+function ticks(){function tick(k,on){qa('#activity-'+k+' .goals li').forEach(function(li){var o=on(li.getAttribute('data-goal'));li.classList.toggle('done',o);li.querySelector('.st').textContent=o?'Done':'To do';});}
+  Object.keys(ED).forEach(function(k){var E=ED[k];tick(k,function(g){return !!E.g[g];});});
+  Object.keys(MQ).forEach(function(k){var s=A[k-1];tick(k,function(g){return g==='answer'&&!!s.right;});});}
 function left(E){return E.cfg.goals.filter(function(g){return !E.g[g];});}
 /* The final activity ends with the Topic complete panel, so it gets no "All done." line of its own. */
 function finish(E,msg){var done=!left(E).length,wasDone=pageDone,s=A[E.n-1],freed='';ticks();
