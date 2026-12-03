@@ -67,7 +67,7 @@ Linear search is that walk: first match wins, and reaching the end means a clear
 
 The four step buttons, after reading the value under mid. Compare the target with `a[mid]` only. A larger target means every box up to and including mid is too small; a smaller target means every box from mid on is too big. Report missing only once `low` is greater than `high`.
 
-Quick reference Close Cheat sheet Search rules from this topic RuleWhat it means first match: its index; no match: `-1`Linear search result `mid = (low + high) / 2`Middle index target larger: `low = mid + 1`Keep the right half target smaller: `high = mid - 1`Keep the left half `low > high`Target missing `Arrays.binarySearch(a, key)`The JDK's version, for a sorted array The practice interpreter on this page reads static methods with `int`, `boolean`, `String` and their arrays, `if`, `while`, `for` and enhanced for loops, and ordinary arithmetic and comparisons.
+Quick reference Close Cheat sheet Search rules from this topic RuleWhat it means first match: its index; no match: `-1`Linear search result `mid = (low + high) / 2`Middle index target larger: `low = mid + 1`Keep the right half target smaller: `high = mid - 1`Keep the left half `low > high`Target missing `Arrays.binarySearch(a, key)`The JDK's version, for a sorted array `Arrays.binarySearch`, key missing: `-(insertion point) - 1`A negative result, not always `-1`: test for `< 0` The practice interpreter on this page reads static methods with `int`, `boolean`, `String` and their arrays, `if`, `while`, `for` and enhanced for loops, and ordinary arithmetic and comparisons.
 
 ## Sources
 
