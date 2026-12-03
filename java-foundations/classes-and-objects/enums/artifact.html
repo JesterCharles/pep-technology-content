@@ -15,7 +15,7 @@
 <meta name="jc-engine" content="jsr.js sha256:9f3d63ed04d4f96b952a5fb4d7601a92a3a0219bbd4e158a09323aa0bb48d089">
 <meta name="jc-engine" content="jsr-shell.js sha256:c474bc1bd8aaa923b3dfde45abb867b1aab602213098f728057edbef692cdd7d">
 <meta name="jc-engine" content="engine.js sha256:b3002bbb0f96a42f478bb4153cc570aacc9cae575833b7980295b09472b8a50f">
-<meta name="jc-names" content="jsr-names.js sha256:3b59b554f02c057cbbc657c56c460c84015d145cdd0e8c7bffe2a07abdfb1c27">
+<meta name="jc-names" content="jsr-names.js sha256:3b65ebca8ee80b78f090a021f2092187f73fc0ba40d70af9cdd3fa5cb8728521">
 <title>Enums · Classes and Objects</title>
 <script>document.documentElement.classList.add('pep-js');</script>
 <style>
@@ -1195,13 +1195,16 @@ var MJN = (function () {
        - a call to a method of the same type whose body is one `return` is replaced by that expression, and a call
          statement of a void method with no `return` by its statements, with the arguments in place of its parameters
          (a static member never reaches an instance method this way);
-       - a local set once, from a name or a literal, or used once and not holding a `new` object, is replaced by its value.
+       - a body that only returns or calls a same-type helper not put in place above is read as that helper's body;
+       - a local set once, from a name or a literal, or used once and not holding a `new` object, is replaced by its value
+         (a chain of such locals is followed until it settles).
      The checks then read the shape the value really has, so a misconception fails whichever name carries it. What
      norm() cannot follow stays as written; a member whose body still calls a method of its own type gets `opaque`. */
   var NID = /^[A-Za-z_$][\w$]*$/;
   function nlit(v) { return /^["'\d]/.test(v) || v === 'true' || v === 'false' || v === 'null'; }
   function nname(v) { return NID.test(v) && KW.indexOf(v) < 0; }
-  function ncopy(o, p) { return { v: o.v, p: p == null ? o.p : p }; }
+  /* a copy keeps the inserted-bracket mark, so brackets carried into a second local are still dropped (F3b) */
+  function ncopy(o, p) { var c = { v: o.v, p: p == null ? o.p : p }; if (o.ins) { c.ins = 1; } return c; }
   function nopen(v) { return v === '(' || v === '[' || v === '{'; }
   function nshut(v) { return v === ')' || v === ']' || v === '}'; }
   /* an operator outside brackets (other than '.'), so the tokens need brackets in place of one name */
@@ -1283,7 +1286,21 @@ var MJN = (function () {
         b = b.slice(0, s0).concat(rep, b.slice(end + 1)); g = s0 - 1;
       }
     }
-    /* 4. locals */
+    /* 3b. a body that only hands over to a same-type helper (`return h(args);` or `h(args);`) that step 3 could not put in
+       place is read as that helper's body, with its parameters mapped to the arguments by position (F3b) */
+    if (depth < 4) {
+      var bv = b.map(function (o) { return o.v; }), r0 = bv[0] === 'return' ? 1 : 0, q0 = r0;
+      if ((bv[q0] === 'this' || bv[q0] === t.name) && bv[q0 + 1] === '.') { q0 += 2; }
+      var e3 = nname(bv[q0] || '') && bv[q0 + 1] === '(' ? nclose(b, q0 + 1) : -1;
+      if (e3 > 0 && e3 === b.length - 2 && bv[e3 + 1] === ';') {
+        var a3 = nsplit(b.slice(q0 + 2, e3)), h3 = t.methods.filter(function (h) { return h.name === bv[q0] && h.params.length === a3.length; });
+        if (h3.length === 1 && h3[0] !== x && h3[0].body && !(stat && h3[0].mods.indexOf('static') < 0) && !(r0 && h3[0].type === 'void')) {
+          var hh = nmember(t, h3[0], null, depth + 1);
+          b = nsubst(hh.body, hh.params.map(function (p) { return p.name; }), a3);
+        }
+      }
+    }
+    /* 4. locals, until nothing more changes */
     b = nstrip(keepLocals ? b : nlocals(b, ps, t));
     c.body = b;
     c.opaque = b.some(function (o, k) { var pv = k ? b[k - 1].v : ''; return b[k + 1] && b[k + 1].v === '(' && pv !== 'new' && (pv !== '.' || (k >= 2 && (b[k - 2].v === 'this' || b[k - 2].v === t.name))) && t.methods.some(function (h) { return h.name === o.v; }); });
@@ -1334,17 +1351,27 @@ code:{
   r2:{ok:'none',expl:{err:'A switch statement over enum constants like this one may leave some out; a switch expression may not.',none:'No case matches `GREEN`, so the statement does nothing.',slow:'Arrow cases never fall through to the next case.',ex:'A switch statement with no matching case simply does nothing.'},mis:{err:'A plain switch statement over enum constants may skip constants.',slow:'Arrow cases do not fall through.',ex:'An unmatched switch statement does nothing.'},answer:'It compiles and prints nothing: a switch statement over enum constants need not cover every constant, so for `GREEN` no case runs.'}}),
  /* main's enum task (Activity 3 there); its eight checks, grouped by the five TODOs */
  4:{file:'Piece.java',cls:'Piece',goals:['values','field','ctor','getter','label'],
-  /* label and points are read through their declared names: a switch expression held in a local, a returned local copy */
-  norm:[{type:'Piece',method:'label'},{type:'Piece',method:'points'}],
+  /* label, points and the constructor are read through their declared names: a switch expression held in a local, a returned
+     local copy, a parameter copied to a local first */
+  norm:[{type:'Piece',method:'label'},{type:'Piece',method:'points'},{type:'Piece',ctor:1}],
   done:'Each `Piece` constant now carries its own value, so code can ask `Piece.ROOK.points()` instead of keeping a separate table of numbers.',
   checks:[
   {goal:'values',label:'The four constants each pass one argument.',fail:'Add the value in parentheses after each constant.',test:function(m,J){var t=J.type(m,'Piece');if(!t||t.kind!=='enum')return 'Keep `enum Piece`.';var names=t.constants.map(function(c){return c.name;}).join(',');if(names!=='PAWN,KNIGHT,ROOK,QUEEN')return 'Keep the four constants `PAWN`, `KNIGHT`, `ROOK` and `QUEEN`, in that order.';var bad=t.constants.filter(function(c){return !c.args||c.args.length!==1;})[0];return bad?'`'+bad.name+'` needs exactly one value in parentheses.':true;}},
   {goal:'values',label:'The values are 1, 3, 5 and 9 points.',fail:'Check each value against the task.',test:function(m,J){var t=J.type(m,'Piece');if(!t)return false;var want={PAWN:'1',KNIGHT:'3',ROOK:'5',QUEEN:'9'};for(var k=0;k<t.constants.length;k++){var c=t.constants[k];if(!c.args||c.args.length!==1)return false;if(c.args[0].v!==want[c.name])return '`'+c.name+'` should be worth '+want[c.name]+' points.';}return true;}},
   {goal:'field',label:'A `private final int` field named `points` exists.',fail:'Add the field after the constants.',test:function(m,J){var f=J.field(J.type(m,'Piece'),'points');if(!f)return 'Add a field named `points`.';if(f.type!=='int')return 'The field type is `int`.';if(J.access(f)!=='private')return 'Make the field `private`.';if(f.mods.indexOf('final')<0)return 'Make the field `final`: a piece never changes value.';return true;}},
   {goal:'ctor',label:'A constructor takes one `int` and is not `public`.',fail:'Add the constructor.',test:function(m,J){var t=J.type(m,'Piece');if(!t)return false;var c=t.ctors[0];if(!c)return 'Add a constructor named `Piece`.';if(c.params.length!==1||c.params[0].type!=='int')return 'It takes one `int`.';var a=J.access(c);if(a==='public'||a==='protected')return 'An enum constructor cannot be `'+a+'`; leave the modifier out or use `private`.';return true;}},
-  {goal:'ctor',label:'The constructor stores its argument in the field.',fail:'Assign the field in the constructor.',test:function(m,J){var t=J.type(m,'Piece'),c=t&&t.ctors[0];if(!c)return false;var p=c.params[0]&&c.params[0].name;if(J.has(c.body,['this','.','points','=',p])>=0)return true;if(p!=='points'&&J.has(c.body,['points','=',p])>=0)return true;if(J.has(c.body,['points','=','points'])>=0)return 'Without `this.` the parameter is assigned to itself.';return 'Store the parameter in the field `points`.';}},
-  {goal:'getter',label:'Method `int points()` returns the field.',fail:'Add the method.',test:function(m,J){var x=J.methods(J.type(m,'Piece'),'points')[0];if(!x)return 'Add a method named `points`.';if(x.type!=='int')return 'It returns an `int`.';if(x.params.length)return 'It takes no parameters.';if(x.mods.indexOf('static')>=0)return 'Leave out `static`: each constant returns its own value.';if(!x.body||J.has(x.body,['return'])<0||J.vals(x.body).indexOf('points')<0)return 'Return the field `points`.';var cv=J.vals(x.body).join(' ');if(cv!=='return points ;'&&cv!=='return this . points ;')return 'Return the field itself, unchanged, as `gravity()` does in the `Planet` example.';return true;}},
-  {goal:'label',label:'Method `String label()` returns a `switch` on `this`.',fail:'Add the method under the last `TODO`.',test:function(m,J){var x=J.methods(J.type(m,'Piece'),'label')[0];if(!x)return 'Add a method named `label`.';if(x.type!=='String')return 'It returns a `String`.';if(x.params.length)return 'It takes no parameters.';if(x.mods.indexOf('static')>=0)return 'Leave out `static`: the switch reads the constant the method was called on.';if(!x.body||J.has(x.body,['return','switch','(','this',')'])<0)return 'Return a switch expression on `this`, as in the `Planet` example.';var lv=J.vals(x.body);/* A block or a longer String expression is fine after ->; a single token must be a double-quoted literal, and the piece's int value is not text */for(var k=0;k<lv.length;k++){if(lv[k]!=='->'||lv[k+1]==='{')continue;var ex=[];for(var q=k+1;q<lv.length&&lv[q]!==';';q++)ex.push(lv[q]);var s=ex.join(' ');if((ex.length===1&&!/^"/.test(ex[0]))||s==='points ( )'||s==='this . points'||(ex[0]==='-'&&ex.length===2))return '`label()` returns a `String`, so each case gives text, such as a word in double quotes.';}return true;}},
+  {goal:'ctor',label:'The constructor stores its argument in the field.',fail:'Assign the field in the constructor.',test:function(m,J){var t=J.type(m,'Piece'),c=t&&t.ctors[0];if(!c)return false;var p=c.params[0]&&c.params[0].name;
+    /* a blank final field may be assigned only in a constructor or initializer (JLS 16.1.10), never in a method */
+    var asg=t.methods.filter(function(x){return x.body&&(J.has(x.body,['this','.','points','='])>=0||(J.has(x.body,['points','='])>=0&&!x.params.some(function(q){return q.name==='points';})));})[0];if(asg)return 'A `final` field can be assigned only in the constructor, so `'+asg.name+'` cannot assign `points`; store the value in the constructor itself.';
+    if(J.has(c.body,['this','.','points','=',p])>=0)return true;if(p!=='points'&&J.has(c.body,['points','=',p])>=0)return true;if(J.has(c.body,['points','=','points'])>=0)return 'Without `this.` the parameter is assigned to itself.';return 'Store the parameter in the field `points`.';}},
+  {goal:'getter',label:'Method `int points()` returns the field.',fail:'Add the method.',test:function(m,J){var x=J.methods(J.type(m,'Piece'),'points')[0];if(!x)return 'Add a method named `points`.';if(x.type!=='int')return 'It returns an `int`.';if(x.params.length)return 'It takes no parameters.';if(x.mods.indexOf('static')>=0)return 'Leave out `static`: each constant returns its own value.';if(!x.body||J.has(x.body,['return'])<0||J.vals(x.body).indexOf('points')<0)return 'Return the field `points`.';var cv=J.vals(x.body).join(' ');if(cv!=='return points ;'&&cv!=='return this . points ;'){
+    /* a helper or a body of several statements the reader cannot follow is not a try */
+    if(x.opaque||J.top(x.body).length>1)return J.limit('a getter of more than one statement or a helper method with more than one statement. Return the field from `points()`, or from a helper that is one `return` statement.',x.body[0].p);
+    return 'Return the field itself, unchanged, as `gravity()` does in the `Planet` example.';}return true;}},
+  {goal:'label',label:'Method `String label()` returns a `switch` on `this`.',fail:'Add the method under the last `TODO`.',test:function(m,J){var x=J.methods(J.type(m,'Piece'),'label')[0];if(!x)return 'Add a method named `label`.';if(x.type!=='String')return 'It returns a `String`.';if(x.params.length)return 'It takes no parameters.';if(x.mods.indexOf('static')>=0)return 'Leave out `static`: the switch reads the constant the method was called on.';if(!x.body||J.has(x.body,['return','switch','(','this',')'])<0){
+    /* a helper, or a switch expression assigned to a local in steps, is not followed here and is not a try */
+    if(x.body&&(x.opaque||J.has(x.body,['=','switch','(','this',')'])>=0))return J.limit('a switch result built in several steps or a helper method with more than one statement. Return the switch expression from `label()`, or from one local set once.',x.body[0].p);
+    return 'Return a switch expression on `this`, as in the `Planet` example.';}var lv=J.vals(x.body);/* A block or a longer String expression is fine after ->; a single token must be a double-quoted literal, and the piece's int value is not text */for(var k=0;k<lv.length;k++){if(lv[k]!=='->'||lv[k+1]==='{')continue;var ex=[];for(var q=k+1;q<lv.length&&lv[q]!==';';q++)ex.push(lv[q]);var s=ex.join(' ');if((ex.length===1&&!/^"/.test(ex[0]))||s==='points ( )'||s==='this . points'||(ex[0]==='-'&&ex.length===2))return '`label()` returns a `String`, so each case gives text, such as a word in double quotes.';}return true;}},
   {goal:'label',label:'The switch has a case for every constant and no `default`.',fail:'Give each constant its own case.',test:function(m,J){var x=J.methods(J.type(m,'Piece'),'label')[0];if(!x||!x.body||J.has(x.body,['switch'])<0)return false;if(J.has(x.body,['default'])>=0)return 'Remove `default`: with a case for every constant, the compiler can check that none is missing.';if(J.has(x.body,['case'])<0)return 'Add `case` labels inside the switch.';var bv=J.vals(x.body),labels=[];for(var k=0;k<bv.length;k++)if(bv[k]==='case')for(var q=k+1;q<bv.length&&bv[q]!=='->'&&bv[q]!==':';q++)labels.push(bv[q]);var miss=['PAWN','KNIGHT','ROOK','QUEEN'].filter(function(c){return labels.indexOf(c)<0;});return miss.length?'Add a case for '+miss.map(function(c){return '`'+c+'`';}).join(', ')+'.':true;}}]}}
 };
 /* jc-engine@1 engine.js */

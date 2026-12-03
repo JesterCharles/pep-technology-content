@@ -14,13 +14,16 @@ var MJN = (function () {
        - a call to a method of the same type whose body is one `return` is replaced by that expression, and a call
          statement of a void method with no `return` by its statements, with the arguments in place of its parameters
          (a static member never reaches an instance method this way);
-       - a local set once, from a name or a literal, or used once and not holding a `new` object, is replaced by its value.
+       - a body that only returns or calls a same-type helper not put in place above is read as that helper's body;
+       - a local set once, from a name or a literal, or used once and not holding a `new` object, is replaced by its value
+         (a chain of such locals is followed until it settles).
      The checks then read the shape the value really has, so a misconception fails whichever name carries it. What
      norm() cannot follow stays as written; a member whose body still calls a method of its own type gets `opaque`. */
   var NID = /^[A-Za-z_$][\w$]*$/;
   function nlit(v) { return /^["'\d]/.test(v) || v === 'true' || v === 'false' || v === 'null'; }
   function nname(v) { return NID.test(v) && KW.indexOf(v) < 0; }
-  function ncopy(o, p) { return { v: o.v, p: p == null ? o.p : p }; }
+  /* a copy keeps the inserted-bracket mark, so brackets carried into a second local are still dropped (F3b) */
+  function ncopy(o, p) { var c = { v: o.v, p: p == null ? o.p : p }; if (o.ins) { c.ins = 1; } return c; }
   function nopen(v) { return v === '(' || v === '[' || v === '{'; }
   function nshut(v) { return v === ')' || v === ']' || v === '}'; }
   /* an operator outside brackets (other than '.'), so the tokens need brackets in place of one name */
@@ -102,7 +105,21 @@ var MJN = (function () {
         b = b.slice(0, s0).concat(rep, b.slice(end + 1)); g = s0 - 1;
       }
     }
-    /* 4. locals */
+    /* 3b. a body that only hands over to a same-type helper (`return h(args);` or `h(args);`) that step 3 could not put in
+       place is read as that helper's body, with its parameters mapped to the arguments by position (F3b) */
+    if (depth < 4) {
+      var bv = b.map(function (o) { return o.v; }), r0 = bv[0] === 'return' ? 1 : 0, q0 = r0;
+      if ((bv[q0] === 'this' || bv[q0] === t.name) && bv[q0 + 1] === '.') { q0 += 2; }
+      var e3 = nname(bv[q0] || '') && bv[q0 + 1] === '(' ? nclose(b, q0 + 1) : -1;
+      if (e3 > 0 && e3 === b.length - 2 && bv[e3 + 1] === ';') {
+        var a3 = nsplit(b.slice(q0 + 2, e3)), h3 = t.methods.filter(function (h) { return h.name === bv[q0] && h.params.length === a3.length; });
+        if (h3.length === 1 && h3[0] !== x && h3[0].body && !(stat && h3[0].mods.indexOf('static') < 0) && !(r0 && h3[0].type === 'void')) {
+          var hh = nmember(t, h3[0], null, depth + 1);
+          b = nsubst(hh.body, hh.params.map(function (p) { return p.name; }), a3);
+        }
+      }
+    }
+    /* 4. locals, until nothing more changes */
     b = nstrip(keepLocals ? b : nlocals(b, ps, t));
     c.body = b;
     c.opaque = b.some(function (o, k) { var pv = k ? b[k - 1].v : ''; return b[k + 1] && b[k + 1].v === '(' && pv !== 'new' && (pv !== '.' || (k >= 2 && (b[k - 2].v === 'this' || b[k - 2].v === t.name))) && t.methods.some(function (h) { return h.name === o.v; }); });

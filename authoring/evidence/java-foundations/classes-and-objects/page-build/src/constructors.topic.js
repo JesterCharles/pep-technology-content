@@ -23,8 +23,9 @@ code:{
   r2:{ok:'a',expl:{a:'No constructor is declared, so the default no-argument constructor exists.',b:'The default constructor takes no arguments.',c:'The default constructor takes no arguments, and there is no variable `speed` here.',d:'A constructor runs only through `new`.'},mis:{b:'The supplied default constructor has no parameters.',c:'The default constructor takes no arguments.',d:'A constructor runs only through `new`.'},answer:'`Fan f = new Fan();`: `Fan` declares no constructor, so the compiler supplies a default one with no parameters.'}}),
  /* main's Ticket task (Activity 3 there): its five checks, grouped by the two TODOs */
  4:{file:'Ticket.java',cls:'Ticket',goals:['full','chain'],
-  /* the full constructor is read through its declared names: a local alias, and renamed parameters mapped back by position */
-  norm:[{type:'Ticket',ctor:2,params:['event','seat']}],
+  /* the full constructor is read through its declared names (a local alias, renamed parameters mapped back by position); the
+     shortcut through named constants and helpers in its this(...) arguments, its prologue locals left as written */
+  norm:[{type:'Ticket',ctor:2,params:['event','seat']},{type:'Ticket',ctor:1,locals:false}],
   done:'Both constructors give every new `Ticket` a complete starting state, and the shortcut reuses the full constructor instead of repeating its assignments.',
   checks:[
   {goal:'full',label:'A constructor `Ticket(String event, int seat)` exists.',fail:'Declare it inside `class Ticket`.',test:function(m,J){var t=J.type(m,'Ticket');if(!t)return 'Keep the class named `Ticket`.';var bad=J.methods(t,'Ticket')[0];if(bad)return 'Remove the return type: a constructor declared with `void` is an ordinary method.';var c=t.ctors.filter(function(x){return x.params.length===2;})[0];if(!c)return 'Declare a constructor with two parameters.';if(c.params[0].type!=='String'||c.params[1].type!=='int')return 'The parameters should be `String event`, then `int seat`.';if(c.params[0].name!=='event'||c.params[1].name!=='seat')return 'Name the parameters `event` and `seat`, like the fields.';return true;}},
