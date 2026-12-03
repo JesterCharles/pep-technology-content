@@ -1,0 +1,203 @@
+<main id="lesson" class="pep-main" data-pep-responsive data-pep-guidance-contract data-pep-anatomy="path" data-pep-flow="context-first" data-pep-complete="false" data-pep-current-activity="1" data-pep-unlocked-through="1" data-pep-required-minutes="{{MINUTES}}">
+<header class="pep-topicbar">
+  <h1>Reading: session cookies vs JWTs, trade-offs</h1>
+  <div class="pep-topicbar__progress" id="progress" data-pep-progress><span id="prog-text">4 activities · about {{MINUTES}} min</span><span class="pep-progress pep-js-only" aria-hidden="true"><span class="seg is-current"></span><span class="seg"></span><span class="seg"></span><span class="seg"></span></span></div>
+  <div class="pep-topicbar__actions">
+    <details class="pep-objectives" data-pep-objectives>
+      <summary aria-controls="pep-objectives-body" aria-label="Topic objectives"><svg class="pep-objectives__icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="8.25" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10 9v5" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/><circle cx="10" cy="6.25" r="1.1" fill="currentColor"/></svg>Objectives</summary>
+      <div id="pep-objectives-body"><ul>
+        <li>Compare server-side sessions identified by a cookie with self-contained JWTs on state, revocation, scaling and size</li>
+        <li>Explain why a browser sends cookies automatically and what that means for CSRF, and why a bearer token in a header is not sent automatically</li>
+        <li>Choose sessions or JWTs for a described client and API and justify the choice</li>
+      </ul></div>
+    </details>
+    <a class="pep-quickref-trigger pep-noprint" id="quickref-btn" href="#pep-quickref" aria-haspopup="dialog" aria-label="Quick reference" data-pep-quickref-open><svg class="pep-objectives__icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><rect x="3.75" y="2.75" width="12.5" height="14.5" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M7 7h6M7 10h6M7 13h4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>Quick ref</a>
+  </div>
+</header>
+<nav class="pep-path-home pep-noprint" aria-label="Activities" data-pep-path-home><ol class="pep-path" data-pep-path>
+  <li class="pep-path__row" data-pep-path-row="1"><a class="pep-path__link" id="step-link-1" href="#activity-1" data-pep-activity-link aria-current="step"><span class="pep-path__n" aria-hidden="true">1</span><span class="pep-path__title">How an API remembers a login</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+  <li class="pep-path__row" data-pep-path-row="2"><a class="pep-path__link" id="step-link-2" href="#activity-2" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">2</span><span class="pep-path__title">Compare sessions and JWTs</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+  <li class="pep-path__row" data-pep-path-row="3"><a class="pep-path__link" id="step-link-3" href="#activity-3" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">3</span><span class="pep-path__title">Block a cross-site request</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+  <li class="pep-path__row" data-pep-path-row="4"><a class="pep-path__link" id="step-link-4" href="#activity-4" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">4</span><span class="pep-path__title">Choose a credential for many services</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+</ol></nav>
+<section class="pep-activity" id="activity-1" data-pep-activity data-pep-activity-kind="context" aria-labelledby="teach-1-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="true">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-1-h" tabindex="-1">How an API remembers a login</h2>
+      <div class="pep-context" data-pep-context>
+        <p>An API has to remember who is logged in. With a server-side session, the server keeps the login record and the browser carries only an id in a cookie. With a JWT, the login details travel inside a signed token that any service holding the key can check. The choice shapes how you scale the API and how you end a user's access. Here you compare the two, see how browsers treat each, and pick one for a described client.</p>
+      </div>
+    </div></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="activity">
+      <div class="control q pep-guess" data-restore="1">
+        <fieldset data-interaction="predict" data-pep-predict id="predict-fs" aria-describedby="guess-q" data-static-alt="Question: an admin finds a stolen account and wants it logged out now. API A uses server-side sessions. API B uses self-contained JWTs valid for 24 hours, with no extra checks. Which can cut off that user's access immediately? Options: API B, because JWTs are newer; API A, because deleting the server session ends access at once; both equally, because the server checks every single request either way; neither, because logout is a client action. Answer: API A. With sessions the server holds the state, so it can delete it. A plain JWT keeps working until it expires, and logout in the browser does not change what the server accepts.">
+          <legend class="pep-task-lead" id="guess-q">An admin finds a stolen account and wants it logged out now. Which API can cut off that user's access immediately?</legend>
+          <p>API A uses server-side sessions. API B uses self-contained JWTs that are valid for 24 hours, with no extra checks.</p>
+          <div class="opts"><label class="opt"><input type="radio" name="predict" value="jwt"><span class="ot">API B, because JWTs are newer</span></label><label class="opt"><input type="radio" name="predict" value="session"><span class="ot">API A, because deleting the server session ends access at once</span></label><label class="opt"><input type="radio" name="predict" value="both"><span class="ot">Both equally, because the server checks every single request either way</span></label><label class="opt"><input type="radio" name="predict" value="neither"><span class="ot">Neither, because logout is a client action</span></label></div>
+        </fieldset>
+      </div>
+      <div class="feedback" id="fb-1" data-pep-feedback aria-live="polite"></div>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
+    </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+  </div>
+</section>
+<section class="pep-activity" id="activity-2" data-pep-activity aria-labelledby="teach-2-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-2-h" tabindex="-1">Compare sessions and JWTs</h2>
+      <div data-pep-teaching>
+        <p>Sessions and JWTs differ on four properties:</p>
+        <div class="pep-table-wrap"><table class="pep-table">
+          <caption class="vh">Server-side sessions and JWTs compared on state, revocation, scaling and size</caption>
+          <thead><tr><th scope="col">Property</th><th scope="col">Session cookie</th><th scope="col">JWT</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">State</th><td>On the server</td><td>In the token</td></tr>
+            <tr><th scope="row">Revocation</th><td>Delete the session</td><td>Hard without extra state</td></tr>
+            <tr><th scope="row">Scaling</th><td>Shared session store</td><td>Any instance can verify</td></tr>
+            <tr><th scope="row">Size</th><td>Small id</td><td>Larger, on every request</td></tr>
+          </tbody>
+        </table></div>
+        <p>A session is an opaque id in a cookie, with the data on the server. A JWT (JSON Web Token) carries signed claims, named facts about the user such as their id and roles, so any service holding the key can verify it with no lookup. Neither is always better.</p>
+        <p>Think of a cloakroom and a theatre. The cloakroom gives you a numbered ticket and staff keep your coat, so a lost coat is known at once. The theatre gives you a printed pass showing your seat and date, which any usher can read but nobody can easily cancel once it is in your pocket. The ticket is the session and the pass is the token.</p>
+      </div>
+    </div></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="activity">
+      <div id="task-2" class="task" data-pep-task>
+        <h3>Your task</h3>
+        <p class="pep-task-lead" id="task-2-lead">Match each property to the approach it describes better.</p>
+        <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="r1"><span>Revocation is matched</span><span class="st"></span></li><li data-goal="r2"><span>Verification is matched</span><span class="st"></span></li><li data-goal="r3"><span>Scaling is matched</span><span class="st"></span></li><li data-goal="r4"><span>Size is matched</span><span class="st"></span></li></ul></section>
+        <details class="pep-hint" data-pep-hint data-pep-hint-for="task-2" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 1 for Activity 2</span></summary><div class="pep-hint__body"><span data-pep-hint-target>Use the table in the reading.</span> <span data-pep-hint-step>Ask where the state lives in each case.</span></div></details>
+      </div>
+      <div class="pep-js-only control" data-restore="2">
+        <fieldset id="cf-2" aria-labelledby="task-2-lead" data-static-alt="Choice task: four properties, each to be matched to Session cookie or JWT. The properties are: can be revoked at once by deleting server data; any instance can verify it with only the key; needs a shared store when many instances serve users; grows larger as you add more claims. Check ticks each property whose approach is right.">
+          <legend class="vh">Choose the approach for each property</legend>
+          <p class="ex-cap">Can be revoked at once by deleting server data</p>
+          <div class="opts"><label class="opt"><input type="radio" name="r1" value="session"><span class="ot">Session cookie</span></label><label class="opt"><input type="radio" name="r1" value="jwt"><span class="ot">JWT</span></label></div>
+          <p class="ex-cap">Any instance can verify it with only the key</p>
+          <div class="opts"><label class="opt"><input type="radio" name="r2" value="session"><span class="ot">Session cookie</span></label><label class="opt"><input type="radio" name="r2" value="jwt"><span class="ot">JWT</span></label></div>
+          <p class="ex-cap">Needs a shared store when many instances serve users</p>
+          <div class="opts"><label class="opt"><input type="radio" name="r3" value="session"><span class="ot">Session cookie</span></label><label class="opt"><input type="radio" name="r3" value="jwt"><span class="ot">JWT</span></label></div>
+          <p class="ex-cap">Grows larger as you add more claims</p>
+          <div class="opts"><label class="opt"><input type="radio" name="r4" value="session"><span class="ot">Session cookie</span></label><label class="opt"><input type="radio" name="r4" value="jwt"><span class="ot">JWT</span></label></div>
+          <div class="row"><button type="button" class="primary" id="apply-2">Check</button></div>
+        </fieldset>
+      </div>
+      <div class="feedback" id="fb-2" data-pep-feedback aria-live="polite"></div>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
+    </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+  </div>
+</section>
+<section class="pep-activity" id="activity-3" data-pep-activity aria-labelledby="teach-3-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-3-h" tabindex="-1">Block a cross-site request</h2>
+      <div data-pep-teaching>
+        <p>A browser sends cookies automatically with requests to the matching site. So another site can make a logged-in browser send a request: CSRF (cross-site request forgery). Defenses include CSRF tokens and the <code>SameSite</code> cookie attribute: <code>SameSite=Strict</code> makes the browser leave the cookie off requests that another site starts, and <code>SameSite=None</code> (which needs <code>Secure</code>) allows them.</p>
+        <p>A bearer token (whoever presents it is trusted) travels in the <code>Authorization</code> header, one of the request headers from How a request travels. Your code attaches it, which removes this CSRF path, but a token that page scripts can read is exposed to XSS (cross-site scripting: injected script running in your page).</p>
+        <p>Choose by client: first-party browser apps often suit sessions in <code>HttpOnly</code> cookies, which scripts cannot read; separate API clients and mobile apps often suit bearer tokens.</p>
+      </div>
+    </div></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="activity">
+      <div id="task-3" class="task" data-pep-task>
+        <h3>Your task</h3>
+        <p class="pep-task-lead" id="task-3-lead">Find the setup where a malicious page cannot make the browser send your credential.</p>
+        <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="c"><span>The cross-site request goes out without your credential</span><span class="st"></span></li></ul></section>
+        <details class="pep-hint" data-pep-hint data-pep-hint-for="task-3" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 1 for Activity 3</span></summary><div class="pep-hint__body"><span data-pep-hint-target>Change the credential choice, and read the result.</span> <span data-pep-hint-step>Which transport does the browser add automatically, and which does your code add?</span></div></details>
+      </div>
+      <div class="pep-js-only control" data-restore="3">
+        <fieldset id="cf-3" aria-labelledby="task-3-lead" data-static-alt="Choice task: pick the credential and where it travels, so that a cross-site request from a malicious page carries no credential. Options: session cookie with SameSite=None; Secure (the cross-site request carries the cookie); session cookie with SameSite=Strict (the browser does not send it cross-site); bearer token in the Authorization header (the browser never attaches it on its own). Check reads what the request carries.">
+          <legend class="vh">Choose the credential</legend>
+          <p class="ex-cap">Credential</p>
+          <div class="opts"><label class="opt"><input type="radio" name="c" value="cookie"><span class="ot">Session cookie, SameSite=None; Secure</span></label><label class="opt"><input type="radio" name="c" value="strict"><span class="ot">Session cookie, SameSite=Strict</span></label><label class="opt"><input type="radio" name="c" value="bearer"><span class="ot">Bearer token in Authorization header</span></label></div>
+          <div class="row"><button type="button" class="primary" id="apply-3">Check this setting</button></div>
+        </fieldset>
+      </div>
+      <div class="feedback" id="fb-3" data-pep-feedback aria-live="polite"></div>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
+    </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+  </div>
+</section>
+<section class="pep-activity" id="activity-4" data-pep-activity aria-labelledby="teach-4-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-4-h" tabindex="-1">Choose a credential for many services</h2>
+      <div data-pep-teaching>
+        <p>Many independent services each have to decide on their own whether a caller is allowed in. Whatever credential you pick, every service must be able to check it, and the time between a ban and the credential stopping working matters.</p>
+      </div>
+      <section data-pep-where-fits aria-labelledby="on-the-job-4"><h2 id="on-the-job-4">On the job</h2>
+        <p data-pep-fit-decision><strong>Decision:</strong> Sessions or JWTs for this API?</p>
+        <p data-pep-fit-good><strong>Use it when:</strong> A browser app with one backend that needs easy revocation suits a server session in an <code>HttpOnly</code> cookie.</p>
+        <p data-pep-fit-boundary><strong>→ Choose something else when:</strong> Many independent services must verify callers with no shared store.</p>
+        <p data-pep-fit-work><strong>At work:</strong> Teams debate this when they add login, and you may be asked why the browser app uses cookies but the mobile app uses tokens.</p>
+        <p data-pep-fit-interview><strong>In interviews:</strong> Expect “sessions or JWTs: what are the trade-offs?”; Activity 2 practises it.</p>
+      </section>
+    </div>
+    <section class="recap is-pending" id="recap" data-pep-recap aria-labelledby="recap-h">
+      <h3 id="recap-h" tabindex="-1">What you can now do</h3>
+      <ul>
+        <li>Sessions keep state on the server and revoke easily; JWTs carry signed claims and verify with a key.</li>
+        <li>Browsers send cookies automatically, which is why CSRF matters; a bearer header is added by your code.</li>
+        <li>Choose by the client and by how soon access must end.</li>
+      </ul>
+      <p>The Quick reference keeps the cookie flags handy.</p>
+    </section></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="activity">
+      <div id="task-4" class="task" data-pep-task>
+        <h3>Your task</h3>
+        <p class="pep-task-lead" id="task-4-lead">A public mobile app calls several independent services, and losing access within a few minutes of a ban is acceptable: which credential fits?</p>
+        <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="answer"><span>Choose the right answer</span><span class="st"></span></li></ul></section>
+        <details class="pep-hint" data-pep-hint data-pep-hint-for="task-4" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 1 for Activity 4</span></summary><div class="pep-hint__body"><span data-pep-hint-target>Several independent services must each accept the credential, and a short delay before a ban bites is fine.</span> <span data-pep-hint-step>What can every service check on its own without sharing a store, and what limits how long a banned user keeps access?</span></div></details>
+      </div>
+      <div class="pep-js-only control" data-restore="4">
+        <fieldset data-interaction="mcq" id="cf-4" aria-labelledby="task-4-lead" data-static-alt="Question: a public mobile app calls several independent backend services, and losing access within a few minutes of a ban is acceptable. Which credential fits? Options: server sessions kept in one service's memory and shared by copying them around; long-lived JWTs that never expire; short-lived JWTs; passwords sent on every request. Answer: short-lived JWTs. Every service can verify them with only the key, and a ban takes effect when the token expires.">
+          <legend class="vh">A public mobile app calls several independent services, and losing access within a few minutes of a ban is acceptable: which credential fits?</legend>
+          <div class="opts"><label class="opt"><input type="radio" name="choice-4" value="mem"><span class="ot">Server sessions kept in one service's memory and shared by copying them around</span></label><label class="opt"><input type="radio" name="choice-4" value="forever"><span class="ot">Long-lived JWTs that never expire</span></label><label class="opt"><input type="radio" name="choice-4" value="short"><span class="ot">Short-lived JWTs</span></label><label class="opt"><input type="radio" name="choice-4" value="pw"><span class="ot">Passwords sent on every request</span></label></div>
+          <button type="button" class="primary" id="check-4">Check</button>
+        </fieldset>
+      </div>
+      <div class="feedback" id="fb-4" data-pep-feedback aria-live="polite"></div>
+      <section class="pep-callout pep-done q" id="done-panel" aria-labelledby="done-h" hidden>
+        <h3 id="done-h" tabindex="-1"><svg class="pep-done__icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="8.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M6 10.5l2.8 2.8L14.2 7.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Topic complete</h3>
+        <p>You compared sessions with JWTs, saw why cookies need CSRF defenses, and chose a credential for a mobile app.</p>
+        <p><strong>Next:</strong> take the topic quiz.</p>
+      </section>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
+    </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+  </div>
+</section>
+
+<div class="pep-activity-actions pep-js-only" role="group" aria-label="Activity navigation" data-pep-activity-nav>
+  <button type="button" class="ghost" id="reset" data-pep-reset>Restart activity</button>
+  <button type="button" class="ghost" id="previous-activity" data-pep-previous disabled>Previous activity</button>
+  <button type="button" class="primary" id="next-activity" data-pep-next data-pep-next-mode="continue" disabled>Continue</button>
+</div>
+
+<dialog id="pep-quickref" class="pep-quickref" data-pep-quickref data-section-skip aria-labelledby="pep-quickref-title">
+  <div class="pep-quickref__head"><h2 id="pep-quickref-title">Quick reference</h2><button type="button" class="ghost" data-pep-quickref-close>Close</button></div>
+  <section class="pep-quickref__part" data-pep-cheat-sheet aria-labelledby="cheat-h">
+    <h3 id="cheat-h">Cheat sheet</h3>
+    <div class="pep-table-wrap"><table class="pep-table">
+          <caption class="vh">Cookie flags and token terms from this topic</caption>
+          <thead><tr><th scope="col">Term</th><th scope="col">What it does</th></tr></thead>
+          <tbody>
+            <tr><th scope="row"><code>HttpOnly</code></th><td>Page scripts cannot read the cookie</td></tr>
+            <tr><th scope="row"><code>Secure</code></th><td>The browser sends the cookie only over HTTPS</td></tr>
+            <tr><th scope="row"><code>SameSite</code></th><td>Controls whether the cookie goes on requests that another site starts</td></tr>
+            <tr><th scope="row">Bearer token</th><td>A credential your code puts in the <code>Authorization</code> header</td></tr>
+            <tr><th scope="row">CSRF</th><td>Another site makes a logged-in browser send a request</td></tr>
+            <tr><th scope="row">XSS</th><td>Injected script runs in your page and can read what scripts can read</td></tr>
+            <tr><th scope="row">JWT lifetime</th><td>Keep it short, and never put secrets in claims</td></tr>
+          </tbody>
+        </table></div>
+    
+  </section>
+  <section class="pep-quickref__part sources" data-pep-sources aria-labelledby="sources-h">
+    <h3 id="sources-h">Sources and review date</h3>
+    <p>Checked against these live sources on 2026-11-30.</p><ul>{{SOURCES}}</ul>
+  </section>
+</dialog>
+</main>
