@@ -14,7 +14,7 @@
 <meta name="ja-engine" content="widgets.css sha256:10141ff950a5e015eea452397cd0b768bee2f529b3570ecc1d23985c1c78312e">
 <meta name="ja-engine" content="jmini.js sha256:40a1a2b90219b00ff020cbc776702a50f875275067a497c7f2743e40a06d6e4b">
 <meta name="ja-engine" content="jmini-shell.js sha256:3d16fafc66a36e0b39bea229aa2d0ba34bba937bc94fef0b81ff91a51430438a">
-<meta name="ja-engine" content="engine.js sha256:0905c95c9f1aa4e2004c5859385528d8ed47c66899fbf6ce7294d3d6a2e26449">
+<meta name="ja-engine" content="engine.js sha256:ffae00b1656861ca489f3df9bc9d3baa52ccb961561c67ca2b03ebe7db1d68c0">
 <title>HashMap basics: put, get, containsKey · Arrays, Lists and Maps</title>
 <script>document.documentElement.classList.add('pep-js');</script>
 <style>
@@ -743,7 +743,7 @@ System.out.println(
             <div class="pep-editor__code"><div class="pep-editor__gutter" id="gut-4" aria-hidden="true"></div><textarea id="ed-4" class="pep-editor__input" rows="8" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Java editor, WordCount.java" aria-describedby="task-4-lead scope-4" data-pep-highlight="java">static Map&lt;String, Integer&gt; countWords(String[] words) {
     Map&lt;String, Integer&gt; counts = new HashMap&lt;&gt;();
     for (String w : words) {
-        // add one to the count stored for w
+        // TODO: add one to the count stored for w
     }
     return counts;
 }
@@ -759,7 +759,7 @@ System.out.println(
       <noscript data-pep-no-js data-section-skip><div class="pep-expected"><p><strong>Practice editor, reading version.</strong> JavaScript is off, so nothing runs here. Work in your own editor, or on paper.</p><p><strong>Task:</strong> finish the loop body so each word's count goes up by one, treating a word that is not stored yet as a count of 0.</p><p><strong>Starter, WordCount.java:</strong></p><pre><code>static Map&lt;String, Integer&gt; countWords(String[] words) {
     Map&lt;String, Integer&gt; counts = new HashMap&lt;&gt;();
     for (String w : words) {
-        // add one to the count stored for w
+        // TODO: add one to the count stored for w
     }
     return counts;
 }
@@ -1544,16 +1544,21 @@ code:{
   if(x.stage==='error'||x.stage==='limit'){return null;}
   var ms=(x.r1.compile.prog&&x.r1.compile.prog.methods)||[],m=ms.filter(function(k){return k.name==='countWords';})[0];
   if(!m||x.J.tyName(m.ret)!=='Map<String, Integer>'||m.params.length!==1||x.J.tyName(m.params[0].type)!=='String[]'){g.repeat=0;g.many=0;g.empty=0;return 'Keep the first line from the starter: '+C('static Map<String, Integer> countWords(String[] words)')+'.';}
-  var cases=[['repeat',['red','blue','red'],'{red=2, blue=1}'],['many',['to','be','or','not','to','be'],'{not=1, be=2, or=1, to=2}'],['empty',[],'{}']],fb=[],npe=false;
+  /* ALS-HMP-02: after the page's three examples the check also counts word arrays the page never shows (expected maps
+     printed by a JDK 25.0.5 HashMap), so a method that stores fixed answers per array length does not pass. */
+  var cases=[['repeat',['red','blue','red'],'{red=2, blue=1}'],['many',['to','be','or','not','to','be'],'{not=1, be=2, or=1, to=2}'],['empty',[],'{}'],
+   ['repeat',['cat','dog','cat'],'{cat=2, dog=1}',1],['repeat',['a','a','a'],'{a=3}',1],['many',['a','b','a','c','b','a'],'{a=3, b=2, c=1}',1],['many',['x','y'],'{x=1, y=1}',1]],fb=[],npe=false,res={repeat:1,many:1,empty:1},pageOk=true,extraBad=false;
   cases.forEach(function(k){var label=C('countWords({'+k[1].map(function(w){return '"'+w+'"';}).join(', ')+'})'),arr=x.J.newArray({base:'String'},0),p,ok=false;
    arr.a=k[1].slice();p=x.probe('countWords',[arr]);
    if(!p){fb.push(label+' could not be run.');}
    else if(p.status==='exception'){if(p.err.type==='NullPointerException'){npe=true;}else{fb.push(label+' threw '+C(p.err.type)+'.');}}
    else if(p.status==='stopped'||p.status==='problem'){fb.push('The run on '+label+' stopped: '+x.esc(p.err&&p.err.msg||'a loop may never end')+'.');}
    else{ok=p.value===k[2];if(!ok){fb.push(label+' returned '+C(String(p.value))+', not '+C(k[2])+'.'+(/^\{\w+=1(, \w+=1)*\}$/.test(p.value)?' Every word got 1: add one to the count already stored instead.':''));}}
-   g[k[0]]=ok?1:0;});
+   if(!ok){res[k[0]]=0;if(k[3]){extraBad=true;}else{pageOk=false;}}});
+  g.repeat=res.repeat;g.many=res.many;g.empty=res.empty;
   if(npe){return 'The run threw '+C('NullPointerException')+': the first time a word appears, '+C('get')+' returns '+C('null')+', and adding 1 to it unboxes that '+C('null')+'. Treat a word that is not stored yet as a count of 0.';}
   if(g.repeat&&g.many&&g.empty){return 'Every word is counted, including the first time it appears, and the empty array gives an empty map.';}
+  if(pageOk&&extraBad&&fb.length){return 'The three examples on the page are counted, but the check also counts word arrays the page does not show: '+fb[0]+' Count whatever words come in, not answers for these examples.';}
   return fb.slice(0,2).join(' ');}}}
 };
 /* ja-engine@1 engine.js */
@@ -1568,7 +1573,8 @@ code:{
    locks the activity and settles it with no credit; Restart reopens it.
    (6) Review r1 (ALE-ARL-01 and its twins): a revealed answer counts as done, as in methods-and-recursion e1d8426c:
    settle(n) marks the activity settled, completed and missed (credit 0, grade 0, Continue open, its checklist line stays
-   To do) and recomputes the page's completion, so the topic can still reach Topic complete. */
+   To do) and recomputes the page's completion, so the topic can still reach Topic complete.
+   (7) Final-activity Continue (FINAL-CONTINUE, FINAL-CONTINUE-WORDING): the last activity shows no Continue; after 2 failed attempts there finish() says it is the last activity and how to go on ("change your code" for an editor, "change your answer" for the tracer), naming any earlier activity still open, and a final that passes while one is open says so. */
 (function(){
 'use strict';
 var d=document,main=d.getElementById('lesson');
@@ -1604,9 +1610,9 @@ function progress(){var done=0,segs=qa('#progress .seg');
   A.forEach(function(s,i){if(s.completed){done++;}
     segs[i].className='seg'+(s.completed?(s.missed?' is-settled':' is-done'):s.settled?' is-settled':(i+1===S.step?' is-current':''));});
   $('prog-text').textContent=(pageDone?'Topic complete':'Activity '+S.step+' of '+N)+' · '+done+' of '+N+' done · about '+MIN+' min';
-  /* The final step, once the topic is complete, ends with the Topic complete panel instead of Continue. */
+  /* Nothing follows the final step, so it has no Continue; once the topic is complete it shows the Topic complete panel. */
   var dp=$('done-panel');if(dp){dp.hidden=!(pageDone&&S.step===N);}
-  nextBtn.hidden=pageDone&&S.step===N;}
+  nextBtn.hidden=S.step===N;}
 function render(){
   acts.forEach(function(sec,i){sec.hidden=(i+1!==S.step);});
   links.forEach(function(a,i){var n=i+1;
@@ -1747,11 +1753,21 @@ Object.keys(TOPIC.code).forEach(function(k){makeEditor(+k);});
 function ticks(){Object.keys(TOPIC.mcq||{}).forEach(function(k){qa('#activity-'+k+' .goals li').forEach(function(li){var on=A[k-1].completed&&!A[k-1].missed;li.classList.toggle('done',on);li.querySelector('.st').textContent=on?'Done':'To do';});});
   Object.keys(ED).forEach(function(k){var E=ED[k];qa('#activity-'+k+' .goals li').forEach(function(li){var g=li.getAttribute('data-goal'),on=!!E.g[g];li.classList.toggle('done',on);li.querySelector('.st').textContent=on?'Done':'To do';});});}
 function left(E){return E.cfg.goals.filter(function(g){return !E.g[g];});}
+/* Earlier activities that are still open (a settled multiple-choice check counts as completed), and their names. */
+function openBefore(n){var o=[];for(var i=1;i<n;i++){if(!A[i-1].completed){o.push(i);}}return o;}
+function actList(o){return o.length>1?'Activities '+o.slice(0,-1).join(', ')+' and '+o[o.length-1]+' are':'Activity '+o[0]+' is';}
 /* The final activity ends with the Topic complete panel, so it gets no "All done." line of its own. */
 function finish(E,msg){var done=!left(E).length,wasDone=pageDone,s=A[E.n-1],freed='';ticks();
   /* After 2 failed checks Continue unlocks; the task stays open and can still be completed later. */
   if(!done&&!s.completed&&!s.canContinue&&s.attempts>=2&&E.n<N){s.canContinue=true;unlocked=Math.max(unlocked,E.n+1);
     freed='<p>You can go on with Continue now and come back to this task later. It stays open until it passes.</p>';}
+  /* The last activity has no Continue: after 2 failed attempts it says so, and how to go on (on a widget, only after a
+     failed step, not after a correct one). It names any earlier activity still open (FINAL-CONTINUE-WORDING). */
+  var open=E.n===N?openBefore(N):[];
+  if(!done&&!s.completed&&s.attempts>=2&&E.n===N&&(E.cfg.file||E.failed)){var how='Read the feedback, '+(E.cfg.file?'change your code and run it again':'change your answer and try again')+', or use Restart activity to start from the '+(E.cfg.file?'starter code':'beginning')+'.';
+    freed=open.length?'<p>This is the last activity. '+how+' The topic is complete when this task passes and '+actList(open)+' done too.</p>':'<p>This is the last activity, so the topic is complete when this task passes. '+how+'</p>';}
+  /* The final passes while an earlier activity is still open: say what is left and how to get there. */
+  if(done&&!s.completed&&E.n===N&&open.length){freed='<p>This task passes. The topic is complete when '+actList(open)+' done too: go back to '+(open.length>1?'them':'it')+' with the progress list.</p>';}
   say('<p>'+msg+'</p>'+freed+(done&&E.n!==N?'<p><strong>All done.</strong></p>':''),E.n);
   if(done&&!A[E.n-1].completed){complete(E.n,1);}else{render();}
   /* The topic just finished: focus moves to the completion panel, whose heading announces it once. */
@@ -1832,7 +1848,7 @@ d.addEventListener('click',function(e){
      stepper). An action that ticks no new goal and is not marked x.ok counts as a failed attempt. */
   var act=b.getAttribute('data-pep-act'),actSec=b.closest('[data-pep-activity]');
   if(act&&actSec){var EW=ED[acts.indexOf(actSec)+1];if(EW&&EW.cfg.act){var before=left(EW).length,xw=api(EW,{act:act,btn:b,st:EW.st}),msgW=EW.cfg.act(xw);
-    if(msgW===null||msgW===undefined){render();return;}if(left(EW).length>=before&&!xw.ok){attempt(EW.n);}finish(EW,msgW);return;}}
+    if(msgW===null||msgW===undefined){render();return;}EW.failed=left(EW).length>=before&&!xw.ok;if(EW.failed){attempt(EW.n);}finish(EW,msgW);return;}}
   var mc=/^check-(\d+)$/.exec(b.id||'');if(mc&&TOPIC.mcq&&TOPIC.mcq[mc[1]]){checkMcq(+mc[1]);return;}
   var ap=/^apply-(\d+)$/.exec(b.id||'');if(ap){var EA=ED[+ap[1]];attempt(EA.n);var msgA=EA.cfg.apply(api(EA,{val:function(nm){var r=qa('#activity-'+EA.n+' input[name="'+nm+'"]:checked')[0];return r?r.value:'';}}));
     if(!left(EA).length){qa('#activity-'+EA.n+' input[type=radio]').forEach(function(i){i.disabled=true;});b.disabled=true;}finish(EA,msgA);return;}
