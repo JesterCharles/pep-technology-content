@@ -12,7 +12,7 @@
 <meta name="jb-engine" content="base.css sha256:b1e16c6c088ebaa000769a96a9cb57444d7528007cff3576edd9ef502191e33b">
 <meta name="jb-engine" content="editor.css sha256:5c36555575b3dfe7758ea7b51e3b245487edf914759dca168365c7b1e09acce5">
 <meta name="jb-engine" content="minijava.js sha256:772518fd060bee9db3b009a7b13f91987e14a041c35162980fcb02f0e1cf56f2">
-<meta name="jb-engine" content="engine.js sha256:1578325ca7c2c8a97dab2fb7bfc0350fb20104eda4fe09c276d5e580f9a8a095">
+<meta name="jb-engine" content="engine.js sha256:a824912f07757e282e156f723fb9ed56ad7bac33bf911b2bbda360e41bf44a3b">
 <title>Arithmetic, comparison and logical operators · Java Basics</title>
 <script>document.documentElement.classList.add('pep-js');</script>
 <style>
@@ -1978,8 +1978,12 @@ function finish(E,msg){var done=!left(E).length,wasDone=pageDone,s=A[E.n-1],free
   /* After 2 failed checks Continue unlocks; the task stays open and can still be completed later. */
   if(!done&&!s.completed&&!s.canContinue&&s.attempts>=2&&E.n<N){s.canContinue=true;unlocked=Math.max(unlocked,E.n+1);
     freed='<p>You can go on with Continue now and come back to this task later. It stays open until it passes.</p>';}
-  /* The last activity has no Continue: after 2 failed checks it says so, and how to go on (an editor final names its code, a simulated-terminal final its answer). */
-  if(!done&&!s.completed&&s.attempts>=2&&E.n===N){var ed=!!$('ed-'+E.n);freed='<p>This is the last activity, so the topic is complete when this task passes. Read the feedback, '+(ed?'change your code':'change your answer')+' and check again, or use Restart activity to '+(ed?'start from the starter code':'start again')+'.</p>';}
+  /* The last activity has no Continue: after 2 failed checks it says so, and how to go on (an editor final names its code, a simulated-terminal final its answer).
+     When an earlier activity is still open, the line names it instead of promising completion on this pass (FINAL-CONTINUE wording). */
+  if(!done&&!s.completed&&s.attempts>=2&&E.n===N){var ed=!!$('ed-'+E.n),op=[];A.forEach(function(x,i){if(!x.completed&&i<N-1){op.push(i+1);}});
+    var how=' Read the feedback, '+(ed?'change your code':'change your answer')+' and check again, or use Restart activity to '+(ed?'start from the starter code':'start again')+'.';
+    freed=op.length?'<p>This is the last activity.'+how+' The topic is complete when this task passes and '+(op.length===1?'Activity '+op[0]+' is':'Activities '+op.slice(0,-1).join(', ')+' and '+op[op.length-1]+' are')+' done too.</p>'
+      :'<p>This is the last activity, so the topic is complete when this task passes.'+how+'</p>';}
   say('<p>'+msg+'</p>'+freed+(done&&E.n!==N?'<p><strong>All done.</strong></p>':''),E.n);
   if(done&&!A[E.n-1].completed){complete(E.n,1);}else{render();}
   /* The topic just finished: focus moves to the completion panel, whose heading announces it once. */
