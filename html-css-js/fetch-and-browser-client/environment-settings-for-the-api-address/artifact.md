@@ -7,16 +7,6 @@
 
 ## Teaching
 
-Vite reads a `.env` file of `NAME=value` settings, and your code reads Vite settings through `import.meta.env`. How the two connect has not been taught yet, so guess.
-
-```
-# .env
-API_URL=http://localhost:8080
-
-// api.js
-console.log(import.meta.env.API_URL);
-```
-
 Vite loads `.env` files and exposes `VITE_`-prefixed values on `import.meta.env`. The values are always strings. Restart the dev server after changing a `.env` file.
 
 ```
@@ -39,42 +29,39 @@ Everything sent to the browser is public. So the test for `VITE_` is not "is it 
 
 Secrets stay on the server, where your Spring Boot API can use them for calls made on the user's behalf. Putting a value in `.gitignore` keeps it out of Git, but not out of the bundle.
 
-During review you find `VITE_ADMIN_TOKEN` in `.env`, read by a page that has been live for a week. A teammate suggests deleting the line and redeploying.
+A review finds `VITE_ADMIN_TOKEN` in a page that has been live for a week. Deleting the `.env` line and redeploying is not enough: copies and caches of the old bundle remain, so the token must be rotated, which happens on the server side and outside this editor. Your Spring Boot API keeps the token and makes the privileged call itself; the part you can do in this editor is the page code.
 
 ## Recap
 
-Only `VITE_`-prefixed values reach client code, through `import.meta.env`. Mode-specific files win over `.env`. Vite inlines the values into the bundle as literal text, so they are public. Secrets stay on the server, and an exposed secret must be rotated.
+- Only `VITE_`-prefixed values reach client code, through `import.meta.env`, and a mode-specific file wins over `.env`.
+- Vite inlines those values into the bundle as literal text, so they are public. Secrets stay on the server.
+- A secret that shipped must be rotated, not just deleted, and the browser should stop holding it.
+
+The Quick reference keeps this syntax handy.
 
 ## Cheat sheet
 
-What is logged?
+The `___` in `api.js`.
 
-- `http://localhost:8080`: not correct. That would need the `VITE_` prefix.
-- A ReferenceError: not correct. Reading a missing property gives `undefined` rather than an error.
-- The value, but only in production: not correct. The prefix rule applies in every mode.
-- `undefined`: correct. Vite exposes only variables that start with `VITE_` to client code. This keeps other values in `.env` from leaking by accident.
+Use the object shown in the example on this page, then a dot and the exact variable name from `.env`.
 
-Where to act: The `___` in `api.js`.
+# TODO: Rename the variable so Vite # exposes it: VITE_API_URL. API_URL=http://localhost:8080
 
-Next step: Use the object shown in the example on this page, then a dot and the exact variable name from `.env`.
+// TODO: Fill the blank so API_BASE reads // that variable from import.meta.env. const API_BASE = ___; export function url(path) { return API_BASE + path; }
 
-API_URL=http://localhost:8080
+import { url } from "./api.js"; // TODO: Run it so Output shows the full // address of the books route. console.log(url("/api/books"));
 
-const API_BASE = ___; export function url(path) { return API_BASE + path; }
+Rename the variable to VITE_API_URL in .env, then set API_BASE to import.meta.env.VITE_API_URL in api.js. The output is http://localhost:8080/api/books.
 
-import { url } from "./api.js"; console.log(url("/api/books"));
+The box showing `dist/assets/index.js`.
 
-Rename the variable with the VITE_ prefix in .env, and read the renamed variable from import.meta.env in api.js. The output is http://localhost:8080/api/books.
-
-Where to act: The box showing `dist/assets/index.js`.
-
-Next step: Search the text for the key value, then ask who can download that file.
+Search the text for the key value, then ask who can download that file.
 
 In development, VITE_REPORTS_URL is http://localhost:9090 from .env. In production, .env.production overrides it with https://reports.example.com. The build inlines values as literal strings, so a VITE_ secret is readable by anyone who downloads the JavaScript file.
 
-Where to act: Each row's value.
+Each row's value.
 
-Next step: Ask what an attacker could do if they read this value in your downloaded JavaScript file.
+Ask what an attacker could do if they read this value in your downloaded JavaScript file.
 
 - The API base URL: Fine as VITE_. Anyone can see this in the Network panel anyway.
 - A database password: Server only. A browser must never talk to your database, and this gives full access.
@@ -82,55 +69,38 @@ Next step: Ask what an attacker could do if they read this value in your downloa
 - A feature flag that shows a new menu: Fine as VITE_. It reveals only a feature name, and enforcement belongs on the server.
 - A JWT signing secret: Server only. Anyone holding it could mint valid tokens.
 
-What should you do?
+The lines under the first TODO.
 
-- Delete the line and redeploy, so the new bundle no longer contains the token: not correct. New bundles will not have it, but copies and caches of the old one remain.
-- Rotate the token, move its use to the server, and drop it from the client: correct. It was public for a week, so it may already be copied. Only rotating makes the old value useless, and the server must now do that work.
-- Rename it without the `VITE_` prefix, and keep the page as it is: not correct. The page would then get `undefined`, and the leaked value would still work.
-- Add `.env` to `.gitignore`: not correct. That only affects Git. The value was exposed through the built JavaScript.
+The report route works without a credential from the page. Ask which lines exist only to carry the token.
 
-```
-# .env.production
-VITE_REPORTS_URL=https://reports.example.com
+const url = "/api/report"; // TODO: Make this page stop exposing // the token. const token = import.meta.env.VITE_ADMIN_TOKEN; async function loadReport() { const res = await fetch(url, { headers: { Authorization: token }, }); const data = await res.json(); console.log(data.rows, "rows"); } // TODO: Make Output show 3 rows. loadReport();
 
-const base = import.meta.env.VITE_REPORTS_URL;
-```
+Remove the const token that reads import.meta.env.VITE_ADMIN_TOKEN and the Authorization header, so fetch(url) alone asks the report route. The output is 3 rows. Outside the editor, delete the .env line and rotate the leaked token on the server.
+
+Quick reference Close Cheat sheet Vite environment pieces from this topic, with generic examples SyntaxWhat it doesExample `VITE_` prefixOnly prefixed names reach client code`VITE_REPORTS_URL=https://reports.example.com` `import.meta.env.VITE_`NAMEReads the value as a string`const base = import.meta.env.VITE_REPORTS_URL;` `.env.production`Wins over `.env` in a build`# .env.production`
 
 ## Sources
 
-- Vite: Server options, retrieved 2026-11-04
-- Vite: Env variables and modes, retrieved 2026-11-04
+Retrieved from these live sources on 2026-11-04 and re-checked on 2026-11-30.
 
-Sources checked on 2026-11-04 and re-checked on 2026-11-30.
+- Vite: Server options
+- Vite: Env variables and modes
 
 ## Static interaction alternatives
 
 ### predict
 
-### Static alternative
-
-What is logged?
-
-- `http://localhost:8080`: not correct. That would need the `VITE_` prefix.
-- A ReferenceError: not correct. Reading a missing property gives `undefined` rather than an error.
-- The value, but only in production: not correct. The prefix rule applies in every mode.
-- `undefined`: correct. Vite exposes only variables that start with `VITE_` to client code. This keeps other values in `.env` from leaking by accident.
+Question: .env holds API_URL=http://localhost:8080 and api.js logs import.meta.env.API_URL during npm run dev. What is logged? Options: http://localhost:8080; a ReferenceError; the value, but only in production; undefined. Answer: undefined. Vite exposes only variables that start with VITE_ to client code.
 
 ### terminal
 
-### Static alternative
-
-Rename the variable with the VITE_ prefix in .env, and read the renamed variable from import.meta.env in api.js. The output is http://localhost:8080/api/books.
+Rename the variable to VITE_API_URL in .env, then set API_BASE to import.meta.env.VITE_API_URL in api.js. The output is http://localhost:8080/api/books.
 
 ### explore
-
-### Static alternative
 
 In development, VITE_REPORTS_URL is http://localhost:9090 from .env. In production, .env.production overrides it with https://reports.example.com. The build inlines values as literal strings, so a VITE_ secret is readable by anyone who downloads the JavaScript file.
 
 ### explore
-
-### Static alternative
 
 - The API base URL: Fine as VITE_. Anyone can see this in the Network panel anyway.
 - A database password: Server only. A browser must never talk to your database, and this gives full access.
@@ -138,13 +108,6 @@ In development, VITE_REPORTS_URL is http://localhost:9090 from .env. In producti
 - A feature flag that shows a new menu: Fine as VITE_. It reveals only a feature name, and enforcement belongs on the server.
 - A JWT signing secret: Server only. Anyone holding it could mint valid tokens.
 
-### mcq
+### terminal
 
-### Static alternative
-
-What should you do?
-
-- Delete the line and redeploy, so the new bundle no longer contains the token: not correct. New bundles will not have it, but copies and caches of the old one remain.
-- Rotate the token, move its use to the server, and drop it from the client: correct. It was public for a week, so it may already be copied. Only rotating makes the old value useless, and the server must now do that work.
-- Rename it without the `VITE_` prefix, and keep the page as it is: not correct. The page would then get `undefined`, and the leaked value would still work.
-- Add `.env` to `.gitignore`: not correct. That only affects Git. The value was exposed through the built JavaScript.
+Remove the const token that reads import.meta.env.VITE_ADMIN_TOKEN and the Authorization header, so fetch(url) alone asks the report route. The output is 3 rows. Outside the editor, delete the .env line and rotate the leaked token on the server.
