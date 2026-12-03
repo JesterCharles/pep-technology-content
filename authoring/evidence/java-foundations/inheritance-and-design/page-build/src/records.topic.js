@@ -35,7 +35,7 @@ code:{
    var compact=R.holds({compact:'Range'});
    g.compact=compact?1:0;
    g.reject=R.pass||(R.match&&!compact)?1:0;
-   if(R.pass){return 'It matches: '+x.MJ.html('Every `Range` is now checked when it is built: the compact constructor throws for bad values, and otherwise Java assigns `min` and `max`.');}
+   if(R.pass){return x.left().length?x.todo():'It matches: '+x.MJ.html('Every `Range` is now checked when it is built: the compact constructor throws for bad values, and otherwise Java assigns `min` and `max`.');}
    if(R.note){return R.note;}
    return 'It ran, but the output differs from the expected lines. Compare Output with them.';}}}
 };

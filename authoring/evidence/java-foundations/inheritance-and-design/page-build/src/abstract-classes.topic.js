@@ -55,7 +55,7 @@ code:{
    g.cls=R.holds({mod:['Drink','abstract']})?1:0;
    g.price=R.holds({mod:['Drink.price()','abstract']})?1:0;
    g.receipt=R.pass?1:0;
-   if(R.pass){return 'It matches: '+x.MJ.html('`Drink` is now an abstract class with one abstract step, `price()`, and one finished method, `receipt()`, that calls it. `Tea` supplies the step, so `new Tea()` compiles while `new Drink(...)` would not.');}
+   if(R.pass){return x.left().length?x.todo():'It matches: '+x.MJ.html('`Drink` is now an abstract class with one abstract step, `price()`, and one finished method, `receipt()`, that calls it. `Tea` supplies the step, so `new Tea()` compiles while `new Drink(...)` would not.');}
    if(R.note){return R.note;}
    return 'It ran, but the output differs from the expected line. Compare Output with it.';}}}
 };

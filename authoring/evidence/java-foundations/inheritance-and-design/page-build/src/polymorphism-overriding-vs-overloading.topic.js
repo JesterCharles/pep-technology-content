@@ -53,7 +53,7 @@ code:{
    var R=x.ji();if(!R){return null;}
    g.meow=R.match?1:0;
    g.ovr=R.holds({annot:['Cat.sound()','Override']})?1:0;
-   if(R.pass){return 'It matches: '+x.MJ.html('`Cat` now overrides `sound()`, so the same `p.sound()` call in the loop runs each object\'s own version.');}
+   if(R.pass){return x.left().length?x.todo():'It matches: '+x.MJ.html('`Cat` now overrides `sound()`, so the same `p.sound()` call in the loop runs each object\'s own version.');}
    if(R.note){return R.note;}
    return 'It ran, but the loop prints '+x.C(x.got.join(' / ')||'nothing')+'. It should print '+x.C('Woof')+', then '+x.C('Meow')+'.';}}}
 };

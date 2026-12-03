@@ -8,7 +8,9 @@
       apply(x) like #apply-n does, with x.btn. Such tasks skip the 2-failed-checks Continue unlock.
    5. Final-activity Continue (FINAL-CONTINUE): the last activity shows no Continue, and after 2 failed checks of the final
       editor finish() shows the last-activity line instead of a dead button (self-settling tasks excluded, as in 4); the
-      line, and a pass of the final, name any earlier activity still open (FINAL-CONTINUE-WORDING). */
+      line, and a pass of the final, name any earlier activity still open (FINAL-CONTINUE-WORDING).
+   6. Checks get x.todo(): the line for a run that prints the target while a goal is still To do, so no success line
+      shows beside an unticked goal (follow-up F2). */
 (function(){
 'use strict';
 var d=document,main=d.getElementById('lesson');
@@ -201,7 +203,10 @@ function api(E,x){x.E=E;x.g=E.g;x.cfg=E.cfg;x.src=E.ta.value;x.C=C;x.esc=esc;x.p
   /* ji: main's page rules (target, need, probe, explain) for the code that just compiled; null if nothing compiled. */
   x.ji=function(){return MJ.rules(E.fs);};
   /* ji: a self-settling task (cfg.settles) completes without credit and locks. */
-  x.settle=function(){x.settled=true;};return x;}
+  x.settle=function(){x.settled=true;};
+  /* ji: a run that prints the target while a goal is still To do gets this line, never a success line (follow-up F2). */
+  x.todo=function(){var l=left(E).map(function(g){var s=qa('#activity-'+E.n+' .goals li[data-goal="'+g+'"] > span')[0];return s?s.innerHTML:esc(g);});
+    return 'It prints the expected output, but '+(l.length>1?'these goals are':'this goal is')+' still To do: '+l.join('; ')+'.';};return x;}
 
 /* Editor Run: compiles with javac, then runs the class with java, shows the transcript in Output, then the topic's check() reads what ran. */
 function runEditor(n){var E=ED[n],cfg=E.cfg,src=E.ta.value;attempt(n);
