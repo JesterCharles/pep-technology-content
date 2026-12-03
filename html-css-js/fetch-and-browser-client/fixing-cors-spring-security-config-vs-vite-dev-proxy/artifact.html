@@ -789,7 +789,7 @@ textarea.pep-ch-on.pep-ch-ime { -webkit-text-fill-color: currentColor !important
     <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
       <h2 class="pep-activity-heading" id="teach-5-h" tabindex="-1">Fix a POST blocked by a failed preflight</h2>
       <div data-pep-teaching>
-        <p>A JSON POST from the page to <code>http://localhost:8080</code> fails in the console with a preflight error, and the server logs show no POST at all. The browser sent an <code>OPTIONS</code> preflight first because the origin differs, and Spring Security answered it with 401 before any CORS handling ran. For production the fix is <code>http.cors(...)</code> in Spring. In development you can avoid the preflight entirely: a request to the page's own origin is not cross-origin, and the dev proxy forwards it. Adding <code>mode: "no-cors"</code> does not help, because it makes the response opaque and your code cannot read it.</p>
+        <p>A JSON POST from the page to <code>http://localhost:8080</code> fails in the console with a preflight error, and the server logs show no POST at all. The browser sent an <code>OPTIONS</code> preflight first because the origin differs, and Spring Security answered it with 401 before any CORS handling ran. For production the fix is <code>http.cors(...)</code> in Spring. Adding <code>mode: "no-cors"</code> does not help, because it makes the response opaque and your code cannot read it.</p>
       </div>
     </div>
     <section class="recap is-pending" id="recap" data-pep-recap aria-labelledby="recap-h">
@@ -805,8 +805,8 @@ textarea.pep-ch-on.pep-ch-ime { -webkit-text-fill-color: currentColor !important
     <div class="pep-region pep-region--workspace" id="a5-workspace" data-pep-workspace="code" data-pep-answer-sensitive="javascript-editor" data-pep-answer-targets="API url saveRecord">
       <div id="task-5" class="task" data-pep-task data-pep-may-stall>
         <h3>Your task</h3>
-        <p class="pep-task-lead" id="task-5-lead">In <code>api.js</code>, make <code>saveRecord</code> send its POST to the page's own origin, so the dev proxy forwards it.</p>
-        <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="origin"><span>The POST goes to a path on the page's own origin, with no host</span><span class="st"></span></li><li data-goal="out"><span>Output shows <code>201 New</code></span><span class="st"></span></li></ul></section>
+        <p class="pep-task-lead" id="task-5-lead">In <code>api.js</code>, make the POST from <code>saveRecord</code> reach Spring without a preflight, so the server answers 201.</p>
+        <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="origin"><span>The POST reaches Spring without a preflight</span><span class="st"></span></li><li data-goal="out"><span>Output shows <code>201 New</code></span><span class="st"></span></li></ul></section>
         <details class="pep-hint" data-pep-hint data-pep-hint-for="task-5" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 1 for Activity 5</span></summary><div class="pep-hint__body"><p data-pep-hint-target>The line under the first TODO.</p><p data-pep-hint-step>The URL starts with the API's host. The proxy already forwards <code>/api</code> paths, so ask which part of the URL the browser needs.</p></div></details>
       </div>
       <div class="pep-editor" data-interaction="terminal" data-steps="2">
@@ -818,8 +818,8 @@ textarea.pep-ch-on.pep-ch-ime { -webkit-text-fill-color: currentColor !important
         <div class="pep-editor__code"><div class="pep-editor__gutter" aria-hidden="true">1</div><textarea class="pep-editor__input" id="a5-editor" data-file="api.js" spellcheck="false" autocomplete="off" autocapitalize="off" aria-label="Code editor for api.js" aria-describedby="task-5-lead" data-section-skip data-pep-highlight="javascript">const API = "http://localhost:8080";
 const json = "application/json";
 async function saveRecord(title) {
-  // TODO: Make the URL stay on the
-  //       page's own origin.
+  // TODO: Make the POST reach Spring
+  //       without a preflight.
   const url = API + "/api/records";
   const res = await fetch(url, {
     method: "POST",
