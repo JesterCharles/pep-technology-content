@@ -1,0 +1,252 @@
+<main id="lesson" class="pep-main" data-pep-responsive data-pep-guidance-contract data-pep-anatomy="path" data-pep-flow="context-first" data-pep-complete="false" data-pep-current-activity="1" data-pep-unlocked-through="1" data-pep-required-minutes="{{MINUTES}}">
+<header class="pep-topicbar">
+  <h1>REST controllers</h1>
+  <div class="pep-topicbar__progress" id="progress" data-pep-progress><span id="prog-text">4 activities · about {{MINUTES}} min</span><span class="pep-progress pep-js-only" aria-hidden="true"><span class="seg is-current"></span><span class="seg"></span><span class="seg"></span><span class="seg"></span></span></div>
+  <div class="pep-topicbar__actions">
+    <details class="pep-objectives" data-pep-objectives>
+      <summary aria-controls="pep-objectives-body" aria-label="Topic objectives"><svg class="pep-objectives__icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="8.25" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10 9v5" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/><circle cx="10" cy="6.25" r="1.1" fill="currentColor"/></svg>Objectives</summary>
+      <div id="pep-objectives-body"><ul>
+        <li>Write a <code>@RestController</code> with <code>@GetMapping</code> and <code>@PostMapping</code> methods that return Java records serialized as JSON</li>
+        <li>Map a Javalin route and handler from Java Foundations to the equivalent Spring MVC controller method and request mapping</li>
+        <li>Send GET and POST requests to a running controller with <code>curl</code> and read each response</li>
+      </ul></div>
+    </details>
+    <a class="pep-quickref-trigger pep-noprint" id="quickref-btn" href="#pep-quickref" aria-haspopup="dialog" aria-label="Quick reference" data-pep-quickref-open><svg class="pep-objectives__icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><rect x="3.75" y="2.75" width="12.5" height="14.5" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M7 7h6M7 10h6M7 13h4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>Quick ref</a>
+  </div>
+</header>
+<nav class="pep-path-home pep-noprint" aria-label="Activities" data-pep-path-home><ol class="pep-path" data-pep-path>
+  <li class="pep-path__row" data-pep-path-row="1"><a class="pep-path__link" id="step-link-1" href="#activity-1" data-pep-activity-link aria-current="step"><span class="pep-path__n" aria-hidden="true">1</span><span class="pep-path__title">What a REST controller is and why you write one</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+  <li class="pep-path__row" data-pep-path-row="2"><a class="pep-path__link" id="step-link-2" href="#activity-2" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">2</span><span class="pep-path__title">Write a bookings controller</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+  <li class="pep-path__row" data-pep-path-row="3"><a class="pep-path__link" id="step-link-3" href="#activity-3" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">3</span><span class="pep-path__title">Call the API with curl</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+  <li class="pep-path__row" data-pep-path-row="4"><a class="pep-path__link" id="step-link-4" href="#activity-4" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">4</span><span class="pep-path__title">Port a Javalin route to Spring</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+</ol></nav>
+
+<section class="pep-activity" id="activity-1" data-pep-activity data-pep-activity-kind="context" aria-labelledby="teach-1-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="true">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-1-h" tabindex="-1">What a REST controller is and why you write one</h2>
+      <div class="pep-context" data-pep-context>
+        <p>A REST controller is the class in a Spring app that answers HTTP requests: a client asks for a path, and one of its methods sends data back, usually as JSON. In Java Foundations you wrote this as Javalin routes, a lambda per path that called <code>ctx.json</code>. Spring puts the path in an annotation on a plain method, and whatever that method returns becomes the response. Most backend features start at a controller. Here you write one, call it with <code>curl</code>, and port a Javalin route to Spring.</p>
+      </div>
+    </div></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="activity">
+      <div class="control q pep-guess" data-restore="1">
+        <fieldset data-interaction="predict" data-pep-predict id="predict-fs" aria-describedby="guess-q" data-static-alt="Question: a client sends GET /workshops to a @RestController whose @GetMapping(&quot;/workshops&quot;) method returns service.all() as a List of Workshop. What does the client get back? Options: a view template named after the method; an empty body, because nothing calls ctx.json; JSON for the list, with status 200; a 404, because no route was registered in main. Answer: JSON for the list, with status 200. A @RestController writes the return value to the response body as JSON, and a normal return answers 200. Choosing a view is what a plain @Controller does; Spring writes the returned value itself; and annotated handler methods are found when the application starts.">
+          <legend class="pep-task-lead" id="guess-q">A client sends <code>GET /workshops</code> to this controller. What does it get back?</legend>
+          <pre class="ex" aria-label="WorkshopController"><code>@RestController
+class WorkshopController {
+  private final WorkshopService service;
+  // constructor sets service
+
+  @GetMapping("/workshops")
+  List&lt;Workshop&gt; all() { return service.all(); }
+}</code></pre>
+          <div class="opts"><label class="opt"><input type="radio" name="predict" value="view"><span class="ot">A view template named after the method</span></label><label class="opt"><input type="radio" name="predict" value="empty"><span class="ot">An empty body, because nothing calls <code>ctx.json</code></span></label><label class="opt"><input type="radio" name="predict" value="json"><span class="ot">JSON for the list, with status 200</span></label><label class="opt"><input type="radio" name="predict" value="404"><span class="ot">A 404, because no route was registered in <code>main</code></span></label></div>
+        </fieldset>
+      </div>
+      <div class="feedback" id="fb-1" data-pep-feedback aria-live="polite"></div>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
+    </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+  </div>
+</section>
+
+<section class="pep-activity" id="activity-2" data-pep-activity aria-labelledby="teach-2-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-2-h" tabindex="-1">Write a bookings controller</h2>
+      <div data-pep-teaching>
+        <p>Four annotations turn a class into an HTTP API:</p>
+        <div class="pep-table-wrap"><table class="pep-table">
+          <caption class="vh">What each controller annotation does</caption>
+          <thead><tr><th scope="col">Annotation</th><th scope="col">What it does</th></tr></thead>
+          <tbody>
+            <tr><th scope="row"><code>@RestController</code> on the class</th><td>Every method's return value becomes the response body, written as JSON.</td></tr>
+            <tr><th scope="row"><code>@GetMapping("/path")</code></th><td>Sends GET requests for that path to the method.</td></tr>
+            <tr><th scope="row"><code>@PostMapping("/path")</code></th><td>Sends POST requests for that path to the method.</td></tr>
+            <tr><th scope="row"><code>@RequestBody</code> on a parameter</th><td>Reads the JSON request body into that parameter's type.</td></tr>
+          </tbody>
+        </table></div>
+        <p>A record gives the JSON its shape: each component becomes a field. The workshops controller:</p>
+        <pre class="ex"><code>record Workshop(String code, int seats) {}
+
+@GetMapping("/workshops")
+List&lt;Workshop&gt; all() {
+  return service.all();
+}
+
+@PostMapping("/workshops")
+Workshop add(@RequestBody Workshop w) {
+  return service.add(w);
+}</code></pre>
+        <p>A GET and a POST can share a path: Spring picks the method by HTTP method and path together.</p>
+      </div>
+    </div></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="code">
+      <div id="task-2" class="task" data-pep-task data-pep-may-stall>
+        <h3>Your task</h3>
+        <p class="pep-task-lead" id="task-2-lead">Your ticket: build a bookings API that lists every booking and accepts a new one as JSON.</p>
+        <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="rec"><span><code>Booking</code> is a record with a <code>long id</code> and a <code>String email</code></span><span class="st"></span></li><li data-goal="rest"><span>The class is a REST controller</span><span class="st"></span></li><li data-goal="get"><span><code>GET /bookings</code> returns every booking as a <code>List&lt;Booking&gt;</code></span><span class="st"></span></li><li data-goal="post"><span><code>POST /bookings</code> saves the booking from the JSON body and returns it</span><span class="st"></span></li></ul></section>
+        <details class="pep-hint" data-pep-hint data-pep-hint-for="task-2" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 1 for Activity 2</span></summary><div class="pep-hint__body"><span data-pep-hint-target>Work through the TODOs from the top, with the workshops example beside you.</span> <span data-pep-hint-step>Each TODO needs one row of the table. Which annotation turns the class into a REST controller, and which one lets the POST method read the booking?</span></div></details>
+      </div>
+      <div class="pep-js-only control" data-restore="2">
+        <fieldset class="pep-coder" data-interaction="explore" id="cf-2" aria-labelledby="task-2-lead" data-pep-answer-sensitive="java" data-pep-answer-targets="all create" data-static-alt="Practice editor. Starter, BookingController.java: a TODO to declare the Booking record with a long id and a String email; a TODO above the class to mark it as a REST controller; the class with a BookingService field set by its constructor, and a comment that BookingService has all() and save(Booking); a TODO for GET /bookings returning every booking; and a TODO for POST /bookings saving the posted booking and returning it. Run checks the code against the four checklist items; it does not compile or run it.">
+          <legend class="vh">Write BookingController.java</legend>
+          {{EDITOR:2:BookingController}}
+        </fieldset>
+      </div>
+      <noscript data-pep-no-js data-section-skip><div class="pep-expected"><p><strong>Practice editor, reading version.</strong> JavaScript is off, so nothing is checked here. Work in your own editor, or on paper.</p><p><strong>Task:</strong> declare the <code>Booking</code> record, mark the class as a REST controller, and add the GET and POST methods for <code>/bookings</code> that the TODOs describe.</p><p><strong>Starter, BookingController.java:</strong></p><pre><code>{{STARTER:2}}</code></pre><p><strong>How to compare:</strong> check each TODO against the table and the workshops example.</p></div></noscript>
+      <div class="feedback" id="fb-2" data-pep-feedback aria-live="polite"></div>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
+    </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+  </div>
+</section>
+
+<section class="pep-activity" id="activity-3" data-pep-activity aria-labelledby="teach-3-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-3-h" tabindex="-1">Call the API with curl</h2>
+      <div data-pep-teaching>
+        <p>From a terminal, <code>curl</code> sends a request and prints the response body.</p>
+        <div class="pep-table-wrap"><table class="pep-table">
+          <caption class="vh">The parts of a curl command and what each does</caption>
+          <thead><tr><th scope="col">Part</th><th scope="col">What it does</th></tr></thead>
+          <tbody>
+            <tr><th scope="row"><code>curl <var>url</var></code></th><td>Sends a GET to the URL.</td></tr>
+            <tr><th scope="row"><code>-d '<var>json</var>'</code></th><td>Sends that text as the request body. With a body, curl sends a POST.</td></tr>
+            <tr><th scope="row"><code>-H "Content-Type: application/json"</code></th><td>Says the body is JSON. Without it, Spring does not read the body and answers 415.</td></tr>
+            <tr><th scope="row"><code>-X POST</code></th><td>Names the method outright; optional once <code>-d</code> is there.</td></tr>
+          </tbody>
+        </table></div>
+        <p class="ex-cap">Against a rooms API, a GET and then a POST:</p>
+        <pre class="ex"><code>curl localhost:8080/rooms
+curl localhost:8080/rooms -H "Content-Type: application/json" -d '{"name":"Lab 2","seats":16}'</code></pre>
+      </div>
+    </div></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="activity">
+      <div id="task-3" class="task" data-pep-task data-pep-may-stall>
+        <h3>Your task</h3>
+        <p class="pep-task-lead" id="task-3-lead">List the workshops on the API running at port 8080, then add one with a <code>code</code> and a number of <code>seats</code>.</p>
+        <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="get"><span>A GET to <code>/workshops</code> lists the workshops</span><span class="st"></span></li><li data-goal="post"><span>A POST to <code>/workshops</code> with a JSON body adds one</span><span class="st"></span></li></ul></section>
+        <details class="pep-hint" data-pep-hint data-pep-hint-for="task-3" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 1 for Activity 3</span></summary><div class="pep-hint__body"><span data-pep-hint-target>The rooms example shows both requests.</span> <span data-pep-hint-step>The GET needs only the URL. The POST needs a body and the header that says the body is JSON.</span></div></details>
+      </div>
+      <div class="pep-js-only control" data-restore="3">
+        <fieldset class="pep-coder" data-interaction="terminal" data-steps="2" id="cf-3" aria-labelledby="task-3-lead" data-static-alt="Practice terminal for the workshops API on localhost:8080, with canned responses. curl localhost:8080/workshops prints [{&quot;code&quot;:&quot;SB-101&quot;,&quot;seats&quot;:12},{&quot;code&quot;:&quot;SB-102&quot;,&quot;seats&quot;:20}]. A POST to localhost:8080/workshops with -H &quot;Content-Type: application/json&quot; and a JSON body such as -d '{&quot;code&quot;:&quot;SB-201&quot;,&quot;seats&quot;:8}' prints the saved workshop, {&quot;code&quot;:&quot;SB-201&quot;,&quot;seats&quot;:8}. The same POST without the content type header prints a 415 Unsupported Media Type error; a POST with no body, or a body that is not JSON, prints a 400 Bad Request error.">
+          <legend class="vh">Workshops API practice terminal</legend>
+          <div class="term">
+            <p class="term-top"><span>Terminal (simulated)</span><span class="keys" id="keys-3"><kbd>Enter</kbd> runs · <kbd>↑</kbd><kbd>↓</kbd> history</span></p>
+            <div class="log" id="log-3" role="log" tabindex="0" aria-label="Terminal output, scrollable"></div>
+            <div class="cmdline" data-term="3">
+              <label for="cmd-3"><span class="pr">$</span><span class="vh"> command</span></label>
+              <input type="text" id="cmd-3" data-pep-explore spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="Type a command" aria-describedby="task-3-lead keys-3">
+              <button type="button" class="ghost runbtn">Run</button>
+            </div>
+          </div>
+          <p class="simnote">Answers <code>curl</code> requests to <code>localhost:8080/workshops</code> with canned responses; nothing else runs.</p>
+        </fieldset>
+      </div>
+      <noscript data-pep-no-js data-section-skip><div class="pep-expected"><p><strong>Practice terminal, reading version.</strong> JavaScript is off, so nothing runs here.</p><p><strong>Task:</strong> with the workshops API running on <code>localhost:8080</code>, send a GET to <code>/workshops</code>, then a POST to <code>/workshops</code> with a JSON body that has a <code>code</code> and <code>seats</code>.</p><p><strong>How to compare:</strong> the GET prints a JSON list of workshops, and the POST prints the workshop you sent back as JSON. A POST that sends a body without the JSON content type answers 415, and a POST with no body answers 400.</p></div></noscript>
+      <div class="feedback" id="fb-3" data-pep-feedback aria-live="polite"></div>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
+    </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+  </div>
+</section>
+
+<section class="pep-activity" id="activity-4" data-pep-activity aria-labelledby="teach-4-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-4-h" tabindex="-1">Port a Javalin route to Spring</h2>
+      <div data-pep-teaching>
+        <p>Porting a Javalin route is a fixed set of swaps:</p>
+        <div class="pep-table-wrap"><table class="pep-table">
+          <caption class="vh">Each part of a Javalin route and its Spring counterpart</caption>
+          <thead><tr><th scope="col">Javalin</th><th scope="col">Spring</th></tr></thead>
+          <tbody>
+            <tr><th scope="row"><code>config.routes.post("/items", ctx -&gt; …)</code></th><td><code>@PostMapping("/items")</code> on a method</td></tr>
+            <tr><th scope="row">The lambda body</th><td>The method body</td></tr>
+            <tr><th scope="row"><code>ctx.bodyAsClass(Item.class)</code></th><td>A parameter marked <code>@RequestBody</code>, of type <code>Item</code></td></tr>
+            <tr><th scope="row"><code>ctx.json(value)</code></th><td><code>return value;</code>, with the value's type as the return type</td></tr>
+          </tbody>
+        </table></div>
+      </div>
+      <section data-pep-where-fits aria-labelledby="on-the-job-4"><h2 id="on-the-job-4">On the job</h2>
+        <p data-pep-fit-decision><strong>Decision:</strong> New method on an existing controller, or a new controller class?</p>
+        <p data-pep-fit-good><strong>Use it when:</strong> The endpoint serves the same resource and base path, such as another <code>/bookings</code> operation.</p>
+        <p data-pep-fit-boundary><strong>→ Choose something else when:</strong> It is a different resource, such as <code>/invoices</code>; create a new <code>@RestController</code> class instead.</p>
+        <p data-pep-fit-work><strong>At work:</strong> An early ticket is often “add an endpoint that lists X”: you add a method to an existing controller, and a reviewer checks its path, HTTP method and return type.</p>
+        <p data-pep-fit-interview><strong>In interviews:</strong> Expect “sketch a GET and a POST endpoint for this resource” on a whiteboard; Activity 2 practises exactly that.</p>
+      </section>
+    </div>
+    <section class="recap is-pending" id="recap" data-pep-recap aria-labelledby="recap-h">
+      <h3 id="recap-h" tabindex="-1">What you can now do</h3>
+      <ul>
+        <li>Mark a class <code>@RestController</code>, so each method's return value becomes the JSON response body.</li>
+        <li>Map methods with <code>@GetMapping</code> and <code>@PostMapping</code>; Spring picks one by HTTP method and path together.</li>
+        <li>Shape JSON with a record, and read a JSON request body with <code>@RequestBody</code>.</li>
+        <li>Call an API with <code>curl</code>: a plain URL sends GET, and a body with the JSON content type sends a POST.</li>
+        <li>Port a Javalin route: the path moves into an annotation, <code>ctx.bodyAsClass</code> becomes <code>@RequestBody</code>, and <code>ctx.json(value)</code> becomes <code>return value;</code>.</li>
+      </ul>
+      <p>The Quick reference keeps this syntax handy.</p>
+    </section></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="code">
+      <div id="task-4" class="task" data-pep-task data-pep-may-stall>
+        <h3>Your task</h3>
+        <p class="pep-task-lead" id="task-4-lead">Finish a teammate's port of the rooms route, whose <code>add</code> method still uses Javalin's <code>Context</code>.</p>
+        <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="map"><span>The method is mapped to <code>POST /rooms</code></span><span class="st"></span></li><li data-goal="body"><span>It takes the <code>Room</code> from the JSON body, not from <code>ctx</code></span><span class="st"></span></li><li data-goal="ret"><span>It returns the room the service adds, instead of calling <code>ctx.json</code></span><span class="st"></span></li></ul></section>
+        <details class="pep-hint" data-pep-hint data-pep-hint-for="task-4" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 1 for Activity 4</span></summary><div class="pep-hint__body"><span data-pep-hint-target>Each TODO is one row of the swap table.</span> <span data-pep-hint-step>Once nothing reads <code>ctx</code>, the method no longer needs it: what should it take, and what should it return?</span></div></details>
+      </div>
+      <div class="pep-js-only control" data-restore="4">
+        <fieldset class="pep-coder" data-interaction="explore" id="cf-4" aria-labelledby="task-4-lead" data-pep-answer-sensitive="java" data-pep-answer-targets="add" data-static-alt="Practice editor. Starter, RoomController.java: a @RestController with a RoomService field set by its constructor (a comment notes that RoomService.add(Room) returns the saved room), the original Javalin route in a comment, and a method void add(Context ctx) whose body calls ctx.json on service.add(ctx.bodyAsClass(Room.class)). Three TODOs mark where the POST /rooms mapping goes, the parameter line to change so the Room comes from the JSON body, and the body line to change so the method returns what the service adds. Run checks the code against the three checklist items; it does not compile or run it.">
+          <legend class="vh">Finish porting RoomController.java</legend>
+          {{EDITOR:4:RoomController}}
+        </fieldset>
+      </div>
+      <noscript data-pep-no-js data-section-skip><div class="pep-expected"><p><strong>Practice editor, reading version.</strong> JavaScript is off, so nothing is checked here. Work in your own editor, or on paper.</p><p><strong>Task:</strong> finish porting the rooms route: map the method to <code>POST /rooms</code>, take the <code>Room</code> from the JSON body, and return what the service adds.</p><p><strong>Starter, RoomController.java:</strong></p><pre><code>{{STARTER:4}}</code></pre><p><strong>How to compare:</strong> no Javalin <code>Context</code>, <code>ctx.bodyAsClass</code> or <code>ctx.json</code> should be left; check each TODO against the swap table.</p></div></noscript>
+      <div class="feedback" id="fb-4" data-pep-feedback aria-live="polite"></div>
+      <section class="pep-callout pep-done q" id="done-panel" aria-labelledby="done-h" hidden>
+        <h3 id="done-h" tabindex="-1"><svg class="pep-done__icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="8.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M6 10.5l2.8 2.8L14.2 7.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Topic complete</h3>
+        <p>You wrote a REST controller, called an API with <code>curl</code> and ported a Javalin route to Spring.</p>
+        <p><strong>Next:</strong> take the topic quiz.</p>
+      </section>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
+    </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+  </div>
+</section>
+
+<div class="pep-activity-actions pep-js-only" role="group" aria-label="Activity navigation" data-pep-activity-nav>
+  <button type="button" class="ghost" id="reset" data-pep-reset>Restart activity</button>
+  <button type="button" class="ghost" id="previous-activity" data-pep-previous disabled>Previous activity</button>
+  <button type="button" class="primary" id="next-activity" data-pep-next data-pep-next-mode="continue" disabled>Continue</button>
+</div>
+
+<dialog id="pep-quickref" class="pep-quickref" data-pep-quickref data-section-skip aria-labelledby="pep-quickref-title">
+  <div class="pep-quickref__head"><h2 id="pep-quickref-title">Quick reference</h2><button type="button" class="ghost" data-pep-quickref-close>Close</button></div>
+  <section class="pep-quickref__part" data-pep-cheat-sheet aria-labelledby="cheat-h">
+    <h3 id="cheat-h">Cheat sheet</h3>
+    <div class="pep-table-wrap"><table class="pep-table">
+      <caption class="vh">Controller annotations and curl options from this topic, with generic examples</caption>
+      <thead><tr><th scope="col">Command or syntax</th><th scope="col">What it does</th><th scope="col">Example</th></tr></thead>
+      <tbody>
+        <tr><th scope="row"><code>@RestController</code></th><td>Return values become the response body, as JSON</td><td>On <code>class TeamController</code></td></tr>
+        <tr><th scope="row"><code>@GetMapping("<var>/path</var>")</code></th><td>Sends GET requests for the path to a method</td><td><code>@GetMapping("/teams")</code></td></tr>
+        <tr><th scope="row"><code>@PostMapping("<var>/path</var>")</code></th><td>Sends POST requests for the path to a method</td><td><code>@PostMapping("/teams")</code></td></tr>
+        <tr><th scope="row"><code>@RequestMapping("<var>/path</var>")</code> on the class</td><td>A path every method in the class starts from</td><td><code>@RequestMapping("/teams")</code></td></tr>
+        <tr><th scope="row"><code>@RequestBody <var>Type name</var></code></th><td>Reads the JSON request body into the parameter</td><td><code>@RequestBody Team team</code></td></tr>
+        <tr><th scope="row"><code>record <var>Name</var>(<var>components</var>) {}</code></th><td>A JSON shape: each component is a field</td><td><code>record Team(String name, int size) {}</code></td></tr>
+        <tr><th scope="row"><code>curl <var>url</var></code></th><td>Sends a GET and prints the response body</td><td><code>curl localhost:8080/teams</code></td></tr>
+        <tr><th scope="row"><code>-H "Content-Type: application/json" -d '<var>json</var>'</code></th><td>Sends a JSON body; with a body, curl sends a POST</td><td><code>-d '{"name":"Ops","size":4}'</code></td></tr>
+        <tr><th scope="row"><code>-i</code></th><td>Prints the status line and headers before the body</td><td><code>curl -i localhost:8080/teams</code></td></tr>
+        <tr><th scope="row"><code>415 Unsupported Media Type</code></th><td>The body was sent without a content type the method reads</td><td>A POST with <code>-d</code> but no JSON header</td></tr>
+      </tbody>
+    </table></div>
+    <p class="pep-quickref__note">The practice editors on this page check code against each task's checklist; they do not compile or run it. The practice terminal answers with canned responses.</p>
+  </section>
+  <section class="pep-quickref__part sources" data-pep-sources aria-labelledby="sources-h">
+    <h3 id="sources-h">Sources and review date</h3>
+    <p>Checked against these live sources on 2026-11-30.</p><ul>{{SOURCES}}</ul>
+  </section>
+</dialog>
+</main>
