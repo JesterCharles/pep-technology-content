@@ -1824,7 +1824,17 @@ function jcx(v,env){var i=0,steps=0,L={},F={},cur=null,curSt=null;function Bail(
    named by its own check, which comes first. */
 function strCant(what,plain){var w=what&&what!=='#steps'?String(what).replace(/`/g,"'"):null;if(w&&w.length>60)w=w.slice(0,57)+'…';
   return (plain?'The practice checker cannot work out '+plain+' here':w?'The practice checker cannot run `'+w+'` here':what==='#steps'?'The practice checker stopped working out `numbers` after too many steps':'The practice checker cannot run part of `numbers` here')+', so it cannot confirm that `numbers(3)` returns `"1,2,3,"`. That is its limit, not your mistake: rewrite that part with what the task uses, such as `sb.append(i)`, `sb.append(",")` or `String.valueOf(i)`, and check again.';}
-function strRun(x,J){if(!x||!x.body||x.params.length!==1)return null;var fl=J.block(x.body,'for')||[];
+/* follow-up F4 (FUE-SME-STR-01): the body of the first `for` loop, read the same way with or without braces: the tokens
+   inside its braces, or the one statement a brace-less loop runs (which may itself be a brace-less if). null when there
+   is no `for` loop. J.block would take the next `{` after `for`, which a brace-less loop does not have. */
+function strFor(toks,J){var v=J.vals(toks),a=v.indexOf('for');if(a<0||v[a+1]!=='(')return null;var d=0,k=a+1;do{if(v[k]==='(')d++;else if(v[k]===')')d--;k++;}while(d>0&&k<v.length);if(d)return null;
+  var o=J.top(toks.slice(k))[0];return o?(o.kind==='block'?o.body:o.toks):null;}
+/* follow-up F4: a String local reassigned inside the loop body b makes a new String each pass, whatever builds the
+   right-hand side: the message naming it, or null */
+function strReasg(x,J,b){var v=J.vals(x.body),names=[];for(var k=0;k+2<v.length;k++)if(v[k]==='String'&&/^[A-Za-z_$][\w$]*$/.test(v[k+1])&&(v[k+2]==='='||v[k+2]===';'||v[k+2]===','))names.push(v[k+1]);
+  var w=J.vals(b);for(var q=0;q+1<w.length;q++)if(names.indexOf(w[q])>=0&&(w[q+1]==='='||w[q+1]==='+=')&&w[q-1]!=='String'&&w[q-1]!=='.')return 'Reassigning `'+w[q]+'` inside the loop still builds a new `String` each pass; append to the builder instead.';
+  return null;}
+function strRun(x,J){if(!x||!x.body||x.params.length!==1)return null;var fl=strFor(x.body,J)||[];
   if(J.vals(fl).indexOf('return')>=0)return {cant:strCant(null,'a `return` inside the loop')};if(J.has(fl,['new','StringBuilder'])>=0)return {cant:strCant(null,'a new builder inside the loop')};
   var v=J.vals(x.body),d=J.has(x.body,['=','new','StringBuilder']),bn=d>0?v[d-1]:null,p=x.params[0].name,ns=[3,1,0,2,4,5],cant=null,first=null,wrong=null;
   for(var k=0;k<ns.length;k++){var L={},W='',env={locals:L};for(var q=1;q<=ns[k];q++)W+=q+',';L[p]=ns[k];var o=jcx(v,env);
@@ -1874,27 +1884,27 @@ code:{
   {goal:'ret',label:'`static String numbers(int n)` is still declared.',fail:'Keep the method\'s signature.',test:function(m,J){var x=J.methods(J.type(m,'Report'),'numbers')[0];if(!x)return 'Keep the method `numbers` in class `Report`.';if(x.type!=='String'||x.mods.indexOf('static')<0||x.params.length!==1||x.params[0].type!=='int')return 'Keep the signature `static String numbers(int n)`.';if(!x.body)return 'Keep the method body.';return true;}},
   {goal:'builder',label:'A `StringBuilder` is created with `new` before the loop.',fail:'Create the builder before `for`.',test:function(m,J){var x=J.methods(J.type(m,'Report'),'numbers')[0];if(!x||!x.body)return false;/* no builder created anywhere in the class: the text is still rebuilt as Strings, whatever else is unresolved (F3d, COS-R5-STR-01) */if(J.anywhere&&!J.anywhere(m,['new','StringBuilder']))return J.sure('Create a builder with `new StringBuilder()`: nothing in the class creates one, so the text is still rebuilt as a new `String` each time.');var nb=J.has(x.body,['new','StringBuilder','(']),f=J.has(x.body,['for','(']);if(f<0)return 'Keep the `for` loop.';if(nb<0)return 'Create a builder with `new StringBuilder()`.';if(nb>f)return J.sure('Create the builder once, before the loop, not on every pass.');
     /* A new builder inside the loop starts empty on every pass, which is the mistake this activity is about */
-    var d=J.has(x.body,['=','new','StringBuilder']),bn=d>0?J.vals(x.body)[d-1]:null;if(bn&&J.has(J.block(x.body,'for'),[bn,'=','new','StringBuilder'])>=0)return J.sure('Create the builder once, before the loop: a new builder inside the loop starts empty on every pass, so the earlier numbers are lost.');return true;}},
-  {goal:'append',label:'The loop body calls `append` on the builder.',fail:'Append each piece inside the loop.',test:function(m,J){var x=J.methods(J.type(m,'Report'),'numbers')[0];if(!x||!x.body)return false;var f=J.has(x.body,['for','(']);if(f<0)return 'Keep the `for` loop.';if(J.vals(x.body).slice(f,f+15).join(' ')!=='for ( int i = 1 ; i <= n ; i ++ ) {'){
+    var d=J.has(x.body,['=','new','StringBuilder']),bn=d>0?J.vals(x.body)[d-1]:null;if(bn&&J.has(strFor(x.body,J),[bn,'=','new','StringBuilder'])>=0)return J.sure('Create the builder once, before the loop: a new builder inside the loop starts empty on every pass, so the earlier numbers are lost.');return true;}},
+  {goal:'append',label:'The loop body calls `append` on the builder.',fail:'Append each piece inside the loop.',test:function(m,J){var x=J.methods(J.type(m,'Report'),'numbers')[0];if(!x||!x.body)return false;var f=J.has(x.body,['for','(']);if(f<0)return 'Keep the `for` loop.';if(J.vals(x.body).slice(f,f+14).join(' ')!=='for ( int i = 1 ; i <= n ; i ++ )'){
       /* A counting header the checker can work out, `for (int i = A; i < or <= n, n + k, n - k or a fixed number; i++)`, whose body adds `i` unchanged, must still add 1 to n */
       var hv=J.vals(x.body).slice(f),V=hv[3],A=+hv[5],z=9,c=0;if(hv[2]==='int'&&/^[A-Za-z_$][\w$]*$/.test(V)&&hv[4]==='='&&/^-?\d+$/.test(hv[5])&&hv[6]===';'&&hv[7]===V&&(hv[8]==='<'||hv[8]==='<=')&&(hv[z]==='n'||/^\d+$/.test(hv[z]))){var lit=hv[z]!=='n';z++;if((hv[z]==='+'||hv[z]==='-')&&/^\d+$/.test(hv[z+1])){c=(hv[z]==='+'?1:-1)*hv[z+1];z+=2;}if(hv[8]==='<')c--;
-        var bw=J.vals(J.block(x.body,'for')||[]),adj=bw.some(function(w,k){return w===V&&(/^[-+*\/%]$/.test(bw[k+1]||'')&&/^\d/.test(bw[k+2]||'')||/^[-+*\/%]$/.test(bw[k-1]||'')&&/^\d/.test(bw[k-2]||''));});
+        var bw=J.vals(strFor(x.body,J)||[]),adj=bw.some(function(w,k){return w===V&&(/^[-+*\/%]$/.test(bw[k+1]||'')&&/^\d/.test(bw[k+2]||'')||/^[-+*\/%]$/.test(bw[k-1]||'')&&/^\d/.test(bw[k-2]||''));});
         if(hv[z]===';'&&hv[z+1]===V&&hv[z+2]==='++'&&hv[z+3]===')'&&!adj&&(lit||A!==1||c!==0))return J.sure('This loop header changes which numbers are added: the loop must still add each number from 1 to `n`, so `numbers(3)` returns `"1,2,3,"`.');}
       /* follow-up F2: settled by working numbers out for n = 3, 1 and 0 (strRun) */
       /* follow-up F3 (coordinator ruling): a header it cannot work out fails closed with the limit note, never accepted unchecked */
       var sr=strRun(x,J);if(sr&&sr.wrong)return J.sure(sr.wrong);if(sr&&sr.cant)return J.sure(sr.cant);return true;}
-    var b=J.block(x.body,'for');if(J.has(b,['.','append','('])<0)return 'Inside the loop, add each piece with `append`.';
+    var b=strFor(x.body,J);if(J.has(b,['.','append','('])<0){var ra=strReasg(x,J,b);return ra?J.sure(ra):'Inside the loop, add each piece with `append`.';}
     var nb=J.has(x.body,['=','new','StringBuilder']),name=nb>0?J.vals(x.body)[nb-1]:null;if(name&&J.has(b,[name,'.','append','('])<0)return J.sure('Append to the builder you created before the loop, `'+name+'`, so every pass adds to the same text.');
-    var w=J.vals(b);if(w.indexOf('i')<0||!(w.indexOf('","')>=0||w.indexOf("','")>=0))return 'Each pass must add the number and then a comma, as the old line did, so `numbers(3)` still returns `"1,2,3,"`.';return true;}},
-  {goal:'append',label:'The loop no longer rebuilds a `String`.',fail:'Remove the string reassignment from the loop.',test:function(m,J){var x=J.methods(J.type(m,'Report'),'numbers')[0];if(!x||!x.body)return false;var b=J.block(x.body,'for');if(!b)return false;
+    /* follow-up F4 (FUE-SME-STR-02): a String.format piece is settled by the built-text goal (worked out for %d and %s with no
+       width or flags, the limit note otherwise), not by looking for a literal comma */
+    var w=J.vals(b);if(J.has(b,['String','.','format','('])<0&&(w.indexOf('i')<0||!(w.indexOf('","')>=0||w.indexOf("','")>=0)))return 'Each pass must add the number and then a comma, as the old line did, so `numbers(3)` still returns `"1,2,3,"`.';return true;}},
+  {goal:'append',label:'The loop no longer rebuilds a `String`.',fail:'Remove the string reassignment from the loop.',test:function(m,J){var x=J.methods(J.type(m,'Report'),'numbers')[0];if(!x||!x.body)return false;var b=strFor(x.body,J);if(!b)return false;
     /* Any reassignment of a String local inside the loop makes a new String each pass, whatever builds the right-hand side */
-    var v=J.vals(x.body),names=[];for(var k=0;k+2<v.length;k++)if(v[k]==='String'&&/^[A-Za-z_$][\w$]*$/.test(v[k+1])&&(v[k+2]==='='||v[k+2]===';'||v[k+2]===','))names.push(v[k+1]);
-    var w=J.vals(b);for(var q=0;q+1<w.length;q++)if(names.indexOf(w[q])>=0&&(w[q+1]==='='||w[q+1]==='+=')&&w[q-1]!=='String'&&w[q-1]!=='.')return J.sure('Reassigning `'+w[q]+'` inside the loop still builds a new `String` each pass; append to the builder instead.');
-    return true;}},
+    var ra=strReasg(x,J,b);return ra?J.sure(ra):true;}},
   {goal:'ret',label:'The method returns the builder\'s contents with `toString()`.',fail:'Return a `String` made from the builder.',test:function(m,J){var x=J.methods(J.type(m,'Report'),'numbers')[0];if(!x||!x.body)return false;var v=J.vals(x.body),nb=J.has(x.body,['StringBuilder','*','=','new','StringBuilder']);if(nb<0)nb=J.has(x.body,['var','*','=','new','StringBuilder']);if(nb<0)return 'Declare the builder as `StringBuilder name = new StringBuilder();`';var name=v[nb+1],ret=['return',name,'.','toString','(',')'];
     /* The return must be its own statement after the loop, so the loop finishes and the method always returns */
     var S=J.top(x.body),f=-1;for(var k=0;k<S.length;k++)if(S[k].kind==='for')f=k;
-    if(J.has(J.block(x.body,'for'),['return'])>=0)return J.sure('Return `'+name+'.toString()` after the loop ends, as a statement of its own; a `return` inside the loop stops after one pass.');
+    if(J.has(strFor(x.body,J),['return'])>=0)return J.sure('Return `'+name+'.toString()` after the loop ends, as a statement of its own; a `return` inside the loop stops after one pass.');
     if(f>=0)for(var q=f+1;q<S.length;q++){var sv=J.vals(S[q].toks);if(J.has(S[q].toks,ret)===0)return true;
       /* Other valid ways to make the String from the builder (follow-up F1, COE-R5-STR-01, COS-STR-01) */
       if(['return String . valueOf ( '+name+' ) ;','return new String ( '+name+' ) ;','return "" + '+name+' ;','return '+name+' + "" ;'].indexOf(sv.join(' '))>=0)return true;
