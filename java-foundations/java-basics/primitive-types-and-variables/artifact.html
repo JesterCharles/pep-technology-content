@@ -12,7 +12,7 @@
 <meta name="jb-engine" content="base.css sha256:b1e16c6c088ebaa000769a96a9cb57444d7528007cff3576edd9ef502191e33b">
 <meta name="jb-engine" content="editor.css sha256:5c36555575b3dfe7758ea7b51e3b245487edf914759dca168365c7b1e09acce5">
 <meta name="jb-engine" content="minijava.js sha256:772518fd060bee9db3b009a7b13f91987e14a041c35162980fcb02f0e1cf56f2">
-<meta name="jb-engine" content="engine.js sha256:f3b934572b975d4996f61c5912b6c055d76af1c4823de1559e363e0156b29fb2">
+<meta name="jb-engine" content="engine.js sha256:a824912f07757e282e156f723fb9ed56ad7bac33bf911b2bbda360e41bf44a3b">
 <title>Primitive types and variables · Java Basics</title>
 <script>document.documentElement.classList.add('pep-js');</script>
 <style>
@@ -840,7 +840,7 @@ System.out.println(big + 1);</code></pre>
         <tr><th scope="row"><code><var>a</var> / <var>b</var></code>, both <code>int</code></th><td>Whole-number division: the fraction is dropped</td><td><code>7 / 2</code> is <code>3</code></td></tr>
         <tr><th scope="row"><code>(int) <var>x</var></code></th><td>Converts to <code>int</code>, cutting any fraction off</td><td><code>(int) 3.99</code> is <code>3</code></td></tr>
         <tr><th scope="row"><code>Integer.MAX_VALUE</code></th><td>The largest <code>int</code>, 2147483647</td><td><code>Integer.MAX_VALUE + 1</code> wraps</td></tr>
-        <tr><th scope="row"><code>integer number too large</code></th><td>A whole number literal does not fit in an <code>int</code></td><td><code>int stars = 9000000000;</code></td></tr>
+        <tr><th scope="row"><code>integer number too large</code></th><td>A whole number literal (a value written straight into the code, such as <code>12</code>) does not fit in an <code>int</code></td><td><code>int stars = 9000000000;</code></td></tr>
         <tr><th scope="row"><code>possible lossy conversion</code></th><td>A value would lose part of itself; cast if you mean it</td><td><code>int n = 2.5;</code></td></tr>
       </tbody>
     </table></div>
@@ -1813,6 +1813,7 @@ function undeclared(x,names){var f=x.first,m=f&&/^cannot find symbol/.test(f.msg
  if(!m||names.indexOf(m[1])<0||new RegExp('\\b(?:int|long|double|boolean|char|String|var)\\s+'+m[1]+'\\b').test(src)){return null;}
  return x.C(m[1])+' is not declared yet: declare it under its TODO.';}
 /* jb-engine@2 engine.js */
+/* Final-activity Continue (FINAL-CONTINUE): the last activity shows no Continue, and after 2 failed checks finish() shows the last-activity line instead of a dead button. */
 (function(){
 'use strict';
 var d=document,main=d.getElementById('lesson');
@@ -1848,9 +1849,9 @@ function progress(){var done=0,segs=qa('#progress .seg');
   A.forEach(function(s,i){if(s.completed){done++;}
     segs[i].className='seg'+(s.completed?(s.missed?' is-settled':' is-done'):(i+1===S.step?' is-current':''));});
   $('prog-text').textContent=(pageDone?'Topic complete':'Activity '+S.step+' of '+N)+' · '+done+' of '+N+' done · about '+MIN+' min';
-  /* The final step, once the topic is complete, ends with the Topic complete panel instead of Continue. */
+  /* The final step has no Continue; once the topic is complete it ends with the Topic complete panel. */
   var dp=$('done-panel');if(dp){dp.hidden=!(pageDone&&S.step===N);}
-  nextBtn.hidden=pageDone&&S.step===N;}
+  nextBtn.hidden=S.step===N;}
 function render(){
   acts.forEach(function(sec,i){sec.hidden=(i+1!==S.step);});
   links.forEach(function(a,i){var n=i+1;
@@ -1966,6 +1967,12 @@ function finish(E,msg){var done=!left(E).length,wasDone=pageDone,s=A[E.n-1],free
   /* After 2 failed checks Continue unlocks; the task stays open and can still be completed later. */
   if(!done&&!s.completed&&!s.canContinue&&s.attempts>=2&&E.n<N){s.canContinue=true;unlocked=Math.max(unlocked,E.n+1);
     freed='<p>You can go on with Continue now and come back to this task later. It stays open until it passes.</p>';}
+  /* The last activity has no Continue: after 2 failed checks it says so, and how to go on (an editor final names its code, a simulated-terminal final its answer).
+     When an earlier activity is still open, the line names it instead of promising completion on this pass (FINAL-CONTINUE wording). */
+  if(!done&&!s.completed&&s.attempts>=2&&E.n===N){var ed=!!$('ed-'+E.n),op=[];A.forEach(function(x,i){if(!x.completed&&i<N-1){op.push(i+1);}});
+    var how=' Read the feedback, '+(ed?'change your code':'change your answer')+' and check again, or use Restart activity to '+(ed?'start from the starter code':'start again')+'.';
+    freed=op.length?'<p>This is the last activity.'+how+' The topic is complete when this task passes and '+(op.length===1?'Activity '+op[0]+' is':'Activities '+op.slice(0,-1).join(', ')+' and '+op[op.length-1]+' are')+' done too.</p>'
+      :'<p>This is the last activity, so the topic is complete when this task passes.'+how+'</p>';}
   say('<p>'+msg+'</p>'+freed+(done&&E.n!==N?'<p><strong>All done.</strong></p>':''),E.n);
   if(done&&!A[E.n-1].completed){complete(E.n,1);}else{render();}
   /* The topic just finished: focus moves to the completion panel, whose heading announces it once. */
