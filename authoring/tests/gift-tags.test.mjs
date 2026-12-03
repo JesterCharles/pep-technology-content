@@ -10,6 +10,7 @@ import { acceptAnswerOrderPermutations } from "../tools/gift/answer-order.mjs";
 import {
   bankProblems,
   catalogIndex,
+  CHECKPOINT_UNIT,
   courseBanks,
   courseEnforced,
   isQuestionTagLine,
@@ -24,23 +25,40 @@ import { parseGift } from "../tools/gift/validate.mjs";
 const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 
 const index = {
-  courses: new Set(["sql-jdbc-foundations", "react", "containers-cicd"]),
+  courses: new Set(["sql-jdbc-foundations", "react", "containers-cicd", "java-foundations", "python"]),
+  modules: new Map([
+    ["jdbc-data-access", "sql-jdbc-foundations"],
+    ["crud-aggregates-and-joins", "sql-jdbc-foundations"],
+    ["components-and-state", "react"],
+    ["containers-and-compose", "containers-cicd"],
+    ["exceptions-and-logging", "java-foundations"],
+    ["classes-and-objects", "java-foundations"],
+    ["python-fundamentals", "python"],
+  ]),
   topics: new Map([
-    ["prepared-statements-and-sql-injection", "sql-jdbc-foundations"],
-    ["joins", "sql-jdbc-foundations"],
-    ["usestate", "react"],
-    ["containers-and-images", "containers-cicd"],
+    ["prepared-statements-and-sql-injection", { course: "sql-jdbc-foundations", module: "jdbc-data-access" }],
+    ["joins", { course: "sql-jdbc-foundations", module: "crud-aggregates-and-joins" }],
+    ["usestate", { course: "react", module: "components-and-state" }],
+    ["containers-and-images", { course: "containers-cicd", module: "containers-and-compose" }],
+    ["classes-and-objects", { course: "java-foundations", module: "classes-and-objects" }],
+    ["exceptions-and-logging", { course: "python", module: "python-fundamentals" }],
   ]),
 };
 
 const question = (title, tagComment) =>
   `${tagComment === null ? "" : `${tagComment}\n`}::${title}::Which value?{\n=a#Correct. Yes.\n~b#Not quite. No.\n}`;
 const bank = (...questions) => `// Formative practice.\n$CATEGORY: c/m/t\n\n${questions.join("\n\n")}\n`;
-const practice = { kind: "practice", index, course: "sql-jdbc-foundations", topic: "prepared-statements-and-sql-injection" };
+const practice = {
+  kind: "practice",
+  index,
+  course: "sql-jdbc-foundations",
+  module: "jdbc-data-access",
+  topic: "prepared-statements-and-sql-injection",
+};
 const goodPractice =
-  "// [tag:foundational] [tag:practice] [tag:sql-jdbc-foundations] [tag:prepared-statements-and-sql-injection]";
+  "// [tag:foundational] [tag:practice] [tag:sql-jdbc-foundations] [tag:jdbc-data-access] [tag:prepared-statements-and-sql-injection]";
 
-test("a topic quiz tagged foundational, practice, its course and its topic passes", () => {
+test("a topic quiz tagged foundational, practice, its course, module and topic passes", () => {
   assert.deepEqual(tagProblems(bank(question("o1 a", goodPractice), question("o1 b", goodPractice)), practice), []);
 });
 
@@ -55,7 +73,10 @@ test("tag format failures name the question and the rule", () => {
     ["// [tag:foundational] [tag:practice] [tag:graded] [tag:sql-jdbc-foundations] [tag:prepared-statements-and-sql-injection]", /must not carry \[tag:graded\]/],
     ["// [tag:foundational] [tag:practice] [tag:prepared-statements-and-sql-injection]", /needs a course tag/],
     ["// [tag:foundational] [tag:practice] [tag:sql-jdbc-foundations]", /needs at least one topic tag/],
-    ["// [tag:foundational] [tag:practice] [tag:sql-jdbc-foundations] [tag:joins]", /topic tag must be exactly \[tag:prepared-statements-and-sql-injection\]/],
+    ["// [tag:foundational] [tag:practice] [tag:sql-jdbc-foundations] [tag:jdbc-data-access] [tag:joins]", /topic tag must be exactly \[tag:prepared-statements-and-sql-injection\]/],
+    ["// [tag:foundational] [tag:practice] [tag:sql-jdbc-foundations] [tag:prepared-statements-and-sql-injection]", /module tag must be exactly \[tag:jdbc-data-access\]/],
+    ["// [tag:foundational] [tag:practice] [tag:sql-jdbc-foundations] [tag:crud-aggregates-and-joins] [tag:prepared-statements-and-sql-injection]", /module tag must be exactly \[tag:jdbc-data-access\]/],
+    [`${goodPractice} [tag:usestate]`, /\[tag:usestate\] belongs to react, which is not one of its course tags/],
     [`${goodPractice} [tag:jdbc-data-access-project]`, /project milestone, not a topic/],
     [`${goodPractice} [tag:sql]`, /\[tag:sql\] is not foundational/],
     [`${goodPractice} [tag:foundational]`, /repeats a tag/],
@@ -83,23 +104,38 @@ test("a [tag:] outside a question's tag comment fails", () => {
   assert.ok(tagProblems(text, practice).some((problem) => /outside a question's tag comment/.test(problem)));
 });
 
-test("graded banks tag each question's topics, and course tags are exactly those topics' courses", () => {
+test("graded banks tag each question's topics, with exactly those topics' courses and modules", () => {
   const graded = { kind: "graded", index, course: "sql-jdbc-foundations" };
-  const ok = "// [tag:foundational] [tag:graded] [tag:sql-jdbc-foundations] [tag:joins] [tag:prepared-statements-and-sql-injection]";
+  const line = (topics) => tagLine({ kind: "graded", topics, index });
+  const ok = line(["joins", "prepared-statements-and-sql-injection"]);
+  assert.equal(
+    ok,
+    "// [tag:foundational] [tag:graded] [tag:sql-jdbc-foundations] [tag:crud-aggregates-and-joins] [tag:jdbc-data-access] [tag:joins] [tag:prepared-statements-and-sql-injection]",
+  );
   assert.deepEqual(tagProblems(bank(question("q01", ok)), graded), []);
-  const missingCourse = "// [tag:foundational] [tag:graded] [tag:joins]";
-  assert.ok(tagProblems(bank(question("q01", missingCourse)), graded).some((problem) => /needs a course tag/.test(problem)));
-  const extraCourse = "// [tag:foundational] [tag:graded] [tag:sql-jdbc-foundations] [tag:react] [tag:joins]";
-  assert.ok(tagProblems(bank(question("q01", extraCourse)), graded).some((problem) => /exactly the courses/.test(problem)));
-  const foreign = "// [tag:foundational] [tag:graded] [tag:react] [tag:usestate]";
-  assert.ok(tagProblems(bank(question("q01", foreign)), graded).some((problem) => /belongs to react, outside sql-jdbc-foundations/.test(problem)));
+  const failsWith = (comment, pattern, options = graded) =>
+    assert.ok(tagProblems(bank(question("q01", comment)), options).some((problem) => pattern.test(problem)), comment);
+  failsWith("// [tag:foundational] [tag:graded] [tag:crud-aggregates-and-joins] [tag:joins]", /needs a course tag/);
+  failsWith(ok.replace(" [tag:jdbc-data-access]", ""), /module tags must be exactly the modules of its topic tags/);
+  failsWith(`${line(["joins"])} [tag:react]`, /\[tag:react\] is outside sql-jdbc-foundations/);
+  failsWith(line(["usestate"]), /\[tag:react\] is outside sql-jdbc-foundations/);
   const checkpoint = { ...graded, course: "containers-cicd", allowedCourses: ["react", "containers-cicd"] };
-  const cross = "// [tag:foundational] [tag:graded] [tag:react] [tag:containers-cicd] [tag:usestate] [tag:containers-and-images]";
-  assert.deepEqual(tagProblems(bank(question("sfcp-q01", cross)), checkpoint), []);
+  assert.deepEqual(tagProblems(bank(question("sfcp-q01", line(["usestate", "containers-and-images"]))), checkpoint), []);
+});
+
+test("an id that is both a module and a topic is read by the question's own course", () => {
+  const java = line => tagProblems(bank(question("q01", line)), { kind: "graded", index, course: "java-foundations" });
+  const classes = tagLine({ kind: "graded", topics: ["classes-and-objects"], index });
+  assert.equal(classes, "// [tag:foundational] [tag:graded] [tag:java-foundations] [tag:classes-and-objects]", "written once");
+  assert.deepEqual(java(classes), []);
+  const python = tagLine({ kind: "practice", topics: ["exceptions-and-logging"], index });
+  assert.equal(python, "// [tag:foundational] [tag:practice] [tag:python] [tag:python-fundamentals] [tag:exceptions-and-logging]");
+  const options = { kind: "practice", index, course: "python", module: "python-fundamentals", topic: "exceptions-and-logging" };
+  assert.deepEqual(tagProblems(bank(question("o1 a", python)), options), [], "not mistaken for the java module");
 });
 
 test("writeTags puts one canonical line directly above each question and is idempotent", () => {
-  const line = tagLine({ kind: "practice", courses: ["sql-jdbc-foundations"], topics: ["prepared-statements-and-sql-injection"] });
+  const line = tagLine({ kind: "practice", topics: ["prepared-statements-and-sql-injection"], index });
   assert.equal(line, goodPractice);
   const untagged = bank(question("o1 a", null), question("o2 b", null));
   const once = writeTags(untagged, () => line);
@@ -134,9 +170,33 @@ test("T25 keeps a reviewed topic quiz current when only tag lines changed, and n
   assert.equal(await readFile(path.join(dir, file), "ascii"), tagged.replace(goodPractice, "// reviewer note"));
 });
 
+test("T25 keeps a reviewed graded bank current for tag-only changes but never for an answer-order permutation", async (t) => {
+  const dir = await mkdtemp(path.join(tmpdir(), "pep-gift-tags-final-"));
+  t.after(() => rm(dir, { recursive: true, force: true }));
+  const git = (...args) => execFileSync("git", ["-c", "user.name=t", "-c", "user.email=t@example.invalid", ...args], { cwd: dir });
+  git("init", "-q");
+  const file = "c/assessments/final/final-mcq.gift";
+  const reviewed = bank(question("q01", null), question("q02", null));
+  await mkdir(path.join(dir, "c/assessments/final"), { recursive: true });
+  await writeFile(path.join(dir, file), reviewed, "ascii");
+  git("add", ".");
+  git("commit", "-q", "-m", "reviewed");
+  const sha256 = createHash("sha256").update(reviewed).digest("hex");
+  const binding = { artifactPath: file, sha256, current: false, historical: false };
+  const accept = async (text) => {
+    await writeFile(path.join(dir, file), text, "ascii");
+    return (await acceptAnswerOrderPermutations(dir, [binding]))[0];
+  };
+  const graded = tagLine({ kind: "graded", topics: ["joins"], index });
+  assert.equal((await accept(writeTags(reviewed, () => graded))).tagLinesOnly, true);
+  const swapped = reviewed.replace("=a#Correct. Yes.\n~b#Not quite. No.", "~b#Not quite. No.\n=a#Correct. Yes.");
+  assert.notEqual(swapped, reviewed);
+  assert.notEqual((await accept(swapped)).current, true, "graded banks get no answer-order exception");
+});
+
 test("every bank of a tagged course follows the tag format", async () => {
   const catalog = catalogIndex(repo);
-  for (const course of catalog.courses) {
+  for (const course of [...catalog.courses, CHECKPOINT_UNIT]) {
     if (!courseEnforced(course, repo)) continue;
     const { practice: topicBanks, graded } = courseBanks(course, repo);
     for (const file of [...topicBanks, ...graded]) {
