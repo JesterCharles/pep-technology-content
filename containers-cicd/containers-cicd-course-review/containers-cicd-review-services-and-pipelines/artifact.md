@@ -8,74 +8,31 @@
 
 ## Teaching
 
-### Add a FastAPI service with its own database
-
-These scenarios mix the Microservices and CI/CD topics on the shop stack from Containers and Compose.
+Same shop stack, new ticket. The product team wants a reviews feature that deploys on its own schedule, so you will add it as a FastAPI service built from its own Dockerfile in `./reviews`, and the `api` service will call it on port 8000. Four setups are on the table. Every option declares any named volume it uses under the top-level `volumes:` and takes passwords from the untracked `.env` file.
 
 Revisit: Monolith vs microservices; Adding the FastAPI service and its database to Compose; Service-name networking.
 
-Your ticket: add a reviews feature as a FastAPI service built from its own Dockerfile in `./reviews`. It must deploy on its own schedule, and the api service will call it on port 8000. Every option declares any named volume it uses under the top-level `volumes:` and takes passwords from the untracked `.env` file.
+Before CI can push the API image, a job has to sign in to the team's registry. A teammate's first draft of that step is below, with the password written straight into the file. The workflow has no `permissions` block, and the password is already stored as the repository secret `REGISTRY_PASSWORD`. The team wants no credential value in the file or in any log, and a `GITHUB_TOKEN` that can read repository contents and nothing more.
 
-### Keep a registry password out of CI files and logs
+```
+      - name: Sign in to the registry        env:          REGISTRY_PASSWORD: literal-pw        run: printenv REGISTRY_PASSWORD | docker login registry.example.com -u ci --password-stdin
+```
 
 Revisit: Secrets in CI; A GitHub Actions pipeline: tests, then image builds.
 
-Before the CI pipeline can push the API image, a job must sign in to the team's registry. A teammate's first draft of that step:
+Here is the finished workflow, with the sign-in step from Activity 2. Three runs start, all from branches of this repository. Interviewers often show a workflow like this and ask which jobs run, and when.
 
 ```
-      - name: Sign in to the registry
-        env:
-          REGISTRY_PASSWORD: literal-pw
-        run: printenv REGISTRY_PASSWORD | docker login registry.example.com -u ci --password-stdin
+name: cion:  push:    branches: [main]  pull_request:permissions:  contents: readjobs:  test:    runs-on: ubuntu-latest    steps:      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1      - run: ./mvnw test  image:    needs: test    runs-on: ubuntu-latest    steps:      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1      - name: Sign in to the registry        env:          REGISTRY_PASSWORD: ${{ secrets.REGISTRY_PASSWORD }}        run: printenv REGISTRY_PASSWORD | docker login registry.example.com -u ci --password-stdin      - uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0        with:          context: .          push: ${{ github.event_name != 'pull_request' }}          tags: registry.example.com/shop/api:${{ github.sha }}
 ```
 
-The workflow file has no `permissions` block. The team wants no credential value in the file or in any log, and a `GITHUB_TOKEN` that can read the repository's contents and do nothing more. The registry password is already stored as the repository secret `REGISTRY_PASSWORD`.
-
-Interviewers often ask how you would keep a credential out of a pipeline's files and logs.
-
-### Predict when the pipeline builds or pushes an image
+| Run | Trigger |
+| --- | --- |
+| 1 | A pull request whose change breaks one test. |
+| 2 | A pull request whose tests all pass. |
+| 3 | A push to `main` whose tests all pass. |
 
 Revisit: A GitHub Actions pipeline: tests, then image builds.
-
-This is the finished workflow, with the sign-in step from Activity 2:
-
-```
-name: ci
-on:
-  push:
-    branches: [main]
-  pull_request:
-permissions:
-  contents: read
-jobs:
-  test:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - run: ./mvnw test
-  image:
-    needs: test
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - name: Sign in to the registry
-        env:
-          REGISTRY_PASSWORD: ${{ secrets.REGISTRY_PASSWORD }}
-        run: printenv REGISTRY_PASSWORD | docker login registry.example.com -u ci --password-stdin
-      - uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
-        with:
-          context: .
-          push: ${{ github.event_name != 'pull_request' }}
-          tags: registry.example.com/shop/api:${{ github.sha }}
-```
-
-Three runs start, all from branches of this repository:
-
-1. A pull request whose change breaks one test.
-2. A pull request whose tests all pass.
-3. A push to `main` whose tests all pass.
-
-Interviewers often show a workflow like this and ask which jobs run, and when.
 
 ## Recap
 
@@ -90,17 +47,17 @@ Where to act: The host in each option's `DATABASE_URL`.
 
 Next step: Ask which container that host name reaches from inside reviews, and whether that database belongs to reviews or to another service.
 
-Another hint Hint 2 of 2 for Activity 1
+Another hint Hint 2 of 2 for Activity 2
 
 Where to act: The `CMD` line in each option.
 
-Next step: Ask which address each fastapi command listens on, and whether a request from the api container arrives on that address.
+Next step: Ask which address each `fastapi` command listens on, and whether a request from the api container arrives on that address.
 
 Where to act: The value of `REGISTRY_PASSWORD` in each option, and any step that prints it.
 
 Next step: Ask where the value would be stored in each option, and whether log redaction can be relied on to hide a value a step prints.
 
-Another hint Hint 2 of 2 for Activity 2
+Another hint Hint 2 of 2 for Activity 3
 
 Where to act: The `permissions` part of each option.
 
@@ -110,50 +67,41 @@ Where to act: The `needs` line in the image job, for run 1.
 
 Next step: Ask what happens to a job that needs another job when that job fails.
 
-Another hint Hint 2 of 2 for Activity 3
+Another hint Hint 2 of 2 for Activity 4
 
 Where to act: The `push` expression, for runs 2 and 3.
 
 Next step: Write down `github.event_name` for a pull request run and for a push run, then evaluate `!= 'pull_request'` for each.
 
-```
-DATABASE_URL: postgresql://reviews:${REVIEWS_DB_PASSWORD}@reviews-db:5432/reviews
-CMD ["fastapi", "run", "app/main.py", "--port", "8000"]   # listens on 0.0.0.0
+### Quick reference
 
-permissions:
-  contents: read                     # anything not listed becomes none
-env:
-  REGISTRY_PASSWORD: ${{ secrets.REGISTRY_PASSWORD }}   # never print it
+Close
 
-needs: test                       # skipped when test fails or is skipped
-push: ${{ github.event_name != 'pull_request' }}
-```
+### Cheat sheet
 
-Claims on this page were checked against these official sources, retrieved 2026-11-19; the sources were re-checked on 1 December 2026.
-
-- Azure Architecture Center: Microservices architecture style: independent deployment and the costs microservices add
-- microservices.io: Database per service: data private to a service and reached only through its API
-- Docker Docs: Networking in Compose: reaching another service by its service name
-- Docker Hub: postgres: POSTGRES_DB, POSTGRES_USER, POSTGRES_PASSWORD and the data volume
-- FastAPI: FastAPI CLI: fastapi run listens on 0.0.0.0, fastapi dev on 127.0.0.1
-- GitHub Docs: Using secrets in GitHub Actions: the secrets context in a step's env
-- GitHub Docs: Secure use reference: redaction is not guaranteed; never print secrets; least privilege
-- GitHub Docs: Workflow syntax: on with branch filters, permissions, needs; unlisted permissions are none
-- GitHub Docs: GITHUB_TOKEN: the automatic token and its permissions
-- GitHub Docs: Using jobs in a workflow: a job that needs a failed job is skipped
-- actions/checkout README: the token input defaults to the workflow's GITHUB_TOKEN
-- docker/build-push-action README: context, push and tags inputs
+| Topic | Remember |
+| --- | --- |
+| Service data | `postgresql://user:password@service:port/database`: the host is a service name |
+| Listening address | A server bound only to its own loopback address cannot be reached from other containers; check the address your start command binds to |
+| Token | `permissions:` then `scope: level` lines: a scope you do not list becomes `none` |
+| Credential | `${{ secrets.NAME }}`: a secret's value lives in the secrets store, not in the file |
+| Job order | `needs: job`: a job waits for the jobs it lists; check what happens when one of them does not succeed |
+| Push | `push` takes `true`, `false` or an expression that gives one; `github.event_name` holds the event that started the run |
 
 ## Static interaction alternatives
 
-### mcq
-
-Question: Which reviews setup works and keeps its data private?. Option A: No new database: reviews gets DATABASE_URL: postgresql://shop:${DB_PASSWORD}@db:5432/shop so it can read the orders table directly. The Dockerfile ends with CMD ["fastapi", "run", "app/main.py", "--port", "8000"]. - Not quite. It connects, but database per service means one service never reads another's tables. If reviews needs orders, it calls the API that owns them. Option B: A reviews-db service using postgres:18 with the named volume reviews-data, and DATABASE_URL: postgresql://reviews:${REVIEWS_DB_PASSWORD}@reviews-db:5432/reviews. The Dockerfile ends with CMD ["fastapi", "dev", "app/main.py", "--port", "8000"]. - Not quite. fastapi dev listens on 127.0.0.1, which accepts connections only from inside the reviews container, so the api service cannot reach it. Option C: A reviews-db service using postgres:18 with the named volume reviews-data, and DATABASE_URL: postgresql://reviews:${REVIEWS_DB_PASSWORD}@localhost:5432/reviews. The Dockerfile ends with CMD ["fastapi", "run", "app/main.py", "--port", "8000"]. - Not quite. Inside the reviews container, localhost is the reviews container itself, not reviews-db. Option D: A reviews-db service using postgres:18 with the named volume reviews-data, and DATABASE_URL: postgresql://reviews:${REVIEWS_DB_PASSWORD}@reviews-db:5432/reviews. The Dockerfile ends with CMD ["fastapi", "run", "app/main.py", "--port", "8000"]. - Correct. reviews owns its data in its own database service and volume, and its URL reaches that database by service name and container port. fastapi run listens on 0.0.0.0, so the api container can reach port 8000. Before feedback, the learner rates confidence: Guessing, Fairly sure or Certain.
-
-### mcq
-
-Question: Which change keeps the credential safe and limits the token?. Option A: Set REGISTRY_PASSWORD: ${{ secrets.REGISTRY_PASSWORD }}, add a debug step with the same env that runs echo "password is $REGISTRY_PASSWORD", relying on GitHub to redact it, and add a top-level permissions: block with contents: read. - Not quite. GitHub says automatic redaction is not guaranteed, and a value it misses stays in the log until you delete the log and rotate the secret. Never print a secret. Option B: Set REGISTRY_PASSWORD: ${{ secrets.REGISTRY_PASSWORD }} and add a top-level permissions: block with contents: read. - Correct. The secrets context fills the value at run time, so the file holds only the reference, and nothing prints it. The permissions block grants contents: read, and every permission it does not list becomes none. Option C: Move REGISTRY_PASSWORD: literal-pw into a top-level env: block of the same workflow file, and add a top-level permissions: block with contents: read. - Not quite. The value is still written in the workflow file, where anyone who can read the repository can see it. Option D: Set REGISTRY_PASSWORD: ${{ secrets.REGISTRY_PASSWORD }} and leave out a permissions block, because the job never uses GITHUB_TOKEN. - Not quite. Without a permissions block nothing in the file limits the token to reading contents, so the team's second wish is not met, even if your own steps never use it. Before feedback, the learner rates confidence: Guessing, Fairly sure or Certain.
-
 ### predict
 
-Question: What does the image job do in each run?. Option A: 1: it runs and builds without pushing. 2: it builds without pushing. 3: it builds and pushes. - Not quite. needs: test makes image wait for test, and when test fails, image is skipped. Only without needs would the two jobs run in parallel. Option B: 1: it is skipped. 2: it builds and pushes. 3: it builds and pushes. - Not quite. On a pull request run, github.event_name is pull_request, so the push expression is false: the image is built but not pushed. Option C: 1: it is skipped. 2: it builds without pushing. 3: it builds and pushes. - Correct. Test fails in run 1, so the job that needs it is skipped. In run 2 the event is pull_request, so push is false and the image is only built. In run 3 the event is push, so the expression is true and the image is pushed. Option D: 1: it is skipped. 2: it builds without pushing. 3: it builds without pushing. - Not quite. On a push run, github.event_name is push, which is not pull_request, so the expression is true and the image is pushed. Before feedback, the learner rates confidence: Guessing, Fairly sure or Certain.
+Question: Your teammate adds a workflow file named ci.yml. Where must it be for GitHub Actions to run it? Options: in the repository root; in .github/workflows/; in .github/actions/; in a ci/ folder. Answer: in .github/workflows/, the only folder GitHub reads workflows from.
+
+### mcq
+
+Question: Which reviews setup works and keeps its data private? Option A: No new database: reviews gets DATABASE_URL: postgresql://shop:${DB_PASSWORD}@db:5432/shop so it can read the orders table directly. The Dockerfile ends with CMD ["fastapi", "run", "app/main.py", "--port", "8000"]. Option B: A reviews-db service using postgres:18 with the named volume reviews-data, and DATABASE_URL: postgresql://reviews:${REVIEWS_DB_PASSWORD}@reviews-db:5432/reviews. The Dockerfile ends with CMD ["fastapi", "dev", "app/main.py", "--port", "8000"]. Option C: A reviews-db service using postgres:18 with the named volume reviews-data, and DATABASE_URL: postgresql://reviews:${REVIEWS_DB_PASSWORD}@localhost:5432/reviews. The Dockerfile ends with CMD ["fastapi", "run", "app/main.py", "--port", "8000"]. Option D: A reviews-db service using postgres:18 with the named volume reviews-data, and DATABASE_URL: postgresql://reviews:${REVIEWS_DB_PASSWORD}@reviews-db:5432/reviews. The Dockerfile ends with CMD ["fastapi", "run", "app/main.py", "--port", "8000"]. Answer: option D.
+
+### mcq
+
+Question: Which change keeps the credential safe and limits the token? Option A: Set REGISTRY_PASSWORD: ${{ secrets.REGISTRY_PASSWORD }}, add a debug step with the same env that runs echo "password is $REGISTRY_PASSWORD", relying on GitHub to redact it, and add a top-level permissions: block with contents: read. Option B: Set REGISTRY_PASSWORD: ${{ secrets.REGISTRY_PASSWORD }} and add a top-level permissions: block with contents: read. Option C: Move REGISTRY_PASSWORD: literal-pw into a top-level env: block of the same workflow file, and add a top-level permissions: block with contents: read. Option D: Set REGISTRY_PASSWORD: ${{ secrets.REGISTRY_PASSWORD }} and leave out a permissions block, because the job never uses GITHUB_TOKEN. Answer: option B.
+
+### mcq
+
+Question: What does the image job do in each of the three runs? Option A: 1: it runs and builds without pushing. 2: it builds without pushing. 3: it builds and pushes. Option B: 1: it is skipped. 2: it builds and pushes. 3: it builds and pushes. Option C: 1: it is skipped. 2: it builds without pushing. 3: it builds and pushes. Option D: 1: it is skipped. 2: it builds without pushing. 3: it builds without pushing. Answer: option C.

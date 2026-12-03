@@ -1,0 +1,34 @@
+{
+  "id": "depends-on-with-health-checks",
+  "title": "depends_on with health checks",
+  "minutes": 15,
+  "examples": {
+    "store": "services:\n  worker:\n    depends_on:\n      store:\n        condition: service_healthy\n  store:\n    image: postgres:18\n    environment:\n      POSTGRES_USER: clerk\n      POSTGRES_DB: stock\n    healthcheck:\n      test: [\"CMD-SHELL\", \"pg_isready -U clerk -d stock\"]\n"
+  },
+  "editors": {
+    "3": {
+      "lang": "yaml",
+      "indent": "  ",
+      "keys": "<kbd>Tab</kbd> indents · <kbd>Esc</kbd> then <kbd>Tab</kbd> leaves",
+      "file": "compose.yaml",
+      "steps": 5,
+      "starter": "services:\n  api:\n    build: ./backend\n    # TODO: start api only once db is healthy\n  db:\n    image: postgres:18\n    environment:\n      POSTGRES_DB: shop\n      POSTGRES_USER: shop\n      POSTGRES_PASSWORD: ${DB_PASSWORD}\n    # TODO: a health check for db\n",
+      "alt": "Editor activity: complete compose.yaml so the API does not start before PostgreSQL accepts connections. Given: service api with build ./backend and a TODO comment; service db with image postgres:18, POSTGRES_DB shop, POSTGRES_USER shop, POSTGRES_PASSWORD from DB_PASSWORD, and a TODO comment at its end. Checklist: db reports its health with pg_isready; api starts only once db is healthy.",
+      "noscript": "<p><strong>Task:</strong> stop the API from starting before PostgreSQL accepts connections.</p><pre>services:\n  api:\n    build: ./backend\n    # TODO: start api only once db is healthy\n  db:\n    image: postgres:18\n    environment:\n      POSTGRES_DB: shop\n      POSTGRES_USER: shop\n      POSTGRES_PASSWORD: ${DB_PASSWORD}\n    # TODO: a health check for db\n</pre><p><strong>How to compare:</strong> the database reports health by running <code>pg_isready</code> inside its container, and the API names the database in <code>depends_on</code> with a condition on its health.</p>"
+    },
+    "5": {
+      "lang": "yaml",
+      "indent": "  ",
+      "keys": "<kbd>Tab</kbd> indents · <kbd>Esc</kbd> then <kbd>Tab</kbd> leaves",
+      "file": "compose.yaml",
+      "steps": 2,
+      "starter": "services:\n  worker:\n    build: ./worker\n    # TODO: start worker only once db is healthy\n    depends_on: [db]\n  db:\n    image: postgres:18\n    environment:\n      POSTGRES_DB: shop\n      POSTGRES_USER: shop\n      POSTGRES_PASSWORD: ${DB_PASSWORD}\n    healthcheck:\n      # TODO: make this test able to pass\n      test: [\"CMD\", \"pg_isready -U shop\"]\n      interval: 10s\n      retries: 5\n",
+      "alt": "Editor activity: fix a teammate's compose.yaml. Given: service worker with build ./worker and depends_on: [db], with a TODO comment; service db with image postgres:18, POSTGRES_DB shop, POSTGRES_USER shop, POSTGRES_PASSWORD from DB_PASSWORD, and a healthcheck whose test is a CMD list with one item, with interval 10s, retries 5 and a TODO comment. docker compose ps lists db as unhealthy. Checklist: db's health test can pass; worker starts only once db is healthy.",
+      "noscript": "<p><strong>Task:</strong> fix this file so <code>db</code> can turn healthy and <code>worker</code> waits for it.</p><pre>services:\n  worker:\n    build: ./worker\n    # TODO: start worker only once db is healthy\n    depends_on: [db]\n  db:\n    image: postgres:18\n    environment:\n      POSTGRES_DB: shop\n      POSTGRES_USER: shop\n      POSTGRES_PASSWORD: ${DB_PASSWORD}\n    healthcheck:\n      # TODO: make this test able to pass\n      test: [\"CMD\", \"pg_isready -U shop\"]\n      interval: 10s\n      retries: 5\n</pre><p><strong>How to compare:</strong> read how the test is split into list items, and which wait the short <code>depends_on</code> form gives.</p>"
+    }
+  },
+  "shared": [
+    "compose-lite.js",
+    "compose-health.js"
+  ]
+}

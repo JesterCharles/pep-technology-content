@@ -8,15 +8,16 @@
 
 ## Teaching
 
-Lists and objects in state have a trap. This page has not shown how React notices a change to them yet, so make a guess; Activity 2 explains.
-
 React decides whether to render by comparing the old and new state with `Object.is`. For objects and arrays that compares identity, meaning whether it is the very same object, not what it contains. Hand it the same object and it sees no change.
 
-So treat state as read-only (immutable). Create a new array or object and pass that to the setter:
+So treat state as read-only and pass the setter a new value. For an array:
 
-```
-setItems([...items, 'b']);
-```
+| Change | Changes the array in state (avoid) | Makes a new array (use) |
+| --- | --- | --- |
+| Add | `push` | `[...cart, product]` |
+| Remove | `splice`, `pop` | `cart.filter(p => p.sku !== sku)` |
+| Replace one item | `cart[i] = x` | `cart.map(...)`, returning a copy of the changed item |
+| Sort | `sort()`, `reverse()` in place | `[...cart].sort(byPrice)` |
 
 As in the JavaScript fundamentals module, spread copies an object's properties into a new one, and a later property overrides an earlier one:
 
@@ -27,98 +28,70 @@ const next = { ...book, title: 'Dune' };
 Spread is shallow: nested objects are shared, not copied. So copy at every level you change:
 
 ```
-{ ...person, pet: { ...person.pet, age: 3 } }
+{ ...book, shelf: { ...book.shelf, room: 4 } }
 ```
 
-Arrays follow the same rule. Use operations that return a new array:
-
-- Add: `[...cart, product]`
-- Remove: `cart.filter(p => p.sku !== sku)`
-- Replace: `cart.map(p => p.sku === sku ? { ...p, qty: 2 } : p)`
-
-Avoid `push`, `splice`, `pop` and `sort` on state directly: each changes the original array. To sort, copy first: `[...cart].sort()`.
-
-When a screen does not change after an update, look for a mutation first. Watch for assignment into state (`state.x = y`) and for array methods that change their array, such as `push` and `sort`. Below, `byDate` is a function that tells `sort` how to order two to-dos.
+An array of objects needs both: a new array, and a new object for the item you change. When a screen does not change after an update, look for a mutation first.
 
 ## Recap
 
-React compares state with `Object.is`, so handing back the same object looks like no change. Treat state as read-only and produce new values: spread for objects and each nested level you change, and spread, `filter` and `map` for arrays. `push`, `splice`, `sort` and direct assignment mutate, leaving the screen stale. Copy first if you need one of those.
+- Pass the setter a new array to add or remove items.
+- Copy each object level you change, with spread.
+- Inside an array, copy the item you change as well as the array.
+
+The Quick reference keeps this syntax handy.
 
 ## Cheat sheet
 
-Static version: items holds ['a']; the handler pushes 'b' on the same array and passes that array to setItems. Decide what the screen shows, then compare with Activity 2.
+Click both buttons in the preview first.
 
-A shop window displays a printed price list. Scribbling on the back-office copy changes nothing out front; staff replace the window sign only when they are handed a brand new printed sheet.
+Leave `tags` alone: hand the setter an array built from it.
 
-React re-reads state only when it is handed a new object.
+import { useState } from 'react'; function Tags() { const [tags, setTags] = useState([ 'red', 'green', ]); function add() { // TODO: Add blue last, in a new array. tags.push('blue'); setTags(tags); } function remove() { // TODO: Drop green, in a new array. tags.splice(1, 1); setTags(tags); } return ( <div> <p>Tags: {tags.join(', ')}</p> <button onClick={add}> Add blue </button> <button onClick={remove}> Remove green </button> </div> ); }
 
-Where to act: The "same array as before?" line in the inspector.
+Start in `newLead`.
 
-Next step: Compare that line with the Screen panel after each button. Ask what connects the two.
-
-Without JavaScript the inspector cannot run. Mutating with push keeps the same array, so Object.is reports no change and the screen stays stale. Spreading makes a new array, so React renders. On paper, trace both handlers from the array ['a'].
-
-Where to act: The body of `renamed`.
-
-Next step: Return a new object that starts with all the existing properties, then override one.
+Pass the setter a new object that starts with all the team's properties, then overrides one.
 
 Another hint Hint 2 of 2 for Activity 3
 
-Where to act: The body of `moved`.
+Then `move`.
 
-Next step: Two objects change: the user and its address. Spread at both levels, overriding city in the inner one.
+Two objects change: the team and its office. Spread at both levels, overriding city in the inner one.
 
-Without JavaScript the editor cannot run. Starter: renamed and moved assign into the object they receive. On paper, rewrite each to return a new object using spread, copying the nested address in moved. When scripted, the editor runs your code against a frozen object.
+import { useState } from 'react'; function Team() { const [team, setTeam] = useState({ lead: 'Ada', office: { city: 'Leeds', zip: 'LS1' }, }); function newLead() { // TODO: Make Grace lead in a new team object. team.lead = 'Grace'; setTeam(team); } function move() { // TODO: Move to York in new objects; keep the zip. team.office.city = 'York'; setTeam(team); } const { city, zip } = team.office; return ( <div> <p>{team.lead}: {city} {zip}</p> <button onClick={newLead}>New lead</button> <button onClick={move}>Move to York</button> </div> ); }
 
-Where to act: Each function body in turn.
+Remove works like Remove green.
 
-Next step: Match each function to Add, Remove or Replace in the teaching list, then decide which lesson field plays the part of sku.
+For Rename, the Rain track needs its own new object, as the team did in New lead.
 
-Another hint Hint 2 of 2 for Activity 4
+import { useState } from 'react'; function Playlist() { const [tracks, setTracks] = useState([ { code: 'c1', title: 'Rain' }, { code: 'c2', title: 'Coast' }, { code: 'c3', title: 'Dawn' }, ]); function removeCoast() { // TODO: Drop only the track whose code is c2. } function renameRain() { // TODO: Retitle track c1 to Sky, as a new object. tracks[0].title = 'Sky'; setTracks([...tracks]); } const titles = tracks.map(t => t.title); return ( <div> <p>{titles.join(', ')}</p> <button onClick={removeCoast}> Remove Coast </button> <button onClick={renameRain}> Rename Rain </button> </div> ); }
 
-Where to act: The body of `retitled`.
-
-Next step: The matching item needs a new object as well as the new array, while other items can be returned as they are.
-
-Without JavaScript the editor cannot run. Starter: added pushes into its input, while removed and retitled are empty. On paper, write each using spread, filter or map so the input is untouched. Check your shape against the teaching list.
-
-Static version: compare a filter, a sort after copying with spread, a sort directly on state, and a map that copies each item. Decide which one mutates state. Check against the method list in Activity 4.
-
-```
-setBook({ ...book, title });
-setBook({ ...book, shelf: { ...book.shelf, room } });
-setCart([...cart, product]);
-setCart(cart.filter(p => p.sku !== sku));
-setCart(cart.map(p => p.sku === sku ? { ...p, qty } : p));
-setCart([...cart].sort(byName));
-```
+Quick reference Close Cheat sheet Immutable update syntax from this topic, with generic examples Command or syntaxWhat it doesExample `{ ...`obj`,`key`:`value`}`New object with one property replaced`{ ...book, title: 'Dune' }` `{ ...`obj`,`inner`: { ...`obj`.`inner`,`k`} }`Also copies the nested level you change`{ ...book, shelf: { ...book.shelf, room: 4 } }` `[...`arr`,`item`]`New array, item last`[...cart, product]` arr`.filter(`fn`)`New array of the items that pass`cart.filter(p => p.sku !== sku)` arr`.map(`fn`)`New array; return a copy for the item you change`cart.map(p => ({ ...p, qty: 1 }))` `[...`arr`].sort(`fn`)`Sorts a copy, never state`[...cart].sort(byPrice)`
 
 ## Sources
 
-Official sources checked on 30 November 2026:
+Official sources checked on 30 November and 2 December 2026.
 
-- developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/Spread_syntax: Description
-- react.dev/learn/updating-arrays-in-state: Updating arrays without mutation; Updating objects inside arrays
-- react.dev/learn/updating-objects-in-state: Treat state as read-only; Copying objects with the spread syntax; Updating a nested object
+- MDN: Spread syntax (...) (description: spread copies own properties, one level deep)
+- react.dev: Updating objects in state (treat state as read-only, copying objects with the spread syntax, updating a nested object)
+- react.dev: Updating arrays in state (updating arrays without mutation, updating objects inside arrays)
+- react.dev: useState (set functions: a next value identical by `Object.is` skips the re-render)
 
 ## Static interaction alternatives
 
 ### predict
 
-Static version: items holds ['a']; the handler pushes 'b' on the same array and passes that array to setItems. Decide what the screen shows, then compare with Activity 2.
-
-### explore
-
-Without JavaScript the inspector cannot run. Mutating with push keeps the same array, so Object.is reports no change and the screen stays stale. Spreading makes a new array, so React renders. On paper, trace both handlers from the array ['a'].
+Question: tags starts as an array holding red. An Add handler pushes blue onto tags, then passes tags to setTags. It runs once. What does the tag list show? Options: red and blue; still just red; just blue; an error. Answer: still just red. React compared the old and new value with Object.is. It was one object, so it skipped the render, even though its contents changed.
 
 ### terminal
 
-Without JavaScript the editor cannot run. Starter: renamed and moved assign into the object they receive. On paper, rewrite each to return a new object using spread, copying the nested address in moved. When scripted, the editor runs your code against a frozen object.
+Editor activity: Tags.jsx starts with the tags red and green. Add blue pushes onto the tags array and Remove green splices it, and each passes that same array to setTags, so the screen keeps reading Tags: red, green. The task is to make each button pass the setter a new array: Add blue shows blue last, and Remove green drops only green.
 
 ### terminal
 
-Without JavaScript the editor cannot run. Starter: added pushes into its input, while removed and retitled are empty. On paper, write each using spread, filter or map so the input is untouched. Check your shape against the teaching list.
+Editor activity: Team.jsx shows Ada: Leeds LS1 from a team object with a nested office. New lead assigns into the team and Move to York assigns into its office, and each passes the same team to setTeam, so nothing changes on screen. The task is to make New lead show Grace and Move to York show York with LS1 kept, by copying each object level that changes.
 
-### mcq
+### terminal
 
-Static version: compare a filter, a sort after copying with spread, a sort directly on state, and a map that copies each item. Decide which one mutates state. Check against the method list in Activity 4.
+Editor activity: Playlist.jsx lists the tracks Rain, Coast and Dawn. Remove Coast does nothing yet, and Rename Rain changes the Rain track object already in state before passing a copied array. The task is to make Remove Coast drop only that track and Rename Rain change only that track, as a new object, without changing the tracks in state.

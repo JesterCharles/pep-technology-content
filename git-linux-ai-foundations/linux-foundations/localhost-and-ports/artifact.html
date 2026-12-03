@@ -1020,13 +1020,13 @@ function fromHash(){var m=/^#activity-(\d+)$/.exec(location.hash);return m?+m[1]
 function historyChanged(){var n=fromHash();if(n===S.step){return;}if(!go(n,null,false)){go(S.step,'replace',false);}}
 addEventListener('popstate',historyChanged);
 addEventListener('hashchange',historyChanged);
-function complete(n,grade,missed,unsettled){var s=A[n-1];
+function complete(n,grade,missed,unsettled){var s=A[n-1],was0=pageDone;
   if(!s.completed){s.completed=true;s.settled=!unsettled;s.canContinue=true;s.credit=1;s.grade=grade;s.missed=!!missed;}
   S.done[nameOf(n)]=true;
   unlocked=Math.max(unlocked,Math.min(n+1,N));
   if(A.every(function(x){return x.completed;})&&!pageDone){pageDone=true;
     $('complete-msg').textContent='All '+N+' activities finished.'+(A.some(function(x){return x.missed;})?' The last question did not come out right on either try: reread its explanation before you move on.':'');}
-  render();}
+  render();afterComplete(n,was0);}
 function attempt(){var s=A[S.step-1];if(!s.completed){s.attempts++;}}
 
 /* Warm-up guess: optional and not scored. No confidence step; after a guess every option shows why. */
@@ -1064,12 +1064,16 @@ function goalsDone(n){return qa('.goals li.done',section(n)).length;}
 function freeAfterTwo(n,count){var s=A[n-1];
   if(count<2||s.completed||s.canContinue||n>=N){return false;}
   s.canContinue=true;unlocked=Math.max(unlocked,n+1);
-  var f=fbFor(n);if(f){f.insertAdjacentHTML('beforeend','<p data-pep-unlocked>You can go on with Continue now and come back to this task later. It stays open, with no credit, until it passes.</p>');}
+  var f=fbFor(n);if(f){f.insertAdjacentHTML('beforeend','<p data-pep-unlocked>You can go on with Continue now and come back to this task later. It stays open until it passes.</p>');}
   render();return true;}
-/* The final activity passed while an earlier one is still open: name it, because the topic is not complete yet. */
-function openLeft(n){if(pageDone||n!==N){return;}var open=[];A.forEach(function(x,i){if(!x.completed){open.push(i+1);}});
-  if(!open.length){return;}var f=fbFor(n);
+/* The final activity has passed while an earlier one is still open: its feedback names the open ones, because the topic
+   is not complete yet. Every completion rewrites that line, and it goes once nothing is open. */
+function openLeft(){qa('[data-pep-open-left]').forEach(function(x){x.parentNode.removeChild(x);});
+  if(pageDone||!A[N-1].completed){return;}var open=[];A.forEach(function(x,i){if(!x.completed){open.push(i+1);}});
+  if(!open.length){return;}var f=fbFor(N);
   if(f){f.insertAdjacentHTML('beforeend','<p data-pep-open-left>'+(open.length===1?'Activity '+open[0]+' is':'Activities '+open.join(' and ')+' are')+' still open. Go back to '+(open.length===1?'it':'them')+' to finish the topic.</p>');}}
+/* The topic just completed on an activity before the last: show the Topic complete panel on the final activity. */
+function afterComplete(n,was){openLeft();if(pageDone&&!was&&n!==N&&S.step!==N){go(N,'push',false);var dh=$('done-h');if(dh){dh.focus();}}}
 /* Practice terminal */
 function prompt(){return TOPIC.prompt?TOPIC.prompt(S):'$';}
 function syncPrompt(){qa('#activity-'+S.step+' .cmdline .pr').forEach(function(x){x.textContent=prompt();});}
@@ -1081,7 +1085,7 @@ function runTerminal(box){
   var wasDone=pageDone;
   if(r.done&&!A[n0-1].completed){complete(n0,1,false);openLeft(n0);}
   else{render();if(line.trim()&&!A[n0-1].completed&&!section(n0).querySelector('[data-pep-check]')){var gd=goalsDone(n0);
-    if(gd>(GHI[n0]||0)){GHI[n0]=gd;}else{FAIL[n0]=(FAIL[n0]||0)+1;freeAfterTwo(n0,FAIL[n0]);}}}
+    if(gd>(GHI[n0]||0)||r.progress){GHI[n0]=Math.max(GHI[n0]||0,gd);}else{FAIL[n0]=(FAIL[n0]||0)+1;freeAfterTwo(n0,FAIL[n0]);}}}
   /* The topic just finished: move focus to the completion panel, whose heading announces it once. */
   if(pageDone&&!wasDone&&S.step===N){var dh=$('done-h');if(dh){dh.focus();return;}}
   inp.focus();}

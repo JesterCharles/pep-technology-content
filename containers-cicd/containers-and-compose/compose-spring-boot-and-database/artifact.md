@@ -3,96 +3,36 @@
 ## Objectives
 
 - Write a compose.yaml with a Spring Boot service built from its Dockerfile and a PostgreSQL service whose data lives in a named volume
-- Give the Spring Boot service its datasource URL, username and password through environment variables in compose.yaml, with the password kept out of the file
-- Start, inspect and stop the stack with docker compose up -d, ps and down, and state what down -v removes in addition
+- Give the service its datasource URL, username and password through environment variables, with the password kept out of the file
+- Start, inspect and stop the stack with docker compose up -d, ps and down, and say what down -v also removes
 
 ## Teaching
 
-### Guess what `down` does to your data
+Each entry under `services` becomes a container. Inside a container, `localhost` is that container itself, so the API reaches the database by its service name and container port.
 
-This has not been taught yet, so guess. Docker Compose runs several containers from one file, `compose.yaml`.
+`SPRING_DATASOURCE_URL` sets `spring.datasource.url`, as in the Spring Boot configuration topic. `${STORE_PASSWORD}` is filled from an untracked `.env` file beside `compose.yaml`.
 
-Your stack runs the Spring Boot API and PostgreSQL, which keeps its rows in a named volume, `pgdata`. `down` stops and removes the stack; `up -d` starts it again in the background.
-
-### Activity checks
-
-In progress
-
-You commit to one guess and say how sure you are.
-
-### Write the Compose file for the API and database
-
-Each entry under `services` becomes a container. Inside a container, `localhost` is that container itself, so the API reaches the database by its service name and container port. `SPRING_DATASOURCE_URL` sets `spring.datasource.url`, as in the Spring Boot configuration topic. `${STORE_PASSWORD}` is filled from an untracked `.env` file beside `compose.yaml`.
-
-A complete example for another stack, whose database service is `store`:
+Worked example: another stack, whose database service is `store`.
 
 ```
-services:
-  app:
-    build: ./app       # uses ./app/Dockerfile
-    environment:
-      SPRING_DATASOURCE_URL: jdbc:postgresql://store:5432/stock
-      SPRING_DATASOURCE_USERNAME: clerk
-      SPRING_DATASOURCE_PASSWORD: ${STORE_PASSWORD}
-  store:
-    image: postgres:18  # a ready-made image
-    environment:
-      POSTGRES_DB: stock
-      POSTGRES_USER: clerk
-      POSTGRES_PASSWORD: ${STORE_PASSWORD}
-    volumes:
-      - storedata:/var/lib/postgresql
-volumes:              # declares named volumes
-  storedata:
+services:  app:    build: ./app       # uses ./app/Dockerfile    environment:      SPRING_DATASOURCE_URL: jdbc:postgresql://store:5432/stock      SPRING_DATASOURCE_USERNAME: clerk      SPRING_DATASOURCE_PASSWORD: ${STORE_PASSWORD}  store:    image: postgres:18  # a ready-made image    environment:      POSTGRES_DB: stock      POSTGRES_USER: clerk      POSTGRES_PASSWORD: ${STORE_PASSWORD}    volumes:      - storedata:/var/lib/postgresqlvolumes:              # declares named volumes  storedata:
 ```
 
-### On the job
+Run these from the folder that holds `compose.yaml`. They differ in what happens to the named volume.
 
-Decision: Does this value belong in `compose.yaml` or in `.env`?
+| Command | What it does | Named volume |
+| --- | --- | --- |
+| `docker compose up -d` | Builds missing images, creates the network, volume and containers, and starts them in the background | Created, or reused |
+| `docker compose ps` | Shows each container's state | Unchanged |
+| `docker compose down` | Takes the stack's containers and network away | Kept, with its data |
+| `docker compose down -v` | Same, and wipes named volumes | Deleted: the data is gone |
+| `docker volume ls` | Lists the volumes that still exist | Unchanged |
 
-Use it when: It is a password or differs per machine: write `${NAME}` and keep the value in the untracked `.env`.
-
-→ Choose something else when: It is shared and not secret, such as the URL; write it into `compose.yaml` so the team reviews it.
-
-At work: A reviewer of your first Compose pull request flags a password typed into `compose.yaml`.
-
-In interviews: You may be asked how you keep database credentials out of the repository when using Compose.
-
-### Activity checks
-
-In progress
-
-- `compose.yaml` passes every check
-
-### Start, stop and reset the stack
-
-- `docker compose up -d` builds missing images, creates a network, the volume and the containers, and starts them in the background.
-- `docker compose ps` lists the stack's containers.
-- `docker compose down` stops and removes the containers and network. Named volumes stay, so the data stays.
-- `docker compose down -v` also removes the named volumes: the data is gone.
-- `docker volume ls` lists the volumes that still exist.
-
-### Activity checks
-
-In progress
-
-- Stack up and listed with `ps`
-- After `down`: volume still listed
-- After `down -v`: volume gone
-
-### Give a teammate an empty database
-
-The Flyway migration failed halfway; the rows live in the named volume `pgdata`. Reviewers check this, so nobody deletes data still needed.
-
-### Activity checks
-
-In progress
-
-You choose the commands and say how sure you are.
+A Flyway migration failed halfway, so a teammate needs an empty local database to rerun it from scratch. Your stack is running, and its rows live in the named volume `pgdata`.
 
 ## Model
 
-Project shop: what Compose creates (simulated)
+Project shop: what Compose has created (simulated)
 
 ### Containers
 
@@ -106,9 +46,9 @@ Nothing created yet.
 
 ## Recap
 
-- The API reaches PostgreSQL by service name: `db:5432`.
-- The password comes from `.env` as `${DB_PASSWORD}`; data lives in a declared named volume.
-- `down` keeps named volumes; `down -v` deletes them.
+- The API reaches PostgreSQL by service name and container port: `db:5432`.
+- The password comes from the untracked `.env`; the data lives in a declared named volume.
+- Data survives `down`; `down -v` wipes it, and the next `up` starts empty.
 
 ## Cheat sheet
 
@@ -126,59 +66,48 @@ Where to look: the output of your last `docker volume ls`: is `shop_pgdata` list
 
 Next step: Each check reads the volume list right after a take-down. Run that take-down command, then `docker volume ls` straight after it.
 
-```
-services:
-  api:
-    build: ./backend
-    ports:
-      - "127.0.0.1:8080:8080"
-    environment:
-      SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/shop
-      SPRING_DATASOURCE_USERNAME: shop
-      SPRING_DATASOURCE_PASSWORD: ${DB_PASSWORD}
-  db:
-    image: postgres:18
-    environment:
-      POSTGRES_DB: shop
-      POSTGRES_USER: shop
-      POSTGRES_PASSWORD: ${DB_PASSWORD}
-    volumes:
-      - pgdata:/var/lib/postgresql
-volumes:
-  pgdata:
-```
+Where to look: the Named volume column in the reading of Activity 3.
 
-`.env` (in `.gitignore`): `DB_PASSWORD=dev-only-1`, a disposable local value.
+Next step: Pick the take-down that removes named volumes too. After the next `up -d`, the Volume line says `Created` for an empty database and `Found` when the old rows are back.
 
-## Sources
+### Quick reference
 
-Re-checked against these live official sources on 1 December 2026. Versions shown: Docker Compose 5.6 (the docker compose plugin), Docker Engine 29, PostgreSQL 18, Spring Boot 4.1. The project folder is called shop, so names start with shop. Output is simulated and shortened.
+Close
 
-- Docker Docs: Docker Compose overview
-- Compose file reference: services (build, image, ports, environment, volumes)
-- Compose file reference: top-level volumes
-- Docker Docs: Set environment variables in containers (interpolation, .env)
-- Docker CLI reference: docker compose up
-- Docker CLI reference: docker compose down (-v)
-- Docker Docs: Manage secrets securely in Docker Compose
-- Compose Specification
-- Spring Boot reference: Externalized configuration (environment variables)
-- Docker Hub: postgres official image (POSTGRES_PASSWORD, POSTGRES_USER, POSTGRES_DB)
+### Cheat sheet
+
+| Syntax or command | What it does | Example |
+| --- | --- | --- |
+| name`:` under `services:` | Each entry becomes a container; its name is also its host name | `web:` |
+| `build:` folder | Builds the service from the Dockerfile in that folder | `build: ./web` |
+| `image:` name`:`tag | Uses a ready-made image | `image: redis:8` |
+| `ports:` `- "127.0.0.1:`host`:`container`"` | Publishes a port on this machine only | `- "127.0.0.1:3000:3000"` |
+| `environment:` KEY`:` value | Sets environment variables in the container | `LOG_LEVEL: debug` |
+| `${`NAME`}` | Filled from `.env` when Compose reads the file | `API_KEY: ${API_KEY}` |
+| `volumes:` `-`name`:`path | Mounts a named volume at a path in the container | `- cache:/data` |
+| Top-level `volumes:` name`:` | Declares a named volume | `cache:` |
+| `docker compose up -d` | Creates and starts the stack in the background | `docker compose up -d` |
+| `docker compose ps` | Shows each container's state | `docker compose ps` |
+| `docker compose down` | Containers and network go; volumes stay | `docker compose down` |
+| `docker compose down -v` | Also removes named volumes and their data | `docker compose down -v` |
+| `docker volume ls` | Lists volumes, prefixed with the project folder | `docker volume ls` |
+
+Indent with spaces, never tabs. The practice `.env` (in `.gitignore`) sets `DB_PASSWORD=dev-only-1`, a disposable local value. Versions shown: Docker Compose 5.6 (the `docker compose` plugin), Docker Engine 29, PostgreSQL 18, Spring Boot 4.1.
 
 ## Static interaction alternatives
 
 ### predict
 
-Prediction (practice, not scored): a stack with an API and PostgreSQL storing data in a named volume; docker compose down, then docker compose up -d. Answer: yes, the rows are still there, because down removes containers and the network but keeps named volumes. down -v would delete them; the data lives in the database volume, not the API container; rebuilding images does not matter.
+Question: a stack with an API and PostgreSQL storing data in a named volume; you run docker compose down, then docker compose up -d. Are the database rows still there? Answer: yes: named volumes outlive down, and PostgreSQL finds its rows again. down -v would delete them; the data lives in the database volume, not the API container; rebuilding images does not matter.
 
 ### terminal
 
-Editor activity: complete compose.yaml. api: build ./backend, ports "127.0.0.1:8080:8080", environment SPRING_DATASOURCE_URL jdbc:postgresql://db:5432/shop (db is the database service name, 5432 its container port, shop the database POSTGRES_DB creates; localhost would be the api container itself), SPRING_DATASOURCE_USERNAME shop, SPRING_DATASOURCE_PASSWORD ${DB_PASSWORD}. db: image postgres:18, POSTGRES_DB shop, POSTGRES_USER shop, POSTGRES_PASSWORD ${DB_PASSWORD}, volumes pgdata:/var/lib/postgresql. Top level: volumes: pgdata:. A literal password, a localhost URL or a missing volume declaration fail the checks.
+Editor activity: complete compose.yaml. Given: service api with build ./backend and ports "127.0.0.1:8080:8080"; service db with image postgres:18 and environment POSTGRES_DB shop and POSTGRES_USER shop. Under four TODO comments: give api its datasource URL, username and the password from .env; give db the same password from .env; keep db's data in a named volume; declare that volume at the top level. In the editor, Tab indents by two spaces and Shift+Tab outdents; press Escape, then Tab, to leave the editor.
 
 ### terminal
 
-Terminal activity in the shop folder: docker compose up -d builds the api image, creates network shop_default, volume shop_pgdata and containers shop-db-1 and shop-api-1, and starts them. docker compose ps lists both as Up. docker compose down removes the containers and the network; docker volume ls still lists shop_pgdata. docker compose down -v also removes the volume; docker volume ls no longer lists it.
+Terminal activity in the shop folder, with the compose.yaml from Activity 2 and nothing created yet. The terminal runs docker compose up -d, ps, down, down -v and docker volume ls. Task: before you reset a shared dev database, see which take-down keeps its data and which deletes it. Checklist: the stack is up and listed with ps; after down, the volume is still listed; after down -v, the volume is gone.
 
-### mcq
+### terminal
 
-Apply question: to get an empty database, run docker compose down -v, then docker compose up -d. -v removes the named volume pgdata, so PostgreSQL starts empty. Plain down keeps the volume; up -d twice changes nothing; ps only lists. Retry: the single command that deletes the pgdata volume is docker compose down -v.
+Terminal activity in the shop folder: the stack is running, and its rows live in volume shop_pgdata. The terminal runs docker compose up -d, ps, down, down -v and docker volume ls. Task: reset the stack so PostgreSQL starts with no rows, then bring it back up for your teammate. Checklist: the stack and its data volume are removed; the stack starts on a new, empty volume; both services are listed as Up.

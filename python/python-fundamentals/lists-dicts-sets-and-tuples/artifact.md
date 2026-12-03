@@ -8,88 +8,54 @@
 
 ## Teaching
 
-### Start with a guess
+| Type | Example | Ordered | Duplicates | Changeable | Find by |
+| --- | --- | --- | --- | --- | --- |
+| list | `["a", "b"]` | yes | yes | yes | position |
+| tuple | `(4.2, 7.1)` | yes | yes | no | position |
+| set | `{"a", "b"}` | no | no | yes | membership |
+| dict | `{"mug": 3}` | insertion | unique keys | yes | key |
 
-Practice prediction, not scored. In Java, `map.get("B2")` on a missing key returns `null`. Guess what Python's square brackets do.
+A dict maps unique keys to values, like Java's `HashMap`. Keys must be hashable, meaning Python can compute a fixed hash code for them, as Java's `hashCode()` does: strings and numbers work, and a tuple works only when all its elements are hashable; a list or a tuple containing a list does not.
 
-### Four collections, four jobs
+A list changes in place, and so does a dict. Reading a missing key with square brackets is an error; `get` is the safe read.
 
-A list `[...]` keeps items in order, allows duplicates and can change; you reach items by position.
+| Write | Does | Missing key or value |
+| --- | --- | --- |
+| `queue.append(x)` | Adds at the end | — |
+| `queue.pop(0)` | Removes and returns the first item | `IndexError` if empty |
+| `queue.remove(x)` | Deletes the first `x` | `ValueError` |
+| `shelf[k] = v` | Adds or updates | — |
+| `del shelf[k]` | Removes the key | `KeyError` |
+| `shelf[k]` | Reads | `KeyError` |
+| `shelf.get(k, d)` | Reads | Returns `d` (or `None`) |
 
-A tuple `(...)` is an ordered sequence that cannot change after it is made: good for a fixed record such as a coordinate, and usable as a dict key.
+`pop(0)` is fine for short lists; for a long queue, `collections.deque`, a queue type built for adding and removing at both ends, removes from the front faster.
 
-A set `{...}` holds unique items in no guaranteed order and answers "is x in it?" quickly.
+`d.items()` gives each entry as a `(key, value)` tuple, such as `('soup', 4)` from `menu = {"soup": 4}`.
 
-A dict `{key: value}` maps unique keys to values, like Java's `HashMap`, and keeps insertion order. Keys must be hashable, meaning Python can compute a fixed hash code for them, as Java's `hashCode()` does: strings and numbers work, and a tuple works only when all its elements are hashable; a list or a tuple containing a list does not.
+Two names on the left of `=` unpack one pair: `code, price = pair` sets `code` to the key and `price` to the value.
 
-### Change and look up entries
-
-Lists: `queue.append(x)` adds at the end, `queue.pop(0)` removes and returns the first item (fine for short lists; for a long queue, `collections.deque`, a queue type built for adding and removing at both ends, removes from the front faster), `queue.remove(x)` deletes the first matching value (`ValueError` if absent), and `queue[0]` reads by position.
-
-Dicts: `stock["pen"] = 5` adds the key or updates its value, and `del stock["pen"]` removes it. `stock["cap"]` raises `KeyError` for a missing key; `stock.get("cap")` returns `None`, and `stock.get("cap", 0)` returns your default instead.
-
-`for item, qty in stock.items():` gives each key and value together.
-
-### Unpack items() in a loop
-
-`prices.items()` yields each entry as a `(key, value)` tuple. Writing two names in the `for` line unpacks each tuple: `for code, price in prices.items():` sets `code` to the key and `price` to the value on every pass.
-
-Looping over the dict itself, `for code in prices:`, gives only the keys. `.values()` gives only the values.
+Looping over the dict itself gives only its keys; `.values()` gives only its values.
 
 ## Model
 
-Current values. Results are the real Python 3 results for these exact statements.
+The values now
 
-```
-seats = {"A1": "Ana"}
-print(seats["B2"])
-```
-
-| Type | Example | Ordered | Duplicates | Changeable | Find by |
-| --- | --- | --- | --- | --- | --- |
-| list | ["a", "b"] | yes | yes | yes | position |
-| tuple | (4.2, 7.1) | yes | yes | no | position |
-| set | {"a", "b"} | no | no | yes | membership |
-| dict | {"pen": 3} | insertion | unique keys | yes | key |
-
-- **queue**: ['ana', 'ben']
-- **stock**: {'pen': 3}
-
-```
-prices = {"pen": 2, "ink": 5}
-
-list(prices.items())
-# [('pen', 2), ('ink', 5)]
-```
-
-| Need | Choose |
-| --- | --- |
-| Items in order, may repeat, will change | list |
-| A fixed record or a dict key | tuple |
-| Unique items, fast "is it in there?" | set |
-| Look up a value by key | dict |
+- **queue**: ['kai', 'lee']
+- **shelf**: {'mug': 3}
 
 ## Recap
 
 - list: ordered, repeats, changeable. tuple: ordered, fixed. set: unique, fast membership. dict: key to value.
-- `append`, `pop`, `remove` change a list; `d[k] = v` and `del d[k]` change a dict.
-- `d[k]` raises `KeyError` when k is missing; `d.get(k, default)` does not.
-- `for k, v in d.items():` unpacks each key and value.
+- `append`, `pop` and `remove` change a list; assigning to a key and `del` change a dict.
+- Square brackets raise `KeyError` for a missing key; `get` returns a default instead.
+- Looping a dict gives its keys; ask the dict for pairs when you need both.
+
+The Quick reference keeps this syntax handy.
 
 ## Cheat sheet
 
-Picture a small bakery on a busy morning. The queue at the counter keeps its order, the same customer can rejoin it, and people join and leave all day. The street address painted on the sign is written once and never edited. The register for a tasting evening only answers one question: is this name on it, once? The price board pairs each cake with its price, and staff find a cake by name to read or change what it costs.
-
-Python's four built-in collections each do one of these jobs: the ordered queue, the fixed record, the one-each register and the labeled board.
-
-|  |  |
-| --- | --- |
-| `xs.append(x)` / `xs.pop(0)` / `xs.remove(x)` | add at end / take first / delete a value |
-| `d[k] = v` | add or update |
-| `del d[k]` | remove a key |
-| `d.get(k, 0)` | read with a default, no KeyError |
-| `x in s` | membership test (set, list, dict keys) |
-| `for k, v in d.items():` | keys and values together |
+Quick reference Close Cheat sheet Python collection syntax from this topic, with generic examples Command or syntaxWhat it doesExample `[a, b]`List: ordered, repeats, changeable`todo = ["ship", "test"]` `(a, b)`Tuple: a fixed record, usable as a dict key`origin = (0, 0)` `{a, b}`Set: unique items, fast membership`seen = {3, 7}` `{k: v}`Dict: a value by key`ages = {"kim": 31}` xs`.append(`x`)`Adds at the end`todo.append("ship")` xs`.pop(0)` / xs`.remove(`x`)`Takes the first item / deletes the first x`first = todo.pop(0)` d`[`k`] =`v / `del` d`[`k`]`Adds or updates / removes a key`ages["kim"] = 32` d`.get(`k`,`default`)`Reads without a `KeyError``n = hits.get(url, 0)` x `in` sMembership test`found = code in valid`
 
 ## Sources
 
@@ -102,7 +68,7 @@ Checked against these live official Python 3 documentation pages on 2026-10-13. 
 
 ### predict
 
-Prediction (practice, not scored): seats = {"A1": "Ana"}; print(seats["B2"]). Options: it prints None; KeyError: 'B2'; it prints an empty string; it adds "B2" and prints nothing. Answer: KeyError: 'B2'. Square-bracket lookup of a missing key raises KeyError. seats.get("B2") is the call that returns None instead, and reading never adds a key.
+Question: In Java, map.get("B2") on a missing key returns null. With seats = {"A1": "Ana"}, what does print(seats["B2"]) do? Options: it prints None; KeyError: 'B2'; it prints an empty string; it adds "B2" and prints nothing. Answer: KeyError: 'B2'. Square-bracket lookup of a missing key raises KeyError; seats.get("B2") would return None instead.
 
 ### drag
 
@@ -110,8 +76,12 @@ Sorting activity. Rows read from a file and added one at a time, kept in order, 
 
 ### explore
 
-Statements activity starting from queue = ["ana", "ben"] and stock = {"pen": 3}. Real Python 3 behaviour: queue.append("cy") gives ['ana', 'ben', 'cy']. queue.pop(0) returns 'ana' and removes it. queue.remove("ben") deletes the value 'ben', or raises ValueError: list.remove(x): x not in list if it is gone. queue[0] reads the first item (IndexError on an empty list). stock["pen"] = 5 updates pen; stock["ink"] = 2 adds ink. del stock["pen"] removes pen (KeyError: 'pen' if absent). stock["cap"] raises KeyError: 'cap'. stock.get("cap") returns None and stock.get("cap", 0) returns 0, with no error. for item, qty in stock.items(): print(item, qty) prints each key and its value on one line, for example pen 5 then ink 2.
+Statements activity starting from queue = ["kai", "lee"] and shelf = {"mug": 3}. Real Python 3 behaviour: queue.append("mo") gives ['kai', 'lee', 'mo']. queue.pop(0) returns 'kai' and removes it. queue.remove("lee") deletes the value 'lee', or raises ValueError: list.remove(x): x not in list if it is gone. queue[0] reads the first item (IndexError on an empty list). shelf["mug"] = 5 updates mug; shelf["jar"] = 2 adds jar. del shelf["mug"] removes mug (KeyError: 'mug' if absent). shelf["lid"] raises KeyError: 'lid'. shelf.get("lid") returns None and shelf.get("lid", 0) returns 0, with no error. for item, qty in shelf.items(): print(item, qty) prints each key and its value on one line, for example mug 5 then jar 2.
 
 ### mcq
 
-Apply question: prices = {"pen": 2, "ink": 5}. Which loop prints pen 2 then ink 5? Options: for k, v in prices: (looping a dict gives keys; unpacking the string "pen" into two names raises ValueError: too many values to unpack); for k, v in prices.items(): print(k, v) (correct: items() yields (key, value) pairs that unpack into k and v); for v in prices.values(): print(v, prices[v]) (values are 2 and 5, which are not keys, so prices[2] raises KeyError); for k, v in prices.keys(): (keys are strings, the same unpacking error). Retry: for name, qty in stock.items(): is the method that yields pairs; keys and values give single items and get needs a key argument.
+Question: prices = {"tea": 2, "jam": 5}. Which loop prints tea 2 then jam 5? Options: for k, v in prices: print(k, v) (looping a dict gives keys; unpacking the string "tea" into two names raises ValueError: too many values to unpack); for k, v in prices.items(): print(k, v) (correct: items() yields (key, value) pairs that unpack into k and v); for v in prices.values(): print(v, prices[v]) (the values 2 and 5 are not keys, so prices[2] raises KeyError); for k, v in prices.keys(): print(k, v) (keys are strings, the same unpacking error).
+
+### mcq
+
+Second form: fill the gap so each pass gets a city and its temperature: for city, temp in temps.____(): Answer: items, which yields (key, value) pairs; keys and values give single items, and get needs a key argument.

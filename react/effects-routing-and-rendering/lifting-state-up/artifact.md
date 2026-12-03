@@ -8,105 +8,77 @@
 
 ## Teaching
 
-Sometimes two components must stay in step with each other. Sharing state between them is new here, so guess what this code does; Activity 2 explains.
+To lift state up:
 
-When two components must stay in sync, lift the state up: remove it from both, keep it in their closest common parent, and pass it down as props.
+1. Remove the state from the children.
+2. Keep it in their closest common parent.
+3. Pass each child what it needs as props.
 
-The parent becomes the single owner. Each child receives what to show, and calls a function prop to ask for a change:
-
-```
-<Tab isCurrent={tab === 0} onPick={() => setTab(0)} />
-```
-
-A child cannot change its parent's state directly. The parent passes an event handler prop, and the child calls it.
+A child can't change its parent's state directly. Instead the parent passes a function as a prop, an event handler prop named `onSomething` by convention, and the child calls it.
 
 ```
-function Row({ selected, onSelect }) {
-  return <button onClick={onSelect}>{selected ? 'Chosen' : 'Choose'}</button>;
-}
+<Chip
+  picked={size === 'M'}
+  onPick={() => setSize('M')}
+/>
 ```
 
-The parent owns the state and gives each child its part:
+Read the prop directly; copying it into the child's own state keeps a stale copy.
+
+Keep one source of truth for each value. If a value can be calculated from props or other state, calculate it during render instead of storing a copy: a copy can disagree, a calculation can't.
+
+| Value | Store it in state? | Why |
+| --- | --- | --- |
+| The list of drinks | Yes | Clicks change it |
+| How many drinks | No | It is the list's length |
+| The total price | No | It follows from the list and the prices |
 
 ```
-function Picker() {
-  const [chosen, setChosen] = useState(0);
-  return (
-    <div>
-      <Row selected={chosen === 0} onSelect={() => setChosen(0)} />
-      <Row selected={chosen === 1} onSelect={() => setChosen(1)} />
-    </div>
-  );
-}
+const done = tasks.filter(t => t.done).length;
 ```
-
-Name these props `onSomething` by convention. Remember to pass the function itself to `onClick`, so it runs on click rather than during render.
-
-Keep a single source of truth for each piece of data. If a value can be computed from props or other state, do not store it. Calculate it during render instead.
-
-Storing a copy means two values can disagree, and you must remember to update both. Calculating means it can never be out of date.
 
 ## Recap
 
-When components must stay in sync, move the state to their closest common parent and pass it down as props. The parent also passes an event handler prop, so a child can ask it to change the state. Keep a single source of truth: if a value can be computed from props or other state, calculate it during render instead of storing a copy.
+- Lift shared state to the closest common parent and pass it down as props.
+- Pass an `onSomething` handler so a child can ask for a change.
+- Calculate what you can during render instead of storing it.
+
+The Quick reference keeps this syntax handy.
 
 ## Cheat sheet
 
-Static version: two Panel components each hold their own open state. Show is clicked on each in turn. Decide what is on screen, then compare with Activity 2.
+Click Show on both panels in the preview first.
 
-Two siblings each keep their own note of who has the car, and the notes soon disagree. A single note on the fridge, kept by a parent, ends the arguments.
+Then give `Accordion` one value that says which panel is open.
 
-One owner above both means one answer they can both read.
+import { useState } from 'react'; // TODO: Take open/closed and a show handler from props. function Panel({ title, children }) { const [open, setOpen] = useState(false); function show() { setOpen(true); } return ( <section> <h3>{title}</h3> {open ? ( <p>{children}</p> ) : ( <button onClick={show}> Show </button> )} </section> ); } function Accordion() { // TODO: Keep which panel is open; start with the first. return ( <main> <Panel title="Hours"> Open nine to five </Panel> <Panel title="Returns"> Within thirty days </Panel> </main> ); }
 
-Where to act: The Design list.
+Start in `Cafe`: it is the closest parent of `Menu` and `Bill`.
 
-Next step: Switching design resets the lab. Try opening each panel under both, and look at the Owner line to see who holds the value.
+Then ask which value `Bill` could calculate instead of keeping.
 
-Without JavaScript the lab cannot run. On paper, trace opening Hours and then Returns under two designs: each panel holding its own flag, and a parent holding one active index. Say what shows at the end of each.
+import { useState } from 'react'; const PRICES = { tea: 3, coffee: 4 }; const DRINKS = ['tea', 'coffee']; function Menu() { // TODO: Ask Cafe to add the drink instead. const [order, setOrder] = useState([]); const add = d => setOrder([...order, d]); return ( <div> {DRINKS.map(d => ( <button key={d} onClick={() => add(d)}> Add {d} </button> ))} </div> ); } function Bill() { // TODO: Work the total out from the order. const [total, setTotal] = useState(0); return <p>Total: ${total}</p>; } function Cafe() { // TODO: Keep the order here and share it. return <main><Menu /><Bill /></main>; }
 
-Where to act: The parameters and first line of `Panel`.
-
-Next step: Remove the state, and read two new props instead, one telling it whether it is open, and one to call for a change.
-
-Another hint Hint 2 of 2 for Activity 3
-
-Where to act: The `Accordion` return.
-
-Next step: Add one state value to Accordion, and for each Panel work out a true or false from it and a function that sets it to that panel's index.
-
-Without JavaScript the editor cannot run. Starter: Panel holds its own open state, and Accordion has no state. On paper, move the state into Accordion as an active index starting at 0, and pass isActive and onShow to each Panel. Compare with the Row example.
-
-Static version: a cart stores both items and a total in state. Compare computing the total during render, syncing with an Effect, moving it to another component, and merging the two. Choose using the single source of truth rule.
-
-```
-function Parent() {
-  const [active, setActive] = useState(0);
-  return <Row selected={active === 1} onSelect={() => setActive(1)} />;
-}
-
-const total = items.reduce((sum, i) => sum + i.price, 0); // computed
-```
+Quick reference Close Cheat sheet Lifting state up, with generic examples Command or syntaxWhat it doesExample State in the closest common parentOne owner both children read from`const [size, setSize] = useState('M');` `<`Child value`={`v`}` onX`={`fn`} />`Passes a value and an event handler prop down`<Chip picked={size === 'M'} onPick={() => setSize('M')} />` Calculate during renderA value worked out from state is never stored`const done = tasks.filter(t => t.done).length;`
 
 ## Sources
 
-Official sources checked on 30 November 2026:
+Official sources checked on 2 December 2026.
 
-- react.dev/learn/sharing-state-between-components: Lifting state up by example; A single source of truth for each state
+- react.dev: Sharing state between components (lifting state up by example; a single source of truth for each state)
+- react.dev: Choosing the state structure (avoid redundant state; don't mirror props in state)
+- react.dev: Responding to events (passing event handlers as props; naming event handler props)
 
 ## Static interaction alternatives
 
 ### predict
 
-Static version: two Panel components each hold their own open state. Show is clicked on each in turn. Decide what is on screen, then compare with Activity 2.
-
-### explore
-
-Without JavaScript the lab cannot run. On paper, trace opening Hours and then Returns under two designs: each panel holding its own flag, and a parent holding one active index. Say what shows at the end of each.
+Question: a help page renders two Panel components, titled Hours and Returns. Each Panel keeps its own open flag in state, starting false, and shows its title once open, or a Show button that sets the flag. You click Show on Hours, then on Returns. What is on screen? Options: only Returns is open; both are open; both are closed; an error, because two components cannot use the same state name. Answer: both are open. Each Panel owns its state and knows nothing about the other, so nothing closes Hours.
 
 ### terminal
 
-Without JavaScript the editor cannot run. Starter: Panel holds its own open state, and Accordion has no state. On paper, move the state into Accordion as an active index starting at 0, and pass isActive and onShow to each Panel. Compare with the Row example.
+Editor activity: Accordion.jsx has a Panel component that keeps its own open flag in state, starting false, and shows its paragraph once open or a Show button that sets the flag. Accordion renders two Panels, Hours and Returns, and keeps no state. Both panels start closed, and opening one never closes the other. The task is to make the accordion open one panel at a time, starting with Hours: Panel reads whether it is open from props and asks to be shown, and Accordion keeps which panel is open.
 
-### mcq
+### terminal
 
-Static version: a cart stores both items and a total in state. Compare computing the total during render, syncing with an Effect, moving it to another component, and merging the two. Choose using the single source of truth rule.
+Editor activity: Cafe.jsx prices tea at 3 dollars and coffee at 4. Menu keeps its own order list in state and shows an Add button for each drink; Bill keeps its own total in state, starting at 0, and shows Total: $0; Cafe renders Menu and Bill and keeps no state. Clicking Add changes only Menu's list, so the bill never changes. The task is to make each Add button ask Cafe to add the drink, have Cafe keep the order and share it, and have Bill work the total out from the order instead of storing it.
