@@ -8,16 +8,13 @@
 
 ## Teaching
 
-`join fetch` is new here, so guess; the next activity explains.
-
-A repository method is changed to:
+Verify by counting statements before and after. N+1 is fixed when the count stops growing with the rows. The same listing of 10 workshops, before and after a `join fetch` (simulated logs):
 
 ```
-@Query("select w from Workshop w join fetch w.sessions")
-List<Workshop> findAllWithSessions();
+before: select ... from workshops
+before: select ... from sessions where workshop_id=?   (10 times, one per workshop)
+after:  select ... from workshops left join sessions ...
 ```
-
-The listing maps each workshop's sessions to a DTO, with 3 workshops in the table.
 
 `join fetch` in JPQL tells Hibernate to load an association in the same query. An `@EntityGraph` says the same on a method without writing the join:
 
@@ -26,84 +23,68 @@ The listing maps each workshop's sessions to a DTO, with 3 workshops in the tabl
 List<Workshop> findByOpenTrue();
 ```
 
-Both give the one use case what it needs while the mapping stays LAZY (loaded only when first read) for everyone else. Workshops with no sessions need `left join fetch`, or an inner join drops them, as with `LEFT JOIN` in the SQL course (Inner and left joins). You no longer need `distinct` for this: Hibernate 6 and later return each workshop once.
-
-Verify by counting statements before and after. N+1 is fixed when the count stops growing with the rows.
+Both give the one use case what it needs while the mapping stays `LAZY` (loaded only when first read) for everyone else.
 
 Paging needs care. A collection fetch join multiplies rows, so a plain database `LIMIT` would cut through a parent's children. Hibernate 7.4, which Spring Boot 4.1 manages, pages the parents in a subquery on databases that support limits and offsets in subqueries. On a database that does not, it warns and applies the limit in memory.
 
-The portable choice for paged lists, which pages in the database on any database: page the parents, then load the children with a second query, or set `spring.jpa.properties.hibernate.default_batch_fetch_size` so lazy loads run in batches.
+The portable choice for paged lists, which pages in the database on any database, is to page the parents, then load the children with a second query, or set `spring.jpa.properties.hibernate.default_batch_fetch_size` so lazy loads run in batches. For a page of 20 workshops:
 
-Your application runs on a database that does not support limits in subqueries. After adding `join fetch w.sessions` and `Pageable` to the same query, the log shows `firstResult/maxResults specified with collection fetch; applying in memory`.
+| Fix | Statements | Where paging happens |
+| --- | --- | --- |
+| No fix | 1 + 20 | In the database |
+| `join fetch` on the sessions | 1 | In the database where limits in subqueries are supported; in memory, with a warning, where they are not |
+| `default_batch_fetch_size=50` | 1 for the page + 1 for the batch | In the database, on any database |
+
+A paged query can also log a warning. Read it, because it says where Hibernate applied the limit.
+
+A plain `join` only filters the parents. `fetch` is what fills the collection, and `left` keeps parents that have no children, as `LEFT JOIN` does in the SQL course (Inner and left joins). Three forms, for a `Team` with `members`:
+
+| Query | Teams returned | Members loaded |
+| --- | --- | --- |
+| `from Team t join t.members` | Only teams that have members | No: the join only filters |
+| `from Team t join fetch t.members` | Only teams that have members | Yes, in the same statement |
+| `from Team t left join fetch t.members` | Every team | Yes, in the same statement |
+
+You no longer need `distinct` for this: Hibernate 6 and later return each parent once.
 
 ## Recap
 
-Every activity is answered, but this topic is not complete yet: 0 of 4 activities are done. Open an activity that did not pass and use Restart activity to try it again.
-
-- `join fetch` or `@EntityGraph` loads an association in one statement.
-- Prove the fix by counting statements before and after.
+- Load an association in one statement with `join fetch` or an `@EntityGraph`, and use `left join fetch` to keep parents with no children.
+- Prove the fix by counting statements before and after: the count must stop growing with the rows.
 - Hibernate 7.4 pages a collection fetch join in the database only where limits in subqueries are supported; batching or a two-step query is the portable choice.
+
+The Quick reference keeps this syntax handy.
 
 ## Cheat sheet
 
-Where to act: Replace the `___` in the annotation.
+Count the lines in the log before the fix: one select, then one per workshop. After the join fetch, does the count depend on how many workshops the table holds?
 
-Next step: The query has two jobs: keep every workshop, and fill each one's sessions. Which word in the join does each job?
+Read the end of the warning line. Where does Hibernate say it applies the limit, and what does that cost with real data?
 
-Printed alternative: Write a JPQL query that loads workshops and their sessions in one statement, keeping workshops with no sessions. Starter file: `WorkshopRepository.java`.
+The two TODOs sit above the query that holds the `___`. The query has two jobs: fill each workshop's sessions, and keep every workshop. Which word in the join does each job?
 
-Where to act: Set the listing to paged first.
-
-Next step: Read the paging line for each fix. Which one pages in the database whatever the database?
-
-Printed alternative: Unpaged with join fetch: 1 query. Paged with join fetch: with Hibernate 7.4, paging in the database where limits in subqueries are supported, and a warning with paging in memory where they are not. Paged with batch size 50: 1 parent query plus 1 batch query, with paging in the database. No fix: 1 plus N queries.
-
-- `left join fetch` keeps parents with no children.
-- `hibernate.default_batch_fetch_size` batches lazy loads.
-- `hibernate.query.fail_on_pagination_over_collection_fetch=true` makes that in-memory fallback fail instead.
+Quick reference Close Cheat sheet Fetch joins, entity graphs and batch fetching from this topic, with generic examples Command or syntaxWhat it doesExample `join fetch t.children`Loads the association in the same query`select t from Team t join fetch t.members` `left join fetch t.children`Same, and keeps parents that have no children`from Team t left join fetch t.members` `@EntityGraph(attributePaths = "name")`Fetches the named association for one repository method, without writing the join`@EntityGraph(attributePaths = "members")` `spring.jpa.properties.hibernate.default_batch_fetch_size`Lazy loads run in batches of that size`=50` `hibernate.query.fail_on_pagination_over_collection_fetch=true`Fails the query instead of falling back when a collection fetch is paged`=true` The practice editor on this page checks code against the task's checklist; it does not compile or run it, and JPQL is not executed.
 
 ## Sources
 
-Status: Sources checked on 30 November 2026.
+Checked against these live sources on 2026-11-30.
 
-- https://docs.spring.io/spring-data/jpa/reference/jpa/query-methods.html
-- https://docs.hibernate.org/orm/7.4/introduction/html_single/
-- https://docs.hibernate.org/orm/7.4/querylanguage/html_single/
-- https://docs.spring.io/spring-boot/appendix/dependency-versions/coordinates.html
-- https://docs.hibernate.org/orm/7.4/userguide/html_single/
+- Spring Data JPA reference: Query methods
+- Hibernate ORM 7.4: Introduction to Hibernate
+- Hibernate ORM 7.4: Query Language
+- Spring Boot reference: Dependency versions
+- Hibernate ORM 7.4: User Guide
 
 ## Static interaction alternatives
 
 ### predict
 
-**Why each option is right or wrong**
-
-- **A. Not this one:** The collection is already initialized, so it needs no extra query.
-- **B. Not this one:** It loads both in one statement.
-- **C. Not this one:** The first load still has to reach the database.
-- **D. Correct answer:** Right. The association is initialized by the same query.
-
-### terminal
-
-**Printed alternative:** Write a JPQL query that loads workshops and their sessions in one statement, keeping workshops with no sessions. Starter file: `WorkshopRepository.java`.
-
-### explore
-
-**Printed alternative:** Unpaged with join fetch: 1 query. Paged with join fetch: with Hibernate 7.4, paging in the database where limits in subqueries are supported, and a warning with paging in memory where they are not. Paged with batch size 50: 1 parent query plus 1 batch query, with paging in the database. No fix: 1 plus N queries.
-
-### drag
-
-**The counts**
-
-- **Before: 11.** One select for the workshops plus one per workshop: N + 1 with N = 10.
-- **After: 1.** The join fetch loads parents and children together.
-- **100 workshops after: 1.** The count no longer grows with the rows, which is what proves the fix.
+Question: a repository method is rewritten as @Query("select w from Workshop w join fetch w.sessions") List<Workshop> findAllWithSessions(), and the listing maps each workshop's sessions to a DTO, with 3 workshops in the table. How many selects run? Options: 4, because the lazy mapping still loads each collection; 2, because join fetch always needs a second query; 0, because the data comes from a cache; 1, because join fetch loads workshops and sessions together. Answer: 1. The association is initialized by the same query, so no lazy load follows; the other options assume a second query or no query at all.
 
 ### mcq
 
-**Why each option is right or wrong**
+Question: your application runs on a database that does not support limits in subqueries. After adding join fetch w.sessions and Pageable to the same query, staging logs: firstResult/maxResults specified with collection fetch; applying in memory. What does the warning mean? Options: Hibernate loads every matching row and pages in memory, the cost you meant to avoid; nothing important, the warning can be ignored; the database cannot run this SQL; pagination is switched off for this table from now on, for every query that reads it. Answer: Hibernate loads every matching row and pages in memory. With real data that loads the whole result into memory, so use a separate query or batching for paged lists. The SQL runs, and the warning concerns only this query.
 
-- **A. Correct answer:** Right. Use a separate query or batching for paged lists.
-- **B. Not this one:** With real data, this loads the whole result into memory.
-- **C. Not this one:** The SQL runs. The issue is where paging happens.
-- **D. Not this one:** It only affects this query.
+### explore
+
+Practice editor. Starter, WorkshopRepository.java: an interface that extends JpaRepository<Workshop, Long>. Two TODOs sit above an @Query whose text is ___, on the method List<Workshop> findAllWithSessions(): one to fill each workshop's sessions in the same query, one to keep workshops that have no sessions. Run checks the code against the two checklist items; it does not compile or run it.
