@@ -1,0 +1,64 @@
+{
+  "schemaVersion": 1,
+  "role": "sme",
+  "author": "independent technology SME critic subagent (fresh context, read-only), recheck after correction loop 4 of the context-first re-authoring, reviewed commit ab35154c91b250d076d633efedc197debec2dc14",
+  "reviewedPath": "java-foundations/classes-and-objects/constructors/artifact.html",
+  "reviewedSha256": "36d5872706139a7012b91cc0548e7c6dedd5c2b20a160185295fef5ffd7e0de3",
+  "artifactHashes": {
+    "artifact.html": "36d5872706139a7012b91cc0548e7c6dedd5c2b20a160185295fef5ffd7e0de3",
+    "artifact.gift": "b4b007ad154b40fa9425d0b28d4f8d9ed02fbb6c046fc3ebdb1c902cb88b43de",
+    "video-artifact.md": "b34e7839be3c6a375657a987337a95630493f0acc984a03b11828174c8dab672"
+  },
+  "findings": [
+    {
+      "id": "COS-R5-CTR-01",
+      "severity": "medium",
+      "location": {
+        "file": "constructors/artifact.html (page-build/src/constructors.topic.js, norm ctor / full goal)",
+        "selector": "Activity 4 editor, two-parameter constructor"
+      },
+      "claim": "A constructor that ends up ignoring its parameter by two statements passes cleanly with no note: this.seat = seat; this.seat = 0; (overwritten later) and seat = 0; this.seat = seat; (parameter reassigned first). The one-statement forms (this.seat = 0, via local, constant, helper, seat * 0, seat - seat, ternary, loop, lambda) all fail correctly. Evidence: n2-constructors.cases.mjs N1 N2: +full +chain, full completion message; same result at bbc98726 (pre-existing, not a F3c effect, not fail-open)",
+      "evidence": [],
+      "recommendation": "Contrived for a learner. Optionally fail when the target field is assigned again after the parameter store, or the parameter is reassigned before it is read. Record for the PR follow-up.",
+      "reviewedSha256": "36d5872706139a7012b91cc0548e7c6dedd5c2b20a160185295fef5ffd7e0de3"
+    },
+    {
+      "id": "COS-R5-CTR-02",
+      "severity": "medium",
+      "location": {
+        "file": "constructors/artifact.html (page-build/src/constructors.topic.js)",
+        "selector": "Activity 4 editor"
+      },
+      "claim": "Valid but contrived forms are rejected with a message that blames the learner: this.seat = (seat); this.seat = 1 * seat; this.seat = seat + 0; this.seat = Integer.valueOf(seat); this(event + \"\", 0); and this(event, Ticket.ZERO) with an uninitialised static int ZERO (unqualified ZERO falls open and passes). Evidence: n-constructors G8 G11, n2-constructors P2 P3 P4 P6: \"seat is not set from its parameter yet.\" / \"Pass the parameter event and then the seat number 0.\"; all pre-existing at bbc98726",
+      "evidence": [],
+      "recommendation": "Same-kind declared-name residuals, no further loop. Ideally route a parameter wrapped in parentheses or arithmetic to the limit/fail-open path rather than a mistake message.",
+      "reviewedSha256": "36d5872706139a7012b91cc0548e7c6dedd5c2b20a160185295fef5ffd7e0de3"
+    }
+  ],
+  "recheck": {
+    "of": "authoring/evidence/java-foundations/classes-and-objects/constructors/critic-sme.json",
+    "items": [
+      {
+        "findingId": "CO-SME-01",
+        "status": "resolved",
+        "file": "java-foundations/classes-and-objects/constructors/artifact.html",
+        "reviewedSha256": "36d5872706139a7012b91cc0548e7c6dedd5c2b20a160185295fef5ffd7e0de3",
+        "note": "Full constructor forms and misconceptions unchanged (E7 32/0); this.x = param variants via local, constant, helper, expression, ternary, try, switch, loop, lambda all still fail. Delta bbc98726..ab35154c on this page is only the embedded script and the jc-names meta hash (page text with scripts and that meta removed is byte-identical); gift and video unchanged."
+      },
+      {
+        "findingId": "COS-R3-CTR-01",
+        "status": "resolved",
+        "file": "java-foundations/classes-and-objects/constructors/artifact.html",
+        "reviewedSha256": "36d5872706139a7012b91cc0548e7c6dedd5c2b20a160185295fef5ffd7e0de3",
+        "note": "this(event, NONE) still passes for NONE=0 and fails for 1, 5, -1, wrong static method, swapped args, new Ticket(...). Delta bbc98726..ab35154c on this page is only the embedded script and the jc-names meta hash (page text with scripts and that meta removed is byte-identical); gift and video unchanged."
+      },
+      {
+        "findingId": "COS-R4-CTR-01",
+        "status": "resolved",
+        "file": "java-foundations/classes-and-objects/constructors/artifact.html",
+        "reviewedSha256": "36d5872706139a7012b91cc0548e7c6dedd5c2b20a160185295fef5ffd7e0de3",
+        "note": "Resolved: constant defined from a constant (DEFAULT = NONE, three deep, K - K) now passes with the normal message (C4, G7, G10). Delta bbc98726..ab35154c on this page is only the embedded script and the jc-names meta hash (page text with scripts and that meta removed is byte-identical); gift and video unchanged."
+      }
+    ]
+  }
+}

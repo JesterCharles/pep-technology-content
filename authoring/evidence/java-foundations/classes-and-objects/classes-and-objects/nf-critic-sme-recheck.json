@@ -1,0 +1,78 @@
+{
+  "schemaVersion": 1,
+  "role": "sme",
+  "author": "independent technology SME critic subagent (fresh context, read-only), first new-flow conformance review of the context-first re-authoring, reviewed commit 8dfd8cb3",
+  "reviewedPath": "java-foundations/classes-and-objects/classes-and-objects/artifact.html",
+  "reviewedSha256": "e88c7ec530515bd7a2be525f1eafaa46b574be22fe47120d131390f88ccd58c7",
+  "artifactHashes": {
+    "artifact.html": "e88c7ec530515bd7a2be525f1eafaa46b574be22fe47120d131390f88ccd58c7",
+    "artifact.gift": "e0a88f5bb707cf52b51b490b2ed13271aaf5d96a653117b7d2d71c640e62c3c2",
+    "video-artifact.md": "6e3048a06dc9256d6fed591ab9252396064b05eadb6ad151bf96f2317f0fadea"
+  },
+  "findings": [
+    {
+      "id": "COS-CLS-01",
+      "severity": "high",
+      "location": {
+        "file": "java-foundations/classes-and-objects/classes-and-objects/artifact.html",
+        "selector": "#activity-4 final editor, check 'objects' (`Book name = new Book();`)"
+      },
+      "claim": "Common correct code is rejected: `var a = new Book(); var b = new Book();` (var is taught in java-basics/primitive-types-and-variables) fails the 'objects' goal with 'The checker looks for lines of the form Book name = new Book();, one per book.' E7 run on the pushed page: goals fields and islong tick, objects stays open. The message neither says the code is valid nor 'not supported in this practice checker', so a learner with correct Java is told to rewrite it. Source: JLS SE 25 14.4 local variable declarations / Java var inference (https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html, retrieved 2026-12-02); behaviour reproduced with the page's own E7 runner (extra case X1). Evidence: e7 run classes-and-objects: pushed cases all as expected; SME extras in review/r1/classes-and-objects/sme-extra.cases.mjs",
+      "evidence": [],
+      "recommendation": "Accept `var name = new Book();` as a creation (J.vals pattern `var`,name,`=`,`new`,`Book`,`(`), including in the 'different title' check; or return J.limit('`var` declarations in this task; write `Book name = new Book();`') so it reads as a limit, not a mistake.",
+      "reviewedSha256": "e88c7ec530515bd7a2be525f1eafaa46b574be22fe47120d131390f88ccd58c7"
+    },
+    {
+      "id": "COS-CLS-02",
+      "severity": "medium",
+      "location": {
+        "file": "java-foundations/classes-and-objects/classes-and-objects/artifact.html",
+        "selector": "#activity-4 final editor, check 'objects'"
+      },
+      "claim": "Valid forms `Book a = new Book(), b = new Book();` and `Book a; a = new Book();` are rejected with 'The checker looks for a second line of the form Book name = new Book()...' (E7 extra X6, X7). Less common than var but plain Java; the message blames the code instead of saying the checker cannot read it. Evidence: e7 run classes-and-objects: pushed cases all as expected; SME extras in review/r1/classes-and-objects/sme-extra.cases.mjs",
+      "evidence": [],
+      "recommendation": "Return J.limit(...) when `new Book()` appears in a declarator list or a later assignment, or accept those shapes.",
+      "reviewedSha256": "e88c7ec530515bd7a2be525f1eafaa46b574be22fe47120d131390f88ccd58c7"
+    },
+    {
+      "id": "COS-CLS-03",
+      "severity": "medium",
+      "location": {
+        "file": "java-foundations/classes-and-objects/classes-and-objects/artifact.html",
+        "selector": "#activity-4 final editor, check 'islong'"
+      },
+      "claim": "`return !(pages <= 300);` is correct Java but yields 'Compare pages with 300 so that a book over 300 pages is long...' (E7 extra X4), i.e. the learner is told their (correct) comparison is wrong. The page's own negated-`if` branch already returns a limit; the return-expression branch does not. Evidence: e7 run classes-and-objects: pushed cases all as expected; SME extras in review/r1/classes-and-objects/sme-extra.cases.mjs",
+      "evidence": [],
+      "recommendation": "When the return expression contains `!` or `<=` forms that are not matched, return the same J.limit used for the negated if.",
+      "reviewedSha256": "e88c7ec530515bd7a2be525f1eafaa46b574be22fe47120d131390f88ccd58c7"
+    },
+    {
+      "id": "COS-CLS-04",
+      "severity": "medium",
+      "location": {
+        "file": "java-foundations/classes-and-objects/classes-and-objects/artifact.html",
+        "selector": "#activity-3 intro paragraph and A3 reading"
+      },
+      "claim": "'For your own classes, only new creates an object.' is not literally true in Java (clone(), reflection newInstance, deserialization, constructor references such as Order::new all create objects of your class without a `new` expression in the caller). It is main's wording kept as a beginner scoping; as written it is a false absolute. Source: Java SE 25 API java.lang.Object#clone, java.lang.reflect.Constructor#newInstance (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Object.html, retrieved 2026-12-02). Evidence: e7 run classes-and-objects: pushed cases all as expected; SME extras in review/r1/classes-and-objects/sme-extra.cases.mjs",
+      "evidence": [],
+      "recommendation": "Scope it: 'In the code you write at this stage, you create an object of your own class with new.'",
+      "reviewedSha256": "e88c7ec530515bd7a2be525f1eafaa46b574be22fe47120d131390f88ccd58c7"
+    },
+    {
+      "id": "COS-CLS-05",
+      "severity": "low",
+      "location": {
+        "file": "java-foundations/classes-and-objects/classes-and-objects/artifact.html",
+        "selector": "#activity-4 final editor, check 'objects'"
+      },
+      "claim": "Misconception variant `Book a = new Book(); Book b = new Book(); b = a; a.title=...; b.title=...` passes all goals (E7 extra M3) although the two titles end up on one object. The page's core misconception (`Book b = a;` instead of a second `new`) is correctly caught. Evidence: e7 run classes-and-objects: pushed cases all as expected; SME extras in review/r1/classes-and-objects/sme-extra.cases.mjs",
+      "evidence": [],
+      "recommendation": "Optional: flag a later `b = a;` assignment between the two variables.",
+      "reviewedSha256": "e88c7ec530515bd7a2be525f1eafaa46b574be22fe47120d131390f88ccd58c7"
+    }
+  ],
+  "recheck": {
+    "of": "authoring/evidence/java-foundations/classes-and-objects/classes-and-objects/critic-sme.json",
+    "items": []
+  }
+}

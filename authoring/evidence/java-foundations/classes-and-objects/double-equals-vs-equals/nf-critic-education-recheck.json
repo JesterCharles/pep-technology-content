@@ -1,0 +1,66 @@
+{
+  "schemaVersion": 1,
+  "role": "education",
+  "author": "independent education critic subagent (fresh context, read-only), first new-flow conformance review of the context-first re-authoring, reviewed commit 8dfd8cb39095a4e1f7afd0dfdf2f2186bba70ac2",
+  "reviewedPath": "java-foundations/classes-and-objects/double-equals-vs-equals/artifact.html",
+  "reviewedSha256": "26ae9a0af24baffddac58e76094a82c3aaab00797ff3891adedd795c18330321",
+  "artifactHashes": {
+    "artifact.html": "26ae9a0af24baffddac58e76094a82c3aaab00797ff3891adedd795c18330321",
+    "artifact.gift": "5f6aa16273bef6511195300134e2ec96acbf2936422ad184197bb40a236c34b5",
+    "video-artifact.md": "0c9af91eddb6b147e69474c60d42743edff99dbde6ec9a6181b5fd48fdcbe2b1"
+  },
+  "findings": [
+    {
+      "id": "COE-DEQ-01",
+      "severity": "high",
+      "location": {
+        "file": "java-foundations/classes-and-objects/double-equals-vs-equals/artifact.html",
+        "selector": "#activity-3 (MJ.mcq widget) and main[data-pep-complete]"
+      },
+      "claim": "Page broken: after the second miss on the Activity 3 MCQ the widget reveals and locks, but the activity is not settled (data-pep-settled=false, completed=false, credit 0). Continue opens and the learner can pass the final editor (Activity 4 completed), yet the Topic complete panel never appears: main[data-pep-complete] stays false and the page shows 'Activity 3 is still open: go back to it to complete the topic.' Topic complete only becomes reachable after Restart activity and a correct answer on Activity 3. Violates the course MCQ settle rule (after the second miss: reveal, lock, settle as completed with credit 0, Continue open, Topic complete reachable). The locked-state line also says 'This check stays open, with no credit'. Same shared engine on all nine module pages. Evidence: Driven headless (scratch driver review/r1/drive.mjs): lanes clean -> MCQ wrong, wrong -> A3 'attempts=2 settled=false completed=false credit=0 continue=true' -> Continue -> editor pass -> A4 'completed=true'; pageComplete=false, donePanelVisible=false, openNote='Activity 3 is still open...'. After Restart activity + right answer on A3: pageComplete=true.; engine.js complete(): pageDone needs A.every(completed); the MCQ widget (jsr-shell.js MJ.mcq, locked branch) sets S.locked and x.ok=false but never settles.",
+      "evidence": [],
+      "recommendation": "Add a settle-without-credit path to the module engine: when MJ.mcq locks after the second miss, mark the activity completed+settled with credit 0, missed=true (progress() already renders 'is-settled'), canContinue=true, and reword cfg.freed to say the question is settled with no credit and Restart activity can retry it for credit. Topic complete then follows the editor regardless of the MCQ result. Rebuild all nine pages and re-run e7\\jc-widgets.mjs plus the two-miss -> Topic complete path.",
+      "reviewedSha256": "26ae9a0af24baffddac58e76094a82c3aaab00797ff3891adedd795c18330321"
+    },
+    {
+      "id": "COE-DEQ-02",
+      "severity": "medium",
+      "location": {
+        "file": "java-foundations/classes-and-objects/double-equals-vs-equals/artifact.html",
+        "selector": "#activity-4 Menu.java Check (eqTest)"
+      },
+      "claim": "Correct text comparisons that are not the canonical token pattern are rejected with 'Compare the text of `command` with \"stop\" by calling `equals`.' Examples: `command.trim().equals(\"stop\")` (a real equals call on typed input, trimmed first) is rejected; `equalsIgnoreCase` is rejected with the same line. The learner is told to call equals when they already did. Core misconception (`==` on strings, incl. `== || equals`, `== new String`, `.intern() ==`) is correctly not passed. Evidence: Driven in the page editor: trim().equals -> goals stop/help not ticked; equalsIgnoreCase -> same; canonical, \"stop\".equals(command), Objects.equals, else-if chain tick.",
+      "evidence": [],
+      "recommendation": "Let eqTest accept an equals call whose receiver or argument is the parameter followed by a method chain (`command.trim().equals(...)`); for equalsIgnoreCase reply 'valid, but this task wants equals' or accept it. Wording of the fail line should not repeat 'by calling equals' when equals is present.",
+      "reviewedSha256": "26ae9a0af24baffddac58e76094a82c3aaab00797ff3891adedd795c18330321"
+    },
+    {
+      "id": "COE-DEQ-03",
+      "severity": "low",
+      "location": {
+        "file": "java-foundations/classes-and-objects/double-equals-vs-equals/artifact.html",
+        "selector": "#activity-2 lane item `a == b`"
+      },
+      "claim": "The first lane item `a == b` (false, new String) is the same code and answer as the Activity 1 guess, so one of the lane's six scenarios is already known from the guess. Minor repetition. Evidence: A1: String a = \"hi\"; String b = new String(\"hi\"); a == b -> false; A2 lane item `a == b` -> false.",
+      "evidence": [],
+      "recommendation": "Optional: keep (it consolidates) or swap for a different pair, e.g. two literals `\"hi\" == \"hi\"` kept out because it teaches the pool; leave as is if time-boxed.",
+      "reviewedSha256": "26ae9a0af24baffddac58e76094a82c3aaab00797ff3891adedd795c18330321"
+    },
+    {
+      "id": "COE-DEQ-90",
+      "severity": "low",
+      "location": {
+        "file": "java-foundations/classes-and-objects/double-equals-vs-equals/artifact.html",
+        "selector": "#activity-2 lane sort"
+      },
+      "claim": "A round with any first-try miss ends with 'Sort again' and Continue stays closed (continue=false) until a fully clean round; there is no settle path. Not a dead end (a new seeded order, wrong clicks reveal the lane, a clean round completes and Topic complete follows), but a learner who keeps missing must repeat rounds. Evidence: Driven: wrong click first -> round with a miss 'completed=false continue=false, Sort again visible' -> Sort again -> clean round 2 -> 'completed=true continue=true' -> Topic complete reached.",
+      "evidence": [],
+      "recommendation": "Optional: after a second missed round let the lane sort settle with credit 0 like the MCQ, or state the retry rule in the checklist.",
+      "reviewedSha256": "26ae9a0af24baffddac58e76094a82c3aaab00797ff3891adedd795c18330321"
+    }
+  ],
+  "recheck": {
+    "of": "authoring/evidence/java-foundations/classes-and-objects/double-equals-vs-equals/critic-education.json",
+    "items": []
+  }
+}

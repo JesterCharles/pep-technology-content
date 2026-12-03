@@ -1,0 +1,78 @@
+{
+  "schemaVersion": 1,
+  "role": "education",
+  "author": "independent education critic subagent (fresh context, read-only), first new-flow conformance review of the context-first re-authoring, reviewed commit 8dfd8cb39095a4e1f7afd0dfdf2f2186bba70ac2",
+  "reviewedPath": "java-foundations/classes-and-objects/encapsulation-with-getters-and-setters/artifact.html",
+  "reviewedSha256": "f1b5e2674832a9041b94d9223576f5b6dd04e5a76f5dd438634335a309cabb39",
+  "artifactHashes": {
+    "artifact.html": "f1b5e2674832a9041b94d9223576f5b6dd04e5a76f5dd438634335a309cabb39",
+    "artifact.gift": "f18166bf162fbb67287fea1b39333724c46c05a6a855f87cc24391b68f5f9559",
+    "video-artifact.md": "fedfebf3afaabf8aa5f3155d105ba3c8705f3888cf4be445fb49e780c061aa56"
+  },
+  "findings": [
+    {
+      "id": "COE-ENC-01",
+      "severity": "high",
+      "location": {
+        "file": "java-foundations/classes-and-objects/encapsulation-with-getters-and-setters/artifact.html",
+        "selector": "#activity-3 #apply-3 (MJ.mcq), #done-panel"
+      },
+      "claim": "Page broken for the MCQ two-miss path: after the second miss the answer is revealed and the button locks, but the activity stays settled=false, completed=false (credit 0) with Continue open. The learner then passes the A4 editor (all 3 goals tick, completed=true) yet data-pep-complete stays false and the Topic complete panel never shows, with no message telling them to go back. Topic complete is reachable only by returning to Activity 3, using Restart activity and answering correctly. Violates the HOLD MCQ settle rule (settle completed, credit 0, Continue open, Topic complete reachable). Happy path (right first try) reaches complete=true. Evidence: headless drive: wrong(branch) then wrong(code) -> \"attempts=2 settled=false completed=false credit=0 continue=true\"; A4 pass -> \"complete=false donePanelVisible=false\"; same drive with r1 right -> \"complete=true donePanelVisible=true\"; drive script: review/r1/_scratch/drive.mjs",
+      "evidence": [],
+      "recommendation": "Make the second miss settle the activity: set data-pep-settled=true, data-pep-completed=true, data-pep-credit=0 and keep Continue open (port the methods-module settle path, commit e1d8426c, into jc-engine MJ.mcq and re-embed). Then re-drive: two MCQ misses, pass the editor, expect data-pep-complete=true and the Topic complete panel visible.",
+      "reviewedSha256": "f1b5e2674832a9041b94d9223576f5b6dd04e5a76f5dd438634335a309cabb39"
+    },
+    {
+      "id": "COE-ENC-02",
+      "severity": "medium",
+      "location": {
+        "file": "java-foundations/classes-and-objects/encapsulation-with-getters-and-setters/artifact.html",
+        "selector": "<script> TOPIC comment, line 1169"
+      },
+      "claim": "The authoring comment from topic.js ships in the learner page source: \"because the frozen GIFT keys Account accountNumber and balance with deposit/withdraw\". View-source shows which quiz scenarios are keyed (set once via constructor, controlled change via deposit/withdraw). Practice quizzes are low-stakes and may carry keys, so not high, but the comment is authoring chatter and should not ship. The same build leak exists on stack-vs-heap (line 1115) and several sibling pages. Evidence: grep GIFT artifact.html -> line 1169",
+      "evidence": [],
+      "recommendation": "Strip /* ... */ authoring comments (or reword without GIFT references) when the build embeds topic.js.",
+      "reviewedSha256": "f1b5e2674832a9041b94d9223576f5b6dd04e5a76f5dd438634335a309cabb39"
+    },
+    {
+      "id": "COE-ENC-03",
+      "severity": "low",
+      "location": {
+        "file": "java-foundations/classes-and-objects/encapsulation-with-getters-and-setters/artifact.html",
+        "selector": "#activity-2 lane items; #activity-4 Player example"
+      },
+      "claim": "Answer-safety verdicts for carry-over items. (a) Lane items Member memberId / LoyaltyCard points (earn, redeem) / ClickCounter / Order createdAt: renamed away from GIFT o3 (Account accountNumber, balance via deposit/withdraw); concept-only overlap, ACCEPTED. (b) A3 MCQ LibraryLoan loanNumber and Parcel status: same concepts as GIFT o3 but different names and no GIFT wording, ACCEPTED. (c) A4 Player.setLives check-then-throw-then-store example teaches the pattern GIFT o2 \"reject value\" keys (isBad(age)); it is main's core worked example and uses a different field, parameter and test, ACCEPTED (a worked example is teaching, not a quiz item). No page item states a GIFT keyed answer. Evidence: grep for accountNumber, isBad, deposit, withdraw, setBalance in body and topic.js: no hits outside the build comment (COE-ENC-02)",
+      "evidence": [],
+      "recommendation": "None.",
+      "reviewedSha256": "f1b5e2674832a9041b94d9223576f5b6dd04e5a76f5dd438634335a309cabb39"
+    },
+    {
+      "id": "COE-ENC-04",
+      "severity": "low",
+      "location": {
+        "file": "java-foundations/classes-and-objects/encapsulation-with-getters-and-setters/artifact.html",
+        "selector": "#activity-4 starter TODOs, expected-structure block, hint 2"
+      },
+      "claim": "The task is close to transcription: TODO 1 says \"make this field private\", TODO 3 spells out the setter signature, bounds and the throw, the Expected structure block lists all three signatures, and hint 2 gives the \"||\" shape. The core misconception checks (store before check, && instead of ||) still work (E7 and my own forms reject them), so only the practice value is reduced. Also the lane \"first try\" wording is per round, so after Sort again a clean second round ticks \"first try\" goals. Evidence: starters.json 4; drive: second-round lane completes credit=1",
+      "evidence": [],
+      "recommendation": "Optional: shorten TODO 3 to the intent (refuse values outside 10 to 30) and drop the \"||\" from hint 2.",
+      "reviewedSha256": "f1b5e2674832a9041b94d9223576f5b6dd04e5a76f5dd438634335a309cabb39"
+    },
+    {
+      "id": "COE-ENC-05",
+      "severity": "low",
+      "location": {
+        "file": "java-foundations/classes-and-objects/encapsulation-with-getters-and-setters/artifact.html",
+        "selector": "#activity-2 lane sort"
+      },
+      "claim": "After any miss in a round the lane sort ends the round with Sort again and Continue stays closed until a flawless round; there is no settle path (unlike the MCQ rule). Not a block, since Sort again is unlimited and each round has a new order, but a struggling learner has no way forward except a perfect round. Evidence: drive: lane after misses continue=false, again visible",
+      "evidence": [],
+      "recommendation": "Optional: after a second consecutive miss round, settle credit 0 and open Continue, as the MCQ rule does.",
+      "reviewedSha256": "f1b5e2674832a9041b94d9223576f5b6dd04e5a76f5dd438634335a309cabb39"
+    }
+  ],
+  "recheck": {
+    "of": "authoring/evidence/java-foundations/classes-and-objects/encapsulation-with-getters-and-setters/critic-education.json",
+    "items": []
+  }
+}

@@ -1,0 +1,66 @@
+{
+  "schemaVersion": 1,
+  "role": "sme",
+  "author": "independent technology SME critic subagent (fresh context, read-only), first new-flow conformance review of the context-first re-authoring, reviewed commit 8dfd8cb3",
+  "reviewedPath": "java-foundations/classes-and-objects/final-and-tostring/artifact.html",
+  "reviewedSha256": "317c5e8f98b823504294029f795933a50a4d85fb247c85077bd8f50b7bf2bff0",
+  "artifactHashes": {
+    "artifact.html": "317c5e8f98b823504294029f795933a50a4d85fb247c85077bd8f50b7bf2bff0",
+    "artifact.gift": "d22c43c4c2997aab29b7306cfd756027797e6854205d710a50adc9ed6245f36e",
+    "video-artifact.md": "d64a5a23beb9ee2894e040607ff3dc4be49805fe683ada8bafb892e2ca4d1493"
+  },
+  "findings": [
+    {
+      "id": "COS-FIN-01",
+      "severity": "high",
+      "location": {
+        "file": "java-foundations/classes-and-objects/final-and-tostring/artifact.html",
+        "selector": "#activity-4 editor, goal text"
+      },
+      "claim": "Common correct code is rejected and the message blames the learner: `@Override public String toString() { String text = rank + \" of \" + suit; return text; }` compiles and prints 'Q of hearts' on JDK 25.0.5 (2026-12-02), yet the text goal fails with 'The text needs both `rank` and `suit`.' although both are used. The check reads only the tokens after `return`. Evidence: e7 run sme-fin S7: goals ✓override ·text, feedback 'The text needs both rank and suit.'; JDK 25.0.5 (WSL ~/.cache/lantern-toolchain/jdk-25) javac and java run on 2026-12-02: javac Card.java compiles, java Card prints Q of hearts",
+      "evidence": [],
+      "recommendation": "Evaluate the whole method body (or follow a returned local variable) when looking for `rank`, `suit`, the ' of ' literal and their order; if the return is a bare identifier, scan the assignment of that local. Where the checker cannot decide, answer 'not supported in this practice checker', never 'the text needs both'.",
+      "reviewedSha256": "317c5e8f98b823504294029f795933a50a4d85fb247c85077bd8f50b7bf2bff0"
+    },
+    {
+      "id": "COS-FIN-02",
+      "severity": "low",
+      "location": {
+        "file": "java-foundations/classes-and-objects/final-and-tostring/artifact.html",
+        "selector": "#activity-4 editor, goal text"
+      },
+      "claim": "Two valid forms are rejected: `rank + \" \" + \"of\" + \" \" + suit` ('add a string literal holding the word of with a space on each side') and `String.format(\"%2$s of %1$s\", suit, rank)` ('The rank comes first'). Both print 'Q of hearts' on JDK 25; both are rare for beginners. Evidence: e7 run sme-fin S10, S12",
+      "evidence": [],
+      "recommendation": "Optional: word the feedback as a limit ('this checker looks for the literal \" of \" between the fields').",
+      "reviewedSha256": "317c5e8f98b823504294029f795933a50a4d85fb247c85077bd8f50b7bf2bff0"
+    },
+    {
+      "id": "COS-FIN-03",
+      "severity": "low",
+      "location": {
+        "file": "java-foundations/classes-and-objects/final-and-tostring/artifact.html",
+        "selector": "#activity-4 editor, goal override"
+      },
+      "claim": "`@Override public static String toString()` passes both goals. javac 25.0.5 rejects it ('static methods cannot be annotated with @Override' / 'overriding method is static'), so wrong code is shown as right. A learner must add `static` on their own, so this is unlikely. Evidence: e7 run sme-fin2 M5b: ✓override ✓text; JDK 25.0.5 (WSL ~/.cache/lantern-toolchain/jdk-25) javac and java run on 2026-12-02",
+      "evidence": [],
+      "recommendation": "In the override check, reject `static` (as enums does for label()): 'toString belongs to each object, so leave out static'.",
+      "reviewedSha256": "317c5e8f98b823504294029f795933a50a4d85fb247c85077bd8f50b7bf2bff0"
+    },
+    {
+      "id": "COS-FIN-04",
+      "severity": "low",
+      "location": {
+        "file": "java-foundations/classes-and-objects/final-and-tostring/artifact.html",
+        "selector": "#activity-4 [data-pep-fit-interview]; quick reference row 'Constant'"
+      },
+      "claim": "The interview row says 'Activities 2 and 3 practise them' (what final means, why override toString), but Activity 3 only reads the default toString; the override is practised in Activity 4. The cheat-sheet row 'Constant: `final int MAX = 10;`' omits `static`, the usual constant form for a class-level constant (valid for a local). Evidence: page text; topic.json career.interviewProbe still says 'Activities 2 and 4' per STATUS.md",
+      "evidence": [],
+      "recommendation": "Say 'Activities 2 and 4', and show `static final int MAX = 10;` or label the row 'Local constant'.",
+      "reviewedSha256": "317c5e8f98b823504294029f795933a50a4d85fb247c85077bd8f50b7bf2bff0"
+    }
+  ],
+  "recheck": {
+    "of": "authoring/evidence/java-foundations/classes-and-objects/final-and-tostring/critic-sme.json",
+    "items": []
+  }
+}

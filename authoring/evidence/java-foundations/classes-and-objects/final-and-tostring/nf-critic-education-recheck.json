@@ -1,0 +1,90 @@
+{
+  "schemaVersion": 1,
+  "role": "education",
+  "author": "independent education critic subagent (fresh context, read-only), first new-flow conformance review of the context-first re-authoring, reviewed commit 8dfd8cb39095a4e1f7afd0dfdf2f2186bba70ac2",
+  "reviewedPath": "java-foundations/classes-and-objects/final-and-tostring/artifact.html",
+  "reviewedSha256": "317c5e8f98b823504294029f795933a50a4d85fb247c85077bd8f50b7bf2bff0",
+  "artifactHashes": {
+    "artifact.html": "317c5e8f98b823504294029f795933a50a4d85fb247c85077bd8f50b7bf2bff0",
+    "artifact.gift": "d22c43c4c2997aab29b7306cfd756027797e6854205d710a50adc9ed6245f36e",
+    "video-artifact.md": "d64a5a23beb9ee2894e040607ff3dc4be49805fe683ada8bafb892e2ca4d1493"
+  },
+  "findings": [
+    {
+      "id": "COE-FIN-01",
+      "severity": "high",
+      "location": {
+        "file": "java-foundations/classes-and-objects/final-and-tostring/artifact.html",
+        "selector": "#activity-3 (MJ.mcq widget) and main[data-pep-complete]"
+      },
+      "claim": "Page broken: after the second miss on the Activity 3 MCQ the widget reveals and locks, but the activity is not settled (data-pep-settled=false, completed=false, credit 0). Continue opens and the learner can pass the final editor (Activity 4 completed), yet the Topic complete panel never appears: main[data-pep-complete] stays false and the page shows 'Activity 3 is still open: go back to it to complete the topic.' Topic complete only becomes reachable after Restart activity and a correct answer on Activity 3. Violates the course MCQ settle rule (after the second miss: reveal, lock, settle as completed with credit 0, Continue open, Topic complete reachable). The locked-state line also says 'This check stays open, with no credit'. Same shared engine on all nine module pages. Evidence: Driven headless (scratch driver review/r1/drive.mjs): lanes clean -> MCQ wrong, wrong -> A3 'attempts=2 settled=false completed=false credit=0 continue=true' -> Continue -> editor pass -> A4 'completed=true'; pageComplete=false, donePanelVisible=false, openNote='Activity 3 is still open...'. After Restart activity + right answer on A3: pageComplete=true.; engine.js complete(): pageDone needs A.every(completed); the MCQ widget (jsr-shell.js MJ.mcq, locked branch) sets S.locked and x.ok=false but never settles.",
+      "evidence": [],
+      "recommendation": "Add a settle-without-credit path to the module engine: when MJ.mcq locks after the second miss, mark the activity completed+settled with credit 0, missed=true (progress() already renders 'is-settled'), canContinue=true, and reword cfg.freed to say the question is settled with no credit and Restart activity can retry it for credit. Topic complete then follows the editor regardless of the MCQ result. Rebuild all nine pages and re-run e7\\jc-widgets.mjs plus the two-miss -> Topic complete path.",
+      "reviewedSha256": "317c5e8f98b823504294029f795933a50a4d85fb247c85077bd8f50b7bf2bff0"
+    },
+    {
+      "id": "COE-FIN-02",
+      "severity": "high",
+      "location": {
+        "file": "java-foundations/classes-and-objects/final-and-tostring/artifact.html",
+        "selector": "#activity-4 Card.java Check (text goal)"
+      },
+      "claim": "Common correct code rejected with a message that blames the learner: `String text = rank + \" of \" + suit; return text;` (build the text in a local variable, then return it) fails the goal 'It returns text built from both rank and suit' with 'The text needs both `rank` and `suit`.' although the text uses both fields. The check only inspects tokens after the `return` keyword, so any intermediate local variable fails and the learner is told something false. Evidence: Driven in the page editor: override header + @Override + local variable then `return text;` -> goals 'Yn', feedback 'The text needs both rank and suit.' Also passes: concat chain, \"%s of %s\".formatted, StringBuilder chain, String.valueOf, public final toString.",
+      "evidence": [],
+      "recommendation": "In the `text` check, read the whole method body (not only the return expression) for rank and suit, and when the return is a bare local name accept it if that local's initialiser uses both fields; or, if outside the structure reader, answer J.limit('a value built in a local variable') so it shows 'not supported here', never wrong. Add an E7 case for it.",
+      "reviewedSha256": "317c5e8f98b823504294029f795933a50a4d85fb247c85077bd8f50b7bf2bff0"
+    },
+    {
+      "id": "COE-FIN-03",
+      "severity": "medium",
+      "location": {
+        "file": "authoring/catalog/java-foundations/classes-and-objects/final-and-tostring/topic.json",
+        "selector": "career.interviewProbe vs #activity-4 On the job 'In interviews'"
+      },
+      "claim": "Catalog says 'Activities 2 and 4 practise them' while the page says 'Activities 2 and 3 practise them'. Page and metadata disagree; neither is quite right now: final is practised in Activity 2, toString in Activities 3 (default text) and 4 (the override task). Evidence: topic.json line 74 'Activities 2 and 4'; page row 'In interviews: Expect \"why override toString?\" and \"what does final mean?\" Activities 2 and 3 practise them.'",
+      "evidence": [],
+      "recommendation": "Make both read 'Activities 2, 3 and 4 practise them' (page row and topic.json interviewProbe in the same commit).",
+      "reviewedSha256": "317c5e8f98b823504294029f795933a50a4d85fb247c85077bd8f50b7bf2bff0"
+    },
+    {
+      "id": "COE-FIN-04",
+      "severity": "medium",
+      "location": {
+        "file": "java-foundations/classes-and-objects/final-and-tostring/artifact.html",
+        "selector": "script comment above MJ.lanes (line ~1175)"
+      },
+      "claim": "A drafter comment in the shipped page script names the frozen quiz: '{1, 2} and [0] = 9 mirrored the frozen GIFT o2 \"final array\" item'. View-source reveals which values the practice quiz uses; not learner-visible text and not a keyed answer, but authoring notes should not ship in learner HTML. Evidence: grep -n -i gift artifact.html -> line 1175.",
+      "evidence": [],
+      "recommendation": "Strip the GIFT wording from comments in page-build/src/final-and-tostring.topic.js and rebuild (keep 'values changed for answer safety' without naming the quiz).",
+      "reviewedSha256": "317c5e8f98b823504294029f795933a50a4d85fb247c85077bd8f50b7bf2bff0"
+    },
+    {
+      "id": "COE-FIN-05",
+      "severity": "low",
+      "location": {
+        "file": "java-foundations/classes-and-objects/final-and-tostring/artifact.html",
+        "selector": "#activity-4 Card.java Check (@Override)"
+      },
+      "claim": "The fully qualified `@java.lang.Override` (valid, rare) is rejected with 'Put @Override on the line above the method.' Evidence: Driven: @java.lang.Override + public String toString() -> goals 'nY'.",
+      "evidence": [],
+      "recommendation": "Accept annos 'java.lang.Override' or answer with a limit line.",
+      "reviewedSha256": "317c5e8f98b823504294029f795933a50a4d85fb247c85077bd8f50b7bf2bff0"
+    },
+    {
+      "id": "COE-FIN-90",
+      "severity": "low",
+      "location": {
+        "file": "java-foundations/classes-and-objects/final-and-tostring/artifact.html",
+        "selector": "#activity-2 lane sort"
+      },
+      "claim": "A round with any first-try miss ends with 'Sort again' and Continue stays closed (continue=false) until a fully clean round; there is no settle path. Not a dead end (a new seeded order, wrong clicks reveal the lane, a clean round completes and Topic complete follows), but a learner who keeps missing must repeat rounds. Evidence: Driven: wrong click first -> round with a miss 'completed=false continue=false, Sort again visible' -> Sort again -> clean round 2 -> 'completed=true continue=true' -> Topic complete reached.",
+      "evidence": [],
+      "recommendation": "Optional: after a second missed round let the lane sort settle with credit 0 like the MCQ, or state the retry rule in the checklist.",
+      "reviewedSha256": "317c5e8f98b823504294029f795933a50a4d85fb247c85077bd8f50b7bf2bff0"
+    }
+  ],
+  "recheck": {
+    "of": "authoring/evidence/java-foundations/classes-and-objects/final-and-tostring/critic-education.json",
+    "items": []
+  }
+}

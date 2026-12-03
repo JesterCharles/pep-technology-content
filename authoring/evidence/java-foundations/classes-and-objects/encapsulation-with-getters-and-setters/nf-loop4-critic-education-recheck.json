@@ -1,0 +1,104 @@
+{
+  "schemaVersion": 1,
+  "role": "education",
+  "author": "independent education critic subagent (fresh context, read-only), recheck after correction loop 4 of the context-first re-authoring, reviewed commit ab35154c91b250d076d633efedc197debec2dc14",
+  "reviewedPath": "java-foundations/classes-and-objects/encapsulation-with-getters-and-setters/artifact.html",
+  "reviewedSha256": "b96924a51aaea5e201bd46a094db7c8c19a3baa87ebedefde9df3b123a86f554",
+  "artifactHashes": {
+    "artifact.html": "b96924a51aaea5e201bd46a094db7c8c19a3baa87ebedefde9df3b123a86f554",
+    "artifact.gift": "f18166bf162fbb67287fea1b39333724c46c05a6a855f87cc24391b68f5f9559",
+    "video-artifact.md": "fedfebf3afaabf8aa5f3155d105ba3c8705f3888cf4be445fb49e780c061aa56"
+  },
+  "findings": [
+    {
+      "id": "COE-R5-ENC-01",
+      "severity": "high",
+      "location": {
+        "file": "java-foundations/classes-and-objects/encapsulation-with-getters-and-setters/artifact.html",
+        "selector": "#activity-4 (set goal, F3c fail-open)"
+      },
+      "claim": "A setter whose throw is swallowed passes: `try { if (target < 10 || target > 30) throw new IllegalArgumentException(...); } catch (IllegalArgumentException e) { } this.target = target;` never refuses a value, yet all goals tick with the 'accepted unchecked' note (setter with no effective bounds check). Evidence: probe 'throw swallowed by try/catch': ✓field ✓get ✓set, note 'cannot fully check this form'",
+      "evidence": [],
+      "recommendation": "Treat a throw inside a `try` whose catch does not rethrow, or a catch of IllegalArgumentException/Exception around the guard, as positively not refusing (J.sure), or evaluate the try/catch in the settle step.",
+      "reviewedSha256": "b96924a51aaea5e201bd46a094db7c8c19a3baa87ebedefde9df3b123a86f554"
+    },
+    {
+      "id": "COE-R5-ENC-02",
+      "severity": "high",
+      "location": {
+        "file": "java-foundations/classes-and-objects/encapsulation-with-getters-and-setters/artifact.html",
+        "selector": "#activity-4 (set goal, F3c fail-open)"
+      },
+      "claim": "A wrong bound held in an instance field the class never changes passes: `private int max = 100;` with `target > max` ticks the set goal with the 'accepted unchecked' note, so a setter with the wrong upper bound is accepted. Never-assigned statics are folded, but a never-assigned instance field with a literal initializer is not. Evidence: probe 'non-final field bound' (max = 100): ✓field ✓get ✓set with note; E7 'bound read from a field the class can change' passes the same way by design",
+      "evidence": [],
+      "recommendation": "Treat a field with a literal initializer that no method or constructor assigns as a constant, like a never-assigned static, so max = 100 fails with 'Values above 30 still get through.' and max = 30 passes; fail open only when the field is assigned somewhere.",
+      "reviewedSha256": "b96924a51aaea5e201bd46a094db7c8c19a3baa87ebedefde9df3b123a86f554"
+    },
+    {
+      "id": "COE-R5-ENC-03",
+      "severity": "medium",
+      "location": {
+        "file": "java-foundations/classes-and-objects/encapsulation-with-getters-and-setters/artifact.html",
+        "selector": "#activity-4 (set goal, F3c fail-open)"
+      },
+      "claim": "Deliberately opaque guards with a wrong bound pass with the 'accepted unchecked' note: `Math.abs(target - 20) > 15`, `target > Math.max(30, 40)`, and a helper that computes `t < 0 || t > 100` inside a loop. This is what the fail-open ruling accepts; the same shapes written correctly pass too. Evidence: probes 'abs opaque wrong (15)', 'Math.max opaque bound 40', 'helper w/ loop bound 100 (opaque)': all goals ticked with the note",
+      "evidence": [],
+      "recommendation": "Carry as the known limit of the fail-open ruling; the note already tells the learner the editor did not verify it.",
+      "reviewedSha256": "b96924a51aaea5e201bd46a094db7c8c19a3baa87ebedefde9df3b123a86f554"
+    }
+  ],
+  "recheck": {
+    "of": "authoring/evidence/java-foundations/classes-and-objects/encapsulation-with-getters-and-setters/critic-education.json",
+    "items": [
+      {
+        "findingId": "COE-ENC-01",
+        "status": "resolved",
+        "file": "java-foundations/classes-and-objects/encapsulation-with-getters-and-setters/artifact.html",
+        "reviewedSha256": "b96924a51aaea5e201bd46a094db7c8c19a3baa87ebedefde9df3b123a86f554",
+        "note": "Two-miss driver ALL OK at ab35154c. E7 35 variants 0 unexpected. Page delta is only the script and meta hash."
+      },
+      {
+        "findingId": "COE-ENC-02",
+        "status": "resolved",
+        "file": "java-foundations/classes-and-objects/encapsulation-with-getters-and-setters/artifact.html",
+        "reviewedSha256": "b96924a51aaea5e201bd46a094db7c8c19a3baa87ebedefde9df3b123a86f554",
+        "note": "0 answer attributes in the built page; GIFT unchanged."
+      },
+      {
+        "findingId": "EDU-ENG-02",
+        "status": "resolved",
+        "file": "java-foundations/classes-and-objects/encapsulation-with-getters-and-setters/artifact.html",
+        "reviewedSha256": "b96924a51aaea5e201bd46a094db7c8c19a3baa87ebedefde9df3b123a86f554",
+        "note": "Recap markup untouched; hidden until completion; no answer text in the page."
+      },
+      {
+        "findingId": "C2-EDU-ENC-01",
+        "status": "resolved",
+        "file": "java-foundations/classes-and-objects/encapsulation-with-getters-and-setters/artifact.html",
+        "reviewedSha256": "b96924a51aaea5e201bd46a094db7c8c19a3baa87ebedefde9df3b123a86f554",
+        "note": "'also refuses 10' still fires for `<= MIN` with MIN = 10; wrong constants, && helper and a local alias of the stored field fail with the right diagnosis."
+      },
+      {
+        "findingId": "COE-R3-ENC-01",
+        "status": "resolved",
+        "file": "java-foundations/classes-and-objects/encapsulation-with-getters-and-setters/artifact.html",
+        "reviewedSha256": "b96924a51aaea5e201bd46a094db7c8c19a3baa87ebedefde9df3b123a86f554",
+        "note": "Helper with `int span = 30 - 10; t > 10 + span` passes (folded) and arithmetic bounds are evaluated or fail open with the note."
+      },
+      {
+        "findingId": "COE-R4-ENC-01",
+        "status": "resolved",
+        "file": "java-foundations/classes-and-objects/encapsulation-with-getters-and-setters/artifact.html",
+        "reviewedSha256": "b96924a51aaea5e201bd46a094db7c8c19a3baa87ebedefde9df3b123a86f554",
+        "note": "Wrong bounds written with arithmetic now fail: `> 30 + 5`, `> 30 - 1`, `> 30 * 2`, `< 10 + 5`; correct `>= 30 + 1`, `<= 10 - 1` pass."
+      },
+      {
+        "findingId": "COE-R4-ENC-02",
+        "status": "resolved",
+        "file": "java-foundations/classes-and-objects/encapsulation-with-getters-and-setters/artifact.html",
+        "reviewedSha256": "b96924a51aaea5e201bd46a094db7c8c19a3baa87ebedefde9df3b123a86f554",
+        "note": "`MAX = 10 + 20` passes; `MAX = 10 + 25`, constant chain ending at 5, non-final static MAX = 40 fail with the bound message."
+      }
+    ]
+  }
+}
