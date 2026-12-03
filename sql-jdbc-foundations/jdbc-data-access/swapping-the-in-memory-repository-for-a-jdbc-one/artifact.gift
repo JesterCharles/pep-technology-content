@@ -3,6 +3,7 @@
 
 $CATEGORY: sql-jdbc-foundations/jdbc-data-access/swapping-the-in-memory-repository-for-a-jdbc-one
 
+// [tag:foundational] [tag:practice] [tag:sql-jdbc-foundations] [tag:jdbc-data-access] [tag:swapping-the-in-memory-repository-for-a-jdbc-one]
 ::o1 read mapping::A query returns columns id, name and city. Which line builds a Customer from the current row? {
 ~new Customer(rs.getLong(0), rs.getString(1), rs.getString(2)) #Not quite. Column indexes start at 1, so index 0 is invalid.
 ~new Customer(rs.next(), rs.getString("name"), rs.getString("city")) #Not quite. next() moves the cursor and returns a boolean, not the id.
@@ -10,6 +11,7 @@ $CATEGORY: sql-jdbc-foundations/jdbc-data-access/swapping-the-in-memory-reposito
 ~new Customer(rs) #Not quite. Customer does not know about JDBC; the repository maps columns to fields.
 }
 
+// [tag:foundational] [tag:practice] [tag:sql-jdbc-foundations] [tag:jdbc-data-access] [tag:swapping-the-in-memory-repository-for-a-jdbc-one]
 ::o1 write mapping::save runs INSERT INTO customers (city, name) VALUES (?, ?). Which binding is right? {
 ~setString(1, c.name()) and setString(2, c.city()) #Not quite. Parameter 1 matches the first listed column, city.
 ~setString(1, c.city()) and setString(1, c.name()) #Not quite. Each placeholder needs its own index.
@@ -17,6 +19,7 @@ $CATEGORY: sql-jdbc-foundations/jdbc-data-access/swapping-the-in-memory-reposito
 =setString(1, c.city()) and setString(2, c.name()) #Correct. Parameters follow the placeholders, which follow the column list.
 }
 
+// [tag:foundational] [tag:practice] [tag:sql-jdbc-foundations] [tag:jdbc-data-access] [tag:swapping-the-in-memory-repository-for-a-jdbc-one]
 ::o2 close order::try (Connection conn \= ...; PreparedStatement ps \= ...) declares two resources. When the block ends, in what order are they closed? {
 ~conn, then ps #Not quite. That is the order they were opened.
 =ps, then conn #Correct. try-with-resources closes in reverse order of opening.
@@ -24,6 +27,7 @@ $CATEGORY: sql-jdbc-foundations/jdbc-data-access/swapping-the-in-memory-reposito
 ~Whenever the garbage collector runs #Not quite. They are closed at the end of the block.
 }
 
+// [tag:foundational] [tag:practice] [tag:sql-jdbc-foundations] [tag:jdbc-data-access] [tag:swapping-the-in-memory-repository-for-a-jdbc-one]
 ::o2 leak::A repository opens a Connection as a plain local variable and never closes it. What happens after many calls? {
 =Open connections pile up until the server refuses new ones #Correct. Declare it in try-with-resources.
 ~Nothing, Java closes it when the method returns #Not quite. A local variable going out of scope does not close a connection.
@@ -31,6 +35,7 @@ $CATEGORY: sql-jdbc-foundations/jdbc-data-access/swapping-the-in-memory-reposito
 ~The code does not compile #Not quite. It compiles; the leak shows only at run time.
 }
 
+// [tag:foundational] [tag:practice] [tag:sql-jdbc-foundations] [tag:jdbc-data-access] [tag:swapping-the-in-memory-repository-for-a-jdbc-one]
 ::o3 swap point::CustomerService takes a CustomerRepository in its constructor. What changes to make it use JdbcCustomerRepository? {
 =Only the line that constructs the repository and passes it to the service #Correct. The service depends on the interface, not the class.
 ~Every CustomerService method, to add SQL #Not quite. The SQL lives in the JDBC repository.
