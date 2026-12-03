@@ -1,0 +1,244 @@
+<main id="lesson" class="pep-main" data-pep-responsive data-pep-guidance-contract data-pep-anatomy="path" data-pep-flow="context-first" data-pep-complete="false" data-pep-current-activity="1" data-pep-unlocked-through="1" data-pep-required-minutes="{{MINUTES}}">
+<header class="pep-topicbar">
+  <h1>Composition over inheritance</h1>
+  <div class="pep-topicbar__progress" id="progress" data-pep-progress><span id="prog-text">4 activities · about {{MINUTES}} min</span><span class="pep-progress pep-js-only" aria-hidden="true"><span class="seg is-current"></span><span class="seg"></span><span class="seg"></span><span class="seg"></span></span></div>
+  <div class="pep-topicbar__actions">
+    <details class="pep-objectives" data-pep-objectives>
+      <summary aria-controls="pep-objectives-body" aria-label="Topic objectives"><svg class="pep-objectives__icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="8.25" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10 9v5" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/><circle cx="10" cy="6.25" r="1.1" fill="currentColor"/></svg>Objectives</summary>
+      <div id="pep-objectives-body"><ul>
+        <li>Refactor a design to hold another object as a field and delegate to it instead of extending it</li>
+        <li>Tell a has-a relationship from an is-a relationship in a design</li>
+        <li>Explain how a deep inheritance chain makes change harder</li>
+      </ul></div>
+    </details>
+    <a class="pep-quickref-trigger pep-noprint" id="quickref-btn" href="#pep-quickref" aria-haspopup="dialog" aria-label="Quick reference" data-pep-quickref-open><svg class="pep-objectives__icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><rect x="3.75" y="2.75" width="12.5" height="14.5" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M7 7h6M7 10h6M7 13h4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>Quick ref</a>
+  </div>
+</header>
+<nav class="pep-path-home pep-noprint" aria-label="Activities" data-pep-path-home><ol class="pep-path" data-pep-path>
+  <li class="pep-path__row" data-pep-path-row="1"><a class="pep-path__link" id="step-link-1" href="#activity-1" data-pep-activity-link aria-current="step"><span class="pep-path__n" aria-hidden="true">1</span><span class="pep-path__title">Hold it, don't become it</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+  <li class="pep-path__row" data-pep-path-row="2"><a class="pep-path__link" id="step-link-2" href="#activity-2" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">2</span><span class="pep-path__title">Is-a or has-a</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+  <li class="pep-path__row" data-pep-path-row="3"><a class="pep-path__link" id="step-link-3" href="#activity-3" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">3</span><span class="pep-path__title">The cost of a deep chain</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+  <li class="pep-path__row" data-pep-path-row="4"><a class="pep-path__link" id="step-link-4" href="#activity-4" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">4</span><span class="pep-path__title">Hold a Logger and delegate</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+</ol></nav>
+
+<section class="pep-activity" id="activity-1" data-pep-activity data-pep-activity-kind="context" aria-labelledby="teach-1-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="true">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-1-h" tabindex="-1">Hold it, don't become it</h2>
+      <div class="pep-context" data-pep-context>
+        <p>Extending a class just to reuse its code ties your class to how that superclass works inside. Composition keeps the other object behind a field, so you call only what you choose. A logger that counts its messages shows the difference. Here you tell is-a from has-a, weigh the cost of a deep chain, and rebuild a counting logger to hold a <code>Logger</code> instead of extending it.</p>
+      </div>
+    </div></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="activity">
+      <div class="control q pep-guess" data-restore="1">
+        <fieldset data-interaction="predict" data-pep-predict id="predict-fs" aria-describedby="guess-q" data-static-alt="Question: CountingLogger extends Logger, overrides logAll to add the number of messages and call super.logAll, and overrides log to add one and call super.log. Logger's logAll calls log for each message. main runs c.logAll(&quot;a&quot;, &quot;b&quot;) and prints count. What count prints? Options: count = 2; count = 4; count = 0; a compile error. Answer: count = 4: 2 from the logAll override, plus 1 for each of the two log calls Logger's loop makes, which run the counting override.">
+          <legend class="pep-task-lead" id="guess-q">What count does the last line print?</legend>
+          <pre class="ex pep-guess__code"><code>class Logger {
+    void log(String m) {
+        System.out.println(
+            "log: " + m);
+    }
+    void logAll(String... ms) {
+        for (String m : ms) log(m);
+    }
+}
+class CountingLogger extends Logger {
+    int count;
+    @Override
+    void log(String m) {
+        count++;
+        super.log(m);
+    }
+    @Override
+    void logAll(String... ms) {
+        count += ms.length;
+        super.logAll(ms);
+    }
+}
+// in main:
+CountingLogger c = new CountingLogger();
+c.logAll("a", "b");
+System.out.println("count = " + c.count);</code></pre>
+          <div class="opts"><label class="opt"><input type="radio" name="predict" value="two"><span class="ot"><code>count = 2</code></span></label><label class="opt"><input type="radio" name="predict" value="four"><span class="ot"><code>count = 4</code></span></label><label class="opt"><input type="radio" name="predict" value="zero"><span class="ot"><code>count = 0</code></span></label><label class="opt"><input type="radio" name="predict" value="err"><span class="ot">A compile error</span></label></div>
+        </fieldset>
+      </div>
+      <div class="feedback" id="fb-1" data-pep-feedback aria-live="polite"></div>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
+    </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+  </div>
+</section>
+
+<section class="pep-activity" id="activity-2" data-pep-activity aria-labelledby="teach-2-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-2-h" tabindex="-1">Is-a or has-a</h2>
+      <div data-pep-teaching>
+        <p><strong>Composition</strong> means a class holds another object in a field and <strong>delegates</strong> work to it: it calls that object's methods instead of inheriting them.</p>
+        <p>Read each relationship aloud. "An oak <strong>is a</strong> tree" suits <code>extends</code> or <code>implements</code>. "A thermostat <strong>has a</strong> sensor" suits a field. When both readings sound possible, prefer the field: it is easier to change later.</p>
+      </div>
+    </div></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="activity">
+      <div id="task-2" class="task" data-pep-task data-pep-may-stall>
+        <h3>Your task</h3>
+        <p class="pep-task-lead" id="task-2-lead">Sort each pair: is it is-a, or should the first class hold the second in a field?</p>
+        <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="sorted"><span>All six pairs sit in the right lanes</span><span class="st"></span></li></ul></section>
+        <details class="pep-hint" data-pep-hint data-pep-hint-for="task-2" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 1 for Activity 2</span></summary><div class="pep-hint__body"><span data-pep-hint-target>The pair shown above the two buttons.</span> <span data-pep-hint-step>Try the sentence "every first one is a second one". If it is false, or true only for part of what the second one can do, the first one should hold the second one instead.</span></div></details>
+      </div>
+      <div class="pep-js-only control">
+        <fieldset class="pep-lanes" data-interaction="drag" id="lanes-2" aria-labelledby="task-2-lead" data-static-alt="Sorting activity. Thermostat and Sensor: has-a, hold a field. Oak and Tree: is-a. Invoice and List&lt;LineItem&gt;: has-a. EmailNotifier and the Notifier interface: is-a, implement it. Bike and Wheel: has-a. Scheduler and Clock: has-a, the scheduler reads the time from a clock it holds.">
+          <legend class="vh">Sort the pairs</legend>
+          <p class="pep-lanes__item" id="ln-item-2" aria-live="polite"></p>
+          <div class="pep-lanes__btns"><button type="button" class="ghost" data-pep-act="2" data-lane="is" aria-describedby="ln-item-2">is-a: extend or implement</button><button type="button" class="ghost" data-pep-act="2" data-lane="has" aria-describedby="ln-item-2">has-a: hold a field</button></div>
+          <p class="pep-lanes__count" id="ln-count-2"></p>
+          <div class="pep-lanes__board" id="ln-board-2"></div>
+        </fieldset>
+      </div>
+      <noscript data-section-skip><div class="pep-expected"><p><strong>Expected results and why.</strong> Each pair, its relationship and why:</p><ul><li><code>Thermostat</code> and <code>Sensor</code>: has-a: hold a field. A thermostat has a sensor it reads. Hold it in a field.</li><li><code>Oak</code> and <code>Tree</code>: is-a: extend or implement. Every oak is a tree.</li><li><code>Invoice</code> and <code>List&lt;LineItem&gt;</code>: has-a: hold a field. An invoice has a list of line items; extending a list would expose <code>clear()</code>, <code>remove()</code> and every other list method.</li><li><code>EmailNotifier</code> and the <code>Notifier</code> interface: is-a: extend or implement. An email notifier is a notifier: implement the interface.</li><li><code>Bike</code> and <code>Wheel</code>: has-a: hold a field. A bike has two wheels: fields.</li><li><code>Scheduler</code> and <code>Clock</code>: has-a: hold a field. A scheduler uses a clock to read the time; holding one lets you swap it for a different clock later.</li></ul></div></noscript>
+      <div class="feedback" id="fb-2" data-pep-feedback aria-live="polite"></div>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
+    </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+  </div>
+</section>
+
+<section class="pep-activity" id="activity-3" data-pep-activity aria-labelledby="teach-3-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-3-h" tabindex="-1">The cost of a deep chain</h2>
+      <div data-pep-teaching>
+        <p>Every class in a chain inherits from all the classes above it. A change high in the chain reaches every class below, including overrides that relied on the old behavior, so each of them may need changes and retesting.</p>
+      </div>
+    </div></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="activity">
+      <div id="task-3" class="task" data-pep-task>
+        <h3>Your task</h3>
+        <p class="pep-task-lead" id="task-3-lead">Read the chain, then choose your answer and press <strong>Check</strong>:</p>
+        <p><code>Payment</code> ← <code>CardPayment</code> ← <code>CreditCardPayment</code> ← <code>RewardsCreditCardPayment</code>, each extending the one before. You change how <code>Payment.total()</code> rounds amounts. Which classes' behavior can change?</p>
+        <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="reach"><span>You pick the classes the change can reach</span><span class="st"></span></li></ul></section>
+      </div>
+      <div class="pep-js-only control">
+        <fieldset data-interaction="mcq" id="q1-3" aria-labelledby="task-3-lead" data-static-alt="Question: in the chain Payment, CardPayment, CreditCardPayment, RewardsCreditCardPayment, each extending the one before, you change how Payment.total() rounds amounts. Which classes' behavior can change? Options: none, because each subclass has its own copy of total(); only Payment; Payment and CardPayment only; all four classes. Answer: all four classes, because each inherits total() or calls it through super.">
+          <legend class="vh">Your answer</legend>
+          <div class="opts"><label class="opt"><input type="radio" name="q-3" value="none"><span class="ot">None: each subclass has its own copy of <code>total()</code></span></label><label class="opt"><input type="radio" name="q-3" value="one"><span class="ot">Only <code>Payment</code></span></label><label class="opt"><input type="radio" name="q-3" value="two"><span class="ot"><code>Payment</code> and <code>CardPayment</code> only</span></label><label class="opt"><input type="radio" name="q-3" value="right"><span class="ot">All four classes</span></label></div>
+        </fieldset>
+        <div class="pep-check-row"><button type="button" class="primary" id="apply-3">Check</button></div>
+      </div>
+      <noscript data-section-skip><div class="pep-expected"><p><strong>Expected results and why.</strong> All four classes can change behavior: each inherits <code>total()</code> or calls it through <code>super</code>.</p><ul><li>None: wrong; inherited methods are not copied, so every subclass runs <code>Payment</code>'s current <code>total()</code>.</li><li>Only <code>Payment</code>: wrong; the three subclasses inherit <code>total()</code> too.</li><li><code>Payment</code> and <code>CardPayment</code> only: wrong; <code>CreditCardPayment</code> and <code>RewardsCreditCardPayment</code> inherit it as well.</li></ul></div></noscript>
+      <div class="feedback" id="fb-3" data-pep-feedback aria-live="polite"></div>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
+    </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+  </div>
+</section>
+
+<section class="pep-activity" id="activity-4" data-pep-activity aria-labelledby="teach-4-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-4-h" tabindex="-1">Hold a Logger and delegate</h2>
+      <div data-pep-teaching>
+        <p>The starter double counts because <code>Logger.logAll</code> happens to call <code>log</code>, which <code>CountingLogger</code> overrides. A subclass silently depends on such internal calls. With a private <code>Logger</code> field, <code>inner.logAll(ms)</code> calls <code>Logger</code>'s own <code>log</code>, never yours, so each message is counted exactly once.</p>
+        <pre class="ex"><code>class Logger {
+    void log(String m) {
+        System.out.println(
+            "log: " + m);
+    }
+    void logAll(String... ms) {
+        for (String m : ms) log(m);
+    }
+}</code></pre>
+      </div>
+      <details class="pep-optional pep-optional--anecdote" data-pep-optional="anecdote" data-section-skip>
+        <summary><span>Another way to think about it</span><span class="pep-optional__cue">Optional example</span></summary>
+        <div class="pep-optional__body">
+          <p data-pep-anecdote-story>A bakery once rebuilt its own oven around a supplier's design, and every time the supplier changed a part, the bakery's modifications broke. Now it simply rents an oven from the supplier, uses the bake button, and keeps its own recipe book separate.</p>
+          <p data-pep-anecdote-map>Holding another object and calling it keeps you safe from changes inside it, unlike rebuilding on top of it.</p>
+        </div>
+      </details>
+      <details class="pep-optional pep-optional--challenge" data-pep-optional="challenge" data-section-skip><summary>Challenge (optional)</summary><div class="pep-optional__body">
+        <p data-pep-optional-time><strong>Optional time:</strong> about 5 minutes, in addition to this topic's time.</p>
+        <p>Sketch the <code>Payment</code> chain from activity 3 again using composition: a <code>Payment</code> that holds a <code>Rounding</code> field, which might be a <code>BankRounding</code> or a <code>CashRounding</code>, plus an optional <code>Rewards</code> field.</p>
+        <p data-pep-success-criteria><strong>Success criteria:</strong> each feature lives in its own small class, a payment's rounding can change without a new subclass, and you can name which classes a change to <code>CashRounding</code> can affect.</p>
+      </div></details>
+      <section data-pep-where-fits aria-labelledby="on-the-job-4"><h2 id="on-the-job-4">On the job</h2>
+        <p data-pep-fit-decision><strong>Decision:</strong> Extend a class to reuse its code, or hold an instance and delegate to it?</p>
+        <p data-pep-fit-good><strong>Use it when:</strong> Composition fits when you need some of another class's behavior, want to add counting, caching or checks around it, or may swap it later.</p>
+        <p data-pep-fit-boundary><strong>→ Choose something else when:</strong> The new class truly is a kind of the other one, must be usable wherever it is, and the superclass is designed and documented for extension: then extend it.</p>
+        <p data-pep-fit-work><strong>At work:</strong> Code reviews often question a new subclass that exists only to reuse a few methods.</p>
+        <p data-pep-fit-interview><strong>In interviews:</strong> Expect "inheritance or composition here, and why?"</p>
+      </section>
+    </div>
+    <section class="recap is-pending" id="recap" data-pep-recap aria-labelledby="recap-h">
+      <h3 id="recap-h" tabindex="-1">What you can now do</h3>
+      <ul>
+        <li>Composition: hold another object in a field and delegate to it, instead of extending its class.</li>
+        <li>A subclass can break when the superclass changes how it calls its own methods, as the double count showed.</li>
+        <li>Is-a suits <code>extends</code> or <code>implements</code>; has-a and uses-a suit a field.</li>
+        <li>A change high in a deep chain reaches every class below it, so deep chains make change harder.</li>
+      </ul>
+      <p>The Quick reference keeps these patterns handy.</p>
+    </section></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="code">
+      <div id="task-4" class="task" data-pep-task data-pep-may-stall>
+        <h3>Your task</h3>
+        <p class="pep-task-lead" id="task-4-lead">Change <code>CountingLogger</code> to hold a <code>Logger</code> and delegate to it, so each message is counted once. Run compiles your class with <code>Logger</code> from the reading and these lines in <code>main</code>:</p>
+        <pre class="ex"><code>CountingLogger c = new CountingLogger();
+c.logAll("a", "b");
+System.out.println("count = " + c.count);</code></pre>
+        <p class="ex-cap">Expected output</p>
+        <pre class="ex pep-expected-out" aria-label="Expected output"><code>log: a
+log: b
+count = 2</code></pre>
+        <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="noext"><span><code>CountingLogger</code> no longer extends <code>Logger</code></span><span class="st"></span></li><li data-goal="field"><span><code>CountingLogger</code> holds a <code>Logger</code> in the field <code>inner</code></span><span class="st"></span></li><li data-goal="once"><span><code>log</code> and <code>logAll</code> call <code>inner</code>, and each message is counted once</span><span class="st"></span></li></ul></section>
+        <details class="pep-hint" data-pep-hint data-pep-hint-for="task-4" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 2 for Activity 4</span></summary><div class="pep-hint__body"><span data-pep-hint-target>The class header and the second <code>TODO</code>.</span> <span data-pep-hint-step>After removing <code>extends Logger</code>, <code>super.log</code> and <code>super.logAll</code> no longer reach <code>Logger</code>. Declare a <code>private final</code> field of type <code>Logger</code> named <code>inner</code> and give it a new <code>Logger</code>, so there is a <code>Logger</code> to call.</span>
+          <details class="pep-hint" data-pep-hint data-pep-hint-for="task-4" data-pep-hint-order="2" data-section-skip><summary><span>Another hint</span><span class="pep-hint__ordinal">Hint 2 of 2 for Activity 4</span></summary><div class="pep-hint__body"><span data-pep-hint-target>The two <code>super.</code> calls inside <code>log</code> and <code>logAll</code>.</span> <span data-pep-hint-step>Each call should go to the object in your field, keeping the same method names and arguments, so that <code>Logger</code>'s own <code>logAll</code> runs its own <code>log</code>.</span></div></details>
+        </div></details>
+      </div>
+      <div class="pep-js-only control" data-restore="4">
+        <fieldset class="pep-coder" data-interaction="explore" id="cf-4" aria-labelledby="task-4-lead" data-static-alt="Practice editor. Starter, CountingLogger.java: a TODO to stop extending Logger above class CountingLogger extends Logger {; an int count field; a TODO to hold a Logger in a field named inner; a TODO to call inner instead of super in log and logAll and remove both @Override lines; then log, which adds one to count and calls super.log(m), and logAll, which adds ms.length and calls super.logAll(ms). The starter prints log: a, log: b, count = 4. The expected output is log: a, log: b, count = 2. The check also runs one log call and one logAll call with two messages, which must count 3.">
+          <legend class="vh">Write and run CountingLogger.java</legend>
+          {{EDITOR:4:CountingLogger:Main}}
+        </fieldset>
+      </div>
+      <noscript data-pep-no-js data-section-skip><div class="pep-expected"><p><strong>Practice editor, reading version.</strong> JavaScript is off, so nothing runs here. Work on paper or in any Java 25 setup you already use.</p><p><strong>Task:</strong> stop extending <code>Logger</code>, hold a <code>Logger</code> in a field named <code>inner</code>, and in <code>log</code> and <code>logAll</code> call <code>inner</code> instead of <code>super</code>, removing the two <code>@Override</code> lines.</p><p><strong>Starter, CountingLogger.java:</strong></p><pre><code>{{STARTER:4}}</code></pre><p><strong>How to compare:</strong> with <code>Logger</code> from the reading and the three <code>main</code> lines in the task, the program must print <code>log: a</code>, <code>log: b</code> and <code>count = 2</code>. The starter prints <code>count = 4</code>. Removing <code>extends Logger</code> but keeping <code>super.log</code> does not compile: <code>cannot find symbol</code>. Keeping <code>@Override</code> on a class that extends nothing does not compile either.</p></div></noscript>
+      <div class="feedback" id="fb-4" data-pep-feedback aria-live="polite"></div>
+      <section class="pep-callout pep-done q" id="done-panel" aria-labelledby="done-h" hidden>
+        <h3 id="done-h" tabindex="-1"><svg class="pep-done__icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="8.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M6 10.5l2.8 2.8L14.2 7.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Topic complete</h3>
+        <p>You told is-a from has-a, traced how far a change in a chain reaches, and rebuilt <code>CountingLogger</code> to hold a <code>Logger</code> and count each message once.</p>
+        <p><strong>Next:</strong> take the topic quiz.</p>
+      </section>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
+    </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+  </div>
+</section>
+
+<div class="pep-activity-actions pep-js-only" role="group" aria-label="Activity navigation" data-pep-activity-nav>
+  <button type="button" class="ghost" id="reset" data-pep-reset>Restart activity</button>
+  <button type="button" class="ghost" id="previous-activity" data-pep-previous disabled>Previous activity</button>
+  <button type="button" class="primary" id="next-activity" data-pep-next data-pep-next-mode="continue" disabled>Continue</button>
+</div>
+
+<dialog id="pep-quickref" class="pep-quickref" data-pep-quickref data-section-skip aria-labelledby="pep-quickref-title">
+  <div class="pep-quickref__head"><h2 id="pep-quickref-title">Quick reference</h2><button type="button" class="ghost" data-pep-quickref-close>Close</button></div>
+  <section class="pep-quickref__part" data-pep-cheat-sheet aria-labelledby="cheat-h">
+    <h3 id="cheat-h">Cheat sheet</h3>
+    <div class="pep-table-wrap"><table class="pep-table">
+      <caption class="vh">Composition terms and patterns from this topic</caption>
+      <thead><tr><th scope="col">Idea</th><th scope="col">Pattern or rule</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Hold</th><td>A field that refers to the other object</td></tr>
+        <tr><th scope="row">Delegate</th><td>Each method does its own work, then calls the same job on that field</td></tr>
+        <tr><th scope="row">Is-a</th><td><code>class Oak extends Tree</code>, <code>class EmailNotifier implements Notifier</code></td></tr>
+        <tr><th scope="row">Has-a</th><td><code>class Bike { private final Wheel[] wheels; }</code></td></tr>
+        <tr><th scope="row">Deep chain risk</th><td>A superclass change reaches every subclass</td></tr>
+      </tbody>
+    </table></div>
+    <p class="pep-quickref__note">The practice compiler on this page models only the Java this task uses: your <code>CountingLogger</code> with <code>Logger</code> and three fixed lines of <code>main</code>. It reports the compiler errors <code>javac</code> gives for those forms; other forms are shown as not supported.</p>
+  </section>
+  <section class="pep-quickref__part sources" data-pep-sources aria-labelledby="sources-h">
+    <h3 id="sources-h">Sources and review date</h3>
+    <p>Java language facts on this page were checked against these live official pages on 16 October 2026 (UTC), for Java SE 25. Program output and compiler messages were confirmed on OpenJDK 25.0.4.1 (Eclipse Temurin); the practice compiler's responses were checked on sample inputs against OpenJDK 25.0.5 (Eclipse Temurin). Preferring composition is widely taught design practice rather than a rule stated in these references; the double count it avoids is real Java behavior, shown by the programs on this page.</p><ul>{{SOURCES}}</ul>
+  </section>
+</dialog>
+</main>

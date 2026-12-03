@@ -1,0 +1,132 @@
+{
+  "schemaVersion": 1,
+  "role": "education",
+  "author": "independent education critic subagent (fresh context, read-only), first new-flow conformance review of the context-first re-authoring (no earlier critic report for this topic on main), reviewed commit 33605ce54e79a98418abc4d493111a9bf03a3e0e",
+  "reviewedPath": "java-foundations/testing-and-java-review/reading-older-java-code/artifact.html",
+  "reviewedSha256": "ab99125453429b789e8f6b100d656e1c930429fa28f76ad12fdff0d6722d7016",
+  "artifactHashes": {
+    "artifact.html": "ab99125453429b789e8f6b100d656e1c930429fa28f76ad12fdff0d6722d7016"
+  },
+  "findings": [
+    {
+      "id": "TE-ROJ-01",
+      "severity": "high",
+      "location": {
+        "file": "java-foundations/testing-and-java-review/reading-older-java-code/artifact.html",
+        "selector": "#activity-3 #ed-3 (Run tests)"
+      },
+      "claim": "A common correct form is rejected with a false message. Storing the lambda in a local and returning it, `Comparator<String> c = (a, b) -> Integer.compare(a.length(), b.length()); return c;` (also with renamed parameters first/second), makes the provided test and the checker's own comparisons pass but the lambda goal stays unticked and the feedback says 'The tests pass, but byLength() does not return a lambda yet. Write its return line as a lambda'. byLength() does return a lambda; the learner is told otherwise, and cannot complete the final activity. Evidence: ro.mine.mjs 'returned local' and 'typed local with renamed params': goals '·lambda ✓same', feedback 'does not return a lambda yet'.; Direct `return (a, b) -> ...` and `return (a, b) -> { ... };` pass (page e7).",
+      "evidence": [],
+      "recommendation": "In the lambda goal check, resolve a returned simple name to its initializer (or look for any lambda expression inside byLength()'s body that reaches the return) instead of requiring the lambda in the return statement; keep rejecting `new Comparator<String>() {...}`.",
+      "reviewedSha256": "ab99125453429b789e8f6b100d656e1c930429fa28f76ad12fdff0d6722d7016"
+    },
+    {
+      "id": "TE-ROJ-02",
+      "severity": "high",
+      "location": {
+        "file": "java-foundations/testing-and-java-review/reading-older-java-code/artifact.html",
+        "selector": "#activity-3 #ed-3 (Problems)"
+      },
+      "claim": "Valid Java with a fully qualified name outside an import line is rejected with blame. `java.util.Comparator<String> c = (a, b) -> Integer.compare(a.length(), b.length()); return c;` gives 'It did not compile. Line 19: cannot find symbol. A name here is misspelled or has the wrong capitals.' Course rule: must say 'not supported here', never blame the learner. Evidence: ro.mine.mjs 'fully qualified java.util.Comparator in lambda decl'.",
+      "evidence": [],
+      "recommendation": "Same engine fix as TE-COV-01: qualified package names outside imports map to the 'Not supported here' limit message.",
+      "reviewedSha256": "ab99125453429b789e8f6b100d656e1c930429fa28f76ad12fdff0d6722d7016"
+    },
+    {
+      "id": "TE-ROJ-03",
+      "severity": "medium",
+      "location": {
+        "file": "java-foundations/testing-and-java-review/reading-older-java-code/artifact.html",
+        "selector": "#activity-3 #ed-3"
+      },
+      "claim": "Valid parameter modifiers are rejected with a false javac-style error: `(final String a, final String b) -> Integer.compare(...)` reports 'It did not compile. Line 19: <identifier> expected (type). A statement sits outside every method. Statements go inside the braces of main.' The lambda is correct and there is no main in this file; the message misleads and blames the learner. Evidence: ro.mine.mjs 'final parameter modifiers'.",
+      "evidence": [],
+      "recommendation": "Report modifiers in lambda parameters as 'Not supported here', or parse them.",
+      "reviewedSha256": "ab99125453429b789e8f6b100d656e1c930429fa28f76ad12fdff0d6722d7016"
+    },
+    {
+      "id": "TE-ROJ-04",
+      "severity": "medium",
+      "location": {
+        "file": "java-foundations/testing-and-java-review/reading-older-java-code/artifact.html",
+        "selector": "#activity-3 #ed-3"
+      },
+      "claim": "A helper method is the standard declared-name probe: `return (a, b) -> lengthOrder(a, b);` with `static int lengthOrder(String a, String b)` in Names fails with 'an unqualified call to lengthOrder() from a static method or a lambda is outside this practice editor; write ClassName.lengthOrder() instead'. The message is honest ('its limit, not your mistake') and gives the workaround, but a common correct form does not pass. Same limit hides `Comparator.comparingInt(s -> s.length())` and `Integer.valueOf(a.length()).compareTo(b.length())` ('cannot read part of this code', limit wording). Evidence: ro.mine.mjs 'helper method called from lambda', 'comparingInt with lambda', 'boxed compareTo'.",
+      "evidence": [],
+      "recommendation": "Accept unqualified static calls from a lambda in the runner, or add a note to the scope line listing what to avoid (helper calls, method references).",
+      "reviewedSha256": "ab99125453429b789e8f6b100d656e1c930429fa28f76ad12fdff0d6722d7016"
+    },
+    {
+      "id": "TE-ROJ-05",
+      "severity": "medium",
+      "location": {
+        "file": "java-foundations/testing-and-java-review/reading-older-java-code/artifact.html",
+        "selector": "#activity-2 #apply-2 (MCQ)"
+      },
+      "claim": "An empty Check (no option chosen, no request sent) counts as an attempt: attempts=1 after one empty press, and after two empty presses data-pep-continue becomes true on the unsettled MCQ, so the learner can go on without ever choosing an answer. The MCQ rule only opens Continue on a second miss (reveal and settle). Probe: press Check twice with nothing chosen, read data-pep-attempts/continue on the activity. Evidence: empty.mjs: attempts 1,2 -> continue=true with no choice.",
+      "evidence": [],
+      "recommendation": "Make Check ignore (or disable) an empty choice so it is not an attempt, as mocking-with-mockito's pepChoice does; Continue then opens only after a second real miss.",
+      "reviewedSha256": "ab99125453429b789e8f6b100d656e1c930429fa28f76ad12fdff0d6722d7016"
+    },
+    {
+      "id": "TE-ROJ-06",
+      "severity": "medium",
+      "location": {
+        "file": "java-foundations/testing-and-java-review/reading-older-java-code/artifact.html",
+        "selector": "#activity-3 final editor (engine)"
+      },
+      "claim": "The engine's 'Continue unlocks after 2 failed checks' branch is guarded by E.n<N (engine.js line ~168), so on the final editor three failed Run tests leave data-pep-continue=false and the page cannot be completed. Combined with the runner limits above, a learner whose correct code the runner does not model is stuck with no way to finish. Evidence: unl.mjs: three unchanged-starter runs leave continue=false.",
+      "evidence": [],
+      "recommendation": "Either accept (documented) that the final editor has no escape, or let the final activity settle-without-credit after 2 failed runs and show the Topic complete panel; at minimum make the 'not supported here' message say how to rewrite in the supported form.",
+      "reviewedSha256": "ab99125453429b789e8f6b100d656e1c930429fa28f76ad12fdff0d6722d7016"
+    },
+    {
+      "id": "TE-ROJ-07",
+      "severity": "medium",
+      "location": {
+        "file": "java-foundations/testing-and-java-review/reading-older-java-code/artifact.html",
+        "selector": "#activity-2 reading table beside the MCQ"
+      },
+      "claim": "The A2 reading table states the answer to A2's own question: 'JDK 11 removed the Java EE and CORBA modules, including JAXB (javax.xml.bind); code importing them no longer compiles without adding a library', which is option b almost verbatim. Main's text kept, but the Predict activity becomes a re-read. No GIFT for this topic. Evidence: Page A2 reading vs option b text.",
+      "evidence": [],
+      "recommendation": "Keep the three-trouble table but drop the concrete JAXB/javax.xml.bind example from the reading (the feedback after Check can teach it), or use a different example in the reading.",
+      "reviewedSha256": "ab99125453429b789e8f6b100d656e1c930429fa28f76ad12fdff0d6722d7016"
+    },
+    {
+      "id": "TE-ROJ-08",
+      "severity": "low",
+      "location": {
+        "file": "java-foundations/testing-and-java-review/reading-older-java-code/artifact.html",
+        "selector": "#activity-1 intro"
+      },
+      "claim": "The A1 context paragraph says 'Here you predict whether an old program compiles on JDK 25, then rewrite an anonymous class as a lambda' but A1 itself is a release prediction; the three activities are release, compile, rewrite. Minor mismatch. Evidence: Page A1 text.",
+      "evidence": [],
+      "recommendation": "Mention the release prediction in the intro.",
+      "reviewedSha256": "ab99125453429b789e8f6b100d656e1c930429fa28f76ad12fdff0d6722d7016"
+    },
+    {
+      "id": "TE-ROJ-09",
+      "severity": "low",
+      "location": {
+        "file": "java-foundations/testing-and-java-review/reading-older-java-code/artifact.html",
+        "selector": "On the job card"
+      },
+      "claim": "No 'At work' / 'In interviews' rows (T08); same on main. Evidence: grep count 0.",
+      "evidence": [],
+      "recommendation": "Stage F: add short answer-free rows.",
+      "reviewedSha256": "ab99125453429b789e8f6b100d656e1c930429fa28f76ad12fdff0d6722d7016"
+    },
+    {
+      "id": "TE-ROJ-10",
+      "severity": "low",
+      "location": {
+        "file": "java-foundations/testing-and-java-review/reading-older-java-code/artifact.html",
+        "selector": "qa-paths.json answerSafety"
+      },
+      "claim": "Carry-over: answerSafety task still #activity-2; the answer-sensitive editor is now #activity-3 (ids #ed-3/#run-3/#apply-2). Evidence: qa-paths.json",
+      "evidence": [],
+      "recommendation": "Stage F: move selector, refresh routes and receipt.",
+      "reviewedSha256": "ab99125453429b789e8f6b100d656e1c930429fa28f76ad12fdff0d6722d7016"
+    }
+  ]
+}

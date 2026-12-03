@@ -1,0 +1,225 @@
+<main id="lesson" class="pep-main" data-pep-responsive data-pep-guidance-contract data-pep-anatomy="path" data-pep-flow="context-first" data-pep-complete="false" data-pep-current-activity="1" data-pep-unlocked-through="1" data-pep-required-minutes="{{MINUTES}}">
+<header class="pep-topicbar">
+  <h1>Mockito in Spring: @MockitoBean</h1>
+  <div class="pep-topicbar__progress" id="progress" data-pep-progress><span id="prog-text">4 activities · about {{MINUTES}} min</span><span class="pep-progress pep-js-only" aria-hidden="true"><span class="seg is-current"></span><span class="seg"></span><span class="seg"></span><span class="seg"></span></span></div>
+  <div class="pep-topicbar__actions">
+    <details class="pep-objectives" data-pep-objectives>
+      <summary aria-controls="pep-objectives-body" aria-label="Topic objectives"><svg class="pep-objectives__icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="8.25" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10 9v5" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/><circle cx="10" cy="6.25" r="1.1" fill="currentColor"/></svg>Objectives</summary>
+      <div id="pep-objectives-body"><ul>
+        <li>Replace a service bean in a Spring test context with <code>@MockitoBean</code> and stub its behavior with <code>when(...).thenReturn(...)</code></li>
+        <li>Verify an interaction on a <code>@MockitoBean</code> and explain how it differs from a plain Mockito mock created without Spring</li>
+        <li>Choose between a plain unit test with a fake, a <code>@MockitoBean</code> slice test and a full context test for a described class</li>
+      </ul></div>
+    </details>
+    <a class="pep-quickref-trigger pep-noprint" id="quickref-btn" href="#pep-quickref" aria-haspopup="dialog" aria-label="Quick reference" data-pep-quickref-open><svg class="pep-objectives__icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><rect x="3.75" y="2.75" width="12.5" height="14.5" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M7 7h6M7 10h6M7 13h4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>Quick ref</a>
+  </div>
+</header>
+<nav class="pep-path-home pep-noprint" aria-label="Activities" data-pep-path-home><ol class="pep-path" data-pep-path>
+  <li class="pep-path__row" data-pep-path-row="1"><a class="pep-path__link" id="step-link-1" href="#activity-1" data-pep-activity-link aria-current="step"><span class="pep-path__n" aria-hidden="true">1</span><span class="pep-path__title">What a mock bean is and why you use one</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+  <li class="pep-path__row" data-pep-path-row="2"><a class="pep-path__link" id="step-link-2" href="#activity-2" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">2</span><span class="pep-path__title">Explain a missing-bean test failure</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+  <li class="pep-path__row" data-pep-path-row="3"><a class="pep-path__link" id="step-link-3" href="#activity-3" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">3</span><span class="pep-path__title">Pick the smallest test style</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+  <li class="pep-path__row" data-pep-path-row="4"><a class="pep-path__link" id="step-link-4" href="#activity-4" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">4</span><span class="pep-path__title">Replace a bean with a mock</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+</ol></nav>
+<section class="pep-activity" id="activity-1" data-pep-activity data-pep-activity-kind="context" aria-labelledby="teach-1-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="true">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-1-h" tabindex="-1">What a mock bean is and why you use one</h2>
+      <div class="pep-context" data-pep-context>
+        <p>A controller test should not need a real service or database. <code>@MockitoBean</code> lets a Spring test swap a bean for a Mockito mock, so you decide what the collaborator answers. It is the Java Foundations mock, placed in Spring's context. A <code>@WebMvcTest</code> is a slice test: it starts only the web layer, not the whole application, and gives you a <code>MockMvc</code> that sends fake HTTP requests. Here you see why a plain mock is not enough, choose the smallest test style that proves a behavior, and write the test.</p>
+      </div>
+    </div></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="activity">
+      <div class="control q pep-guess" data-restore="1">
+        <fieldset data-interaction="predict" data-pep-predict id="predict-fs" aria-describedby="guess-q" data-static-alt="Question: a @WebMvcTest class for WorkshopController declares @MockitoBean WorkshopService service, stubs service.all() with when(...).thenReturn(...), then performs GET /workshops. What is injected into WorkshopController? Options: a Mockito mock of WorkshopService, added as a bean; the real service plus a separate mock nothing uses; null, because @WebMvcTest skips services; a new real service created with new. Answer: a Mockito mock of WorkshopService, added as a bean. @MockitoBean places a mock in the Spring context, so the controller receives it; it replaces the bean of that type rather than sitting beside it, without a mock or fake the context would fail to start, and nothing in the test creates a real service.">
+          <legend class="pep-task-lead" id="guess-q">What does <code>WorkshopController</code> receive in this test?</legend>
+          <pre class="ex" aria-label="A test that replaces a bean"><code>@WebMvcTest(WorkshopController.class)
+class WorkshopControllerTest {
+  @Autowired MockMvc mvc;
+  @MockitoBean WorkshopService service;
+
+  @Test void lists() throws Exception {
+    when(service.all()).thenReturn(
+        List.of(new Workshop(1, "Intro")));
+    mvc.perform(get("/workshops"))
+        .andExpect(status().isOk());
+  }
+}</code></pre>
+          <div class="opts"><label class="opt"><input type="radio" name="predict" value="mock"><span class="ot">A Mockito mock of <code>WorkshopService</code>, added as a bean</span></label><label class="opt"><input type="radio" name="predict" value="both"><span class="ot">The real service, plus a separate mock that nothing ever uses</span></label><label class="opt"><input type="radio" name="predict" value="null"><span class="ot"><code>null</code>, because <code>@WebMvcTest</code> skips services</span></label><label class="opt"><input type="radio" name="predict" value="new"><span class="ot">A new real service created with <code>new</code></span></label></div>
+        </fieldset>
+      </div>
+      <div class="feedback" id="fb-1" data-pep-feedback aria-live="polite"></div>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
+    </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+  </div>
+</section>
+
+<section class="pep-activity" id="activity-2" data-pep-activity aria-labelledby="teach-2-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-2-h" tabindex="-1">Explain a missing-bean test failure</h2>
+      <div data-pep-teaching>
+        <p><code>@MockitoBean</code> is a Spring Framework test annotation that defines a Mockito mock as a bean in the <code>ApplicationContext</code>, replacing any existing bean of that type. A plain Mockito mock, made with <code>@Mock</code> or <code>mock(...)</code>, is created by Mockito inside the test.</p>
+        <p>A <code>@WebMvcTest</code> starts only the web layer, so the controller's service has to come from somewhere.</p>
+      </div>
+    </div></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="activity">
+      <div id="task-2" class="task" data-pep-task data-pep-may-stall>
+        <h3>Your task</h3>
+        <p class="pep-task-lead" id="task-2-lead">A <code>@WebMvcTest</code> class declares <code>@Mock WorkshopService service;</code> and fails to start because no <code>WorkshopService</code> bean was found. Why?</p>
+        <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="answer"><span>Choose the right answer</span><span class="st"></span></li></ul></section>
+        <details class="pep-hint" data-pep-hint data-pep-hint-for="task-2" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 1 for Activity 2</span></summary><div class="pep-hint__body"><span data-pep-hint-target>The test class uses a plain Mockito annotation inside a slice that loads only part of the context.</span> <span data-pep-hint-step>Does Spring know about an object that Mockito created on its own?</span></div></details>
+      </div>
+      <div class="pep-js-only control" data-restore="2">
+        <fieldset data-interaction="mcq" id="cf-2" data-static-alt="Question: a @WebMvcTest class declares @Mock WorkshopService service and startup fails because no WorkshopService bean was found. Why? Options: @WebMvcTest does not allow mocks; the controller must be static; @Mock needs an extra annotation that marks it as the primary bean; @Mock is unknown to Spring, so the context still needs a bean. Answer: @Mock is unknown to Spring, so the context still has no WorkshopService, and @MockitoBean registers one. Slices commonly use @MockitoBean, controllers are ordinary instances, and a primary marker would not put the mock in the context." aria-labelledby="task-2-lead">
+          <legend class="vh">A <code>@WebMvcTest</code> class declares <code>@Mock WorkshopService service;</code> and fails to start because no <code>WorkshopService</code> bean was found. Why?</legend>
+          
+          <div class="opts"><label class="opt"><input type="radio" name="choice-2" value="nomocks"><span class="ot"><code>@WebMvcTest</code> does not allow mocks</span></label><label class="opt"><input type="radio" name="choice-2" value="static"><span class="ot">The controller must be static</span></label><label class="opt"><input type="radio" name="choice-2" value="primary"><span class="ot"><code>@Mock</code> needs an extra annotation that marks it as the primary bean</span></label><label class="opt"><input type="radio" name="choice-2" value="notbean"><span class="ot"><code>@Mock</code> is unknown to Spring, so the context still needs a bean</span></label></div>
+          <button type="button" class="primary" id="check-2">Check</button>
+        </fieldset>
+      </div>
+      <noscript data-pep-no-js data-section-skip><div class="pep-expected"><p><strong>Question, reading version.</strong> JavaScript is off, so nothing is checked here.</p><p><strong>Question:</strong> a <code>@WebMvcTest</code> class declares <code>@Mock WorkshopService service;</code> and startup fails because no <code>WorkshopService</code> bean was found. Why?</p><p><strong>Answer:</strong> <code>@Mock</code> is unknown to Spring, so the context still needs a bean; <code>@MockitoBean</code> registers one.</p></div></noscript>
+      <div class="feedback" id="fb-2" data-pep-feedback aria-live="polite"></div>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
+    </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+  </div>
+</section>
+
+<section class="pep-activity" id="activity-3" data-pep-activity aria-labelledby="teach-3-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-3-h" tabindex="-1">Pick the smallest test style</h2>
+      <div data-pep-teaching>
+        <p>Pick the smallest style that can prove the behavior; slices and plain tests run much faster than a full context.</p>
+        <div class="pep-table-wrap"><table class="pep-table">
+          <caption class="vh">Test styles and what each is good for</caption>
+          <thead><tr><th scope="col">Test style</th><th scope="col">Good for</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Plain test with a fake</th><td>One class of logic</td></tr>
+            <tr><th scope="row"><code>@MockitoBean</code> slice</th><td>A controller, with a mocked service</td></tr>
+            <tr><th scope="row"><code>@SpringBootTest</code></th><td>The whole app wired together</td></tr>
+          </tbody>
+        </table></div>
+      </div>
+    </div></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="activity">
+      <div id="task-3" class="task" data-pep-task data-pep-may-stall>
+        <h3>Your task</h3>
+        <p class="pep-task-lead" id="task-3-lead">Choose the smallest test style that can prove each class works.</p>
+        <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="r1"><span>The pricing service has its test style</span><span class="st"></span></li><li data-goal="r2"><span>The 404 controller has its test style</span><span class="st"></span></li><li data-goal="r3"><span>The controller, service and H2 flow has its test style</span><span class="st"></span></li></ul></section>
+        <details class="pep-hint" data-pep-hint data-pep-hint-for="task-3" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 1 for Activity 3</span></summary><div class="pep-hint__body"><span data-pep-hint-target>Use the table in the teaching panel.</span> <span data-pep-hint-step>Does the test need Spring at all? If so, how much of it?</span></div></details>
+      </div>
+      <div class="pep-js-only control" data-restore="3">
+        <fieldset id="cf-3" aria-labelledby="task-3-lead" data-static-alt="Choice task: three classes, each to be given the smallest test style that can prove it works. The classes are a pricing service with discount rules and one repository; a controller that returns 404 when the service throws; and a request flowing through the controller, service and an H2 database. Each style is a plain test with a fake, a @MockitoBean slice, or a full context test. Answer: the pricing service takes a plain test with a fake, because no Spring behavior is under test; the 404 controller takes a @MockitoBean slice, because the mapping needs the web layer and the service can be mocked; the request through controller, service and H2 takes a full context test, because the behavior is several real parts working together.">
+          <legend class="vh">Choose the smallest test style that can prove each class works.</legend>
+          <p class="ex-cap">A pricing service with discount rules and one repository</p>
+          <div class="opts"><label class="opt"><input type="radio" name="r1" value="plain"><span class="ot">Plain test with fake</span></label><label class="opt"><input type="radio" name="r1" value="slice"><span class="ot">@MockitoBean slice</span></label><label class="opt"><input type="radio" name="r1" value="full"><span class="ot">Full context test</span></label></div>
+          <p class="ex-cap">A controller that returns 404 when the service throws</p>
+          <div class="opts"><label class="opt"><input type="radio" name="r2" value="plain"><span class="ot">Plain test with fake</span></label><label class="opt"><input type="radio" name="r2" value="slice"><span class="ot">@MockitoBean slice</span></label><label class="opt"><input type="radio" name="r2" value="full"><span class="ot">Full context test</span></label></div>
+          <p class="ex-cap">A request flowing through the controller, service and an H2 database</p>
+          <div class="opts"><label class="opt"><input type="radio" name="r3" value="plain"><span class="ot">Plain test with fake</span></label><label class="opt"><input type="radio" name="r3" value="slice"><span class="ot">@MockitoBean slice</span></label><label class="opt"><input type="radio" name="r3" value="full"><span class="ot">Full context test</span></label></div>
+          <div class="row"><button type="button" class="primary" id="apply-3">Check</button></div>
+        </fieldset>
+      </div>
+      <noscript data-pep-no-js data-section-skip><div class="pep-expected"><p><strong>Choice task, reading version.</strong> JavaScript is off, so nothing is checked here.</p><p><strong>Task:</strong> choose the smallest test style for each of three classes: a pricing service with discount rules and one repository, a controller that returns 404 when the service throws, and a request flowing through the controller, service and an H2 database.</p><p><strong>How to compare:</strong> ask whether the test needs Spring at all, and if so how much of it.</p></div></noscript>
+      <div class="feedback" id="fb-3" data-pep-feedback aria-live="polite"></div>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
+    </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+  </div>
+</section>
+
+<section class="pep-activity" id="activity-4" data-pep-activity aria-labelledby="teach-4-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-4-h" tabindex="-1">Replace a bean with a mock</h2>
+      <div data-pep-teaching>
+        <p>With a mocked bean you decide what the mock answers, then check how it was used:</p>
+        <div class="pep-table-wrap"><table class="pep-table">
+          <caption class="vh">Mockito calls for stubbing and verifying a mock</caption>
+          <thead><tr><th scope="col">Code</th><th scope="col">What it does</th></tr></thead>
+          <tbody>
+            <tr><th scope="row"><code>when(bookings.find(3L)).thenReturn(new Booking(3, "a@b.c"))</code></th><td>Stubs a call to return a value</td></tr>
+            <tr><th scope="row"><code>when(bookings.find(99L)).thenThrow(new BookingNotFound(99))</code></th><td>Stubs a call to throw</td></tr>
+            <tr><th scope="row"><code>verify(service).book(3L, "a@b.c")</code></th><td>Checks the call happened once, after the request</td></tr>
+            <tr><th scope="row"><code>verify(service, never()).delete(anyLong())</code></th><td>Checks the call never happened</td></tr>
+          </tbody>
+        </table></div>
+        <p>A method with no stub returns a default such as <code>null</code> or an empty list, so a test with an unstubbed call can pass or fail for the wrong reason. <code>@MockitoBean</code> puts the same kind of mock you used in Java Foundations into Spring's context.</p>
+      </div>
+      <section data-pep-where-fits aria-labelledby="on-the-job-4"><h2 id="on-the-job-4">On the job</h2>
+        <p data-pep-fit-decision><strong>Decision:</strong> Which test style for this class?</p>
+        <p data-pep-fit-good><strong>Use it when:</strong> The smallest style that can prove the behavior; slices and plain tests run much faster.</p>
+        <p data-pep-fit-boundary><strong>→ Choose something else when:</strong> The bug is in how real beans work together; only a fuller context, <code>@SpringBootTest</code>, can prove the fix.</p>
+        <p data-pep-fit-work><strong>At work:</strong> Pull requests usually need tests, and reviewers push back on a slow full-context test where a slice would do.</p>
+        <p data-pep-fit-interview><strong>In interviews:</strong> Expect “what is the difference between <code>@Mock</code> and <code>@MockitoBean</code>?”; Activity 2 practises it.</p>
+      </section>
+    </div>
+    <section class="recap is-pending" id="recap" data-pep-recap aria-labelledby="recap-h">
+      <h3 id="recap-h" tabindex="-1">What you can now do</h3>
+      <ul>
+        <li><code>@MockitoBean</code> puts a mock into the Spring test context, replacing the bean of that type.</li>
+        <li>Stub with <code>when(...).thenReturn(...)</code>, and check an interaction with <code>verify</code>.</li>
+        <li>A plain <code>@Mock</code> is not a bean, so a <code>@WebMvcTest</code> still needs <code>@MockitoBean</code>.</li>
+        <li>Pick the smallest test style that can prove the behavior.</li>
+      </ul>
+      <p>The Quick reference keeps this syntax handy.</p>
+    </section></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="code">
+      <div id="task-4" class="task" data-pep-task data-pep-may-stall>
+        <h3>Your task</h3>
+        <p class="pep-task-lead" id="task-4-lead">Your ticket: test <code>GET /workshops/7</code> without the real service.</p>
+        <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="bean"><span>The <code>WorkshopService</code> bean is replaced with a mock</span><span class="st"></span></li><li data-goal="stub"><span><code>get(7L)</code> is stubbed to return <code>new Workshop(7, "Intro")</code></span><span class="st"></span></li><li data-goal="verify"><span>The test checks that <code>get(7L)</code> was called</span><span class="st"></span></li></ul></section>
+        <details class="pep-hint" data-pep-hint data-pep-hint-for="task-4" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 1 for Activity 4</span></summary><div class="pep-hint__body"><span data-pep-hint-target>Work through the TODOs from the top, with the table beside you.</span> <span data-pep-hint-step>Which annotation puts a mock into the Spring context? Then write the stub for the exact call, and after the request check that same call with <code>verify</code>.</span></div></details>
+      </div>
+      <div class="pep-js-only control" data-restore="4">
+        <fieldset class="pep-coder" data-interaction="explore" id="cf-4" aria-labelledby="task-4-lead" data-pep-answer-sensitive="java" data-pep-answer-targets="MockitoBean when" data-static-alt="Practice editor. Starter, WorkshopControllerTest.java: a @WebMvcTest class for WorkshopController with an autowired MockMvc. A TODO sits above the WorkshopService service field, to make it a mock bean. In the returnsOne test, a TODO above a ___ placeholder line asks to stub get(7L) to return the Intro workshop, then the request GET /workshops/7 expects status 200, and a final TODO asks to check that get(7L) was called. Run checks the code against the three checklist items; it does not compile or run it.">
+          <legend class="vh">Write WorkshopControllerTest.java</legend>
+          {{EDITOR:4:WorkshopControllerTest}}
+        </fieldset>
+      </div>
+      <noscript data-pep-no-js data-section-skip><div class="pep-expected"><p><strong>Practice editor, reading version.</strong> JavaScript is off, so nothing is checked here. Work in your own editor, or on paper.</p><p><strong>Task:</strong> replace the <code>WorkshopService</code> bean with a mock, stub <code>get(7L)</code> to return <code>new Workshop(7, "Intro")</code>, and check after the request that <code>get(7L)</code> was called.</p><p><strong>Starter, WorkshopControllerTest.java:</strong></p><pre><code>{{STARTER:4}}</code></pre><p><strong>How to compare:</strong> each TODO is one row of the Mockito table or the annotation from the example; the <code>___</code> placeholder must be replaced.</p></div></noscript>
+      <div class="feedback" id="fb-4" data-pep-feedback aria-live="polite"></div>
+      <section class="pep-callout pep-done q" id="done-panel" aria-labelledby="done-h" hidden>
+        <h3 id="done-h" tabindex="-1"><svg class="pep-done__icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="8.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M6 10.5l2.8 2.8L14.2 7.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Topic complete</h3>
+        <p>You saw why a plain mock is not a bean, chose a test style, and wrote a controller test with a mocked service.</p>
+        <p><strong>Next:</strong> take the topic quiz.</p>
+      </section>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
+    </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+  </div>
+</section>
+
+<div class="pep-activity-actions pep-js-only" role="group" aria-label="Activity navigation" data-pep-activity-nav>
+  <button type="button" class="ghost" id="reset" data-pep-reset>Restart activity</button>
+  <button type="button" class="ghost" id="previous-activity" data-pep-previous disabled>Previous activity</button>
+  <button type="button" class="primary" id="next-activity" data-pep-next data-pep-next-mode="continue" disabled>Continue</button>
+</div>
+
+<dialog id="pep-quickref" class="pep-quickref" data-pep-quickref data-section-skip aria-labelledby="pep-quickref-title">
+  <div class="pep-quickref__head"><h2 id="pep-quickref-title">Quick reference</h2><button type="button" class="ghost" data-pep-quickref-close>Close</button></div>
+  <section class="pep-quickref__part" data-pep-cheat-sheet aria-labelledby="cheat-h">
+    <h3 id="cheat-h">Cheat sheet</h3>
+    <div class="pep-table-wrap"><table class="pep-table">
+          <caption class="vh">Mock bean annotations and Mockito calls from this topic, with generic examples</caption>
+          <thead><tr><th scope="col">Command or syntax</th><th scope="col">What it does</th><th scope="col">Example</th></tr></thead>
+          <tbody>
+            <tr><th scope="row"><code>@MockitoBean </code><var>Type</var> <var>name</var><code>;</code></th><td>Puts a Mockito mock in the Spring context, replacing a bean of that type</td><td><code>@MockitoBean TeamService teams;</code></td></tr>
+            <tr><th scope="row"><code>@MockitoSpyBean</code></th><td>Wraps a real bean in a Mockito spy; both come from Spring Framework test support</td><td><code>@MockitoSpyBean TeamService teams;</code></td></tr>
+            <tr><th scope="row"><code>when(</code><var>mock.call()</var><code>).thenReturn(</code><var>value</var><code>)</code></th><td>Stubs a call to return a value</td><td><code>when(teams.find(2L)).thenReturn(team)</code></td></tr>
+            <tr><th scope="row"><code>when(</code><var>mock.call()</var><code>).thenThrow(</code><var>exception</var><code>)</code></th><td>Stubs a call to throw</td><td><code>when(teams.find(9L)).thenThrow(new TeamNotFound(9))</code></td></tr>
+            <tr><th scope="row"><code>verify(</code><var>mock</var><code>).</code><var>call()</var></th><td>Checks that the call happened once</td><td><code>verify(teams).rename(2L, "Ops")</code></td></tr>
+            <tr><th scope="row"><code>verify(</code><var>mock</var><code>, never()).</code><var>call()</var></th><td>Checks that the call never happened</td><td><code>verify(teams, never()).delete(anyLong())</code></td></tr>
+            <tr><th scope="row"><code>@Mock</code> or <code>mock(...)</code></th><td>A plain Mockito mock that lives in the test alone</td><td><code>TeamRepo repo = mock(TeamRepo.class);</code></td></tr>
+          </tbody>
+        </table></div>
+    <p class="pep-quickref__note">The practice editor on this page checks code against the task's checklist; it does not compile or run it.</p>
+  </section>
+  <section class="pep-quickref__part sources" data-pep-sources aria-labelledby="sources-h">
+    <h3 id="sources-h">Sources and review date</h3>
+    <p>Checked against these live sources on 2026-11-30.</p><ul>{{SOURCES}}</ul>
+  </section>
+</dialog>
+</main>

@@ -8,34 +8,6 @@
 
 ## Teaching
 
-### Activity 1 of 3: Predict a program’s output
-
-Start by retrieving what you already know. Read this complete program, then predict its three lines of output before checking. It touches types, a loop, a method and two ways to compare strings.
-
-```
-public class Main {
-    static int countOdd(int limit) {
-        int n = 0;
-        for (int i = 0; i < limit; i++) {
-            if (i % 2 == 1) {
-                n++;
-            }
-        }
-        return n;
-    }
-
-    public static void main(String[] args) {
-        String a = "pep";
-        String b = new String("pep");
-        System.out.println(a == b);
-        System.out.println(a.equals(b));
-        System.out.println(countOdd(5) / 2);
-    }
-}
-```
-
-### Activity 2 of 3: Trace a request through route, handler and status
-
 In Javalin 7 you register routes inside `config.routes` when you create the app. A route pairs an HTTP method and a path with a handler, a lambda that receives a `Context` named `ctx`.
 
 When a request arrives, Javalin finds the endpoint whose method and path match. `{id}` matches one path segment, and `ctx.pathParam("id")` reads it. The handler builds the response: `ctx.result(...)` sets the body and `ctx.status(201)` sets the status; if it sets none, the status stays 200. If no endpoint and no static file matches, the answer is 404.
@@ -44,20 +16,32 @@ The app
 
 ```
 var app = Javalin.create(config -> {
-    config.routes.get("/books/{id}", ctx ->
-        ctx.result("Book " + ctx.pathParam("id")));
-    config.routes.post("/books", ctx -> {
-        ctx.status(201);
-        ctx.result("Created");
-    });
+    config.routes.get("/books/{id}",
+        ctx -> ctx.result("Book "
+            + ctx.pathParam("id")));
+    config.routes.post("/books",
+        ctx -> {
+            ctx.status(201);
+            ctx.result("Created");
+        });
 }).start(7070);
 ```
 
-### Activity 3 of 3: Choose the assertion and test double
+Pick the assertion from the behavior:
 
-Pick the assertion from the behavior. A returned value: `assertEquals(expected, actual)`. A yes-or-no condition: `assertTrue`. A call that must be refused: `assertThrows(Type.class, () -> call)`.
+| Behavior | Assertion |
+| --- | --- |
+| A returned value | `assertEquals(expected, actual)` |
+| A yes-or-no condition | `assertTrue` |
+| A call that must be refused | `assertThrows(Type.class, () -> call)` |
 
-Pick the double from the dependency. A fixed answer: a stub, or a mock with `when(...).thenReturn(...)`. Data saved and read back: an in-memory fake. An outgoing call you cannot see in a return value: a mock with `verify`.
+Pick the double from the dependency:
+
+| Dependency | Test double |
+| --- | --- |
+| A fixed answer | A stub, or a mock with `when(...).thenReturn(...)` |
+| Data saved and read back | An in-memory fake |
+| An outgoing call you cannot see in a return value | A mock with `verify` |
 
 ## Recap
 
@@ -66,64 +50,35 @@ Pick the double from the dependency. A fixed answer: a stub, or a mock with `whe
 - A handler that sets no status answers 200; no matching endpoint answers 404 with the default settings.
 - Assert on returned values with `assertEquals`, on conditions with `assertTrue`, on refusals with `assertThrows`; verify only interactions you cannot observe otherwise.
 
+The Quick reference keeps this syntax handy.
+
 ## Cheat sheet
 
-Where to act: The two `String` lines in `main`.
-
-Next step: Decide whether `new String("pep")` gives the same object as the literal, then recall which comparison checks objects and which checks characters.
-
-Another hint Another hint, 2 of 2 for Activity 1
-
-Where to act: The `countOdd` method and the last `println`.
-
-Next step: List the values of `i` that the loop visits for a limit of 5 and count the odd ones; then remember that dividing two `int` values gives an `int`.
-
-Where to act: The method and path choices in the tracer.
-
-Next step: Pick the combination that exactly matches the first route, then the one that matches the second; read which status each handler sets or leaves.
+The method and path choices in the tracer. Pick the combination that exactly matches the first route, then the one that matches the second; read which status each handler sets or leaves.
 
 Another hint Another hint, 2 of 2 for Activity 2
 
-Where to act: The tracer, for the last status in the list.
+The tracer, for the last status in the list. Choose a method and path pair that no route in the app registers, for example the right path with the wrong method, and see what Javalin answers.
 
-Next step: Choose a method and path pair that no route in the app registers, for example the right path with the wrong method, and see what Javalin answers.
+The `if` inside `discount`. Decide what the method does for an unknown code: does it return something to compare, or refuse the call? Then decide what the repository must answer for that path to run.
 
-Where to act: The `if` inside `discount`.
+Quick reference Close Cheat sheet Core Java, Javalin 7 and test syntax from this review, with generic examples SyntaxWhat it doesExample `==` on objectsCompares references`"pep" == new String("pep")` is `false`: different objects `equals`Compares characters`"pep".equals(new String("pep"))` is `true`: same characters `int` divisionDrops the fraction`7 / 2` is `3` `config.routes.get(path, handler)`Registers a GET route inside `Javalin.create(config -> { … })``config.routes.get("/items/{id}", ctx -> ctx.result(ctx.pathParam("id")));` `config.routes.post(path, handler)`Registers a POST route`config.routes.post("/items", ctx -> ctx.status(201));` `assertEquals(expected, actual)`Checks a returned value`assertEquals(expected, actual);` `assertThrows(Type.class, () -> call)`Checks that a call is refused with that exception type`assertThrows(IllegalArgumentException.class, () -> call());` `when(...).thenReturn(...)`Gives a mock a fixed answer`when(repo.find("A")).thenReturn(item);` `verify(mock)`Checks an outgoing call on a mock`verify(mailer).send("to@example.com", "text");`
 
-Next step: Decide what the method does for an unknown code: does it return something to compare, or refuse the call? Then decide what the repository must answer for that path to run.
+## Sources
 
-```
-// core language
-"pep" == new String("pep")      // false: different objects
-"pep".equals(new String("pep")) // true: same characters
-7 / 2                           // 3: int division
+Claims on this page were checked against these official sources, retrieved 2026-12-03 (Javalin 7.2.3, JUnit 6.1.3, Mockito 5.24.0). The request tracer follows only the two routes shown; it is not Javalin.
 
-// Javalin 7
-Javalin.create(config -> {
-    config.routes.get("/items/{id}", ctx -> ctx.result(ctx.pathParam("id")));
-    config.routes.post("/items", ctx -> ctx.status(201));
-}).start(7070);
-
-// tests
-assertEquals(expected, actual);
-assertThrows(IllegalArgumentException.class, () -> call());
-when(repo.find("A")).thenReturn(item);
-verify(mailer).send("to@example.com", "text");
-```
-
-Claims on this page were checked against these official sources, retrieved 2026-10-16 (Javalin 7.2.3, JUnit 6.1.3, Mockito 5.24.0). The request tracer follows only the two routes shown; it is not Javalin.
-
-- Java Language Specification, Java SE 25 — reference equality, integer division, for loops and methods
-- Java SE 25 API: Object — equals contract and default identity comparison
-- Javalin documentation — routes in config.routes, Context pathParam, result and status, 404 when nothing matches, prefer405over404
-- JUnit User Guide: Assertions — assertEquals, assertTrue and assertThrows
-- Mockito 5 API: class Mockito — mock defaults (null for objects), when/thenReturn and verify
+- Java Language Specification, Java SE 25
+- Java SE 25 API: Object
+- Javalin documentation
+- JUnit User Guide: Assertions
+- Mockito 5 API: class Mockito
 
 ## Static interaction alternatives
 
 ### predict
 
-Question: What does the program print?. Option A: false, true, 1 - Correct. new String creates a separate object, so ==, which compares references, is false while equals, which compares characters, is true. The loop visits 0 to 4 and counts 1 and 3, so countOdd(5) is 2, and 2 / 2 is 1. Option B: true, true, 1 - Not quite. a == b compares references, and new String("pep") is a different object from the literal, so it prints false. Option C: false, true, 1.5 - Not quite. Both operands of / are int, so the result is an int; also, countOdd(5) is 2, not 3. Option D: false, true, 2 - Not quite. That would need countOdd(5) to be 4 or 5. The loop stops before 5 and counts only 1 and 3, giving 2, and 2 / 2 is 1. Before feedback, the learner rates confidence: Guessing, Fairly sure or Certain.
+Question: a method countOdd(int limit) counts the odd values of i in a for loop from 0 while i < limit. main sets String a = "pep" and String b = new String("pep"), then prints a == b, a.equals(b) and countOdd(5) / 2. What are the three printed lines? Options: false, true, 1; true, true, 1; false, true, 1.5; false, true, 2. Answer: false, true, 1. new String creates a separate object, so ==, which compares references, is false while equals, which compares characters, is true. The loop visits 0 to 4 and counts 1 and 3, so countOdd(5) is 2, and 2 / 2 is 1.
 
 ### explore
 
@@ -131,4 +86,4 @@ Request tracer for the Javalin app on this page. GET /books/42 matches config.ro
 
 ### mcq
 
-Question: Which test body fits?. Option A: CouponRepository coupons = mock(CouponRepository.class); PriceService service = new PriceService(coupons); assertThrows(IllegalArgumentException.class,     () -> service.discount("NOPE")); - Correct. An unstubbed mock returns null for find, which is exactly the unknown-code case, and assertThrows checks that the call is refused. Option B: PriceService service = new PriceService(null); assertEquals(0, service.discount("NOPE")); - Not quite. With no repository, coupons.find throws a NullPointerException; and the method never returns 0 for an unknown code, it throws. Option C: CouponRepository coupons = mock(CouponRepository.class); new PriceService(coupons).discount("NOPE"); verify(coupons).find("NOPE"); - Not quite. The discount line throws before verify runs, so the test errors; and verify would only check the lookup, not the refusal. Option D: CouponRepository coupons = mock(CouponRepository.class); PriceService service = new PriceService(coupons); assertTrue(service.discount("NOPE") < 0); - Not quite. discount throws for an unknown code, so the comparison never runs and the test errors with the exception. Before feedback, the learner rates confidence: Guessing, Fairly sure or Certain.
+Question: which test body fits a test of PriceService.discount for a code that does not exist? Options: a mock CouponRepository, a PriceService built with it, then assertThrows(IllegalArgumentException.class, () -> service.discount("NOPE")); a PriceService built with null, then assertEquals(0, service.discount("NOPE")); a mock CouponRepository, a call to discount("NOPE") on a new PriceService, then verify(coupons).find("NOPE"); a mock CouponRepository, a PriceService built with it, then assertTrue(service.discount("NOPE") < 0).

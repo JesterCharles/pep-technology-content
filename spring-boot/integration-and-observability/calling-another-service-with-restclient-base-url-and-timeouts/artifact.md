@@ -8,10 +8,6 @@
 
 ## Teaching
 
-Calling other services is new here, so guess; the next activities explain.
-
-Your service calls a partner API. The partner stops responding, and there is no timeout configured. Your endpoint keeps calling it.
-
 Boot auto-configures a prototype `RestClient.Builder`. Inject it, and set a base URL from configuration so each environment can point somewhere different.
 
 ```
@@ -38,78 +34,72 @@ spring.http.clients.connect-timeout=2s
 spring.http.clients.read-timeout=3s
 ```
 
-A timeout or connection failure surfaces as `ResourceAccessException`. A 4xx or 5xx response surfaces as a `RestClientResponseException` subclass, unless you handle chosen statuses yourself with `onStatus`. Catch these at the client boundary and raise your own exception, so your API answers clearly, such as 502 or 503 (502 Bad Gateway when the partner answered with an error; 503 Service Unavailable when you got no answer from it at all).
+A failure surfaces as an exception thrown by your client:
 
-To test such a client without the partner, `MockRestServiceServer` binds to the `RestClient.Builder` and returns canned responses with no network; to test real timeouts, the Framework now recommends a mock web server (a small test server on your own machine).
+| What happens | What your client throws |
+| --- | --- |
+| The partner answers with a 4xx status | A `RestClientResponseException` subclass, `HttpClientErrorException` |
+| The partner answers with a 5xx status | A `RestClientResponseException` subclass, `HttpServerErrorException` |
+| The read times out, or the connection fails | `ResourceAccessException` |
 
-You want to test `PartnerClient` with no partner running, with no network.
+You can handle chosen statuses yourself with `onStatus`. Catch these at the client boundary and raise your own exception, so your API answers clearly, such as 502 or 503 (502 Bad Gateway when the partner answered with an error; 503 Service Unavailable when you got no answer from it at all).
+
+You want to test `PartnerClient` with no partner running and no network. `MockRestServiceServer` binds to the `RestClient.Builder` and returns canned responses with no network.
+
+```
+RestClient.Builder b = RestClient.builder();
+MockRestServiceServer server =
+    MockRestServiceServer.bindTo(b).build();
+server.expect(requestTo("https://stock.example/items/7"))
+    .andRespond(withSuccess("{\"left\":3}",
+        MediaType.APPLICATION_JSON));
+```
+
+Bind the server before you build the client from that builder. To test real timeouts, the Framework now recommends a mock web server (a small test server on your own machine).
 
 ## Recap
 
-Every activity is answered, but this topic is not complete yet: 0 of 4 activities are done. Open an activity that did not pass and use Restart activity to try it again.
-
-- Build from the auto-configured `RestClient.Builder`, with a base URL from configuration.
-- Set connect and read timeouts, and translate failures into your own errors.
+- Build from the auto-configured `RestClient.Builder`, with a base URL read from configuration.
+- Set connect and read timeouts with global client properties.
+- Catch `ResourceAccessException` and response exceptions at the client boundary, and answer clearly: 503 for no answer, 502 for a bad answer.
 - Test with `MockRestServiceServer`, with no network.
+
+The Quick reference keeps this syntax handy.
 
 ## Cheat sheet
 
-Where to act: Start with the constructor parameters.
+Work through the TODOs from the top, with the inventory example beside you. One constructor parameter is the builder Boot gives you and the other is a value read from a property: what does the builder offer for the URL before it builds?
 
-Next step: One parameter is the builder Boot gives you; the other is a value read from a property.
+A partner can fail by answering with an error status or by not answering at all. Which of these four leaves your client with an exception instead of an HTTP status to look at?
 
-Another hint Hint 2 of 2 for Activity 2
+Work through the two TODOs from the top, with the stock example beside you. The first line gives the mock server the same builder the client is made from; the second says which request to expect and what canned answer to give.
 
-Where to act: Then fix the assignment.
-
-Next step: The builder has a method for the base URL, and then `build`.
-
-Printed alternative: Inject RestClient.Builder and a @Value for partner.base-url, then build the client with baseUrl. Starter file: `PartnerClient.java`.
-
-Where to act: Change the partner behavior control, and read the mapping.
-
-Next step: Which failures mean you got no answer from the partner at all?
-
-Printed alternative: Read timeout or connection refused: ResourceAccessException, your API answers 503 here (some teams answer a read timeout with 504). Partner 500: HttpServerErrorException, your API answers 502. Partner 404: HttpClientErrorException, your API may answer 404.
-
-- `spring.http.clients.connect-timeout`, `spring.http.clients.read-timeout`
-- `ResourceAccessException`: timeout or connection failure.
-- `RestClient.Builder` is a prototype bean, so each injection gets its own.
+Quick reference Close Cheat sheet Client, timeout and test pieces from this topic, with generic examples Command or syntaxWhat it doesExample `spring.http.clients.connect-timeout`Global limit for opening a connection`spring.http.clients.connect-timeout=2s` `spring.http.clients.read-timeout`Global limit for waiting on a response`spring.http.clients.read-timeout=3s` `ResourceAccessException`A timeout or connection failureA partner that does not answer `RestClientResponseException`A 4xx or 5xx response, unless handled with `onStatus``HttpServerErrorException` for a 5xx `RestClient.Builder`A prototype bean: each injection gets its own`RestClient.Builder builder` `@Value("${key}")`Reads a configuration property into a parameter`@Value("${shop.url}") String url` `MockRestServiceServer`Answers a client's requests with canned responses, with no networkBound to the `RestClient.Builder` in a test The practice editor on this page checks code against the task's checklist; it does not compile or run it.
 
 ## Sources
 
-Status: Sources checked on 30 November 2026.
+Checked against these live sources on 2026-11-30.
 
-- https://docs.spring.io/spring-boot/reference/features/external-config.html
-- https://docs.spring.io/spring-boot/reference/io/rest-client.html
-- https://docs.spring.io/spring-framework/reference/testing/spring-mvc-test-client.html
-- https://docs.spring.io/spring-framework/reference/integration/rest-clients.html
-- https://www.rfc-editor.org/rfc/rfc9110.html
+- Spring Boot reference: Externalized configuration
+- Spring Boot reference: Calling REST services
+- Spring Framework reference: Testing client applications
+- Spring Framework reference: REST clients
+- RFC 9110: HTTP semantics
 
 ## Static interaction alternatives
 
 ### predict
 
-**Why each option is right or wrong**
-
-- **A. Not this one:** Do not assume a short default. Set timeouts deliberately.
-- **B. Not this one:** Nothing restarts it for you.
-- **C. Not this one:** That behavior needs explicit code or a library.
-- **D. Correct answer:** Right. A call with no timeout can wait a long time, tying up a thread.
-
-### terminal
-
-**Printed alternative:** Inject RestClient.Builder and a @Value for partner.base-url, then build the client with baseUrl. Starter file: `PartnerClient.java`.
+Question: your service calls a partner API, the partner stops responding, no timeout is configured and your endpoint keeps calling it. What happens as requests keep arriving? Options: nothing, because HTTP clients give up after about one second; your service restarts itself; the JVM marks the partner as down and answers from a cache; waiting requests hold their threads and your service runs out of capacity. Answer: the last. A call with no timeout can wait a long time, tying up a thread.
 
 ### explore
 
-**Printed alternative:** Read timeout or connection refused: ResourceAccessException, your API answers 503 here (some teams answer a read timeout with 504). Partner 500: HttpServerErrorException, your API answers 502. Partner 404: HttpClientErrorException, your API may answer 404.
+Practice editor. Starter, PartnerClient.java: a @Service class PartnerClient with a private final RestClient field. Two TODOs sit above the constructor, to add a RestClient.Builder parameter and a String read from partner.base-url. The constructor body has a TODO to build the client from them, above the line this.client = RestClient.create("https://partner.example"). Run checks the code against the three checklist items; it does not compile or run it.
 
 ### mcq
 
-**Why each option is right or wrong**
+Question: which partner behavior should your API report as 503? Options: the partner answers 200 with a quote; the partner answers 404 not found; the partner answers 500 server error; the partner gives no answer because the read times out or the connection is refused. Answer: the last. That surfaces as ResourceAccessException and is answered with 503 here (some teams answer a read timeout with 504). A partner 500 is 502 territory, and a partner 404 may be a meaningful 404 for your own API.
 
-- **A. Correct answer:** Right. It answers at the client layer, so your code runs with no network.
-- **B. Not this one:** That makes the test slow and flaky, and it depends on a third party.
-- **C. Not this one:** Chained stubs are brittle, and they do not prove your request is right.
-- **D. Not this one:** They can, and error mapping especially deserves a test.
+### explore
+
+Practice editor. Starter, PartnerClientTest.java: a test class PartnerClientTest with one test, readsAQuote. It makes a RestClient.Builder named builder. A TODO below it asks for a MockRestServiceServer bound to the builder. Then the test makes a PartnerClient from the builder and the URL https://partner.example. A second TODO asks the server to expect a request to https://partner.example/quote and answer it with a success response. The test ends by asserting that the client returns the quote 42. Run checks the code against the two checklist items; it does not compile or run it.

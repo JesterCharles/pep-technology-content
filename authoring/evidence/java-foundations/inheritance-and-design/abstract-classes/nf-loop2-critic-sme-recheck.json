@@ -1,0 +1,62 @@
+{
+  "schemaVersion": 1,
+  "role": "sme",
+  "author": "independent technology SME critic subagent (fresh context, read-only), recheck after correction loop 2 of the context-first re-authoring, reviewed commit e52b1fc467ab02a70dec002b01575c5779cee702",
+  "reviewedPath": "java-foundations/inheritance-and-design/abstract-classes/artifact.html",
+  "reviewedSha256": "8d81109052dd3b777ed34a8b88de3ae39901337e9a07199af5eda141c93f028a",
+  "artifactHashes": {
+    "artifact.html": "8d81109052dd3b777ed34a8b88de3ae39901337e9a07199af5eda141c93f028a",
+    "artifact.gift": "9538bd78d2ec04b4f6b3fe8da7ca4f2da52ee16b88a7d13d1972b33a94256961",
+    "video-artifact.md": "b71c895c393b5fd0877fb85a7ed8402537adad1ef534d1cf334d857fa5c89923"
+  },
+  "findings": [
+    {
+      "id": "IS-R3-ABS-01",
+      "severity": "medium",
+      "location": {
+        "file": "java-foundations/inheritance-and-design/abstract-classes/artifact.html",
+        "selector": "#ed-4 / #run-4 (shared ji-shell.js readable())"
+      },
+      "claim": "A valid `return .5;` (and `.5` after any keyword token such as return) is not routed: the learner is told 'It did not compile. illegal start of expression' for correct Java. The new `.5` rule skips a preceding token of kind id, and `return` is lexed as id; `double d = .5;` and `(.5)` do route to the limit. Evidence: E7-style probe at e52b1fc4: helper `double h() { return .5; }` -> 'It did not compile. Line N: illegal start of expression.'; `double d = .5;` inside a method -> limit message (correct).",
+      "evidence": [],
+      "recommendation": "In unread(), treat keyword ids (return, case, else, throw...) as not-an operand when testing the token before '.'; or restrict the exclusion to non-keyword ids. Otherwise list as a residual limit.",
+      "reviewedSha256": "8d81109052dd3b777ed34a8b88de3ae39901337e9a07199af5eda141c93f028a"
+    },
+    {
+      "id": "IS-R3-ABS-02",
+      "severity": "medium",
+      "location": {
+        "file": "java-foundations/inheritance-and-design/abstract-classes/artifact.html",
+        "selector": "#fb-4 limit routing"
+      },
+      "claim": "Routing is whole-parse, not per statement: when any routed form (X.this, X.class, shift, bitwise, text block, .5) appears anywhere, a core-misconception answer or a genuine javac error elsewhere (undefined symbol, type error, `this` in static, `Drink.super.nope()`) gets 'That is its limit, not your mistake' instead of its own feedback. Never a pass (no goal ticks, attempts not credited), so the misconception cannot be accepted, but the wording excuses a real mistake. Evidence: non-abstract class + `abstract int price()` + `Drink.this` -> limit, not the 'abstract' feedback; `x = 5;` (undeclared) then `1 & 2;` -> limit; `Drink.this.nope` -> limit; `int k = \"x\" & 1;` -> limit; hard-coded receipt plus `3 & 3` or `Drink.class` -> limit, not the coffee feedback; all goals stayed unticked on every probe",
+      "evidence": [],
+      "recommendation": "Accept as a documented residual for the PR (the runner cannot grade code it cannot parse), or soften the limit wording when the statement also failed an earlier semantic check. Not a blocker.",
+      "reviewedSha256": "8d81109052dd3b777ed34a8b88de3ae39901337e9a07199af5eda141c93f028a"
+    },
+    {
+      "id": "IS-R3-ABS-03",
+      "severity": "low",
+      "location": {
+        "file": "java-foundations/inheritance-and-design/abstract-classes/artifact.html",
+        "selector": "#fb-4 limit routing"
+      },
+      "claim": "A missing `;` on the statement just before a routed form (`String n = Drink.this.name` newline next stmt, `Object c = Supplier.class` newline) routes to the limit instead of \"';' expected\" (the documented 'Sized . super' residual, wider than stated: any routed form in the merged statement). Evidence: abstract G4 and functional G4 probes -> limit; the missing-; before an unrouted next line, and before `int p = 1 << 2;` on the next line, still gives \"';' expected\" (G2/G3).",
+      "evidence": [],
+      "recommendation": "List with the existing residual limits.",
+      "reviewedSha256": "8d81109052dd3b777ed34a8b88de3ae39901337e9a07199af5eda141c93f028a"
+    }
+  ],
+  "recheck": {
+    "of": "authoring/evidence/java-foundations/inheritance-and-design/abstract-classes/critic-sme.json",
+    "items": [
+      {
+        "findingId": "IS-ABS-01",
+        "status": "resolved",
+        "file": "java-foundations/inheritance-and-design/abstract-classes/artifact.html",
+        "reviewedSha256": "8d81109052dd3b777ed34a8b88de3ae39901337e9a07199af5eda141c93f028a",
+        "note": "Re-confirmed on e52b1fc4 bytes. E7 19 variants 0 unexpected (typed int/String local, var, helper label(), extra field, public abstract class pass; receipt-abstract, class-not-abstract, concrete price, hard-coded text still fail with own feedback). My probes: increment, +=, %, &&, !, ternary, enhanced for pass. routecheck all ok. Unsupported forms (String.valueOf, lambda, cast) give the limit, not a compile error."
+      }
+    ]
+  }
+}

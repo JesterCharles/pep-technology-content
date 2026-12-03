@@ -1,0 +1,62 @@
+{
+  "schemaVersion": 1,
+  "role": "sme",
+  "author": "independent technology SME critic subagent (fresh context, read-only), recheck after correction loop 2 of the context-first re-authoring, reviewed commit e52b1fc467ab02a70dec002b01575c5779cee702",
+  "reviewedPath": "java-foundations/inheritance-and-design/records/artifact.html",
+  "reviewedSha256": "b50e3535ecf4ffff65574daef43e5e23f0c40324e5455332520426e78aa0e8cb",
+  "artifactHashes": {
+    "artifact.html": "b50e3535ecf4ffff65574daef43e5e23f0c40324e5455332520426e78aa0e8cb",
+    "artifact.gift": "49bca0350663da8f2890be507c8e220f98502bcf98b62db52aafe676bfe43339",
+    "video-artifact.md": "637333c805bd992f7e6d058f73848cb67b88e456c5625e27d4d8a5eb3c3275dc"
+  },
+  "findings": [
+    {
+      "id": "IS-R3-REC-01",
+      "severity": "medium",
+      "location": {
+        "file": "java-foundations/inheritance-and-design/records/artifact.html",
+        "selector": "#ed-4 / #run-4 (shared ji-shell.js readable())"
+      },
+      "claim": "A valid `return .5;` (and `.5` after any keyword token such as return) is not routed: the learner is told 'It did not compile. illegal start of expression' for correct Java. The new `.5` rule skips a preceding token of kind id, and `return` is lexed as id; `double d = .5;` and `(.5)` do route to the limit. Evidence: E7-style probe at e52b1fc4: helper `double h() { return .5; }` -> 'It did not compile. Line N: illegal start of expression.'; `double d = .5;` inside a method -> limit message (correct).",
+      "evidence": [],
+      "recommendation": "In unread(), treat keyword ids (return, case, else, throw...) as not-an operand when testing the token before '.'; or restrict the exclusion to non-keyword ids. Otherwise list as a residual limit.",
+      "reviewedSha256": "b50e3535ecf4ffff65574daef43e5e23f0c40324e5455332520426e78aa0e8cb"
+    },
+    {
+      "id": "IS-R3-REC-02",
+      "severity": "medium",
+      "location": {
+        "file": "java-foundations/inheritance-and-design/records/artifact.html",
+        "selector": "#fb-4 limit routing"
+      },
+      "claim": "Routing is whole-parse, not per statement: when any routed form (X.this, X.class, shift, bitwise, text block, .5) appears anywhere, a core-misconception answer or a genuine javac error elsewhere (undefined symbol, type error, `this` in static, `Drink.super.nope()`) gets 'That is its limit, not your mistake' instead of its own feedback. Never a pass (no goal ticks, attempts not credited), so the misconception cannot be accepted, but the wording excuses a real mistake. Evidence: `this.min = min << 1;` in compact constructor, no check, clamp + `Range.class`, full canonical constructor + `&`, `>=` + shift, reversed + `^` -> limit, not own feedback; `x = 5; int q = 1 << 2;` and `int k = \"s\" & 1;` -> limit; all goals stayed unticked",
+      "evidence": [],
+      "recommendation": "Accept as a documented residual for the PR (the runner cannot grade code it cannot parse), or soften the limit wording when the statement also failed an earlier semantic check. Not a blocker.",
+      "reviewedSha256": "b50e3535ecf4ffff65574daef43e5e23f0c40324e5455332520426e78aa0e8cb"
+    },
+    {
+      "id": "IS-R3-REC-03",
+      "severity": "low",
+      "location": {
+        "file": "java-foundations/inheritance-and-design/records/artifact.html",
+        "selector": "#fb-4 limit routing"
+      },
+      "claim": "A missing `;` on the statement just before a routed form (`String n = Drink.this.name` newline next stmt, `Object c = Supplier.class` newline) routes to the limit instead of \"';' expected\" (the documented 'Sized . super' residual, wider than stated: any routed form in the merged statement). Evidence: abstract G4 and functional G4 probes -> limit; the missing-; before an unrouted next line, and before `int p = 1 << 2;` on the next line, still gives \"';' expected\" (G2/G3).",
+      "evidence": [],
+      "recommendation": "List with the existing residual limits.",
+      "reviewedSha256": "b50e3535ecf4ffff65574daef43e5e23f0c40324e5455332520426e78aa0e8cb"
+    }
+  ],
+  "recheck": {
+    "of": "authoring/evidence/java-foundations/inheritance-and-design/records/critic-sme.json",
+    "items": [
+      {
+        "findingId": "IS-REC-01",
+        "status": "resolved",
+        "file": "java-foundations/inheritance-and-design/records/artifact.html",
+        "reviewedSha256": "b50e3535ecf4ffff65574daef43e5e23f0c40324e5455332520426e78aa0e8cb",
+        "note": "Re-confirmed on e52b1fc4 bytes. E7 18 variants 0 unexpected (boolean/var local, static helper, extra method, public record, ternary local, explicit accessor, static factory pass; clamp, no check, this.min assign, full canonical, >=, reversed fail with own feedback; missing ; gives compile error). routecheck all ok."
+      }
+    ]
+  }
+}

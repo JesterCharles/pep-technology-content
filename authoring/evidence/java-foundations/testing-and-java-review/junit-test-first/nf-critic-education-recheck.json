@@ -1,0 +1,126 @@
+{
+  "schemaVersion": 1,
+  "role": "education",
+  "author": "independent education critic subagent (fresh context, read-only), first new-flow conformance review of the context-first re-authoring, reviewed commit 33605ce54e79a98418abc4d493111a9bf03a3e0e",
+  "reviewedPath": "java-foundations/testing-and-java-review/junit-test-first/artifact.html",
+  "reviewedSha256": "f10527f57a7852db57db75f0451e831f2b5d41b55feb7ef1de31c4b9876dc73c",
+  "artifactHashes": {
+    "artifact.html": "f10527f57a7852db57db75f0451e831f2b5d41b55feb7ef1de31c4b9876dc73c",
+    "artifact.gift": "b188e9b30da05390b1cc3eee69758f363302858bfa5cf716be6e47f5129aa515",
+    "video-artifact.md": "7b2676eb0e3eb3314acf444d2b34e512bb0a0b5433033b83eee5f854002acc2d"
+  },
+  "findings": [
+    {
+      "id": "TE-JUT-01",
+      "severity": "high",
+      "location": {
+        "file": "java-foundations/testing-and-java-review/junit-test-first/artifact.html",
+        "selector": "#activity-2 (WalletTest editor, goal \"test\")"
+      },
+      "claim": "Common correct test rejected. Reading balance() into a local and asserting on the local (`int actual = w.balance(); assertEquals(5, actual);`, also `var actual = ...` and `boolean ok = w.balance() == 5; assertTrue(ok);`) fails the goal with \"Your test needs the three parts in order: create a Wallet, call deposit, then assertEquals or assertTrue on balance()\". Learner with a correct arrange-act-assert test is told the structure is wrong and cannot finish A2 (Continue still opens after 2 runs, no completion). Evidence: e7run probe C:\\Users\\Charles\\AppData\\Local\\Temp\\claude\\23cb2aae4695fe56\\83057f2c-d3c2-494c-9336-c38b7fcd3c73\\scratchpad\\tst-edu1\\jt2.cases.mjs: 'local actual only', 'var actual', 'assertTrue with local' = BAD; inline balance() and local expected/amount = ok",
+      "evidence": [],
+      "recommendation": "Resolve a local initialised from balance() when matching the assert (or judge by behaviour: the test must fail with the empty deposit and pass with the real one, as the red/green reruns already do) instead of requiring the balance() call inside the assert.",
+      "reviewedSha256": "f10527f57a7852db57db75f0451e831f2b5d41b55feb7ef1de31c4b9876dc73c"
+    },
+    {
+      "id": "TE-JUT-02",
+      "severity": "high",
+      "location": {
+        "file": "java-foundations/testing-and-java-review/junit-test-first/artifact.html",
+        "selector": "#activity-2 and #activity-3 (Run tests Problems/feedback)"
+      },
+      "claim": "Valid Java outside the runner's subset blames the learner. A fully qualified call outside an import line gets a javac-style error: `org.junit.jupiter.api.Assertions.assertEquals(3, w.balance());` -> \"It did not compile. Line 21: cannot find symbol. A name here is misspelled or has the wrong capitals.\"; `org.junit.jupiter.api.Assertions.assertThrows(...)` -> same; `assertThrows(java.lang.IllegalStateException.class, ...)` -> \"<identifier> expected. A statement sits outside every method. Statements go inside the braces of main.\" (also wrong: there is no main). The cheat sheet promises anything unmodelled shows \"Not supported here ... not a claim that the Java is wrong\". Evidence: e7run probe C:\\Users\\Charles\\AppData\\Local\\Temp\\claude\\23cb2aae4695fe56\\83057f2c-d3c2-494c-9336-c38b7fcd3c73\\scratchpad\\tst-edu1\\jt.cases.mjs: FQN Assertions call (A2), FQN assertThrows and FQN exception class (A3)",
+      "evidence": [],
+      "recommendation": "Treat a dotted java./javax./org. name outside an import line as a limit (\"Not supported here\", not a mistake), not as cannot-find-symbol; same fix for the wrong main-based message.",
+      "reviewedSha256": "f10527f57a7852db57db75f0451e831f2b5d41b55feb7ef1de31c4b9876dc73c"
+    },
+    {
+      "id": "TE-JUT-03",
+      "severity": "medium",
+      "location": {
+        "file": "java-foundations/testing-and-java-review/junit-test-first/artifact.html",
+        "selector": "#activity-2, #activity-3"
+      },
+      "claim": "Other correct structures rejected with a wrong reason: arranging in a helper method or @BeforeEach field (A2: \"needs the three parts in order\"); a helper called inside the lambda (`() -> overdraw(account)`) gives \"assertThrows needs two arguments here\"; Account arranged as a class field gives \"Arrange first: the test creates no Account\". All are valid and the messages are not true. Evidence: e7run probe jt.cases.mjs: helper makes the wallet, BeforeEach field, helper method tooMuch, Account in field = BAD",
+      "evidence": [],
+      "recommendation": "Accept helper/field arrangement by behaviour, or make the message say what the checker needs (\"this page checks the call inside the lambda; keep it in the test\") without calling the code wrong.",
+      "reviewedSha256": "f10527f57a7852db57db75f0451e831f2b5d41b55feb7ef1de31c4b9876dc73c"
+    },
+    {
+      "id": "TE-JUT-04",
+      "severity": "medium",
+      "location": {
+        "file": "java-foundations/testing-and-java-review/junit-test-first/artifact.html",
+        "selector": "#run-N (every Run tests)"
+      },
+      "claim": "Carry-over (STATUS Phase B notes) still open: every Run tests counts as an attempt, including an unchanged starter. Driven: Run on the untouched starter gives data-pep-attempts=1, second Run gives attempts=2 and Continue unlocks (continue=true) with nothing tried. Course rule says Continue unlocks after 2 failed checks; an empty run is not a check. Evidence: Playwright (test-doubles A2): run, run on starter -> attempts=1 then 2, continue=true",
+      "evidence": [],
+      "recommendation": "Do not count a Run whose editor text equals the starter (and the deliberate red run if it is the first failing run of a red/green step) as an attempt.",
+      "reviewedSha256": "f10527f57a7852db57db75f0451e831f2b5d41b55feb7ef1de31c4b9876dc73c"
+    },
+    {
+      "id": "TE-JUT-05",
+      "severity": "medium",
+      "location": {
+        "file": "java-foundations/testing-and-java-review/junit-test-first/artifact.html",
+        "selector": "[data-pep-where-fits]"
+      },
+      "claim": "The On the job card has Decision / Use it when / Choose something else, but no \"At work\" and no \"In interviews\" row (grep finds neither string in the page); T08 requires both and the reference digest running-a-first-program shows them. Evidence: grep 'At work\\|In interviews' artifact.html -> 0 hits",
+      "evidence": [],
+      "recommendation": "Stage F: add one short answer-free At work line and one In interviews line.",
+      "reviewedSha256": "f10527f57a7852db57db75f0451e831f2b5d41b55feb7ef1de31c4b9876dc73c"
+    },
+    {
+      "id": "TE-JUT-06",
+      "severity": "medium",
+      "location": {
+        "file": "java-foundations/testing-and-java-review/junit-test-first/artifact.html",
+        "selector": "#activity-1 feedback, #activity-2 reading, #activity-3 reading"
+      },
+      "claim": "GIFT proximity (course rule: no page item states a GIFT key). Page teaching repeats keys almost verbatim: A1 feedback \"In JUnit the expected value comes first\" (GIFT 'swapped arguments' key); A3 reading \"A bare call on the line before would throw first and stop the test with an error\" is the same sentence as the GIFT feedback for 'why the lambda'; \"passes only if it throws that exception type or a subtype\" is the 'a subtype is thrown' key; A2 \"watch it fail... proves it can catch the missing behavior\" is the 'why watch it fail' key. Main's text, so low risk, but quiz items 'why watch it fail', 'why the lambda' and 'a subtype' become recall of a page sentence. Evidence: artifact.gift o1/o2/o3 items vs page text",
+      "evidence": [],
+      "recommendation": "Reword the A3 \"bare call\" sentence and the A1 feedback so they do not duplicate the GIFT feedback sentences; keep the concepts.",
+      "reviewedSha256": "f10527f57a7852db57db75f0451e831f2b5d41b55feb7ef1de31c4b9876dc73c"
+    },
+    {
+      "id": "TE-JUT-07",
+      "severity": "low",
+      "location": {
+        "file": "java-foundations/testing-and-java-review/junit-test-first/artifact.html",
+        "selector": "#activity-3 checklist, hint 2"
+      },
+      "claim": "Answer shape is spelled out in prose: checklist \"assertThrows gets IllegalStateException.class and a lambda that calls withdraw\", hint 2 and the cheat-sheet line `assertThrows(IllegalArgumentException.class, () -> price.withTax(-1))` together give every token of the answer. No code body is public, so not a T06 breach (main's wording), but the task is near-copy. Evidence: page text A3 checklist/hints/cheat sheet",
+      "evidence": [],
+      "recommendation": "Optional: checklist \"assertThrows gets the exception type withdraw throws and a lambda\" so the learner reads Account.java for the type.",
+      "reviewedSha256": "f10527f57a7852db57db75f0451e831f2b5d41b55feb7ef1de31c4b9876dc73c"
+    },
+    {
+      "id": "TE-JUT-08",
+      "severity": "low",
+      "location": {
+        "file": "java-foundations/testing-and-java-review/junit-test-first/artifact.html",
+        "selector": "#activity-2/#activity-3 checks"
+      },
+      "claim": "Checker stricter than the page teaches: A3 requires the exact exception type (RuntimeException.class/Exception.class rejected although the page says a supertype passes; message explains), and A3 requires the starter's test-method name (renamed method rejected with \"the check looks for it by name\", honest text). A2 accepts any name. Evidence: e7run: supertype RuntimeException.class fail; renamed test method BAD",
+      "evidence": [],
+      "recommendation": "Keep, but state in the task that the name and exact type are required.",
+      "reviewedSha256": "f10527f57a7852db57db75f0451e831f2b5d41b55feb7ef1de31c4b9876dc73c"
+    },
+    {
+      "id": "TE-JUT-09",
+      "severity": "low",
+      "location": {
+        "file": "java-foundations/testing-and-java-review/junit-test-first/artifact.html",
+        "selector": "#activity-1"
+      },
+      "claim": "Predict item: the correct option is b, as in the other two topics and one mockito item (4 of 5 keys are b); correct option is also the only one quoting JUnit's message form. A1 hint of main (Hint 1 of 1) dropped, consistent with the models. Evidence: page order of options",
+      "evidence": [],
+      "recommendation": "Vary the key position (e.g. move to c) when the item is next touched.",
+      "reviewedSha256": "f10527f57a7852db57db75f0451e831f2b5d41b55feb7ef1de31c4b9876dc73c"
+    }
+  ],
+  "recheck": {
+    "of": "authoring/evidence/java-foundations/testing-and-java-review/junit-test-first/critic-education.json",
+    "items": []
+  }
+}

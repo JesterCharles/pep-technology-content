@@ -1,0 +1,231 @@
+<main id="lesson" class="pep-main" data-pep-responsive data-pep-guidance-contract data-pep-anatomy="path" data-pep-flow="context-first" data-pep-complete="false" data-pep-current-activity="1" data-pep-unlocked-through="1" data-pep-required-minutes="{{MINUTES}}">
+<header class="pep-topicbar">
+  <h1>Reading: logging in Spring</h1>
+  <div class="pep-topicbar__progress" id="progress" data-pep-progress><span id="prog-text">4 activities · about {{MINUTES}} min</span><span class="pep-progress pep-js-only" aria-hidden="true"><span class="seg is-current"></span><span class="seg"></span><span class="seg"></span><span class="seg"></span></span></div>
+  <div class="pep-topicbar__actions">
+    <details class="pep-objectives" data-pep-objectives>
+      <summary aria-controls="pep-objectives-body" aria-label="Topic objectives"><svg class="pep-objectives__icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="8.25" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10 9v5" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/><circle cx="10" cy="6.25" r="1.1" fill="currentColor"/></svg>Objectives</summary>
+      <div id="pep-objectives-body"><ul>
+        <li>Log with an SLF4J logger at the right level and set levels per package with <code>logging.level</code> properties</li>
+        <li>Read Spring Boot's default console log line to find the time, level, thread, logger and message</li>
+        <li>Keep secrets and personal data out of log messages</li>
+      </ul></div>
+    </details>
+    <a class="pep-quickref-trigger pep-noprint" id="quickref-btn" href="#pep-quickref" aria-haspopup="dialog" aria-label="Quick reference" data-pep-quickref-open><svg class="pep-objectives__icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><rect x="3.75" y="2.75" width="12.5" height="14.5" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M7 7h6M7 10h6M7 13h4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>Quick ref</a>
+  </div>
+</header>
+<nav class="pep-path-home pep-noprint" aria-label="Activities" data-pep-path-home><ol class="pep-path" data-pep-path>
+  <li class="pep-path__row" data-pep-path-row="1"><a class="pep-path__link" id="step-link-1" href="#activity-1" data-pep-activity-link aria-current="step"><span class="pep-path__n" aria-hidden="true">1</span><span class="pep-path__title">What Spring Boot logging gives you</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+  <li class="pep-path__row" data-pep-path-row="2"><a class="pep-path__link" id="step-link-2" href="#activity-2" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">2</span><span class="pep-path__title">Pick a level for each message</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+  <li class="pep-path__row" data-pep-path-row="3"><a class="pep-path__link" id="step-link-3" href="#activity-3" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">3</span><span class="pep-path__title">Spot log lines that leak data</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+  <li class="pep-path__row" data-pep-path-row="4"><a class="pep-path__link" id="step-link-4" href="#activity-4" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">4</span><span class="pep-path__title">Get more detail without changing code</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+</ol></nav>
+<section class="pep-activity" id="activity-1" data-pep-activity data-pep-activity-kind="context" aria-labelledby="teach-1-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="true">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-1-h" tabindex="-1">What Spring Boot logging gives you</h2>
+      <div class="pep-context" data-pep-context>
+        <p>Logging is how a running Spring app tells you what it is doing, and in production it is often all you have when something breaks. You already know SLF4J and log levels from Java Foundations. Spring Boot adds a default level, a console format and a way to change levels from configuration. Here you pick levels, read a log line, spot data that must never be logged, and then change a level without touching code.</p>
+      </div>
+    </div></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="activity">
+      <div class="control q pep-guess" data-restore="1">
+        <fieldset data-interaction="predict" data-pep-predict id="predict-fs" aria-describedby="guess-q" data-static-alt="Question: a class has log.debug(&quot;Loaded {} rows&quot;, rows.size()); and the app runs with default logging settings. Does the line appear? Options: yes, because every log call prints; only on the first call; no, because the default level is INFO and DEBUG lines are dropped; it throws an exception because DEBUG is disabled by default. Answer: no. Levels below the threshold are dropped, and a filtered line is simply ignored.">
+          <legend class="pep-task-lead" id="guess-q">With default settings, does this <code>log.debug</code> line appear?</legend>
+          <pre class="ex" aria-label="A debug call"><code>log.debug("Loaded {} rows", rows.size());</code></pre>
+          <div class="opts"><label class="opt"><input type="radio" name="predict" value="yes"><span class="ot">Yes, because every log call prints.</span></label><label class="opt"><input type="radio" name="predict" value="once"><span class="ot">Only on the first call.</span></label><label class="opt"><input type="radio" name="predict" value="no"><span class="ot">No: the default level is INFO, so DEBUG lines are dropped.</span></label><label class="opt"><input type="radio" name="predict" value="throws"><span class="ot">It throws an exception, because DEBUG is disabled by default.</span></label></div>
+        </fieldset>
+      </div>
+      <div class="feedback" id="fb-1" data-pep-feedback aria-live="polite"></div>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
+    </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+  </div>
+</section>
+<section class="pep-activity" id="activity-2" data-pep-activity aria-labelledby="teach-2-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-2-h" tabindex="-1">Pick a level for each message</h2>
+      <div data-pep-teaching>
+        <p>Spring uses the same SLF4J API you met in Java Foundations. A <code>{}</code> placeholder is filled in only if the line is actually logged.</p>
+        <pre class="ex"><code>private static final Logger log =
+    LoggerFactory.getLogger(BookingService.class);
+
+log.info("Booking {} created", id);
+log.warn("Workshop {} nearly full", wid);
+log.error("Payment failed for booking {}", id, ex);</code></pre>
+        <p>Four levels cover most messages:</p>
+        <div class="pep-table-wrap"><table class="pep-table">
+          <caption class="vh">The four common log levels and what each is for</caption>
+          <thead><tr><th scope="col">Level</th><th scope="col">Use it for</th><th scope="col">Example</th></tr></thead>
+          <tbody>
+            <tr><th scope="row"><code>ERROR</code></th><td>Something failed</td><td>Payment failed for booking 42</td></tr>
+            <tr><th scope="row"><code>WARN</code></th><td>Something odd, but the work still succeeded</td><td>Workshop 7 nearly full</td></tr>
+            <tr><th scope="row"><code>INFO</code></th><td>Key business events</td><td>Booking 42 created</td></tr>
+            <tr><th scope="row"><code>DEBUG</code></th><td>Developer detail, useful while investigating</td><td>Loaded 18 rows</td></tr>
+          </tbody>
+        </table></div>
+        <p>Set levels per package:</p>
+        <pre class="ex"><code>logging.level.com.acme=debug
+logging.level.org.hibernate.SQL=debug</code></pre>
+        <p>Like any property, a level can also be set at startup with an environment variable or a <code>--logging.level...</code> argument, as in Configuration files and profiles.</p>
+      </div>
+      <section data-pep-where-fits aria-labelledby="on-the-job-2"><h2 id="on-the-job-2">On the job</h2>
+        <p data-pep-fit-decision><strong>Decision:</strong> Which level should this message use?</p>
+        <p data-pep-fit-good><strong>Use it when:</strong> INFO for events you want to see in production; DEBUG for detail you need only while investigating.</p>
+        <p data-pep-fit-boundary><strong>→ Choose something else when:</strong> High-volume per-row detail; even at DEBUG it costs a lot when switched on, so log a summary instead.</p>
+        <p data-pep-fit-work><strong>At work:</strong> On-call and support colleagues search your INFO and ERROR lines first when something breaks, so their wording matters.</p>
+        <p data-pep-fit-interview><strong>In interviews:</strong> Expect “what would you log, at which level, and what must you never log?”; Activities 2 and 3 practise it.</p>
+      </section>
+    </div></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="activity">
+      <div id="task-2" class="task" data-pep-task data-pep-may-stall>
+        <h3>Your task</h3>
+        <p class="pep-task-lead" id="task-2-lead">Choose the level that fits each message.</p>
+        <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="r1"><span>The booking-created message has a fitting level</span><span class="st"></span></li><li data-goal="r2"><span>The failed-payment message has a fitting level</span><span class="st"></span></li><li data-goal="r3"><span>The slow-partner message has a fitting level</span><span class="st"></span></li><li data-goal="r4"><span>The entity-mapping message has a fitting level</span><span class="st"></span></li></ul></section>
+        <details class="pep-hint" data-pep-hint data-pep-hint-for="task-2" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 1 for Activity 2</span></summary><div class="pep-hint__body"><span data-pep-hint-target>Read the definitions in the reading.</span> <span data-pep-hint-step>For each message, first ask whether the user's request still succeeded. If not, it is the failure level. If it did, ask whether someone watching production needs to see it.</span></div></details>
+      </div>
+      <div class="pep-js-only control" data-restore="2">
+        <fieldset id="cf-2" aria-labelledby="task-2-lead" data-static-alt="Choice task: four messages, each to be given a level. Booking 42 was created: INFO, a key business event. Payment call failed and the booking was not saved: ERROR, an operation failed. Partner replied slowly but successfully: WARN, odd but the work still succeeded. Mapping 18 entities to DTOs: DEBUG, detail useful only while investigating. Check rows ticks each message that has the fitting level.">
+          <legend class="vh">Choose the level that fits each message.</legend>
+          <p class="ex-cap">Booking 42 was created</p>
+          <div class="opts"><label class="opt"><input type="radio" name="r1" value="ERROR"><span class="ot"><code>ERROR</code></span></label><label class="opt"><input type="radio" name="r1" value="WARN"><span class="ot"><code>WARN</code></span></label><label class="opt"><input type="radio" name="r1" value="INFO"><span class="ot"><code>INFO</code></span></label><label class="opt"><input type="radio" name="r1" value="DEBUG"><span class="ot"><code>DEBUG</code></span></label></div>
+          <p class="ex-cap">Payment call failed, and the booking was not saved</p>
+          <div class="opts"><label class="opt"><input type="radio" name="r2" value="ERROR"><span class="ot"><code>ERROR</code></span></label><label class="opt"><input type="radio" name="r2" value="WARN"><span class="ot"><code>WARN</code></span></label><label class="opt"><input type="radio" name="r2" value="INFO"><span class="ot"><code>INFO</code></span></label><label class="opt"><input type="radio" name="r2" value="DEBUG"><span class="ot"><code>DEBUG</code></span></label></div>
+          <p class="ex-cap">Partner replied slowly but successfully</p>
+          <div class="opts"><label class="opt"><input type="radio" name="r3" value="ERROR"><span class="ot"><code>ERROR</code></span></label><label class="opt"><input type="radio" name="r3" value="WARN"><span class="ot"><code>WARN</code></span></label><label class="opt"><input type="radio" name="r3" value="INFO"><span class="ot"><code>INFO</code></span></label><label class="opt"><input type="radio" name="r3" value="DEBUG"><span class="ot"><code>DEBUG</code></span></label></div>
+          <p class="ex-cap">Mapping 18 entities to DTOs</p>
+          <div class="opts"><label class="opt"><input type="radio" name="r4" value="ERROR"><span class="ot"><code>ERROR</code></span></label><label class="opt"><input type="radio" name="r4" value="WARN"><span class="ot"><code>WARN</code></span></label><label class="opt"><input type="radio" name="r4" value="INFO"><span class="ot"><code>INFO</code></span></label><label class="opt"><input type="radio" name="r4" value="DEBUG"><span class="ot"><code>DEBUG</code></span></label></div>
+          <div class="row"><button type="button" class="primary" id="apply-2">Check rows</button></div>
+        </fieldset>
+      </div>
+      <noscript data-pep-no-js data-section-skip><div class="pep-expected"><p><strong>Choice task, reading version.</strong> JavaScript is off, so nothing is checked here.</p><p><strong>Task:</strong> Choose the level that fits each message.</p><ul><li>Booking 42 was created</li><li>Payment call failed, and the booking was not saved</li><li>Partner replied slowly but successfully</li><li>Mapping 18 entities to DTOs</li></ul><p><strong>How to compare:</strong> a key business event is INFO, a failed operation is ERROR, something odd that still succeeded is WARN, and developer detail is DEBUG.</p></div></noscript>
+      <div class="feedback" id="fb-2" data-pep-feedback aria-live="polite"></div>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
+    </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+  </div>
+</section>
+<section class="pep-activity" id="activity-3" data-pep-activity aria-labelledby="teach-3-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-3-h" tabindex="-1">Spot log lines that leak data</h2>
+      <div data-pep-teaching>
+        <p>A default console line has fixed parts:</p>
+        <pre class="ex"><code>2026-11-04T09:14:03.218Z  INFO 4312 --- [shop] [nio-8080-exec-1] c.acme.BookingService : Booking 42 created</code></pre>
+        <div class="pep-table-wrap"><table class="pep-table">
+          <caption class="vh">The parts of a default console log line</caption>
+          <thead><tr><th scope="col">Part</th><th scope="col">In the line above</th><th scope="col">What it tells you</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Time</th><td><code>2026-11-04T09:14:03.218Z</code></td><td>When the line was written</td></tr>
+            <tr><th scope="row">Level</th><td><code>INFO</code></td><td>How serious the message is</td></tr>
+            <tr><th scope="row">Process id</th><td><code>4312</code></td><td>Which process wrote it</td></tr>
+            <tr><th scope="row">Application name</th><td><code>[shop]</code></td><td>Shown when <code>spring.application.name</code> is set</td></tr>
+            <tr><th scope="row">Thread</th><td><code>[nio-8080-exec-1]</code></td><td>Which thread ran the code, which helps you follow one request among concurrent ones</td></tr>
+            <tr><th scope="row">Logger</th><td><code>c.acme.BookingService</code></td><td>The class that wrote the line</td></tr>
+            <tr><th scope="row">Message</th><td><code>Booking 42 created</code></td><td>What the code chose to say</td></tr>
+          </tbody>
+        </table></div>
+        <p>Keep secrets and personal data out of messages: never log passwords, tokens (strings that prove who is calling, often sent after the word <code>Bearer</code>) or full card numbers. Log an id rather than the person's details.</p>
+      </div>
+    </div></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="activity">
+      <div id="task-3" class="task" data-pep-task>
+        <h3>Your task</h3>
+        <p class="pep-task-lead" id="task-3-lead">A security review asks which of these log lines should never have been written.</p>
+        <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="answer"><span>Choose the right answer</span><span class="st"></span></li></ul></section>
+        <details class="pep-hint" data-pep-hint data-pep-hint-for="task-3" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 1 for Activity 3</span></summary><div class="pep-hint__body"><span data-pep-hint-target>Look for anything that works as a credential or identifies a person, not only at the level.</span> <span data-pep-hint-step>Which of the four lines carry a password, an email address or a token?</span></div></details>
+      </div>
+      <div class="pep-js-only control" data-restore="3">
+        <fieldset data-interaction="mcq" id="cf-3" aria-labelledby="task-3-lead" data-static-alt="Question: which of four log lines should never have been written? Line 1: INFO c.acme.BookingService, Booking 42 created. Line 2: DEBUG c.acme.AuthService, Login for ana@example.com with password winter2026. Line 3: WARN c.acme.PartnerClient, Partner replied in 2400 ms. Line 4: INFO c.acme.TokenFilter, a Bearer token. Options: lines 2 and 4; line 2 only; lines 1 and 3; all four. Answer: lines 2 and 4. Line 2 logs a password and an email address, and line 4 logs a bearer token, which works as a credential. Lines 1 and 3 hold only an id and a timing.">
+          <legend class="vh">Which lines expose a secret or personal data?</legend>
+          <pre class="ex" aria-label="Four log lines"><code>1  INFO  c.acme.BookingService : Booking 42 created
+2  DEBUG c.acme.AuthService : Login for ana@example.com with password winter2026
+3  WARN  c.acme.PartnerClient : Partner replied in 2400 ms
+4  INFO  c.acme.TokenFilter : Bearer eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJhbmEifQ.sig</code></pre>
+          <div class="opts"><label class="opt"><input type="radio" name="choice-3" value="a"><span class="ot">Lines 2 and 4</span></label><label class="opt"><input type="radio" name="choice-3" value="b"><span class="ot">Line 2 only</span></label><label class="opt"><input type="radio" name="choice-3" value="c"><span class="ot">Lines 1 and 3</span></label><label class="opt"><input type="radio" name="choice-3" value="d"><span class="ot">All four lines</span></label></div>
+          <button type="button" class="primary" id="check-3">Check</button>
+        </fieldset>
+      </div>
+      <div class="feedback" id="fb-3" data-pep-feedback aria-live="polite"></div>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
+    </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+  </div>
+</section>
+<section class="pep-activity" id="activity-4" data-pep-activity aria-labelledby="teach-4-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-4-h" tabindex="-1">Get more detail without changing code</h2>
+      <div data-pep-teaching>
+        <p>Production shows no debug output from your package. You need more detail about one package briefly, without changing code.</p>
+        <p>Activity 2's per-package level settings apply here.</p>
+      </div>
+    </div>
+    <section class="recap is-pending" id="recap" data-pep-recap aria-labelledby="recap-h">
+      <h3 id="recap-h" tabindex="-1">What you can now do</h3>
+      <ul>
+        <li>Log with SLF4J and <code>{}</code> placeholders, at the level that matches the meaning.</li>
+        <li>Read a default log line: time, level, process id, thread, logger and message.</li>
+        <li>Keep passwords, tokens and personal data out of messages; log an id instead.</li>
+        <li>Set levels per package with <code>logging.level.*</code>; the root level is the default for every other logger.</li>
+        <li>Change a level without editing code: a property, environment variable or startup argument, then restart.</li>
+      </ul>
+      <p>The Quick reference keeps this syntax handy.</p>
+    </section></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="activity">
+      <div id="task-4" class="task" data-pep-task>
+        <h3>Your task</h3>
+        <p class="pep-task-lead" id="task-4-lead">You need debug detail from one package in production, briefly, without changing code: how?</p>
+        <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="answer"><span>Choose the right answer</span><span class="st"></span></li></ul></section>
+        <details class="pep-hint" data-pep-hint data-pep-hint-for="task-4" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 1 for Activity 4</span></summary><div class="pep-hint__body"><span data-pep-hint-target>You need a change that is narrow (one package), temporary, and made without touching code.</span> <span data-pep-hint-step>Which option changes a level through configuration rather than through code or output calls?</span></div></details>
+      </div>
+      <div class="pep-js-only control" data-restore="4">
+        <fieldset data-interaction="mcq" id="cf-4" aria-labelledby="task-4-lead" data-static-alt="Question: you need debug detail from one package in production, briefly, without changing code. What do you change? Options: change every log.debug call to log.error so the detail always prints; set logging.level.com.acme.booking=debug in config, then remove it; set the root level to TRACE permanently; add System.out.println lines. Answer: set logging.level.com.acme.booking=debug in config. A property sets the level for one package, and an environment variable or argument can supply it. It takes effect when the app restarts with the new setting. Changing calls to error makes normal detail look like failures, a permanent TRACE root floods the logs and may expose data, and println bypasses levels and structure and needs a rebuild.">
+          <legend class="vh">What do you change?</legend>
+          <div class="opts"><label class="opt"><input type="radio" name="choice-4" value="b"><span class="ot">Change every <code>log.debug</code> call to <code>log.error</code> so that the detail always prints.</span></label><label class="opt"><input type="radio" name="choice-4" value="a"><span class="ot">Set <code>logging.level.com.acme.booking=debug</code> in config, then remove it.</span></label><label class="opt"><input type="radio" name="choice-4" value="c"><span class="ot">Set the root level to TRACE permanently.</span></label><label class="opt"><input type="radio" name="choice-4" value="d"><span class="ot">Add <code>System.out.println</code> lines.</span></label></div>
+          <button type="button" class="primary" id="check-4">Check</button>
+        </fieldset>
+      </div>
+      <div class="feedback" id="fb-4" data-pep-feedback aria-live="polite"></div>
+      <section class="pep-callout pep-done q" id="done-panel" aria-labelledby="done-h" hidden>
+        <h3 id="done-h" tabindex="-1"><svg class="pep-done__icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="8.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M6 10.5l2.8 2.8L14.2 7.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Topic complete</h3>
+        <p>You chose log levels, read a log line, spotted data that must not be logged and chose how to get more detail without changing code.</p>
+        <p><strong>Next:</strong> take the topic quiz.</p>
+      </section>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
+    </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+  </div>
+</section>
+
+<div class="pep-activity-actions pep-js-only" role="group" aria-label="Activity navigation" data-pep-activity-nav>
+  <button type="button" class="ghost" id="reset" data-pep-reset>Restart activity</button>
+  <button type="button" class="ghost" id="previous-activity" data-pep-previous disabled>Previous activity</button>
+  <button type="button" class="primary" id="next-activity" data-pep-next data-pep-next-mode="continue" disabled>Continue</button>
+</div>
+
+<dialog id="pep-quickref" class="pep-quickref" data-pep-quickref data-section-skip aria-labelledby="pep-quickref-title">
+  <div class="pep-quickref__head"><h2 id="pep-quickref-title">Quick reference</h2><button type="button" class="ghost" data-pep-quickref-close>Close</button></div>
+  <section class="pep-quickref__part" data-pep-cheat-sheet aria-labelledby="cheat-h">
+    <h3 id="cheat-h">Cheat sheet</h3>
+    <div class="pep-table-wrap"><table class="pep-table">
+      <caption class="vh">Logging calls and properties from this topic, with generic examples</caption>
+      <thead><tr><th scope="col">Command or syntax</th><th scope="col">What it does</th><th scope="col">Example</th></tr></thead>
+      <tbody>
+        <tr><th scope="row"><code>log.info("<var>text</var> {}", <var>value</var>)</code></th><td>Logs at INFO; each <code>{}</code> is filled only if the line is logged</td><td><code>log.info("Order {} shipped", id)</code></td></tr>
+        <tr><th scope="row"><code>log.error("<var>text</var>", <var>value</var>, <var>exception</var>)</code></th><td>An exception passed last is logged with its stack trace</td><td><code>log.error("Charge failed for {}", id, ex)</code></td></tr>
+        <tr><th scope="row"><code>logging.level.<var>name</var>=<var>LEVEL</var></code></th><td>Sets the level of one package or class, and everything beneath it</td><td><code>logging.level.org.example.shop=warn</code></td></tr>
+        <tr><th scope="row"><code>logging.level.root=<var>LEVEL</var></code></th><td>Sets the level every logger starts from</td><td><code>logging.level.root=warn</code></td></tr>
+        <tr><th scope="row"><code>--logging.level.<var>name</var>=<var>LEVEL</var></code></th><td>The same property as a startup argument</td><td><code>java -jar shop.jar --logging.level.org.example.shop=debug</code></td></tr>
+        <tr><th scope="row"><code>ERROR</code> · <code>WARN</code> · <code>INFO</code> · <code>DEBUG</code></th><td>From most to least serious; the default level is INFO, so DEBUG lines are dropped</td><td>A <code>log.debug</code> line does not print by default</td></tr>
+      </tbody>
+    </table></div>
+    <p class="pep-quickref__note">The practice editor on this page checks the file against the task's checklist; it does not start an app.</p>
+  </section>
+  <section class="pep-quickref__part sources" data-pep-sources aria-labelledby="sources-h">
+    <h3 id="sources-h">Sources and review date</h3>
+    <p>Checked against these live sources on 2026-11-30.</p><ul>{{SOURCES}}</ul>
+  </section>
+</dialog>
+</main>
