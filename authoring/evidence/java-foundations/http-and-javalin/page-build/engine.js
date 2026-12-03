@@ -5,11 +5,14 @@
    Settle rule (as methods-and-recursion e1d8426c and classes-and-objects 97fe15a1): a multiple-choice widget whose second
    miss reveals the answer sets x.settled; settle(n) then marks the activity settled, completed and missed (credit 0,
    grade 0, Continue open; its checklist line stays To do) and recomputes the page's completion, so the topic can still
-   reach Topic complete. Restart reopens it, and a right answer after Restart completes it with credit. finish() takes the
-   page state from before the click (was), so a settle that completes the topic still moves focus to Topic complete.
+   reach Topic complete. Restart reopens it, and a right answer after Restart completes it with credit.
    Final-activity Continue (FINAL-CONTINUE, from review HE-HMS-03): the last activity shows no Continue, and after 2 failed
    checks there finish() says it is the last activity and how to go on ("change your code", or "change your answer" for a
-   JSON, sort or multiple-choice final). makeEditor sets app.cls from the editor's file name, so MJ.send can run the
+   JSON, sort or multiple-choice final); when an earlier activity is still open it names it, both then and when the final
+   passes or settles (FINAL-CONTINUE-WORDING rules 1-2).
+   FINAL-CONTINUE-WORDING rule 4: the topic becomes complete in one place, nowDone() (a pass, a settled multiple-choice
+   final, or an earlier activity completed last); it clears the final's "is done too" lines, and focus moves to the Topic
+   complete heading as soon as that panel shows (at once on the last activity, else on arriving there). makeEditor sets app.cls from the editor's file name, so MJ.send can run the
    learner's own static helper methods referenced as <cls>::<name> (review r1 HS-LAM-02). */
 (function(){
 'use strict';
@@ -26,7 +29,7 @@ var CHECK='<svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d
 function kindOf(n){return acts[n-1].getAttribute('data-pep-activity-kind')||'task';}
 function free(n){var k=kindOf(n);return k==='context'||k==='guess';}
 function blank(n){return {attempts:0,settled:false,completed:false,credit:0,grade:0,canContinue:free(n),missed:false};}
-var A=acts.map(function(_,i){return blank(i+1);}),unlocked=1,pageDone=false;
+var A=acts.map(function(_,i){return blank(i+1);}),unlocked=1,pageDone=false,doneFocus=false;
 var S={step:1,guessed:false};
 var SNAP={};qa('[data-restore="1"]').forEach(function(n){SNAP['1']=n.innerHTML;});
 function section(n){return acts[n-1];}
@@ -61,7 +64,10 @@ function render(){
   $('recap').classList.toggle('is-pending',!pageDone);
   ticks();progress();reflect();openNote();
   var E=ED[S.step];if(E&&E.gutter){E.gutter();if(E.ta.pepCodeHighlight){E.ta.pepCodeHighlight.refresh();}}
-  Object.keys(ED).forEach(function(k){var X=ED[k];if(X.cfg.render){X.cfg.render(api(X,{}));}});}
+  Object.keys(ED).forEach(function(k){var X=ED[k];if(X.cfg.render){X.cfg.render(api(X,{}));}});
+  /* Rule 4: the first render that shows the Topic complete panel moves focus to its heading; true when it did. */
+  if(doneFocus&&pageDone&&S.step===N){var dh=$('done-h');if(dh){doneFocus=false;dh.focus();return true;}}
+  return false;}
 /* Once the final task passes, name any activity still open (JBE-RFP-R3-02); hidden when the topic completes. */
 function openNote(){var fb=$('fb-'+N);if(!fb){return;}var el=$('open-note');
   if(!el){el=d.createElement('p');el.id='open-note';el.className='open-note';el.hidden=true;fb.parentNode.insertBefore(el,fb.nextSibling);}
@@ -83,8 +89,8 @@ function go(n,mode,focus){
   S.step=n;
   try{if(mode==='push'){history.pushState({activity:n},'','#activity-'+n);}else if(mode==='replace'){history.replaceState({activity:n},'','#activity-'+n);}}
   catch(e){if(mode&&location.hash!=='#activity-'+n){location.hash='activity-'+n;}}
-  render();
-  if(focus){var h=section(n).querySelector('h2[tabindex]');if(h){h.focus();}}
+  var moved=render();
+  if(focus&&!moved){var h=section(n).querySelector('h2[tabindex]');if(h){h.focus();}}
   return true;}
 function fromHash(){var m=/^#activity-(\d+)$/.exec(location.hash);return m?+m[1]:0;}
 function historyChanged(){var n=fromHash();if(n===S.step){return;}if(!go(n,null,false)){go(S.step,'replace',false);}}
@@ -93,11 +99,13 @@ addEventListener('hashchange',historyChanged);
 function complete(n,grade){var s=A[n-1];
   if(!s.completed){s.completed=true;s.settled=true;s.canContinue=true;s.credit=1;s.grade=grade;s.missed=false;}
   unlocked=Math.max(unlocked,Math.min(n+1,N));
-  if(A.every(function(x){return x.completed;})&&!pageDone){pageDone=true;}
-  render();}
+  if(A.every(function(x){return x.completed;})&&!pageDone){nowDone();}
+  return render();}
 /* A revealed multiple-choice answer settles its activity without credit; Continue opens. */
 function settle(n){var s=A[n-1];if(s.completed){return;}s.completed=true;s.settled=true;s.canContinue=true;s.credit=0;s.grade=0;s.missed=true;
-  unlocked=Math.max(unlocked,Math.min(n+1,N));if(A.every(function(y){return y.completed;})){pageDone=true;}}
+  unlocked=Math.max(unlocked,Math.min(n+1,N));if(A.every(function(y){return y.completed;})&&!pageDone){nowDone();}}
+/* Rule 4: the one place the topic becomes complete. The final's "is done too" lines are no longer true, so they go. */
+function nowDone(){pageDone=true;doneFocus=true;var f=fbFor(N);if(f){qa('[data-open-line]',f).forEach(function(p){p.parentNode.removeChild(p);});}}
 function attempt(n){var s=A[n-1];if(!s.completed){s.attempts++;}}
 
 /* Activity 1: an optional plain guess. One button reads Continue, then Check once an option is picked, then Continue. */
@@ -161,18 +169,24 @@ Object.keys(TOPIC.code).forEach(function(k){makeEditor(+k);});
 
 function ticks(){Object.keys(ED).forEach(function(k){var E=ED[k];qa('#activity-'+k+' .goals li').forEach(function(li){var g=li.getAttribute('data-goal'),on=!!E.g[g];li.classList.toggle('done',on);li.querySelector('.st').textContent=on?'Done':'To do';});});}
 function left(E){return E.cfg.goals.filter(function(g){return !E.g[g];});}
+/* Earlier activities still open, named for the last activity's lines: "Activity 2", "Activities 2 and 3". */
+function openBefore(){var o=[];for(var i=0;i<N-1;i++){if(!A[i].completed){o.push(i+1);}}
+  return o.length?(o.length===1?'Activity '+o[0]:'Activities '+o.slice(0,-1).join(', ')+' and '+o[o.length-1]):'';}
+function isAre(ob){return /^Activities/.test(ob)?' are':' is';}
 /* The final activity ends with the Topic complete panel, so it gets no "All done." line of its own. */
-function finish(E,msg,was){var done=!left(E).length,wasDone=was===undefined?pageDone:was,s=A[E.n-1],freed='';ticks();
+function finish(E,msg){var done=!left(E).length,s=A[E.n-1],freed='';ticks();
   /* After 2 failed checks Continue unlocks; the task stays open and can still be completed later. */
   if(!done&&!s.completed&&!s.canContinue&&s.attempts>=2&&E.n<N){s.canContinue=true;unlocked=Math.max(unlocked,E.n+1);
     freed='<p>You can go on with Continue now and come back to this task later. It stays open until it passes.</p>';}
-  /* The last activity has no Continue: after 2 failed checks it says so, and how to go on. */
-  if(!done&&!s.completed&&s.attempts>=2&&E.n===N){freed='<p>This is the last activity, so the topic is complete when this task passes. Read the feedback, '+(E.cfg.app?'change your code':'change your answer')+' and check again, or use Restart activity to start from the '+(E.cfg.app?'starter code':E.cfg.json?'starter JSON':'beginning')+'.</p>';}
+  /* The last activity has no Continue: after 2 failed checks it says so, and how to go on (rule 1: naming any earlier
+     activity still open; that line is tagged data-open-line so nowDone() clears it). */
+  if(!done&&!s.completed&&s.attempts>=2&&E.n===N){var ob=openBefore(),how='Read the feedback, '+(E.cfg.app?'change your code':'change your answer')+' and check again, or use Restart activity to start from the '+(E.cfg.app?'starter code':E.cfg.json?'starter JSON':'beginning')+'.';
+    freed=ob?'<p data-open-line>This is the last activity. '+how+' The topic is complete when this task passes and '+ob+isAre(ob)+' done too.</p>':'<p>This is the last activity, so the topic is complete when this task passes. '+how+'</p>';}
+  /* Rule 2: the last activity is done (passed or settled) while an earlier one is still open: say so, and how to go back. */
+  if(E.n===N&&(done||s.completed)){var ob2=openBefore();if(ob2){freed+='<p data-open-line>'+(done?'This task passes. ':'')+'The topic is complete when '+ob2+isAre(ob2)+' done too: go back to '+(/^Activities/.test(ob2)?'them':'it')+' with the progress list.</p>';}}
   say('<p>'+msg+'</p>'+freed+(done&&E.n!==N?'<p><strong>All done.</strong></p>':''),E.n);
-  if(done&&!A[E.n-1].completed){complete(E.n,1);}else{render();}
-  /* The topic just finished: focus moves to the completion panel, whose heading announces it once. */
-  if(pageDone&&!wasDone&&S.step===N){var dh=$('done-h');if(dh){dh.focus();return true;}}
-  return false;}
+  /* The topic just finished: render moves focus to the completion panel, whose heading announces it once (rule 4). */
+  return done&&!A[E.n-1].completed?complete(E.n,1):render();}
 
 /* A practice terminal runs commands on the editor's current text; the topic's term() turns the result into feedback. */
 function runTerminal(box){var n=+box.getAttribute('data-term'),E=ED[n],inp=box.querySelector('input'),line=inp.value,H=E.hist,before=left(E).length;
@@ -237,9 +251,9 @@ d.addEventListener('click',function(e){
   if(b===prevBtn){go(S.step-1,'push',true);return;}
   if(b===nextBtn){if(guessPending()){checkPredict();nextBtn.focus();return;}if(free(S.step)&&!A[S.step-1].completed){complete(S.step,0);}go(S.step+1,'push',true);return;}
   if(b.classList.contains('runbtn')){runTerminal(b.closest('.cmdline'));return;}
-  var ap=/^apply-(\d+)$/.exec(b.id||'');if(ap){var EA=ED[+ap[1]],wasA=pageDone;attempt(EA.n);var xa=api(EA,{val:function(nm){var r=qa('#activity-'+EA.n+' input[name="'+nm+'"]:checked')[0];return r?r.value:'';}}),msgA=EA.cfg.apply(xa);
+  var ap=/^apply-(\d+)$/.exec(b.id||'');if(ap){var EA=ED[+ap[1]];attempt(EA.n);var xa=api(EA,{val:function(nm){var r=qa('#activity-'+EA.n+' input[name="'+nm+'"]:checked')[0];return r?r.value:'';}}),msgA=EA.cfg.apply(xa);
     if(xa.settled){settle(EA.n);msgA+=(/<p>$/.test(msgA)?'':'</p><p>')+'The answer is shown, so this activity is done without credit.'+(EA.n<N?' Continue is open.':'')+' Restart activity to try this one again.';}
-    if(!left(EA).length||xa.settled){qa('#activity-'+EA.n+' input[type=radio]').forEach(function(i){i.disabled=true;});b.disabled=true;}finish(EA,msgA,wasA);return;}
+    if(!left(EA).length||xa.settled){qa('#activity-'+EA.n+' input[type=radio]').forEach(function(i){i.disabled=true;});b.disabled=true;}finish(EA,msgA);return;}
   var m=/^(run|edreset|tabp|tabo)-(\d+)$/.exec(b.id||'');if(!m){return;}var E=ED[+m[2]];
   if(m[1]==='run'){runEditor(+m[2]);return;}
   if(m[1]==='edreset'){E.ta.value=E.starter;E.gutter();E.ta.focus();return;}
