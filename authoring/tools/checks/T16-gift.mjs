@@ -3,10 +3,11 @@ import path from "node:path";
 import { error, findCourses, loadCourse, readJson } from "../lib/common.mjs";
 import { validateGift } from "../gift/validate.mjs";
 import { coverageProblems, pageQuestions, repeatFindings } from "../gift/quiz-measure.mjs";
+import { catalogIndex, hasTags, REQUIRE_TAGS, tagProblems } from "../gift/tags.mjs";
 
 export const id = "T16";
 export const gate = 16;
-export const description = "formative GIFT syntax, policy, objective coverage and page-repeat report";
+export const description = "formative GIFT syntax, policy, objective coverage, question tags and page-repeat report";
 
 // Objective coverage is enforced: every objective of the topic has a
 // question, and every question title names one of the topic's objectives.
@@ -16,12 +17,16 @@ export const ENFORCE_COVERAGE = true;
 // repeats a page question needs critic review. Flip this to true once the
 // listed repeats are reworded and reviewed; then each becomes a gate failure.
 export const ENFORCE_REPEATS = false;
+// Question tags (authoring/tools/gift/tags.mjs) are enforced for every topic quiz
+// of a course once any of its quizzes carries a tag, and for every course once
+// REQUIRE_TAGS is on. Graded banks are checked by authoring/tests/gift-tags.test.mjs.
 
 export async function run(ctx) {
   const out = [];
   const reported = [];
   for (const courseDescriptor of await findCourses(ctx)) {
     const course = await loadCourse(courseDescriptor);
+    const banks = [];
     for (const module of course.modules) {
       for (const topicId of module.manifest.topicOrder ?? []) {
         const topicFile = path.join(module.catalogRoot, topicId, "topic.json");
@@ -32,7 +37,9 @@ export async function run(ctx) {
         const gift = path.join(module.contentRoot, topicId, "artifact.gift");
         let questions;
         try {
-          questions = validateGift(await readFile(gift), `${course.manifest.id}/${module.id}/${topic.id}`);
+          const bytes = await readFile(gift);
+          questions = validateGift(bytes, `${course.manifest.id}/${module.id}/${topic.id}`);
+          banks.push({ gift, moduleId: module.id, topicId, text: bytes.toString("ascii") });
         } catch (issue) {
           out.push(error(id, ctx.display(gift), issue.message));
           continue;
@@ -52,6 +59,13 @@ export async function run(ctx) {
           if (ENFORCE_REPEATS) out.push(error(id, ctx.display(gift), finding.message));
           else reported.push(`${ctx.display(gift)}: ${finding.message}`);
         }
+      }
+    }
+    if (REQUIRE_TAGS || banks.some((bank) => hasTags(bank.text))) {
+      const index = catalogIndex(course.repoRoot);
+      for (const bank of banks) {
+        const options = { kind: "practice", index, course: course.manifest.id, module: bank.moduleId, topic: bank.topicId };
+        for (const problem of tagProblems(bank.text, options)) out.push(error(id, ctx.display(bank.gift), problem));
       }
     }
   }
