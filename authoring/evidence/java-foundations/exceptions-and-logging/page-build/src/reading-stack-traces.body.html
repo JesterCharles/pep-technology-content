@@ -1,0 +1,234 @@
+<main id="lesson" class="pep-main" data-pep-responsive data-pep-guidance-contract data-pep-anatomy="path" data-pep-flow="context-first" data-pep-complete="false" data-pep-current-activity="1" data-pep-unlocked-through="1" data-pep-required-minutes="{{MINUTES}}">
+<header class="pep-topicbar">
+  <h1>Reading stack traces</h1>
+  <div class="pep-topicbar__progress" id="progress" data-pep-progress><span id="prog-text">4 activities · about {{MINUTES}} min</span><span class="pep-progress pep-js-only" aria-hidden="true"><span class="seg is-current"></span><span class="seg"></span><span class="seg"></span><span class="seg"></span></span></div>
+  <div class="pep-topicbar__actions">
+    <details class="pep-objectives" data-pep-objectives>
+      <summary aria-controls="pep-objectives-body" aria-label="Topic objectives"><svg class="pep-objectives__icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="8.25" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10 9v5" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/><circle cx="10" cy="6.25" r="1.1" fill="currentColor"/></svg>Objectives</summary>
+      <div id="pep-objectives-body"><ul>
+        <li>Find the exception type, message and first line of your own code in a stack trace</li>
+        <li>Follow a <code>Caused by:</code> chain to the root cause</li>
+        <li>Explain what a helpful <code>NullPointerException</code> message says about which value was <code>null</code></li>
+      </ul></div>
+    </details>
+    <a class="pep-quickref-trigger pep-noprint" id="quickref-btn" href="#pep-quickref" aria-haspopup="dialog" aria-label="Quick reference" data-pep-quickref-open><svg class="pep-objectives__icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><rect x="3.75" y="2.75" width="12.5" height="14.5" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M7 7h6M7 10h6M7 13h4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>Quick ref</a>
+  </div>
+</header>
+<nav class="pep-path-home pep-noprint" aria-label="Activities" data-pep-path-home><ol class="pep-path" data-pep-path>
+  <li class="pep-path__row" data-pep-path-row="1"><a class="pep-path__link" id="step-link-1" href="#activity-1" data-pep-activity-link aria-current="step"><span class="pep-path__n" aria-hidden="true">1</span><span class="pep-path__title">Where a stack trace points</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+  <li class="pep-path__row" data-pep-path-row="2"><a class="pep-path__link" id="step-link-2" href="#activity-2" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">2</span><span class="pep-path__title">The parts of a stack trace</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+  <li class="pep-path__row" data-pep-path-row="3"><a class="pep-path__link" id="step-link-3" href="#activity-3" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">3</span><span class="pep-path__title">Following Caused by: to the root</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+  <li class="pep-path__row" data-pep-path-row="4"><a class="pep-path__link" id="step-link-4" href="#activity-4" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">4</span><span class="pep-path__title">Which value was null</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+</ol></nav>
+
+<section class="pep-activity" id="activity-1" data-pep-activity data-pep-activity-kind="context" aria-labelledby="teach-1-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="true">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-1-h" tabindex="-1">Where a stack trace points</h2>
+      <div class="pep-context" data-pep-context>
+        <p>When a Java program stops on an exception, it prints a stack trace: the exception's type and message, then the method calls that were still running. Many of those lines are JDK code, so the line worth opening first is easy to miss. Reading a trace quickly is how you find where your own code went wrong. Here you take a trace apart, follow <code>Caused by:</code> to the root, and read which value a <code>NullPointerException</code> says was <code>null</code>.</p>
+      </div>
+    </div></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="activity">
+      <div class="control q pep-guess" data-restore="1">
+        <fieldset data-interaction="predict" data-pep-predict id="predict-fs" aria-describedby="guess-q" data-static-alt="Question: a program in the package shop stopped with a NumberFormatException trace: three java.base frames, then shop.PriceList.price line 8, total line 14 and main line 20. Which line points to the code you should open first? Options: the NumberFormatException.forInputString frame; the Integer.parseInt line 565 frame; shop.PriceList.price(PriceList.java:8); shop.PriceList.main(PriceList.java:20). Answer: shop.PriceList.price(PriceList.java:8), the first line of your own code, where the bad text was passed to parseInt.">
+          <legend class="pep-task-lead" id="guess-q">Your program, in the package <code>shop</code>, stopped with this output. Which line points to the code you should open first?</legend>
+          <pre class="ex pep-guess__code" tabindex="0"><code>Exception in thread "main" java.lang.NumberFormatException: For input string: "x2"
+	at java.base/java.lang.NumberFormatException.forInputString(NumberFormatException.java:67)
+	at java.base/java.lang.Integer.parseInt(Integer.java:565)
+	at java.base/java.lang.Integer.parseInt(Integer.java:662)
+	at shop.PriceList.price(PriceList.java:8)
+	at shop.PriceList.total(PriceList.java:14)
+	at shop.PriceList.main(PriceList.java:20)</code></pre>
+          <div class="opts one"><label class="opt"><input type="radio" name="predict" value="jdk1"><span class="ot"><code>at java.base/java.lang.NumberFormatException.forInputString(NumberFormatException.java:67)</code></span></label><label class="opt"><input type="radio" name="predict" value="jdk2"><span class="ot"><code>at java.base/java.lang.Integer.parseInt(Integer.java:565)</code></span></label><label class="opt"><input type="radio" name="predict" value="own"><span class="ot"><code>at shop.PriceList.price(PriceList.java:8)</code></span></label><label class="opt"><input type="radio" name="predict" value="main"><span class="ot"><code>at shop.PriceList.main(PriceList.java:20)</code></span></label></div>
+        </fieldset>
+      </div>
+      <div class="feedback" id="fb-1" data-pep-feedback aria-live="polite"></div>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
+    </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+  </div>
+</section>
+
+<section class="pep-activity" id="activity-2" data-pep-activity aria-labelledby="teach-2-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-2-h" tabindex="-1">The parts of a stack trace</h2>
+      <div data-pep-teaching>
+        <p>A stack trace is a snapshot of the call stack at the moment the exception was created, newest call on top.</p>
+        <p>Read it from the top. The first line names the exception class, with its package, then a colon and the message.</p>
+        <p>Each <code>at</code> line below is one method call that was still running: package and class, method, then file name and line number in parentheses. A <code>java.base/</code> prefix marks JDK code, which is very rarely the bug.</p>
+        <p>Scan down to the first <code>at</code> line in your own package: that is where your code made the call that failed. The lines below it show how the program got there.</p>
+      </div>
+    </div></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="activity">
+      <div id="task-2" class="task" data-pep-task data-pep-may-stall>
+        <h3>Your task</h3>
+        <p class="pep-task-lead" id="task-2-lead">This trace came from another program in the package <code>shop</code>; for each piece of it, choose what it is, then press <strong>Check</strong>.</p>
+        <pre class="ex" tabindex="0"><code>Exception in thread "main" java.lang.NumberFormatException: For input string: "twelve"
+	at java.base/java.lang.NumberFormatException.forInputString(NumberFormatException.java:67)
+	at java.base/java.lang.Integer.parseInt(Integer.java:565)
+	at java.base/java.lang.Integer.parseInt(Integer.java:662)
+	at shop.Basket.quantity(Basket.java:5)
+	at shop.Basket.addItem(Basket.java:9)
+	at shop.Basket.main(Basket.java:14)</code></pre>
+        <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="type"><span>The exception type is placed</span><span class="st"></span></li><li data-goal="msg"><span>The message is placed</span><span class="st"></span></li><li data-goal="mine"><span>The first line of your own code is placed</span><span class="st"></span></li><li data-goal="other"><span>Every other frame is placed</span><span class="st"></span></li></ul></section>
+        <details class="pep-hint" data-pep-hint data-pep-hint-for="task-2" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 1 for Activity 2</span></summary><div class="pep-hint__body"><span data-pep-hint-target>Each piece below, then the same text in the trace above.</span> <span data-pep-hint-step>A piece from the first line is either before the colon or after it. For an <code>at</code> line, check its prefix, then count which line in your own package comes first from the top.</span></div></details>
+      </div>
+      <div class="control" data-interaction="drag" data-static-alt="Six pieces of the Basket trace to sort into four lanes, Exception type, Message, First line of your own code and Another frame: java.lang.NumberFormatException; For input string: &quot;twelve&quot;; at java.base/java.lang.Integer.parseInt(Integer.java:565); at shop.Basket.quantity(Basket.java:5); at shop.Basket.addItem(Basket.java:9); at java.base/java.lang.NumberFormatException.forInputString(NumberFormatException.java:67). Each piece gets one retry; after a second miss its lane is shown and the activity stays open until Restart activity.">
+        <fieldset class="pep-lane" id="pt-row-0"><legend><code>java.lang.NumberFormatException</code></legend><div class="opts"><label class="opt"><input type="radio" name="pt-0" value="type"><span class="ot">Exception type</span></label><label class="opt"><input type="radio" name="pt-0" value="msg"><span class="ot">Message</span></label><label class="opt"><input type="radio" name="pt-0" value="mine"><span class="ot">First line of your own code</span></label><label class="opt"><input type="radio" name="pt-0" value="other"><span class="ot">Another frame</span></label></div></fieldset>
+        <fieldset class="pep-lane" id="pt-row-1"><legend><code>For input string: "twelve"</code></legend><div class="opts"><label class="opt"><input type="radio" name="pt-1" value="type"><span class="ot">Exception type</span></label><label class="opt"><input type="radio" name="pt-1" value="msg"><span class="ot">Message</span></label><label class="opt"><input type="radio" name="pt-1" value="mine"><span class="ot">First line of your own code</span></label><label class="opt"><input type="radio" name="pt-1" value="other"><span class="ot">Another frame</span></label></div></fieldset>
+        <fieldset class="pep-lane" id="pt-row-2"><legend><code>at java.base/java.lang.Integer.parseInt(Integer.java:565)</code></legend><div class="opts"><label class="opt"><input type="radio" name="pt-2" value="type"><span class="ot">Exception type</span></label><label class="opt"><input type="radio" name="pt-2" value="msg"><span class="ot">Message</span></label><label class="opt"><input type="radio" name="pt-2" value="mine"><span class="ot">First line of your own code</span></label><label class="opt"><input type="radio" name="pt-2" value="other"><span class="ot">Another frame</span></label></div></fieldset>
+        <fieldset class="pep-lane" id="pt-row-3"><legend><code>at shop.Basket.quantity(Basket.java:5)</code></legend><div class="opts"><label class="opt"><input type="radio" name="pt-3" value="type"><span class="ot">Exception type</span></label><label class="opt"><input type="radio" name="pt-3" value="msg"><span class="ot">Message</span></label><label class="opt"><input type="radio" name="pt-3" value="mine"><span class="ot">First line of your own code</span></label><label class="opt"><input type="radio" name="pt-3" value="other"><span class="ot">Another frame</span></label></div></fieldset>
+        <fieldset class="pep-lane" id="pt-row-4"><legend><code>at shop.Basket.addItem(Basket.java:9)</code></legend><div class="opts"><label class="opt"><input type="radio" name="pt-4" value="type"><span class="ot">Exception type</span></label><label class="opt"><input type="radio" name="pt-4" value="msg"><span class="ot">Message</span></label><label class="opt"><input type="radio" name="pt-4" value="mine"><span class="ot">First line of your own code</span></label><label class="opt"><input type="radio" name="pt-4" value="other"><span class="ot">Another frame</span></label></div></fieldset>
+        <fieldset class="pep-lane" id="pt-row-5"><legend><code>at java.base/java.lang.NumberFormatException.forInputString(NumberFormatException.java:67)</code></legend><div class="opts"><label class="opt"><input type="radio" name="pt-5" value="type"><span class="ot">Exception type</span></label><label class="opt"><input type="radio" name="pt-5" value="msg"><span class="ot">Message</span></label><label class="opt"><input type="radio" name="pt-5" value="mine"><span class="ot">First line of your own code</span></label><label class="opt"><input type="radio" name="pt-5" value="other"><span class="ot">Another frame</span></label></div></fieldset>
+        <div class="pep-check-actions"><button type="button" class="primary" id="apply-2">Check</button></div>
+      </div>
+      <noscript data-pep-no-js data-section-skip><div class="pep-expected"><p><strong>Expected results and why.</strong></p><ul><li><code>java.lang.NumberFormatException</code>: the exception type, before the colon on the first line.</li><li><code>For input string: "twelve"</code>: the message, after the colon.</li><li><code>at shop.Basket.quantity(Basket.java:5)</code>: the first line of your own code.</li><li><code>at java.base/java.lang.Integer.parseInt(Integer.java:565)</code>: another frame, in JDK code.</li><li><code>at shop.Basket.addItem(Basket.java:9)</code>: another frame, the call that led to <code>quantity</code>.</li><li><code>at java.base/java.lang.NumberFormatException.forInputString(NumberFormatException.java:67)</code>: another frame, in JDK code.</li></ul></div></noscript>
+      <div class="feedback" id="fb-2" data-pep-feedback aria-live="polite"></div>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
+    </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+  </div>
+</section>
+
+<section class="pep-activity" id="activity-3" data-pep-activity aria-labelledby="teach-3-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-3-h" tabindex="-1">Following Caused by: to the root</h2>
+      <div data-pep-teaching>
+        <p>Code often catches one exception and throws another with the first as its <strong>cause</strong>. The trace then prints the outer exception first, then a <code>Caused by:</code> section for its cause, then that cause's cause, and so on.</p>
+        <p>The last <code>Caused by:</code> is the <strong>root cause</strong>: the original failure, and usually where the fix belongs. A line such as <code>... 1 more</code> means the rest of that section's frames match the bottom frames of the section above, so Java leaves them out.</p>
+        <details class="pep-optional pep-optional--anecdote" data-pep-optional="anecdote" data-section-skip><summary><span>Another way to think about it</span> <span class="pep-optional__cue">Optional example</span></summary><div class="pep-optional__body">
+          <p data-pep-anecdote-story>A shop tells you your delivery is late because the courier was late. The courier was late because the depot released the parcel late. The depot was late because a truck broke down. Complaining to the shop changes nothing; the broken truck is what someone has to repair.</p>
+          <p data-pep-anecdote-map>Each excuse points to an earlier one, and the last one in the chain is the real problem to fix.</p>
+        </div></details>
+      </div>
+    </div></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="activity">
+      <div id="task-3" class="task" data-pep-task data-pep-may-stall>
+        <h3>Your task</h3>
+        <p class="pep-task-lead" id="task-3-lead">For each line of this trace, choose the section it belongs to, then press <strong>Check</strong>.</p>
+        <pre class="ex" tabindex="0"><code>Exception in thread "main" java.lang.IllegalStateException: cannot load report
+	at shop.ReportLoader.load(ReportLoader.java:22)
+	at shop.ReportLoader.main(ReportLoader.java:27)
+Caused by: java.lang.IllegalArgumentException: bad line: ink, x2
+	at shop.ReportLoader.amount(ReportLoader.java:10)
+	at shop.ReportLoader.load(ReportLoader.java:18)
+	... 1 more
+Caused by: java.lang.NumberFormatException: For input string: "x2"
+	at java.base/java.lang.NumberFormatException.forInputString(NumberFormatException.java:67)
+	at java.base/java.lang.Integer.parseInt(Integer.java:565)
+	at java.base/java.lang.Integer.parseInt(Integer.java:662)
+	at shop.ReportLoader.amount(ReportLoader.java:8)
+	... 2 more</code></pre>
+        <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="outer"><span>The outer exception's line is placed</span><span class="st"></span></li><li data-goal="middle"><span>Every line of the middle cause is placed</span><span class="st"></span></li><li data-goal="root"><span>Every line of the root cause is placed</span><span class="st"></span></li></ul></section>
+        <details class="pep-hint" data-pep-hint data-pep-hint-for="task-3" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 1 for Activity 3</span></summary><div class="pep-hint__body"><span data-pep-hint-target>Each line below, then the same line in the trace above.</span> <span data-pep-hint-step>Count the <code>Caused by:</code> headers above that line: none means the outer section, one means the middle section, two means the last section.</span></div></details>
+      </div>
+      <div class="control" data-interaction="drag" data-static-alt="Five lines of the ReportLoader trace to sort into three lanes, Outer exception, Middle cause and Root cause: java.lang.IllegalStateException: cannot load report; java.lang.IllegalArgumentException: bad line: ink, x2; at shop.ReportLoader.amount(ReportLoader.java:10); java.lang.NumberFormatException: For input string: &quot;x2&quot;; at shop.ReportLoader.amount(ReportLoader.java:8). Each line gets one retry; after a second miss its lane is shown and the activity stays open until Restart activity.">
+        <fieldset class="pep-lane" id="cb-row-0"><legend><code>java.lang.IllegalStateException: cannot load report</code></legend><div class="opts"><label class="opt"><input type="radio" name="cb-0" value="outer"><span class="ot">Outer exception</span></label><label class="opt"><input type="radio" name="cb-0" value="middle"><span class="ot">Middle cause</span></label><label class="opt"><input type="radio" name="cb-0" value="root"><span class="ot">Root cause</span></label></div></fieldset>
+        <fieldset class="pep-lane" id="cb-row-1"><legend><code>java.lang.IllegalArgumentException: bad line: ink, x2</code></legend><div class="opts"><label class="opt"><input type="radio" name="cb-1" value="outer"><span class="ot">Outer exception</span></label><label class="opt"><input type="radio" name="cb-1" value="middle"><span class="ot">Middle cause</span></label><label class="opt"><input type="radio" name="cb-1" value="root"><span class="ot">Root cause</span></label></div></fieldset>
+        <fieldset class="pep-lane" id="cb-row-2"><legend><code>at shop.ReportLoader.amount(ReportLoader.java:10)</code></legend><div class="opts"><label class="opt"><input type="radio" name="cb-2" value="outer"><span class="ot">Outer exception</span></label><label class="opt"><input type="radio" name="cb-2" value="middle"><span class="ot">Middle cause</span></label><label class="opt"><input type="radio" name="cb-2" value="root"><span class="ot">Root cause</span></label></div></fieldset>
+        <fieldset class="pep-lane" id="cb-row-3"><legend><code>java.lang.NumberFormatException: For input string: "x2"</code></legend><div class="opts"><label class="opt"><input type="radio" name="cb-3" value="outer"><span class="ot">Outer exception</span></label><label class="opt"><input type="radio" name="cb-3" value="middle"><span class="ot">Middle cause</span></label><label class="opt"><input type="radio" name="cb-3" value="root"><span class="ot">Root cause</span></label></div></fieldset>
+        <fieldset class="pep-lane" id="cb-row-4"><legend><code>at shop.ReportLoader.amount(ReportLoader.java:8)</code></legend><div class="opts"><label class="opt"><input type="radio" name="cb-4" value="outer"><span class="ot">Outer exception</span></label><label class="opt"><input type="radio" name="cb-4" value="middle"><span class="ot">Middle cause</span></label><label class="opt"><input type="radio" name="cb-4" value="root"><span class="ot">Root cause</span></label></div></fieldset>
+        <div class="pep-check-actions"><button type="button" class="primary" id="apply-3">Check</button></div>
+      </div>
+      <noscript data-pep-no-js data-section-skip><div class="pep-expected"><p><strong>Expected results and why.</strong></p><ul><li><code>java.lang.IllegalStateException: cannot load report</code>: the outer exception, what <code>main</code> saw.</li><li><code>java.lang.IllegalArgumentException: bad line: ink, x2</code>: the middle cause.</li><li><code>at shop.ReportLoader.amount(ReportLoader.java:10)</code>: the middle cause, where that exception was thrown.</li><li><code>java.lang.NumberFormatException: For input string: "x2"</code>: the root cause.</li><li><code>at shop.ReportLoader.amount(ReportLoader.java:8)</code>: the root cause, the line of your own code where the original failure happened.</li></ul></div></noscript>
+      <div class="feedback" id="fb-3" data-pep-feedback aria-live="polite"></div>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
+    </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+  </div>
+</section>
+
+<section class="pep-activity" id="activity-4" data-pep-activity aria-labelledby="teach-4-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-4-h" tabindex="-1">Which value was null</h2>
+      <div data-pep-teaching>
+        <p>A <code>NullPointerException</code> message on current JDKs, including Java 25, says what failed and which value was <code>null</code>:</p>
+        <pre class="ex" tabindex="0"><code>Cannot invoke "String.length()" because "code" is null</code></pre>
+        <p>First comes the action that failed, then the value that was <code>null</code>, here a local variable named <code>code</code>. A field of the current object is shown as <code>this.</code> followed by the field name. A value returned by a method is shown as <code>the return value of "Class.method()"</code>. A local variable's name appears only when the class was compiled with debug information (<code>javac -g</code>); otherwise you see a placeholder such as <code>"&lt;local4&gt;"</code>.</p>
+        <details class="pep-optional pep-optional--challenge" data-pep-optional="challenge" data-section-skip>
+          <summary>Challenge (optional)</summary>
+          <div class="pep-optional__body">
+          <p data-pep-optional-time><strong>Optional time:</strong> about 5 minutes, in addition to this topic's time.</p>
+          <p>In any Java 25 setup you already use, write a short program whose <code>main</code> declares <code>String code = null;</code> and then prints <code>code.length()</code>. Compile and run it twice: once with plain <code>javac</code>, once with <code>javac -g</code>.</p>
+          <p data-pep-success-criteria><strong>Success criteria:</strong> you can point to the part of each message that names the <code>null</code> value, and explain why only one run shows the name <code>code</code>.</p>
+          </div>
+        </details>
+      </div>
+      <section data-pep-where-fits aria-labelledby="on-the-job-4"><h2 id="on-the-job-4">On the job</h2>
+        <p data-pep-fit-decision><strong>Decision:</strong> Which line of a stack trace do you open first?</p>
+        <p data-pep-fit-good><strong>Use it when:</strong> A program stops with a trace: read the exception type and message, then the first <code>at</code> line in your own package, then the last <code>Caused by:</code> section.</p>
+        <p data-pep-fit-boundary><strong>→ Choose something else when:</strong> The trace is cut off or only a log message survives: ask for the full trace, or reproduce the failure locally with a debugger.</p>
+        <p data-pep-fit-work><strong>At work:</strong> A teammate pastes a trace into a bug report or a chat, and the first thing everyone checks is which frame is your own code.</p>
+        <p data-pep-fit-interview><strong>In interviews:</strong> Expect "here is a trace with <code>Caused by:</code> sections; where would you start?" Activities 2 and 3 practise it.</p>
+      </section>
+    </div>
+    <section class="recap is-pending" id="recap" data-pep-recap aria-labelledby="recap-h">
+      <h3 id="recap-h" tabindex="-1">What you can now do</h3>
+      <ul>
+        <li>The first line gives the exception type and message; the <code>at</code> lines list running calls, newest first.</li>
+        <li>Start with the first <code>at</code> line in your own package, not the JDK lines above it.</li>
+        <li>With <code>Caused by:</code> sections, the last one is the root cause, usually where the fix belongs.</li>
+        <li>A <code>NullPointerException</code> message names the failed action and the exact value that was <code>null</code>.</li>
+      </ul>
+      <p>The Quick reference keeps these patterns handy.</p>
+    </section></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="activity">
+      <div id="task-4" class="task" data-pep-task data-pep-may-stall>
+        <h3>Your task</h3>
+        <p class="pep-task-lead" id="task-4-lead">Choose the value the message names as <code>null</code>, then press <strong>Check answer</strong>.</p>
+        <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="nullv"><span>You chose the value that was <code>null</code></span><span class="st"></span></li></ul></section>
+        <details class="pep-hint" data-pep-hint data-pep-hint-for="task-4" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 1 for Activity 4</span></summary><div class="pep-hint__body"><span data-pep-hint-target>The part of the message after the word <code>because</code>.</span> <span data-pep-hint-step>It names one value in the failing line; match its wording to the pieces of that line, then choose the option that refers to it.</span></div></details>
+      </div>
+      <div class="control" data-interaction="mcq" data-static-alt="Question: line 9 of Mailer.java is return order.customer().email().toLowerCase(); and the program stopped with java.lang.NullPointerException: Cannot invoke String.toLowerCase() because the return value of shop.Customer.email() is null. Which value was null? Options: order itself; the value returned by order.customer(); the value returned by email(); the result of toLowerCase(). A wrong first answer shows a retry: line 13 is return orders.size(); and the message says because this.orders is null.">
+        <div id="mcq-4-1"><fieldset aria-labelledby="q4-1"><p class="pep-task-q" id="q4-1">Line 9 of <code>Mailer.java</code> is <code>return order.customer().email().toLowerCase();</code> and the program stopped with:</p>
+          <pre class="ex" tabindex="0"><code>java.lang.NullPointerException: Cannot invoke "String.toLowerCase()" because the return value of "shop.Customer.email()" is null</code></pre>
+          <div class="opts one"><label class="opt"><input type="radio" name="a1" value="order"><span class="ot"><code>order</code> itself</span></label><label class="opt"><input type="radio" name="a1" value="cust"><span class="ot">The value returned by <code>order.customer()</code></span></label><label class="opt"><input type="radio" name="a1" value="right"><span class="ot">The value returned by <code>email()</code></span></label><label class="opt"><input type="radio" name="a1" value="lower"><span class="ot">The result of <code>toLowerCase()</code></span></label></div></fieldset></div>
+        <div id="mcq-4-2" hidden><fieldset aria-labelledby="q4-2"><p class="pep-task-q" id="q4-2">Retry: line 13 of <code>Mailer.java</code> is <code>return orders.size();</code> and the program stopped with:</p>
+          <pre class="ex" tabindex="0"><code>java.lang.NullPointerException: Cannot invoke "java.util.List.size()" because "this.orders" is null</code></pre>
+          <div class="opts one"><label class="opt"><input type="radio" name="a2" value="size"><span class="ot">The result of <code>size()</code></span></label><label class="opt"><input type="radio" name="a2" value="this"><span class="ot"><code>this</code>, the <code>Mailer</code> object</span></label><label class="opt"><input type="radio" name="a2" value="right"><span class="ot">The <code>orders</code> field of this <code>Mailer</code> object</span></label><label class="opt"><input type="radio" name="a2" value="local"><span class="ot">A local variable named <code>orders</code></span></label></div></fieldset></div>
+        <div class="pep-check-actions"><button type="button" class="primary" id="apply-4">Check answer</button></div>
+      </div>
+      <noscript data-pep-no-js data-section-skip><div class="pep-expected"><p><strong>Expected result and why.</strong> The message names <code>the return value of "shop.Customer.email()"</code>, so the value returned by <code>email()</code> was <code>null</code>. <code>order</code> itself is wrong: then calling <code>customer()</code> would have failed. The value returned by <code>customer()</code> is wrong: then the failing call would be <code>email()</code>. The result of <code>toLowerCase()</code> is wrong: that call never ran. Retry form: <code>because "this.orders" is null</code> means the <code>orders</code> field of this <code>Mailer</code> object was <code>null</code>.</p></div></noscript>
+      <div class="feedback" id="fb-4" data-pep-feedback aria-live="polite"></div>
+      <section class="pep-callout pep-done q" id="done-panel" aria-labelledby="done-h" hidden>
+        <h3 id="done-h" tabindex="-1"><svg class="pep-done__icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="8.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M6 10.5l2.8 2.8L14.2 7.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Topic complete</h3>
+        <p>You took a trace apart, followed <code>Caused by:</code> to the root cause, and read which value a <code>NullPointerException</code> names as <code>null</code>.</p>
+        <p><strong>Next:</strong> take the topic quiz.</p>
+      </section>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
+    </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+  </div>
+</section>
+
+<div class="pep-activity-actions pep-js-only" role="group" aria-label="Activity navigation" data-pep-activity-nav>
+  <button type="button" class="ghost" id="reset" data-pep-reset>Restart activity</button>
+  <button type="button" class="ghost" id="previous-activity" data-pep-previous disabled>Previous activity</button>
+  <button type="button" class="primary" id="next-activity" data-pep-next data-pep-next-mode="continue" disabled>Continue</button>
+</div>
+
+<dialog id="pep-quickref" class="pep-quickref" data-pep-quickref data-section-skip aria-labelledby="pep-quickref-title">
+  <div class="pep-quickref__head"><h2 id="pep-quickref-title">Quick reference</h2><button type="button" class="ghost" data-pep-quickref-close>Close</button></div>
+  <section class="pep-quickref__part" data-pep-cheat-sheet aria-labelledby="cheat-h">
+    <h3 id="cheat-h">Cheat sheet</h3>
+    <div class="pep-table-wrap"><table class="pep-table">
+      <caption class="vh">Stack trace patterns from this topic, with examples</caption>
+      <thead><tr><th scope="col">Pattern</th><th scope="col">What it tells you</th><th scope="col">Example</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">First line</th><td>Exception type, a colon, then the message</td><td><code>java.lang.NumberFormatException: For input string: "x2"</code></td></tr>
+        <tr><th scope="row">One frame</th><td>Class and method, then file and line</td><td><code>at shop.Basket.quantity(Basket.java:5)</code></td></tr>
+        <tr><th scope="row">Root cause</th><td>The original failure, usually where the fix belongs</td><td>The last <code>Caused by:</code> section</td></tr>
+        <tr><th scope="row">Null field</th><td>A field of the current object was <code>null</code></td><td><code>because "this.orders" is null</code></td></tr>
+      </tbody>
+    </table></div>
+  </section>
+  <section class="pep-quickref__part sources" data-pep-sources aria-labelledby="sources-h">
+    <h3 id="sources-h">Sources and review date</h3>
+    <p>Claims on this page were checked against these live official pages on 16 October 2026 (UTC), for Java SE 25. Every stack trace and message was produced on OpenJDK 25.0.4.1 (Temurin).</p><ul>{{SOURCES}}</ul>
+  </section>
+</dialog>
+</main>

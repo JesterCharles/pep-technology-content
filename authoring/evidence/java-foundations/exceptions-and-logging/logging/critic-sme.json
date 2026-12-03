@@ -1,0 +1,73 @@
+{
+  "schemaVersion": 1,
+  "role": "sme",
+  "author": "independent technology SME critic subagent (fresh context, read-only), first new-flow conformance review of the context-first re-authoring (no earlier critic report for this topic on main), reviewed commit 1f38775a407c7b7b81f31ed51c5dee267725ba7c",
+  "reviewedPath": "java-foundations/exceptions-and-logging/logging/artifact.html",
+  "reviewedSha256": "ab7ab4f82839b1a4fbd9452e9eba1710e8eda275376ccf36b8f99d97cc864727",
+  "artifactHashes": {
+    "artifact.html": "ab7ab4f82839b1a4fbd9452e9eba1710e8eda275376ccf36b8f99d97cc864727",
+    "artifact.gift": "c57ed6ed05cdd20618c0afad985a564181e89ff8d0a96627898e6c32189cd921"
+  },
+  "findings": [
+    {
+      "id": "XS-LOG-01",
+      "severity": "high",
+      "location": {
+        "file": "java-foundations/exceptions-and-logging/logging/artifact.html",
+        "selector": "#activity-3 (MJ.mcq reveal) / #lesson[data-pep-complete]"
+      },
+      "claim": "MCQ settle rule broken. Driven in a browser: miss the A3 MCQ twice (first form, then retry form) and the answer is revealed and locked, but section data-pep-settled stays false, data-pep-completed false, credit 0; Continue opens. The goal stays To do (correct) but the activity is never counted as settled, so page completion is not recomputed: with A2 solved and A4 passed, #lesson data-pep-complete stays \"false\" and the \"Topic complete\" panel stays hidden (display none). The learner can finish the topic only by pressing Restart activity and answering correctly. The course rule is: second miss reveals, locks, settles as done with no credit, Continue opens, checklist line stays To do, page completion recomputed. (Lane sort and editor stay open until passed, which is correct for widget/editor tasks.) Learner impact: a double miss on the MCQ makes the topic impossible to complete without restarting. Evidence: comp3.mjs run: A3 attempts=2 settled=false completed=false credit=0 continue=true; A4 completed=true; main data-pep-complete=false; #done-panel display none; The reveal text says \"This check stays open: Restart activity to try it again.\"; STATUS.md line 114 and course STATUS flag the cross-module settle rule for review",
+      "evidence": [],
+      "recommendation": "In MJ.mcq (exc-shell.js), on the second miss call the engine settle-without-credit path (settled=true, completed=true, credit=0, canContinue=true, missed so the segment shows is-settled), keep the checklist goal To do, recompute pageDone, and drop the \"stays open: Restart\" sentence. Rebuild all five topics.",
+      "reviewedSha256": "ab7ab4f82839b1a4fbd9452e9eba1710e8eda275376ccf36b8f99d97cc864727"
+    },
+    {
+      "id": "XS-LOG-02",
+      "severity": "high",
+      "location": {
+        "file": "java-foundations/exceptions-and-logging/logging/artifact.html",
+        "selector": "#activity-4 Checkout.java (plain() and checker symbol table)"
+      },
+      "claim": "False technical claim shown to the learner. The editor reports valid SLF4J 2.0 calls as non-existent: log.atError().setCause(e).log(\"payment failed for order {}\", orderId); gives \"It did not compile. Line 3: cannot find symbol: method atError(String,...) in interface Logger. An SLF4J logger has no method with that name: its level methods are trace, debug, info, warn and error.\"; log.isErrorEnabled(); gets the same message. Logger declares atError() (default method, fluent API since 2.0.0) and isErrorEnabled(); the page itself cites SLF4J 2.0.17. The fluent form is the documented SLF4J 2.0 way to attach a cause, so a correct solution is rejected as a compile error with a false explanation. Official source: SLF4J Logger API https://www.slf4j.org/api/org/slf4j/Logger.html (retrieved 2026-12-02 via `javap` on the real slf4j-api-2.0.17.jar, the version the page cites; no web fetch). Evidence: javap of slf4j-api-2.0.17.jar: \"public default org.slf4j.spi.LoggingEventBuilder atError();\" and \"public abstract boolean isErrorEnabled();\"; lg.mjs \"fluent atError\", p-lg.mjs \"isErrorEnabled\"",
+      "evidence": [],
+      "recommendation": "Report only unknown names (warning, fatal) as cannot find symbol; for atTrace/atDebug/atInfo/atWarn/atError and is*Enabled return a limit problem (\"not supported here\"), and soften plain() to \"level methods ... (the fluent atError() form is not supported here)\".",
+      "reviewedSha256": "ab7ab4f82839b1a4fbd9452e9eba1710e8eda275376ccf36b8f99d97cc864727"
+    },
+    {
+      "id": "XS-LOG-03",
+      "severity": "medium",
+      "location": {
+        "file": "java-foundations/exceptions-and-logging/logging/artifact.html",
+        "selector": "#activity-4 Checkout.java (argument parser)"
+      },
+      "claim": "Valid Java expressions inside the log call are reported as the learner's compile errors instead of \"not supported here\": orderId.toString() -> \"')' expected\"; cardNumber.substring(15) -> \"')' expected\"; String.format(\"...%s\", orderId) as the message -> \"cannot find symbol: variable String. No variable with that name exists here\"; MarkerFactory.getMarker(...) -> \"cannot find symbol: variable MarkerFactory\". All compile with SLF4J on JDK 25. Learner impact: a false javac message for correct code. Evidence: p-lg.mjs: orderId.toString(), substring card, String.format, marker",
+      "evidence": [],
+      "recommendation": "Map any member call or unknown identifier other than the documented names to the limit problem.",
+      "reviewedSha256": "ab7ab4f82839b1a4fbd9452e9eba1710e8eda275376ccf36b8f99d97cc864727"
+    },
+    {
+      "id": "XS-LOG-04",
+      "severity": "medium",
+      "location": {
+        "file": "java-foundations/exceptions-and-logging/logging/artifact.html",
+        "selector": "#activity-4 teaching example, cheat sheet row \"With stack trace\", hint 2"
+      },
+      "claim": "T06 answer-body distance. The answer is one statement, log.error(\"<message> {}\", orderId, e);. The teaching block and the cheat sheet show log.error(\"could not save invoice {}\", invoiceId, e); (same shape, one rename away) and hint 2 spells the argument order (\"the id for the {}, and after it the caught exception variable itself\"). Identical text exists on main (lines 533, 660), so this is inherited, and the qa-paths answerSafety scan plus the private proof decide whether it passes; flagged because the T06 rule says a complete answer body in wording, hints or cheat sheet is a leak. Evidence: page text A4 teaching, cheat sheet; git show origin/main:.../logging/artifact.html lines 533, 660",
+      "evidence": [],
+      "recommendation": "Keep (main content) if qa-paths answerSafety accepts it; otherwise change the example to a different shape, e.g. log.warn(\"retry {} of {}\", attempt, max) plus a separate sentence on the trailing exception.",
+      "reviewedSha256": "ab7ab4f82839b1a4fbd9452e9eba1710e8eda275376ccf36b8f99d97cc864727"
+    },
+    {
+      "id": "XS-LOG-05",
+      "severity": "low",
+      "location": {
+        "file": "java-foundations/exceptions-and-logging/logging/artifact.html",
+        "selector": "#activity-4 Checkout.java"
+      },
+      "claim": "A logger variable named logger or LOGGER, this.log, an import line, or a local String msg are valid but only log is accepted; they come back as \"not supported here\" (correctly worded). The task text says \"one log call\" but does not name the variable log. Evidence: lg.mjs \"logger variable named logger\"; p-lg.mjs LOGGER, import line, local msg",
+      "evidence": [],
+      "recommendation": "Name the variable log in the task wording.",
+      "reviewedSha256": "ab7ab4f82839b1a4fbd9452e9eba1710e8eda275376ccf36b8f99d97cc864727"
+    }
+  ]
+}
