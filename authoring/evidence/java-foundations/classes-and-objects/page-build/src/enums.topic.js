@@ -21,6 +21,8 @@ code:{
   r2:{ok:'none',expl:{err:'A switch statement over enum constants like this one may leave some out; a switch expression may not.',none:'No case matches `GREEN`, so the statement does nothing.',slow:'Arrow cases never fall through to the next case.',ex:'A switch statement with no matching case simply does nothing.'},mis:{err:'A plain switch statement over enum constants may skip constants.',slow:'Arrow cases do not fall through.',ex:'An unmatched switch statement does nothing.'},answer:'It compiles and prints nothing: a switch statement over enum constants need not cover every constant, so for `GREEN` no case runs.'}}),
  /* main's enum task (Activity 3 there); its eight checks, grouped by the five TODOs */
  4:{file:'Piece.java',cls:'Piece',goals:['values','field','ctor','getter','label'],
+  /* label and points are read through their declared names: a switch expression held in a local, a returned local copy */
+  norm:[{type:'Piece',method:'label'},{type:'Piece',method:'points'}],
   done:'Each `Piece` constant now carries its own value, so code can ask `Piece.ROOK.points()` instead of keeping a separate table of numbers.',
   checks:[
   {goal:'values',label:'The four constants each pass one argument.',fail:'Add the value in parentheses after each constant.',test:function(m,J){var t=J.type(m,'Piece');if(!t||t.kind!=='enum')return 'Keep `enum Piece`.';var names=t.constants.map(function(c){return c.name;}).join(',');if(names!=='PAWN,KNIGHT,ROOK,QUEEN')return 'Keep the four constants `PAWN`, `KNIGHT`, `ROOK` and `QUEEN`, in that order.';var bad=t.constants.filter(function(c){return !c.args||c.args.length!==1;})[0];return bad?'`'+bad.name+'` needs exactly one value in parentheses.':true;}},

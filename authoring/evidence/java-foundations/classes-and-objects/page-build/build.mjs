@@ -8,6 +8,8 @@
 //   src/<topic>.starters.json editor starters, keyed by activity number, as arrays of lines
 //   src/<topic>.titles.json   a display title for each source URL in the topic's sources.json
 //   src/<topic>.topic.css     optional topic-only styles
+// jsr-names.js (declared names for the checks, stage F3) is embedded after jsr-shell.js only in a page whose topic.js lists
+// `norm:` on an editor, between jc-names@1 markers, so the pages without it keep their bytes.
 // Body placeholders: {{MINUTES}}, {{SOURCES}}, {{EDITOR:<n>:<File>}} (a Check editor; the starter comes from
 // starters.json) and {{STARTER:<n>}} (the escaped starter, for a hand-built editor). Topics whose body is not yet
 // in the context-first flow are skipped. Metadata comes from the catalog topic.json. Run from the repository root:
@@ -38,6 +40,7 @@ const engine = {
   "jsr-shell.js": await read("jsr-shell.js"),
   "engine.js": await read("engine.js"),
 };
+const names = await read("jsr-names.js");
 const block = (name, open, close) => `${open} jc-engine@1 ${name} ${close}\n${nl(engine[name])}${open} /jc-engine ${name} ${close}`;
 const component = JSON.parse(await readFile(path.join(root, "components/code-highlight/component.json"), "utf8"));
 const chCss = await readFile(path.join(root, "components/code-highlight/component.css"), "utf8");
@@ -66,6 +69,7 @@ for (const topicId of moduleManifest.topicOrder) {
   const starters = Object.fromEntries(Object.entries(JSON.parse((await optional(`src/${topicId}.starters.json`)) ?? "{}")).map(([k, v]) => [k, v.join("\n") + "\n"]));
   const data = await read(`src/${topicId}.topic.js`);
   const topicCss = await optional(`src/${topicId}.topic.css`);
+  const usesNames = /\bnorm:\[/.test(data);
   const srcList = sources.sources.map((s) => {
     if (!titles[s.url]) throw new Error(`${topicId}: no title for ${s.url}`);
     return `<li><a href="${escA(s.url)}" rel="noopener">${escH(titles[s.url])}</a></li>`;
@@ -83,6 +87,7 @@ for (const topicId of moduleManifest.topicOrder) {
     ["pep:course", course], ["pep:module", moduleId], ["pep:topic", topic.title], ["pep:topic-id", topic.id],
     ["pep:budget-minutes", String(topic.minutes.budget)], ["pep:source", topic.freshness.sourcesRef],
     ...Object.keys(engine).map((name) => ["jc-engine", `${name} sha256:${sha(engine[name])}`]),
+    ...(usesNames ? [["jc-names", `jsr-names.js sha256:${sha(names)}`]] : []),
   ].map(([n, c]) => `<meta name="${n}" content="${escA(c)}">`).join("\n");
   const html = `<!doctype html>
 <html lang="en">
@@ -103,7 +108,9 @@ ${block("widgets.css", "/*", "*/")}${topicCss === null ? "" : `\n${topicCss.trim
 ${body.trim()}
 <script>
 ${block("jsr.js", "/*", "*/")}
-${block("jsr-shell.js", "/*", "*/")}
+${block("jsr-shell.js", "/*", "*/")}${usesNames ? `
+/* jc-names@1 jsr-names.js */
+${nl(names)}/* /jc-names jsr-names.js */` : ""}
 ${data.trim()}
 ${block("engine.js", "/*", "*/")}
 </script>${usesHighlight ? `\n<script>\n/* pep:component code-highlight@${chVersion} js */\n${chJs}/* /pep:component code-highlight js */\n</script>` : ""}
@@ -120,4 +127,5 @@ ${block("engine.js", "/*", "*/")}
   }
 }
 for (const [name, bytes] of Object.entries(engine)) console.log(`${name} sha256:${sha(bytes)}`);
+console.log(`jsr-names.js sha256:${sha(names)}`);
 if (stale) process.exitCode = 1;

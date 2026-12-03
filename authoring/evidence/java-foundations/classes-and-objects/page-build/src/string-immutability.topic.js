@@ -24,6 +24,8 @@ code:{
   r2:{ok:'hibang',expl:{hi:'`append` changed the one builder that both variables refer to.',hibang:'Both variables refer to the same builder, and `append` changed it in place.','null':'`b` refers to the builder created on the first line.',err:'`println` accepts a `StringBuilder` and prints its contents.'},mis:{hi:'`append` changes the shared builder itself.','null':'`b` refers to the same builder as `a`.',err:'Every line here compiles.'},answer:'`hi!`: `a` and `b` refer to one mutable builder, and `append` changed it.'}}),
  /* main's Report task (Activity 3 there): its five checks, grouped by the three TODOs (the signature check goes with the return) */
  4:{file:'Report.java',cls:'Report',goals:['builder','append','ret'],
+  /* numbers is read through its declared names: a renamed parameter (mapped back to n), a helper that appends, a local */
+  norm:[{type:'Report',method:'numbers',params:['n']}],
   done:'One builder now grows in place on every pass, and a single `toString()` at the end produces the finished `String`.',
   checks:[
   {goal:'ret',label:'`static String numbers(int n)` is still declared.',fail:'Keep the method\'s signature.',test:function(m,J){var x=J.methods(J.type(m,'Report'),'numbers')[0];if(!x)return 'Keep the method `numbers` in class `Report`.';if(x.type!=='String'||x.mods.indexOf('static')<0||x.params.length!==1||x.params[0].type!=='int')return 'Keep the signature `static String numbers(int n)`.';if(!x.body)return 'Keep the method body.';return true;}},

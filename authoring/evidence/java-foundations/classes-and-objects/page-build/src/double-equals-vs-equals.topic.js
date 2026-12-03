@@ -24,6 +24,8 @@ code:{
  /* main's Menu task (Activity 3 there): its five checks, grouped by the three TODOs. main's "no string compared with ==" check
     is split per literal so each goal ticks on its own; a leftover == on any other string goes with the help goal. */
  4:{file:'Menu.java',cls:'Menu',goals:['stop','count','help'],
+  /* choose is read through its declared names: a helper such as isStop(command), a boolean local, a STOP constant */
+  norm:[{type:'Menu',method:'choose'}],
   done:'Both word checks now compare characters, so typed input such as `stop` matches even when it is a different `String` object, while the `int` check still compares values.',
   checks:[
   {goal:'count',label:'`static String choose(String command, int count)` is still declared.',fail:'Keep the signature.',test:function(m,J){var x=J.methods(J.type(m,'Menu'),'choose')[0];if(!x||!x.body)return 'Keep the method `choose` in class `Menu`.';if(x.params.length!==2||x.params[0].type!=='String'||x.params[1].type!=='int')return 'Keep the parameters `String command, int count`.';return true;}},
@@ -42,6 +44,8 @@ function eqTest(m,J,w){var x=J.methods(J.type(m,'Menu'),'choose')[0];if(!x||!x.b
     if(v[at]==='Objects'&&v[at-1]!=='.'&&!(m.imports||[]).some(function(s){return s==='java.util.Objects'||s==='java.util.*';}))return '`Objects` is in `java.util`: add `import java.util.Objects;` above the class, or write `java.util.Objects.equals`.';
     var b=at;while(b>0&&[';','{','}'].indexOf(v[b-1])<0)b--;var q=e;while(q<v.length&&v[q]!==';'&&v[q]!=='{')q++;
     if(v.slice(b,at).indexOf('if')<0&&v.slice(e,q).indexOf('?')<0)return 'Use the `equals` call as the test of an `if`, `else if` or ternary that picks the '+w+' result.';return true;}
+  /* a helper the reader cannot follow (more than one statement) is not a try */
+  if(x.opaque)return J.limit('a helper method with more than one statement. Call `equals` in `choose`, or in a helper that is one `return` statement.',x.body[0].p);
   return 'Compare the text of `'+p+'` with `"'+w+'"` by calling `equals`.';}
 /* main's "no string compared with ==" check, limited to the operands pick() accepts; a null check compares the reference on purpose */
 function noEq(m,J,pick){var x=J.methods(J.type(m,'Menu'),'choose')[0];if(!x||!x.body)return false;var v=J.vals(x.body),p=x.params[0].name;

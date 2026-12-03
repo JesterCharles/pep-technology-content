@@ -23,6 +23,8 @@ code:{
   r2:{ok:'status',expl:{code:'It never changes, so it is set once in the constructor, not changed by actions.',instr:'The customer may replace the instructions with any new text, so a validating setter fits.',status:'Its values follow a fixed order, so action methods enforce the order.'},mis:{code:'The tracking code does not change at all.',instr:'Callers may freely choose new instructions.'},answer:'`status`: it moves only forward, packed then shipped then delivered, so methods such as `ship()` and `deliver()` should apply that rule.'}}),
  /* main's Thermostat task (Activity 3 there): its five checks, grouped by the three TODOs */
  4:{file:'Thermostat.java',cls:'Thermostat',goals:['field','get','set'],
+  /* the getter and setter are read through their declared names: a local copy, a named bound, a private helper */
+  norm:[{type:'Thermostat',method:'getTarget'},{type:'Thermostat',method:'setTarget'}],
   done:'No caller can now store a target outside 10 to 30: every change passes through your check, and a refused value leaves the old target in place.',
   checks:[
   {goal:'field',label:'Field `target` is `private`.',fail:'Add `private` to the field.',test:function(m,J){var t=J.type(m,'Thermostat');if(!t)return 'Keep the class named `Thermostat`.';var f=J.field(t,'target');if(!f)return 'Keep the field `target`.';return J.access(f)==='private'||'Add `private` so other classes cannot assign `target` directly.';}},
@@ -46,6 +48,8 @@ code:{
     S.forEach(function(st){if(st.kind==='if'&&p==='target'&&J.has(st.cond,['this','.','target'])>=0)why=why||'The test reads `this.target`, the value already stored; test the parameter `target`, the new value, instead.';});
     S.forEach(function(st){if(st.kind!=='if')return;if(any(st.cond,[[p,'<=','10'],['10','>=',p]]))why=why||'This test also refuses 10, which is allowed: below 10 means less than 10.';if(any(st.cond,[[p,'>=','30'],['30','<=',p]]))why=why||'This test also refuses 30, which is allowed: above 30 means more than 30.';});
     S.forEach(walk);if(why)return why;
+    /* a helper the reader cannot follow (more than one return statement) is not a try */
+    if(x.opaque&&!(low&&high))return J.limit('a helper method with more than one statement. Test `'+p+'` in the setter, or in a helper that is one `return` statement.',x.body[0].p);
     if(!low&&!high)return 'Compare the parameter `'+p+'` with 10 and with 30 in the `if` that throws; 10 and 30 themselves are allowed.';if(!low)return 'Values below 10 still get through.';if(!high)return 'Values above 30 still get through.';return true;}},
   {goal:'set',label:'The setter stores the value only after the check.',fail:'Assign the field after the `if`.',test:function(m,J){var x=J.methods(J.type(m,'Thermostat'),'setTarget')[0];if(!x||!x.body)return false;var p=x.params[0].name,set=J.has(x.body,['this','.','target','=',p]);if(set<0&&p!=='target')set=J.has(x.body,['target','=',p]);var sv=J.vals(x.body);if(set>=0){var after=sv[set+(sv[set]==='this'?5:3)];if(after!==';')return 'Store the parameter itself, unchanged, as `setLives` does in the `Player` example.';}if(set<0){if(p==='target'&&J.has(x.body,['target','=','target'])>=0)return 'Without `this.` the parameter is assigned to itself; write `this.target`.';return 'Store the parameter in the field.';}
     function throws(st){if(!st)return false;if(st.kind==='block')return J.top(st.body).some(throws);return st.kind==='stmt'&&J.vals(st.toks)[0]==='throw';}
