@@ -11,7 +11,7 @@
 <meta name="pep:source" content="authoring/evidence/spring-boot/integration-and-observability/health-checks/sources.json">
 <meta name="sb-engine" content="base.css sha256:b1e16c6c088ebaa000769a96a9cb57444d7528007cff3576edd9ef502191e33b">
 <meta name="sb-engine" content="editor.css sha256:572f54043176913f853abe665bcda38ae610054b197fb7bc14371ac9b965805e">
-<meta name="sb-engine" content="engine.js sha256:28e87998fd1693e58f9fd5f8ee34c80731455ad9f1aed6b97b7ff157ea57cab7">
+<meta name="sb-engine" content="engine.js sha256:033a56ecf103990c439569a6ee8526f84946c8b624455363c876aa354227e05b">
 <title>Health checks · Integration Tests, Service Calls and Observability</title>
 <script>document.documentElement.classList.add('pep-js');</script>
 <style>
@@ -564,6 +564,8 @@ html:not(.pep-js) [data-pep-quickref-close] { display: none; }
       <div id="task-2" class="task" data-pep-task>
         <h3>Your task</h3>
         <p class="pep-task-lead" id="task-2-lead">A teammate sets <code>management.endpoints.web.exposure.include=*</code> on a public port “so ops can see everything”: what is the risk?</p>
+        <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="answer"><span>Choose the right answer</span><span class="st"></span></li></ul></section>
+        <details class="pep-hint" data-pep-hint data-pep-hint-for="task-2" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 1 for Activity 2</span></summary><div class="pep-hint__body"><span data-pep-hint-target>Some Actuator endpoints show configuration and can change settings, not just report health.</span> <span data-pep-hint-step>If every endpoint is reachable on a public port, what could an outsider see or change?</span></div></details>
       </div>
       <div class="pep-js-only control" data-restore="2">
         <fieldset data-interaction="mcq" id="cf-2" aria-labelledby="task-2-lead" data-static-alt="Question: a teammate sets management.endpoints.web.exposure.include=* on a public port so ops can see everything. What is the risk? Options: none, because Actuator hides every secret in all of its endpoints; it only slows the app down a little; the application will refuse to start; internals and log-level controls become reachable, so expose only what you need. Answer: the last. Endpoints such as env, threaddump and loggers can reveal internals or change log levels.">
@@ -606,6 +608,8 @@ html:not(.pep-js) [data-pep-quickref-close] { display: none; }
       <div id="task-3" class="task" data-pep-task>
         <h3>Your task</h3>
         <p class="pep-task-lead" id="task-3-lead">During a database outage, which setup stops traffic to an instance without restarting its process?</p>
+        <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="answer"><span>Choose the right answer</span><span class="st"></span></li></ul></section>
+        <details class="pep-hint" data-pep-hint data-pep-hint-for="task-3" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 1 for Activity 3</span></summary><div class="pep-hint__body"><span data-pep-hint-target>A failing liveness probe makes the platform restart the process, and a failing readiness probe only takes the instance out of routing.</span> <span data-pep-hint-step>Would a restart fix a database outage, and which probe would cause one?</span></div></details>
       </div>
       <div class="pep-js-only control" data-restore="3">
         <fieldset data-interaction="mcq" id="cf-3" aria-labelledby="task-3-lead" data-static-alt="Question: during a database outage, which setup stops traffic to an instance without restarting its process? Options: readiness includes the database and liveness does not; both include the database; liveness includes the database and readiness does not; neither includes the database. Answer: readiness includes the database and liveness does not. A failing readiness probe removes the instance from routing until the database returns, with no restart. A failing liveness probe restarts the process, which cannot fix a database outage.">
@@ -873,7 +877,7 @@ function checkMcq(n){var P=MQ[n],s=A[n-1],name='choice-'+n,ch=checked(name),btn=
   if(btn){btn.disabled=true;}
   var ok=ch===P.correct,html='<p class="verdict">'+(ok?(s.attempts===1?'Right.':'Right on the second try.'):'Not this one either.')+'</p><p><strong>Correct answer:</strong> '+optHtml(right)+(ok?' (your answer). ':'. ')+P.why[P.correct]+'</p><p><strong>Why each other option is wrong:</strong></p><ul>';
   ins.forEach(function(i){if(i.value===P.correct){return;}html+='<li><span class="on">'+optHtml(i)+'</span>'+(i.value===ch?' (your answer)':'')+': '+P.why[i.value]+'</li>';});
-  complete(n,ok&&s.attempts===1?1:0);if(!ok){s.missed=true;render();}
+  if(ok){s.right=true;}complete(n,ok&&s.attempts===1?1:0);if(!ok){s.missed=true;render();}
   say(html+'</ul>',n);}
 
 /* Code activities: an editor whose text the practice compiler reads, a checklist that ticks from what actually ran. */
@@ -919,7 +923,10 @@ function makeOther(n,cfg){if(cfg.canned&&!cfg.sim){cfg.sim=cannedSim(cfg.canned)
   ED[n]=E;E.reset();return E;}
 Object.keys(TOPIC.code).forEach(function(k){makeEditor(+k);});
 
-function ticks(){Object.keys(ED).forEach(function(k){var E=ED[k];qa('#activity-'+k+' .goals li').forEach(function(li){var g=li.getAttribute('data-goal'),on=!!E.g[g];li.classList.toggle('done',on);li.querySelector('.st').textContent=on?'Done':'To do';});});}
+/* An MCQ activity's checklist has one goal (data-goal="answer"); it ticks only when a pick is right. */
+function ticks(){function tick(k,on){qa('#activity-'+k+' .goals li').forEach(function(li){var o=on(li.getAttribute('data-goal'));li.classList.toggle('done',o);li.querySelector('.st').textContent=o?'Done':'To do';});}
+  Object.keys(ED).forEach(function(k){var E=ED[k];tick(k,function(g){return !!E.g[g];});});
+  Object.keys(MQ).forEach(function(k){var s=A[k-1];tick(k,function(g){return g==='answer'&&!!s.right;});});}
 function left(E){return E.cfg.goals.filter(function(g){return !E.g[g];});}
 /* The final activity ends with the Topic complete panel, so it gets no "All done." line of its own. */
 function finish(E,msg){var done=!left(E).length,wasDone=pageDone,s=A[E.n-1],freed='';ticks();
