@@ -135,6 +135,39 @@ node authoring/tools/gift/quiz-measure.mjs --report
 node authoring/tools/gift/quiz-measure.mjs --pairs
 ```
 
+### Question tags
+
+Every GIFT bank is uploaded to the learning platform, so every question carries filter tags (`authoring/tools/gift/tags.mjs`).
+The line directly above each `::title::` is one comment line that holds only that question's tags. Each tag sits in its own
+`[tag:...]` bracket, and the brackets are separated by single spaces. The importer reads these tags from the comment, and learners never see them.
+
+```
+// [tag:foundational] [tag:practice] [tag:sql-jdbc-foundations] [tag:prepared-statements-and-sql-injection]
+::o1 - ...::Stem{ ... }
+```
+
+- Every question carries `foundational`.
+- It carries exactly one of `graded` or `practice`:
+  - `graded` on the banks under `<course>/assessments/`;
+  - `practice` on the topic quizzes (`artifact.gift`).
+- It carries at least one course id and at least one catalog topic id. Topic ids are unique across courses, and `*-project` milestone topics are never tags.
+- A topic quiz tags exactly its own course and topic.
+- A graded question tags the topics it tests, primary first. Its course tags must be exactly the courses of those topics.
+- The cumulative Standard/Fast checkpoint draws topics from the five courses it samples.
+- Tags are lowercase hyphenated names. A `[tag:]` anywhere else in the bank fails.
+
+Enforcement:
+- T16 checks the topic quizzes and `authoring/tests/gift-tags.test.mjs` checks every bank.
+- Both enforce a course as soon as any of its banks carries a tag, and every course once `REQUIRE_TAGS` in `tags.mjs` is `true`.
+- On 2026-12-03 the course owner retired Firstmate decisions 009-011 for tags. Under those decisions, committed files did not say which topic a graded item keys; graded questions now tag their topics openly.
+
+Check a course, or tag its topic quizzes. `--write` keeps the topic tags already on graded questions and reorders them canonically:
+
+```sh
+node authoring/tools/gift/tags.mjs sql-jdbc-foundations
+node authoring/tools/gift/tags.mjs --write sql-jdbc-foundations
+```
+
 The four course-final MCQ banks (`<course>/assessments/<module-check>/final-mcq.gift`) that use Moodle's `[html]`
 text format are checked with `--html` (`validateGift(bytes, category, { html: true })`), not by T16. After GIFT
 unescaping, every stem must start with `[html]`. Stems, options and feedback may use only bare, balanced `<p>`,

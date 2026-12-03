@@ -10,6 +10,7 @@ import { createHash } from "node:crypto";
 import { readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
+import { stripTagLines } from "./tags.mjs";
 import { parseGift } from "./validate.mjs";
 
 export const LETTERS = "ABCD";
@@ -352,7 +353,9 @@ export function historicalBlob(repoRoot, artifactPath, sha256) {
 
 // T25 narrow exception: a stale binding to a topic artifact.gift counts as
 // current when its exact recorded blob is in Git history and the current bank
-// is only an answer-order permutation of it. Every other binding is unchanged.
+// is only an answer-order permutation of it, only a tag-line change (identical
+// once every tag-only `// [tag:...]` comment line is removed; see ./tags.mjs),
+// or both. Every other binding is unchanged.
 export async function acceptAnswerOrderPermutations(repoRoot, bindings) {
   const output = [];
   for (const binding of bindings) {
@@ -371,13 +374,14 @@ export async function acceptAnswerOrderPermutations(repoRoot, bindings) {
     } catch {
       current = null;
     }
-    const accepted =
-      old &&
-      current &&
-      !old.some((byte) => byte > 0x7f) &&
-      !current.some((byte) => byte > 0x7f) &&
-      isAnswerOrderPermutation(old.toString("ascii"), current.toString("ascii"));
-    output.push(accepted ? { ...binding, current: true, answerOrderPermutation: true } : binding);
+    const ascii = old && current && !old.some((byte) => byte > 0x7f) && !current.some((byte) => byte > 0x7f);
+    const before = ascii ? stripTagLines(old.toString("ascii")) : null;
+    const after = ascii ? stripTagLines(current.toString("ascii")) : null;
+    const tagOnly = ascii && before === after;
+    const permutation = ascii && !tagOnly && isAnswerOrderPermutation(before, after);
+    if (tagOnly) output.push({ ...binding, current: true, tagLinesOnly: true });
+    else if (permutation) output.push({ ...binding, current: true, answerOrderPermutation: true });
+    else output.push(binding);
   }
   return output;
 }
