@@ -8,17 +8,7 @@
 
 ## Teaching
 
-In Seeing the generated SQL you traced extra selects to a lazy association (one loaded only when the code first reads it). Counting them for a whole listing is new, so guess; the next activity explains.
-
-A listing endpoint loads 3 workshops, then reads each one's lazy sessions while mapping to DTOs:
-
-```
-for (Workshop w : workshopRepository.findAll()) {
-  dtos.add(new WorkshopDto(w.getTitle(), w.getSessions().size()));
-}
-```
-
-N+1 means 1 query for the parents, followed by N queries for children, one per parent. The log shows a repeating statement with a different bound value each time.
+N+1 means 1 query for the parents, followed by N queries for children, one per parent. In the log it shows as a repeating statement with a different bound value each time:
 
 ```
 select w1_0.id,w1_0.title from workshops w1_0
@@ -38,71 +28,50 @@ spring.jpa.properties.hibernate.generate_statistics=true
 logging.level.org.hibernate.session.metrics=debug
 ```
 
-Statistics report `JDBC statements` per unit of database work, which makes a clear before-and-after number.
+Statistics report JDBC statements per unit of database work, which makes a clear before-and-after number.
 
 An integration test with 2 rows shows 3 queries and passes in 40 ms. In staging (the shared test server that runs the app with real-sized data), with 8,000 rows, the same endpoint times out.
 
 ## Recap
 
-Every activity is answered, but this topic is not complete yet: 0 of 4 activities are done. Open an activity that did not pass and use Restart activity to try it again.
-
 - N+1 is one parent query followed by one child query per parent.
 - Identical statements with changing bound values are the signature in the log.
-- Small test data hides it, so count queries.
+- Small test data hides it, so count queries with the SQL log or Hibernate statistics.
+
+The Quick reference keeps this syntax handy.
 
 ## Cheat sheet
 
-Where to act: Compare the lines for one that repeats.
+Compare the lines for one that repeats. The first query returned the parents. Which statement repeats once per parent?
 
-Next step: The first query returned the parents. Which statement repeats once per parent?
+Work out what changes when the row count grows. How many statements did 3 workshops cost, and what did each extra workshop add?
 
-Where to act: Change the Rows control and read the total.
+Compare what grows with the row count in each option. Which cause explains why the endpoint was fast with 2 rows?
 
-Next step: Compare the total with the row count for two settings. What do you add to the rows to get the total?
-
-Printed alternative: 3 rows: 4 queries. 50 rows: 51 queries. 1,000 rows: 1,001 queries. 5,000 rows: 5,001 queries.
-
-- Statistics: `spring.jpa.properties.hibernate.generate_statistics=true` plus `logging.level.org.hibernate.session.metrics=debug`.
-- Total queries equal parents plus one.
+Quick reference Close Cheat sheet Statistics settings and the log pattern from this topic, with generic examples Command or syntaxWhat it doesExample `spring.jpa.properties.hibernate.generate_statistics=true`Makes Hibernate count the JDBC statements of each sessionIn `application.properties` `logging.level.org.hibernate.session.metrics=debug`Prints that count to the log after each sessionIn `application.properties` Repeated selectThe same statement with a different bound value is the log signature of N+1`where s1_0.workshop_id=?` on every line Test data sizeA few rows hide the extra queries; count them instead of guessingA 2-row test and an 8,000-row staging database The questions on this page are graded: a wrong first pick gets one retry, then every option is explained.
 
 ## Sources
 
-Status: Sources checked on 30 November 2026.
+Checked against these live sources on 2026-11-30.
 
-- https://docs.spring.io/spring-boot/reference/features/logging.html
-- https://docs.hibernate.org/orm/7.4/introduction/html_single/
-- https://docs.hibernate.org/orm/7.4/userguide/html_single/
+- Spring Boot reference: Logging
+- Hibernate ORM 7.4: Introduction to Hibernate
+- Hibernate ORM 7.4: User Guide
 
 ## Static interaction alternatives
 
 ### predict
 
-**Why each option is right or wrong**
-
-- **A. Not this one:** That needs an explicit fetch. Each lazy collection loads on its own.
-- **B. Correct answer:** Right. That is the N+1 pattern, with N equal to 3.
-- **C. Not this one:** A join happens only if you ask for one.
-- **D. Not this one:** You also need the first query that returned the three workshops.
+Question: a listing endpoint loads 3 workshops with findAll, then reads each one's lazy sessions while mapping to DTOs. How many selects run? Options: 2; 4; 1; 3. Answer: 4, one for the workshops and one per workshop, which is the N+1 pattern with N equal to 3.
 
 ### mcq
 
-**What each line shows**
-
-- **Line 1 (leave):** This is the 1 in N+1: it returns the parents.
-- **Line 2 (mark):** This loads sessions for workshop 1.
-- **Line 3 (mark):** The same statement, for workshop 2.
-- **Line 4 (mark):** The same statement, for workshop 3.
-- **Line 5 (leave):** This is an unrelated write, not part of the listing pattern.
-
-### explore
-
-**Printed alternative:** 3 rows: 4 queries. 50 rows: 51 queries. 1,000 rows: 1,001 queries. 5,000 rows: 5,001 queries.
+Question: a SQL log from one GET /workshops call has five lines: 1 a select on workshops; 2, 3 and 4 the same select on sessions with bound values 1, 2 and 3; 5 an update on audit. Which lines are the repeated N part? Options: lines 2 to 4; lines 1 to 4; line 1 only; lines 2 to 5. Answer: lines 2 to 4, the same statement once per workshop.
 
 ### mcq
 
-**Why each option is right or wrong**
+Question: the same listing now runs against 450 workshops, each with a lazy session collection read once. How many queries does one request issue? Options: 451; 450; 2; 4. Answer: 451, one for the workshops and one per workshop.
 
-- **A. Not this one:** A network issue would not explain the query growth with row count.
-- **B. Not this one:** Threads do not change how many queries a request runs.
-- **C. Correct answer:** Right. The count formula matches the symptom. Confirm by counting statements on the slow endpoint.
-- **D. Not this one:** It grows too, but the repeated database round trips are the first thing to check.
+### mcq
+
+Question: an integration test with 2 rows shows 3 queries and passes in 40 ms, but in staging with 8,000 rows the same endpoint times out. What is the likely cause? Options: the staging network is slow; tests should have used more threads; N+1 that small data hid; JSON writing is the only cost that grows. Answer: N+1 that small data hid, 2 rows gave 3 queries and 8,000 give 8,001.
