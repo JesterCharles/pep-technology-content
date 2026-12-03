@@ -23,8 +23,8 @@ code:{
   r2:{ok:'one',expl:{one:'One `new`, one object; all three variables point to it.',two:'Only one `new` appears.',three:'Three variables, but assignments copy references.',zero:'`new Order()` creates one object.'},mis:{two:'Only one `new` appears.',three:'Assignments between variables copy references, not objects.',zero:'`new Order()` creates an object.'},answer:'`1`: only one `new` runs; `y` and `z` copy the reference that started in `x`.'}}),
  /* main's Book task (Activity 3 there): its six checks, grouped by the three TODOs */
  4:{file:'Shelf.java',cls:'Shelf',goals:['fields','islong','objects'],
-  /* isLong is read through a helper method and a named constant; its own returned local stays a limit (E7 verdict kept) */
-  norm:[{type:'Book',method:'isLong',locals:false}],
+  /* isLong is read through its declared names: a returned local, a helper method, a named constant */
+  norm:[{type:'Book',method:'isLong'}],
   done:'Your `Book` class declares the data and the behavior once; each `new Book()` in `main` made a separate object with its own `title`.',
   checks:[
   {goal:'fields',label:'`Book` has a `String` field named `title`.',fail:'Add the field inside `class Book`.',test:function(m,J){var t=J.type(m,'Book'),f=J.field(t,'title');if(!t)return 'Keep the class named `Book`.';if(!f)return 'Add a field named `title` inside `class Book`.';if(f.type!=='String')return 'Give `title` the type `String`.';if(f.mods.indexOf('static')>=0)return 'Leave out `static`: each book needs its own `title`.';return true;}},
