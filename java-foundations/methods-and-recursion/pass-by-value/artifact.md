@@ -57,7 +57,7 @@ Checked against these live sources on 2026-10-16; the tracer's steps and values 
 
 ### predict
 
-Question: a method static void bump(int n) runs n = n + 1;. main sets int count = 5;, calls bump(count); and prints count. What does the program print? Options: 5; 6; 1. Answer: 5. The call copies the value 5 into the parameter n, and n = n + 1 changes only that copy.
+Question: a method static void bump(int n) runs n = n + 1;. main sets int count = 5;, calls bump(count); and prints count. What does the program print? Options: 5; 6; A compile error, because a parameter cannot be assigned; 1. Answer: 5. The call copies the value 5 into the parameter n, and n = n + 1 changes only that copy.
 
 ### explore
 

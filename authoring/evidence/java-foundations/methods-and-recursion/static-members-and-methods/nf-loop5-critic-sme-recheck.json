@@ -1,0 +1,64 @@
+{
+  "schemaVersion": 1,
+  "role": "sme",
+  "author": "independent technology SME critic subagent (fresh context, read-only), recheck after correction loop 5 of the context-first re-authoring, reviewed commit f947381fca087bc8156258cae3a84e18b8928d47",
+  "reviewedPath": "java-foundations/methods-and-recursion/static-members-and-methods/artifact.html",
+  "reviewedSha256": "700f56d50d5f29a3d96b0fc83f6c8079352dcea70159514a68727ac3ee0fca0c",
+  "artifactHashes": {
+    "artifact.html": "700f56d50d5f29a3d96b0fc83f6c8079352dcea70159514a68727ac3ee0fca0c",
+    "artifact.gift": "fec095541a86285ac319f2873558eb9580437dabcdd423856aff1574eb112875",
+    "video-artifact.md": "9b5962cc71bff33b0e0d744d2ca43330aaf8f4583ed7d1d99f397249754dfa54"
+  },
+  "findings": [
+    {
+      "id": "FUS-ST-02",
+      "severity": "high",
+      "location": {
+        "file": "java-foundations/methods-and-recursion/static-members-and-methods/artifact.html",
+        "selector": "#activity-3 (check, goal calls)"
+      },
+      "claim": "A loop in main that prints the conversions is rejected with a message that blames the learner and states a false fact, and there is no limit note. Evidence: Valid under javac 25 (prints 32.0 F, 122.0 F, 212.0 F, Conversions: 3). Snippet: for (int c = 0; c <= 100; c += 50) { System.out.println(c + \" C = \" + Temperature.toFahrenheit(c) + \" F\"); } System.out.println(\"Conversions: \" + Temperature.conversions); -> goals not ticked, feedback 'One Temperature.toFahrenheit call so far. Print the result of a second one.' (three calls ran). Same for 'for (int c = 20; c <= 100; c += 80)' and 'for (double c : new double[]{20,100})' (double[] cs = {20,100}). The check counts call sites in main (cs.length), not calls run. Task text ('print the results of two Temperature.toFahrenheit calls') does not forbid a loop, and the message says one call, which is false.",
+      "evidence": [],
+      "recommendation": "See claim.",
+      "reviewedSha256": "700f56d50d5f29a3d96b0fc83f6c8079352dcea70159514a68727ac3ee0fca0c"
+    },
+    {
+      "id": "FUS-ST-03",
+      "severity": "medium",
+      "location": {
+        "file": "java-foundations/methods-and-recursion/static-members-and-methods/artifact.html",
+        "selector": "#activity-3 (check, goal calls)"
+      },
+      "claim": "A static helper in Main that holds the Temperature.toFahrenheit calls is rejected with a blaming message and no limit note. Evidence: Valid javac: static void show(double c) { System.out.println(Temperature.toFahrenheit(c)); } in Main, main: show(20); show(100); System.out.println(Temperature.conversions); -> feedback 'main does not call toFahrenheit yet. Call it through its class name...' Also a helper static int report() { return Temperature.conversions; } printed as println(report()) -> 'main prints the count itself'. The task says 'Inside main', so medium not high, but the message gives no hint that a helper is the cause.",
+      "evidence": [],
+      "recommendation": "See claim.",
+      "reviewedSha256": "700f56d50d5f29a3d96b0fc83f6c8079352dcea70159514a68727ac3ee0fca0c"
+    }
+  ],
+  "recheck": {
+    "of": "authoring/evidence/java-foundations/methods-and-recursion/static-members-and-methods/critic-sme.json",
+    "items": [
+      {
+        "findingId": "SME-001",
+        "status": "resolved",
+        "file": "java-foundations/methods-and-recursion/static-members-and-methods/artifact.html",
+        "reviewedSha256": "700f56d50d5f29a3d96b0fc83f6c8079352dcea70159514a68727ac3ee0fca0c",
+        "note": "E7 on this head: a literal count (println(2), \"Conversions: 2\") fails with 'prints the count itself. Print Temperature.conversions'; passing needs a read of the static field; A2 goals each need their own correct pick (one wrong question leaves only that goal undone). Remaining discarded-call/literal pass is FUS-ST-01."
+      },
+      {
+        "findingId": "MRS-ST-01",
+        "status": "resolved",
+        "file": "java-foundations/methods-and-recursion/static-members-and-methods/artifact.html",
+        "reviewedSha256": "700f56d50d5f29a3d96b0fc83f6c8079352dcea70159514a68727ac3ee0fca0c",
+        "note": "Labelled lines now pass: '20 C = 68.0', '1: 68.0', '68.0 F', 'Conversions: 2', '2 conversions', 'Total: 2 conversions' all tick both goals ('All match')."
+      },
+      {
+        "findingId": "FUS-ST-01",
+        "status": "open",
+        "file": "java-foundations/methods-and-recursion/static-members-and-methods/artifact.html",
+        "reviewedSha256": "700f56d50d5f29a3d96b0fc83f6c8079352dcea70159514a68727ac3ee0fca0c",
+        "note": "Still passes: Temperature.toFahrenheit(20); Temperature.toFahrenheit(100); println(68.0); println(212.0); println(Temperature.conversions); gives both goals ticked. Contrived (low)."
+      }
+    ]
+  }
+}

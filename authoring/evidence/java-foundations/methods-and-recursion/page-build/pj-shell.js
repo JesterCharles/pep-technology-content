@@ -16,12 +16,30 @@ var MJ = (function () {
     var x = /\bjava\s*\.\s*([a-z]\w*)\s*\.\s*([A-Za-z_$][\w$]*)/.exec(code);
     return x ? { line: lineCol(src, x.index).line, msg: 'A fully qualified name such as java.' + x[1] + '.' + x[2] + ' is not supported in this practice editor' } : null;
   }
+  /* A generic method (static <T> String describe(T t)) is valid Java that PepJava cannot read: a limit, not
+     "<identifier> expected" (review r1 MRS-OV-02). */
+  function generic(src) {
+    var code = String(src).replace(/\/\*[\s\S]*?\*\/|\/\/[^\n]*|"(?:[^"\\\n]|\\.)*"|'(?:[^'\\\n]|\\.)*'/g, blank);
+    var x = /\b(?:public|private|protected|static|final|abstract)\s+<[^;{}()=]*>\s*[A-Za-z_$]/.exec(code);
+    return x ? { line: lineCol(src, x.index).line, msg: 'A generic method (a type parameter such as <T>) is not supported in this practice editor' } : null;
+  }
+  /* javac rejects .length() on an array ("cannot find symbol"); PepJava calls every array method a limit, so this
+     common mistake is reported as javac reports it, with the variable and its array type (review r1 MRS-TWP-03). */
+  function arrayLength(src, e) {
+    if (!e || e.kind !== 'limit' || !/^array methods are not supported/.test(e.message)) { return null; }
+    var re = /\b([A-Za-z_$][\w$]*)\s*\.\s*length\s*\(\s*\)/g, m, ln = srcLine(src, e.line);
+    while ((m = re.exec(ln))) {
+      var name = m[1].replace(/\$/g, '\\$'), d = new RegExp('\\b([A-Za-z_$][\\w$]*)\\s*((?:\\[\\s*\\])+)\\s+' + name + '\\b|\\b([A-Za-z_$][\\w$]*)\\s+' + name + '\\s*((?:\\[\\s*\\])+)').exec(src);
+      if (d) { var type = (d[1] || d[3]) + (d[2] || d[4]).replace(/\s+/g, ''); return { line: e.line, kind: 'error', message: 'cannot find symbol', arrLen: { name: m[1], type: type }, extra: ['symbol:   method length()', 'location: variable ' + m[1] + ' of type ' + type] }; }
+    }
+    return null;
+  }
   function javac(file, fs) {
     var src = fs.files[file], lines = [];
     if (src == null) { lines.push(['e', 'error: file not found: ' + file]); lines.push(['e', 'Usage: javac <options> <source files>']); return { missing: true, compiled: false, lines: lines, compile: { ok: false, diags: [] } }; }
-    var fq = qualified(src);
+    var fq = qualified(src) || generic(src);
     if (fq) { var fp = posOfLine(src, fq.line); lines.push(['w', file + ':' + fq.line + ': ' + fq.msg]); return { compiled: false, limit: { pos: fp, msg: fq.msg }, lines: lines, compile: { ok: false, diags: [], limit: { pos: fp, msg: fq.msg } } }; }
-    var c = PepJava.compile(src, {}), errs = (c.errors || []).filter(function (e) { return !(e.kind === 'limit' && NO_MAIN.test(e.message)); });
+    var c = PepJava.compile(src, {}), errs = (c.errors || []).filter(function (e) { return !(e.kind === 'limit' && NO_MAIN.test(e.message)); }).map(function (e) { return arrayLength(src, e) || e; });
     var pub = publicName(src), want = file.replace(/\.java$/, '');
     if (pub && pub.name !== want && !errs.some(function (e) { return e.kind === 'error'; })) {
       errs = [{ line: pub.line, kind: 'error', message: 'class ' + pub.name + ' is public, should be declared in a file named ' + pub.name + '.java' }];
@@ -44,14 +62,16 @@ var MJ = (function () {
         return own.length === 1 ? { line: e.line, kind: e.kind, message: 'method ' + m[1] + ' in class ' + own[0].split('.')[0] + ' cannot be applied to given types;' } : e;
       });
     }
-    /* A JDK class outside the practice subset shows up as "cannot find symbol"; javac would find it, so report a limit. */
-    var JDK = /^(StringBuilder|StringBuffer|Arrays|ArrayList|LinkedList|List|HashMap|TreeMap|Map|HashSet|Set|Scanner|Collections|Objects|Optional|Random|LocalDate|Character|Integer|Long|Double|Boolean|java)$/;
+    /* A JDK class outside the practice subset shows up as "cannot find symbol"; javac would find it, so report a limit.
+       Object joined the list for review r1 MRS-OV-01 (a describe(Object) overload is valid Java), CharSequence for r5
+       FUS-OV-01 (a describe(CharSequence) overload). */
+    var JDK = /^(Object|CharSequence|StringBuilder|StringBuffer|Arrays|ArrayList|LinkedList|List|HashMap|TreeMap|Map|HashSet|Set|Scanner|Collections|Objects|Optional|Random|LocalDate|Character|Integer|Long|Double|Boolean|java)$/;
     var sym = hard[0] && /^cannot find symbol/.test(hard[0].message) ? String((hard[0].extra || []).join(' ')).match(/symbol:\s+(?:class|variable)\s+(\w+)/) : null;
     var jdk = sym && JDK.test(sym[1]) ? [sym[0], sym[1] === 'java' ? 'A fully qualified JDK name' : sym[1]] : null;
     if (jdk) { var jp = posOfLine(src, hard[0].line), jm = jdk[1] + " is not supported in this practice editor"; lines.push(['w', file + ':' + hard[0].line + ': ' + jm]); return { compiled: false, limit: { pos: jp, msg: jm }, lines: lines, compile: { ok: false, diags: [], limit: { pos: jp, msg: jm }, unit: c.unit } }; }
     if (hard.length) {
-      var diags = hard.map(function (e) { return { pos: posOfLine(src, e.line), line: e.line, msg: e.message }; });
-      diags.forEach(function (x) { lines.push(['e', file + ':' + x.line + ': error: ' + x.msg]); lines.push(['e', srcLine(src, x.line)]); });
+      var diags = hard.map(function (e) { var x = { pos: posOfLine(src, e.line), line: e.line, msg: e.message }; if (e.arrLen) { x.arrLen = e.arrLen; x.extra = e.extra; } return x; });
+      diags.forEach(function (x) { lines.push(['e', file + ':' + x.line + ': error: ' + x.msg]); lines.push(['e', srcLine(src, x.line)]); if (x.arrLen) { x.extra.forEach(function (l) { lines.push(['e', '  ' + l]); }); } });
       /* A parse error stops the practice compiler early, so it cannot know javac's full count. */
       var partial = !c.unit;
       if (!partial) { lines.push(['e', diags.length + ' error' + (diags.length > 1 ? 's' : '')]); }

@@ -70,6 +70,9 @@ code:{
   g.bp=st.debugBps['16']?1:0;
   g.steps=st.did.into&&st.did.over&&st.did.out?1:0;
   if(!g.bp||!g.steps){return 'Practice not complete yet. Set the requested breakpoint and use Debug, Step Into, Step Over and Step Out before checking your answer.';}
+  /* MRE-DBG-01: the answer is read at line 7, so the debugger must have paused there first. */
+  var ev=TW.trace(2).ev,at7=st.seen.some(function(s){return ev[s.k]&&ev[s.k].line===7;});
+  if(!at7){return 'Practice not complete yet. Step Over inside '+x.C('total')+' until execution pauses on line 7, read '+x.C('sum')+' in the Variables pane, then check your answer.';}
   var m=x.mcq('a2','b',{
    a:'Not quite. 20 is the correct total of 4, 6 and 10, but the program prints 21 = 16 + 5, so the loop did not add all three.',
    b:'Only 6 and 10 were added; the price at index 0, 4, was skipped. Activity 3 finds where that goes wrong.',

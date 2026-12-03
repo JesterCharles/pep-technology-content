@@ -1,0 +1,104 @@
+{
+  "schemaVersion": 1,
+  "role": "sme",
+  "author": "independent technology SME critic subagent (fresh context, read-only), recheck after correction loop 6 of the context-first re-authoring, reviewed commit 6a5dad4909cf93e05fa5d42fea75f82636f651d3",
+  "reviewedPath": "java-foundations/methods-and-recursion/two-pointers-reversing-and-counting/artifact.html",
+  "reviewedSha256": "23ce8df9afad1ad8dfcfccc84b4978cc1ce1d541fe2aabad07fada688eb4582c",
+  "artifactHashes": {
+    "artifact.html": "23ce8df9afad1ad8dfcfccc84b4978cc1ce1d541fe2aabad07fada688eb4582c",
+    "artifact.gift": "b328f4e8400622e615e5ba296a0e9b647de5aeefc7d778b82890ea4c2b1f071a",
+    "video-artifact.md": "97b99af7173375c917068f22d76b5e5f3e225462326b65ffa4a1dc8678080ced"
+  },
+  "findings": [
+    {
+      "id": "FUS-TWP-04",
+      "severity": "medium",
+      "location": {
+        "file": "java-foundations/methods-and-recursion/two-pointers-reversing-and-counting/artifact.html",
+        "selector": "#fb-3"
+      },
+      "claim": "A reverse that starts j at chars.length (off by one) is told the wrong cause: 'With an even length i and j cross without ever being equal'. Evidence: int j = chars.length; while (i < j) {swap; i++; j--;} throws ArrayIndexOutOfBoundsException on the first pass (javac 25 confirmed). Page says: 'reverse stopped with ArrayIndexOutOfBoundsException: an index went outside the word. With an even length i and j cross without ever being equal, so loop while i < j.' The loop is already i < j; the fault is the start value chars.length - 1. A common beginner bug; the IOOBE message is fixed text, not read from the code. Predates the change.",
+      "evidence": [],
+      "recommendation": "See claim.",
+      "reviewedSha256": "23ce8df9afad1ad8dfcfccc84b4978cc1ce1d541fe2aabad07fada688eb4582c"
+    },
+    {
+      "id": "FUS-TWP-05",
+      "severity": "medium",
+      "location": {
+        "file": "java-foundations/methods-and-recursion/two-pointers-reversing-and-counting/artifact.html",
+        "selector": "#fb-3"
+      },
+      "claim": "A correct reverse whose loop sits in a helper (reverse calls flip(chars), flip has the two-index loop) is rejected with 'asks for two indexes'. Evidence: static void flip(char[] c){int i=0,j=c.length-1; while(i<j){swap; i++; j--;}} with reverse = toCharArray; flip(chars); return new String(chars). javac 25 prints reward 0 level 2, but goals show reverse unchecked and feedback 'That reverses the word, but this task asks for two indexes... loop while the front index is below the back one, and swap chars[i] and chars[j].' twoIdx() reads only reverse's own body. Uncommon but valid extraction; predates the change.",
+      "evidence": [],
+      "recommendation": "See claim.",
+      "reviewedSha256": "23ce8df9afad1ad8dfcfccc84b4978cc1ce1d541fe2aabad07fada688eb4582c"
+    },
+    {
+      "id": "FUS-TWP-06",
+      "severity": "low",
+      "location": {
+        "file": "java-foundations/methods-and-recursion/two-pointers-reversing-and-counting/artifact.html",
+        "selector": "#fb-3"
+      },
+      "claim": "A reverse that calls a helper which does not swap is told the loop 'runs past the middle, so every pair is swapped twice' (false cause); and a reverse with a do-while two-index loop plus an early return for short words is rejected as not two-index. Evidence: (a) empty static void swap(char[] a,int x,int y){} called from while (i < j): feedback is the 'swapped twice' text because any call counts as a possible swap. (b) if (s.length() < 2) return s; do { swap; i++; j--; } while (i < j); return new String(chars); javac prints reward 0 level 2, page says 'asks for two indexes' because twoIdx() accepts 'dowhile' but the do-while node kind is 'do'. Both contrived.",
+      "evidence": [],
+      "recommendation": "See claim.",
+      "reviewedSha256": "23ce8df9afad1ad8dfcfccc84b4978cc1ce1d541fe2aabad07fada688eb4582c"
+    }
+  ],
+  "recheck": {
+    "of": "authoring/evidence/java-foundations/methods-and-recursion/two-pointers-reversing-and-counting/critic-sme.json",
+    "items": [
+      {
+        "findingId": "MRS-TWP-01",
+        "status": "resolved",
+        "file": "java-foundations/methods-and-recursion/two-pointers-reversing-and-counting/artifact.html",
+        "reviewedSha256": "23ce8df9afad1ad8dfcfccc84b4978cc1ce1d541fe2aabad07fada688eb4582c",
+        "note": "Probed count forms: i<=j gives the middle-character reason, only i moving gives 'never changes j', nested loops give 'not mirrors', adjacent-compare and !=-compare give value messages. Diagnoses follow the loop structure."
+      },
+      {
+        "findingId": "MRS-TWP-02",
+        "status": "resolved",
+        "file": "java-foundations/methods-and-recursion/two-pointers-reversing-and-counting/artifact.html",
+        "reviewedSha256": "23ce8df9afad1ad8dfcfccc84b4978cc1ce1d541fe2aabad07fada688eb4582c",
+        "note": "Reverse wrong only on 'a' says odd length/middle character; wrong only on '' says 'empty word has no characters'; count wrong on '' gets the empty reason. Messages name the first wrong probe word."
+      },
+      {
+        "findingId": "MRS-TWP-03",
+        "status": "resolved",
+        "file": "java-foundations/methods-and-recursion/two-pointers-reversing-and-counting/artifact.html",
+        "reviewedSha256": "23ce8df9afad1ad8dfcfccc84b4978cc1ce1d541fe2aabad07fada688eb4582c",
+        "note": "chars.length() gives 'cannot find symbol ... array has a length field, not a length() method: write chars.length'. Checked."
+      },
+      {
+        "findingId": "FUS-TWP-01",
+        "status": "open",
+        "file": "java-foundations/methods-and-recursion/two-pointers-reversing-and-counting/artifact.html",
+        "reviewedSha256": "23ce8df9afad1ad8dfcfccc84b4978cc1ce1d541fe2aabad07fada688eb4582c",
+        "note": "Count loop i < (s.length()+1)/2 with charAt(s.length()-1-i) still gets only 'countPairs(\"level\") gives 3; it should give 2.' A reverse that reads chars[0] first still gets the wrong 'i and j cross' cause on the empty word. Both unchanged."
+      },
+      {
+        "findingId": "FUS-TWP-02",
+        "status": "open",
+        "file": "java-foundations/methods-and-recursion/two-pointers-reversing-and-counting/artifact.html",
+        "reviewedSha256": "23ce8df9afad1ad8dfcfccc84b4978cc1ce1d541fe2aabad07fada688eb4582c",
+        "note": "s.length (no parentheses) in count still gets 'cannot find symbol. A name here is misspelled or has the wrong capitals.' with no String.length() hint."
+      },
+      {
+        "findingId": "FUS-TWP-03",
+        "status": "resolved",
+        "file": "java-foundations/methods-and-recursion/two-pointers-reversing-and-counting/artifact.html",
+        "reviewedSha256": "23ce8df9afad1ad8dfcfccc84b4978cc1ce1d541fe2aabad07fada688eb4582c",
+        "note": "Now: 'return s' (also with a no-swap loop, return (s)) -> 'return s gives back the String it was given'; loop with no swap or no loop -> 'nothing in the loop swaps chars[i] and chars[j]' / 'there is no loop'; full-length swap loop -> 'swapped twice'. All three causes are true. Swap helper, Main.swap, for-two-vars, array-index swaps pass and compile in javac 25."
+      },
+      {
+        "findingId": "FUS-ENG-01",
+        "status": "open",
+        "file": "java-foundations/methods-and-recursion/two-pointers-reversing-and-counting/artifact.html",
+        "reviewedSha256": "23ce8df9afad1ad8dfcfccc84b4978cc1ce1d541fe2aabad07fada688eb4582c",
+        "note": "A2 left open, A3 passed, A2 then passed, then location.hash='#activity-3': done-panel visible, document.activeElement is BODY, not done-h. Engine unchanged."
+      }
+    ]
+  }
+}

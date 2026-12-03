@@ -63,6 +63,7 @@ predict:{correct:'a',
  why:{
  a:'The call copies the value 5 into the parameter <code>n</code>. <code>n = n + 1</code> changes only that copy, so <code>count</code> in <code>main</code> is still 5.',
  b:'That would need <code>bump</code> to write into <code>count</code> itself, but it only receives a copy of the value 5.',
+ c:'A parameter is an ordinary local variable of the method and may be reassigned unless it is declared <code>final</code>.',
  d:'<code>n</code> starts with the value of the argument, 5, not with 0.'}},
 code:{
  2:{goals:['traced','answer'],init:function(){return TW.init(2);},render:TW.render(),apply:function(x){var st=x.E.st,g=x.g,C=x.C;

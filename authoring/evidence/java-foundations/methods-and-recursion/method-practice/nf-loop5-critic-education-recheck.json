@@ -1,0 +1,64 @@
+{
+  "schemaVersion": 1,
+  "role": "education",
+  "author": "independent education critic subagent (fresh context, read-only), recheck after correction loop 5 of the context-first re-authoring, reviewed commit f947381fca087bc8156258cae3a84e18b8928d47",
+  "reviewedPath": "java-foundations/methods-and-recursion/method-practice/artifact.html",
+  "reviewedSha256": "e9ee2264d175d49c1e1fe406e9a1ad8ae282a8e5aa25bae64740c6a4ff02f011",
+  "artifactHashes": {
+    "artifact.html": "e9ee2264d175d49c1e1fe406e9a1ad8ae282a8e5aa25bae64740c6a4ff02f011",
+    "artifact.gift": "89235ec8344027066335f962ebf27c6b5569f70c4eb711e13cc4716b4fda185c",
+    "video-artifact.md": "517a2e525a46c2d8d735679a99e578b25ac092bea5830878483e14df4490aaec"
+  },
+  "findings": [
+    {
+      "id": "FUE-MP-03",
+      "severity": "high",
+      "location": {
+        "file": "java-foundations/methods-and-recursion/method-practice/artifact.html",
+        "selector": "#activity-3 (calls goal, #fb-3)"
+      },
+      "claim": "A correct refactor that calls lineTotal once inside a loop is rejected with the false message 'main still works out a total itself'. Evidence: int[][] orders = {{3, 4}, {5, 2}}; for (int[] p : orders) System.out.println(lineTotal(p[0], p[1])); (also braced for, int[] q/p indexed loop, while loop, int t = lineTotal(qty[i], price[i]); println(t)): method tick, calls goal unticked, feedback 'main still works out a total itself: replace each duplicated block with a printed call of lineTotal.' Compiled and run on javac 25: prints 10 and 10. Cause: page-build/src/method-practice.topic.js line 106 uses calledFromMain(m.name)<2 (static call sites in main), so one call site in a loop fails although it runs twice and the dup test (no if/cond/*) is clean. A helper static void print(int q,int p){println(lineTotal(q,p));} called twice is rejected the same way. Fix: count the calls that ran from main (trace), as writing-methods now does with WM.called.",
+      "evidence": [],
+      "recommendation": "See claim.",
+      "reviewedSha256": "e9ee2264d175d49c1e1fe406e9a1ad8ae282a8e5aa25bae64740c6a4ff02f011"
+    },
+    {
+      "id": "FUE-MP-04",
+      "severity": "low",
+      "location": {
+        "file": "java-foundations/methods-and-recursion/method-practice/artifact.html",
+        "selector": "#activity-3 (#fb-3)"
+      },
+      "claim": "One lineTotal call printed twice gets the same 'main still works out a total itself' message, which is not what is wrong. Evidence: int a = lineTotal(5, 2); println(a); println(a); is refused with 'main still works out a total itself: replace each duplicated block with a printed call'. It is refused correctly (one call, not two), but the text blames duplicated work that is not there.",
+      "evidence": [],
+      "recommendation": "See claim.",
+      "reviewedSha256": "e9ee2264d175d49c1e1fe406e9a1ad8ae282a8e5aa25bae64740c6a4ff02f011"
+    }
+  ],
+  "recheck": {
+    "of": "authoring/evidence/java-foundations/methods-and-recursion/method-practice/critic-education.json",
+    "items": [
+      {
+        "findingId": "MRE-MP-02",
+        "status": "resolved",
+        "file": "java-foundations/methods-and-recursion/method-practice/artifact.html",
+        "reviewedSha256": "e9ee2264d175d49c1e1fe406e9a1ad8ae282a8e5aa25bae64740c6a4ff02f011",
+        "note": "Accepted on A2: println(letterGrade(85).equals(\"B\")) x3; if/else ok/FAIL; helper check(int,String); println of a boolean helper; equalsIgnoreCase; ternary pass/fail; 'result + expected'. Discarded boolean assignments with nothing printed are still refused and named."
+      },
+      {
+        "findingId": "FUE-MP-01",
+        "status": "open",
+        "file": "java-foundations/methods-and-recursion/method-practice/artifact.html",
+        "reviewedSha256": "e9ee2264d175d49c1e1fe406e9a1ad8ae282a8e5aa25bae64740c6a4ff02f011",
+        "note": "int[] q={3,5}; int[] p={4,2}; for(i<2) println(lineTotal(q[i],p[i])) still gets method tick, calls unticked: 'main still works out a total itself: replace each duplicated block...'. See FUE-MP-03: the same check also rejects int[][] orders loops, a while loop and a printing helper. Compiles and prints 10 10 under javac 25."
+      },
+      {
+        "findingId": "FUE-MP-02",
+        "status": "open",
+        "file": "java-foundations/methods-and-recursion/method-practice/artifact.html",
+        "reviewedSha256": "e9ee2264d175d49c1e1fe406e9a1ad8ae282a8e5aa25bae64740c6a4ff02f011",
+        "note": "println(letterGrade(85).compareTo(\"B\") == 0) x3 still gets 'The practice compiler cannot read part of this code ... its limit, not your mistake'. Valid Java under javac 25 (true). The same limit note covers letterGrade(85) == \"B\". Honest limit, but the correct form is not accepted."
+      }
+    ]
+  }
+}
