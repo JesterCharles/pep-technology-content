@@ -95,10 +95,17 @@ export function catalogIndex(root = repoRoot) {
 }
 
 // A question's tags split by role. Module and topic roles count only inside the
-// question's own course tags.
+// question's own course tags. An id that is both a module and a topic of the course
+// (java's classes-and-objects) is read as the module alone when another topic of
+// that module is tagged.
 export function tagRoles(tags, index) {
   const courses = tags.filter((tag) => index.courses.has(tag));
-  const topics = tags.filter((tag) => courses.includes(index.topics.get(tag)?.course));
+  const topics = tags.filter((tag) => {
+    const owner = index.topics.get(tag);
+    if (!courses.includes(owner?.course)) return false;
+    const alsoModule = index.modules.get(tag) === owner.course;
+    return !(alsoModule && tags.some((other) => other !== tag && index.topics.get(other)?.module === tag));
+  });
   const modules = tags.filter((tag) => courses.includes(index.modules.get(tag)));
   return { courses, modules, topics };
 }

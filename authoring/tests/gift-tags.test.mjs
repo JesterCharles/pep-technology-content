@@ -18,6 +18,8 @@ import {
   stripTagLines,
   tagLine,
   tagProblems,
+  tagRoles,
+  tagsOf,
   writeTags,
 } from "../tools/gift/tags.mjs";
 import { parseGift } from "../tools/gift/validate.mjs";
@@ -41,6 +43,7 @@ const index = {
     ["usestate", { course: "react", module: "components-and-state" }],
     ["containers-and-images", { course: "containers-cicd", module: "containers-and-compose" }],
     ["classes-and-objects", { course: "java-foundations", module: "classes-and-objects" }],
+    ["string-immutability", { course: "java-foundations", module: "classes-and-objects" }],
     ["exceptions-and-logging", { course: "python", module: "python-fundamentals" }],
   ]),
 };
@@ -132,6 +135,15 @@ test("an id that is both a module and a topic is read by the question's own cour
   assert.equal(python, "// [tag:foundational] [tag:practice] [tag:python] [tag:python-fundamentals] [tag:exceptions-and-logging]");
   const options = { kind: "practice", index, course: "python", module: "python-fundamentals", topic: "exceptions-and-logging" };
   assert.deepEqual(tagProblems(bank(question("o1 a", python)), options), [], "not mistaken for the java module");
+  const strings = tagLine({ kind: "practice", topics: ["string-immutability"], index });
+  assert.equal(strings, "// [tag:foundational] [tag:practice] [tag:java-foundations] [tag:classes-and-objects] [tag:string-immutability]");
+  const sibling = { kind: "practice", index, course: "java-foundations", module: "classes-and-objects", topic: "string-immutability" };
+  assert.deepEqual(tagProblems(bank(question("o1 a", strings)), sibling), [], "read as the module beside a sibling topic");
+  assert.deepEqual(tagRoles(tagsOf(strings), index).topics, ["string-immutability"]);
+  const own = { kind: "practice", index, course: "java-foundations", module: "classes-and-objects", topic: "classes-and-objects" };
+  const ownLine = tagLine({ kind: "practice", topics: ["classes-and-objects"], index });
+  assert.deepEqual(tagProblems(bank(question("o1 a", ownLine)), own), [], "its own topic quiz still reads it as the topic");
+  assert.deepEqual(java(tagLine({ kind: "graded", topics: ["string-immutability"], index })), []);
 });
 
 test("writeTags puts one canonical line directly above each question and is idempotent", () => {
