@@ -777,7 +777,7 @@ const [c, d] = await Promise.all([slow(300), slow(200)]);</code></pre>
     <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
       <h2 class="pep-activity-heading" id="teach-5-h" tabindex="-1">Catch a failed post without crashing</h2>
       <div data-pep-teaching>
-        <p>A <code>try</code> block only catches what throws while it is running. A call that returns a promise without <code>await</code> comes back at once, the <code>try</code> finishes, and the rejection arrives later with nobody to catch it. Put the <code>await</code> inside the <code>try</code> so the rejection throws where the <code>catch</code> can see it.</p>
+        <p>A <code>try</code> block only catches what throws while it is running. A call that returns a promise without <code>await</code> comes back at once, the <code>try</code> finishes, and the rejection arrives later with nobody to catch it. The symptom is an error that escapes even though a <code>catch</code> is there.</p>
       </div>
     </div>
     <section class="recap is-pending" id="recap" data-pep-recap aria-labelledby="recap-h">
@@ -786,7 +786,7 @@ const [c, d] = await Promise.all([slow(300), slow(200)]);</code></pre>
       <ul>
         <li>An <code>async</code> function always returns a promise: a returned value fulfils it, and a thrown error rejects it.</li>
         <li><code>await</code> pauses only its own function until the promise settles, then gives you the value; a rejection throws at that line.</li>
-        <li>Put the <code>await</code> inside <code>try</code>, with a <code>catch</code> that handles the failure. Returning a promise without <code>await</code> lets its rejection slip past the <code>try</code>.</li>
+        <li>Wrap the <code>await</code> in <code>try</code>, with a <code>catch</code> that handles the failure. Returning a promise without <code>await</code> lets its rejection slip past the <code>try</code>.</li>
         <li>Two awaits in a row run one after another; <code>Promise.all</code> starts independent calls together, so the total is the slowest one.</li>
       </ul>
       <p>The Quick reference keeps this syntax handy.</p>
@@ -796,7 +796,7 @@ const [c, d] = await Promise.all([slow(300), slow(200)]);</code></pre>
         <h3>Your task</h3>
         <p class="pep-task-lead" id="task-5-lead">In <code>post.js</code>, make <code>sendNote</code> return the post's result, or <code>null</code> when the post fails.</p>
         <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="ok"><span>When the post works, <code>sendNote</code> returns its result</span><span class="st"></span></li><li data-goal="fail"><span>When the post rejects, <code>sendNote</code> returns <code>null</code> and nothing escapes</span><span class="st"></span></li></ul></section>
-        <details class="pep-hint" data-pep-hint data-pep-hint-for="task-5" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 2 for Activity 5</span></summary><div class="pep-hint__body"><p data-pep-hint-target>The line under the first TODO.</p><p data-pep-hint-step>Returning the promise hands it to the caller before the <code>try</code> can see it fail. Pause for it inside the <code>try</code>.</p><details class="pep-hint" data-pep-hint data-pep-hint-for="task-5" data-pep-hint-order="2" data-section-skip><summary><span>Another hint</span><span class="pep-hint__ordinal">Hint 2 of 2 for Activity 5</span></summary><div class="pep-hint__body"><p data-pep-hint-target>The line under the second TODO.</p><p data-pep-hint-step>The <code>catch</code> block runs when the awaited call rejects. What should it hand back?</p></div></details></div></details>
+        <details class="pep-hint" data-pep-hint data-pep-hint-for="task-5" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 2 for Activity 5</span></summary><div class="pep-hint__body"><p data-pep-hint-target>The line under the first TODO.</p><p data-pep-hint-step>Returning the promise hands it to the caller before the <code>try</code> can see it fail. What would make the failure happen where the <code>catch</code> can see it?</p><details class="pep-hint" data-pep-hint data-pep-hint-for="task-5" data-pep-hint-order="2" data-section-skip><summary><span>Another hint</span><span class="pep-hint__ordinal">Hint 2 of 2 for Activity 5</span></summary><div class="pep-hint__body"><p data-pep-hint-target>The line under the second TODO.</p><p data-pep-hint-step>The <code>catch</code> block runs when the awaited call rejects. What should it hand back?</p></div></details></div></details>
       </div>
       <div class="pep-editor" data-interaction="terminal" data-steps="2">
         <div class="pep-editor__bar">
@@ -806,8 +806,9 @@ const [c, d] = await Promise.all([slow(300), slow(200)]);</code></pre>
         </div>
         <div class="pep-editor__code"><div class="pep-editor__gutter" aria-hidden="true">1</div><textarea class="pep-editor__input" id="a5-editor" data-file="post.js" spellcheck="false" autocomplete="off" autocapitalize="off" aria-label="Code editor for post.js" aria-describedby="task-5-lead" data-section-skip data-pep-highlight="javascript">async function sendNote(text) {
   try {
-    // TODO: Pause for the post to finish
-    //       before returning its result.
+    // TODO: Make a failed post reach the
+    //       catch below. Return its
+    //       result when it works.
     return postData(text);
   } catch (err) {
     // TODO: Return null from here.
@@ -823,7 +824,7 @@ sendNote("hi").then((r) => console.log(r));</textarea></div>
           <div class="pep-editor__panel" role="tabpanel" id="a5-panel-output" data-panel="output" aria-labelledby="a5-tab-output" tabindex="0"></div>
           <div class="pep-editor__status" role="status" aria-live="polite">Ready. Nothing has run yet.</div>
         </div>
-        <div class="pep-static" data-static-alt data-section-skip><p>Await postData(text) inside the try so a rejection throws there, and return null from the catch. Returning the promise without await lets the rejection escape the try.</p></div>
+        <div class="pep-static" data-static-alt data-section-skip><p>Make a failed post reach the catch, and return null from the catch. Returning the promise as it is lets the rejection escape the try.</p></div>
       </div>
       <div class="pep-feedback" data-pep-feedback aria-live="polite"></div>
       <section class="pep-callout pep-done q" id="done-panel" aria-labelledby="done-h" hidden>
@@ -831,7 +832,7 @@ sendNote("hi").then((r) => console.log(r));</textarea></div>
         <p>You rewrote a chain with await, added a try and catch fallback, timed two requests, and kept a failed post from escaping.</p>
         <p><strong>Next:</strong> take the topic quiz.</p>
       </section>
-      <noscript data-pep-no-js data-section-skip><p><strong>Reading this without JavaScript.</strong> Write <code>return await postData(text);</code> inside the <code>try</code>, and <code>return null;</code> inside the <code>catch</code>. Without <code>await</code>, the rejection escapes the <code>try</code>.</p></noscript>
+      <noscript data-pep-no-js data-section-skip><p><strong>Reading this without JavaScript.</strong> Make a failed post reach the <code>catch</code>, and return <code>null</code> from there. Returning the bare promise lets the rejection escape the <code>try</code>.</p></noscript>
       <div class="pep-actions-slot" data-pep-actions-slot></div>
     </div>
     <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
@@ -854,7 +855,7 @@ sendNote("hi").then((r) => console.log(r));</textarea></div>
       <tbody>
         <tr><th scope="row"><code>async function</code> <var>name</var><code>() {}</code></th><td>A function that always returns a promise</td><td><code>async function getTotal() {}</code></td></tr>
         <tr><th scope="row"><code>await</code> <var>promise</var></th><td>Pauses this function, then gives the fulfilment value</td><td><code>const order = await fetchOrder()</code></td></tr>
-        <tr><th scope="row"><code>try { await ... } catch (err) {}</code></th><td>Handles a rejection thrown at the await</td><td><code>catch (err) { return null; }</code></td></tr>
+        <tr><th scope="row"><code>try { await ... } catch (err) {}</code></th><td>Handles a rejection thrown at the await</td><td><code>catch (err) { return []; }</code></td></tr>
         <tr><th scope="row"><code>Promise.all([</code><var>a</var>, <var>b</var><code>])</code></th><td>Starts independent calls together; results in input order</td><td><code>await Promise.all([one(), two()])</code></td></tr>
       </tbody>
     </table></div>
