@@ -57,7 +57,7 @@ The Quick reference keeps this syntax handy.
 
 ## Cheat sheet
 
-Count the lines in the log before the fix: one select, then one per workshop. After the join fetch, does the count depend on how many workshops the table holds?
+Count the lines in the log before the fix: one select, then one per workshop. After the join fetch, does the count depend on how many workshops the table holds? For the paging row, ask where the limit is applied when the children come from the same query as the parents.
 
 Read the end of the warning line. Where does Hibernate say it applies the limit, and what does that cost with real data?
 

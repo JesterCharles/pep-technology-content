@@ -14,18 +14,20 @@ mcq:{
   sql:'The SQL runs. The issue is where paging happens.',
   off:'It only affects this query.'}}},
 code:{
- /* Activity 2: main's three count rows (Apply). A wrong row is named without giving its count. */
- 2:{goals:['counts'],
+ /* Activity 2: main's three count rows plus the paging-fix row (Apply). A wrong row is named without giving its count. */
+ 2:{goals:['counts','paging'],
   apply:function(x){
-   var a=x.val('e0'),b=x.val('e1'),c=x.val('e2');
-   if(!a||!b||!c){return 'Choose a count for every row first, then Check.';}
+   var a=x.val('e0'),b=x.val('e1'),c=x.val('e2'),d=x.val('e3');
+   if(!a||!b||!c||!d){return 'Choose an answer for every row first, then Check.';}
    var bad=[];
    if(a!=='11'){bad.push('the row before any fix');}
    if(b!=='1'){bad.push('the row after the join fetch');}
    if(c!=='1'){bad.push('the row for 100 workshops');}
-   if(bad.length){x.g.counts=0;return 'Not all the counts are right yet. Look again at: '+bad.join('; ')+'.';}
-   x.g.counts=1;
-   return 'Before: 11, one select for the workshops plus one per workshop (N + 1 with N = 10). After: 1, because the join fetch loads parents and children together. 100 workshops after: still 1. The count no longer grows with the rows, which is what proves the fix.';}},
+   x.g.counts=bad.length?0:1;
+   x.g.paging=d==='batch'?1:0;
+   if(d!=='batch'){bad.push('the row for the paged listing');}
+   if(bad.length){return 'Not all the answers are right yet. Look again at: '+bad.join('; ')+'.';}
+   return 'Before: 11, one select for the workshops plus one per workshop (N + 1 with N = 10). After: 1, because the join fetch loads parents and children together. 100 workshops after: still 1. The count no longer grows with the rows, which is what proves the fix. For a paged listing, default_batch_fetch_size=50 is the portable choice: the workshops are paged in the database on any database and the sessions load in a few batched selects, while a join fetch combined with paging may page in memory.';}},
  /* Activity 4, the final: the old editor (a JPQL query in @Query). The diag rules before the strict ones only name the gap. */
  4:{mode:'rules',file:'WorkshopRepository.java',goals:['load','keep'],flags:'i',
   success:'Done: one query loads the workshops with their sessions and keeps those with none.',
