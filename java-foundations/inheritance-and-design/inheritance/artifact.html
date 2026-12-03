@@ -12,7 +12,7 @@
 <meta name="ji-engine" content="base.css sha256:b1e16c6c088ebaa000769a96a9cb57444d7528007cff3576edd9ef502191e33b">
 <meta name="ji-engine" content="editor.css sha256:2e1c18ae36984c4f6a585c2f0254bbb21038805f796e3833310d91147eb8d5ea">
 <meta name="ji-engine" content="ji-runner.js sha256:19c874318b73f6c21d1d1614df65450eeb9de87079052e4888ac75cb8c6f1052">
-<meta name="ji-engine" content="ji-shell.js sha256:0a31fccf65e2f74fb3a4c74f813862de6fddfda1c83e1350b16519baa241e0f5">
+<meta name="ji-engine" content="ji-shell.js sha256:bb70dac96c7c8ffe07f0337d03b62bc54af1229fcd0d0e50419624798af84503">
 <meta name="ji-engine" content="ji-tasks.js sha256:e710c910c3ddec30960224352c12042d42a51cd6ef094ddd3811614cc0f9d3ab">
 <meta name="ji-engine" content="engine.js sha256:99b137ff76b22aaf5e473bd1dcb84ab31c825eb25951892009ebffc56acc21c1">
 <title>Inheritance · Inheritance, Interfaces and Design</title>
@@ -1427,21 +1427,120 @@ var MJ = (function () {
   function html(s) { return s == null ? '' : esc(s).replace(/`([^`]+)`/g, '<code>$1</code>').replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>'); }
   var LIM = /^not supported in this practice editor: /;
   function limText(m) { return String(m).replace(LIM, '').replace(/\.$/, ''); }
-  function inst(cfg, starter) { var code = {}, j = cfg.ji || {}; for (var k in j) { code[k] = j[k]; } code.starter = String(starter || '').replace(/\n$/, ''); return { I: JI({ code: code }), C: code }; }
+  /* Names (review r1, stage F1). Main's runner refuses any identifier outside the task's vocab, which rejected valid code
+     whose names the learner declares: a returned or var local, a renamed parameter, a helper method, an extra field,
+     record or default method. The runner models declarations, so before its vocab check this adapter adds, per compile,
+     every name the learner's code declares, plus the library names the runner itself models (System.out.print/println
+     and the exception classes of its LIB). JDK APIs it does not model (String.valueOf, StringBuilder, String.format,
+     Integer, ...) stay "not supported here" limits, and a fully qualified name gets the course's wording. */
+  var NOTTYPE = ['abstract', 'assert', 'break', 'case', 'catch', 'class', 'const', 'continue', 'default', 'do', 'else', 'enum', 'extends', 'false', 'final', 'finally', 'for', 'goto', 'if', 'implements', 'import', 'instanceof', 'interface', 'native', 'new', 'null', 'package', 'private', 'protected', 'public', 'record', 'return', 'static', 'strictfp', 'super', 'switch', 'synchronized', 'this', 'throw', 'throws', 'transient', 'true', 'try', 'volatile', 'while', 'yield', 'Override', 'FunctionalInterface'];
+  var TYPEKW = ['boolean', 'char', 'double', 'int', 'long', 'void', 'String', 'var'];
+  var MODELED = ['System', 'out', 'println', 'print', 'Object', 'Exception', 'RuntimeException', 'IllegalArgumentException', 'IllegalStateException', 'NullPointerException', 'ArithmeticException', 'getMessage'];
+  var HINT = 'This practice compiler reads the names in the starter and the task, the names you declare yourself, and System.out.println.';
+  function declared(tk) {
+    var out = [], n = tk.length;
+    function add(v) { if (out.indexOf(v) < 0) { out.push(v); } }
+    function isId(x) { return !!x && x.k === 'id'; }
+    /* does tk[j] end a type (Money, int, String[], List<String>, String...)? */
+    function typeEnd(j) {
+      var x = tk[j]; if (!x) { return false; }
+      if (x.k === 'id') { return NOTTYPE.indexOf(x.v) < 0 && !(tk[j - 1] && tk[j - 1].v === '@'); }
+      if (x.v === ']') { return !!tk[j - 1] && tk[j - 1].v === '[' && typeEnd(j - 2); }
+      if (x.v === '.') { return !!tk[j - 1] && tk[j - 1].v === '.' && !!tk[j - 2] && tk[j - 2].v === '.' && typeEnd(j - 3); }
+      if (x.v === '>') {
+        for (var k = j, d = 0; k >= 0; k--) {
+          var v = tk[k].v;
+          if (v === '>') { d++; } else if (v === '<') { d--; if (d === 0) { return typeEnd(k - 1); } }
+          else if (!(tk[k].k === 'id' || v === ',' || v === '?' || v === '[' || v === ']')) { return false; }
+        }
+      }
+      return false;
+    }
+    for (var i = 0; i < n; i++) {
+      var x = tk[i];
+      if (['class', 'interface', 'record', 'enum'].indexOf(x.v) >= 0 && !(i > 0 && tk[i - 1].v === '.') && isId(tk[i + 1])) {
+        add(tk[i + 1].v);
+        if (tk[i + 2] && tk[i + 2].v === '<') { for (var k = i + 3; k < n && tk[k].v !== '>'; k++) { if (isId(tk[k]) && (tk[k - 1].v === '<' || tk[k - 1].v === ',')) { add(tk[k].v); } } }
+        continue;
+      }
+      if (x.k !== 'id' || NOTTYPE.indexOf(x.v) >= 0 || TYPEKW.indexOf(x.v) >= 0) { continue; }
+      var nx = tk[i + 1] ? tk[i + 1].v : '';
+      if (nx === '->') { add(x.v); continue; }
+      if (['=', ';', ',', '(', ')', ':'].indexOf(nx) >= 0 && i > 0 && typeEnd(i - 1)) { add(x.v); }
+    }
+    /* (a, b) -> ... : lambda parameters, so the runner's own "lambda expressions" limit is the one shown */
+    for (var q = 1; q < n; q++) { if (tk[q].v === '->' && tk[q - 1].v === ')') { for (var r = q - 2; r >= 0 && tk[r].v !== '('; r--) { if (isId(tk[r]) && NOTTYPE.indexOf(tk[r].v) < 0) { add(tk[r].v); } } } }
+    return out;
+  }
+  /* java.util.function.Supplier, @java.lang.Override: valid Java this runner cannot read (other modules' wording). */
+  function qualified(I, tk, own) {
+    for (var i = 0; i < tk.length - 2; i++) {
+      var x = tk[i];
+      if ((x.v !== 'java' && x.v !== 'javax') || own.indexOf(x.v) >= 0 || tk[i + 1].v !== '.' || tk[i + 2].k !== 'id' || (i > 0 && tk[i - 1].v === '.')) { continue; }
+      var name = x.v, k = i + 1;
+      while (tk[k] && tk[k].v === '.' && tk[k + 1] && tk[k + 1].k === 'id') { name += '.' + tk[k + 1].v; k += 2; if (/^[A-Z]/.test(tk[k - 1].v)) { break; } }
+      throw new I.Problem('limit', 'A fully qualified name such as ' + name + ' is not supported in this practice editor', x.p);
+    }
+  }
+  /* 100L, 2.5d: the runner's lexer reads the suffix as a name; say what it is instead of "the name L". */
+  function suffixed(I, tk) {
+    for (var i = 1; i < tk.length; i++) {
+      var x = tk[i], p = tk[i - 1];
+      if (p.k === 'num' && x.k === 'id' && x.p === p.p + p.v.length && /^[lLdDfF]$/.test(x.v)) { throw I.NS('a number with a type suffix, such as ' + p.v + x.v, p.p); }
+    }
+  }
+  /* public on a top-level type when the starter has none (review r1 IS-POLY-02): blanked to spaces so the starter-shape
+     rules compare the same header; positions and lines are unchanged. Top-level access has no effect in this one-file model. */
+  function unpublic(src, starter) {
+    var s = String(src), st = String(starter || '');
+    if (/(^|[^\w$])public\s+((abstract|final)\s+)*(class|interface|record)\b/.test(st.replace(/\/\/[^\n]*|\/\*[\s\S]*?\*\//g, ''))) { return s; }
+    var depth = 0, out = '', re = /\/\/[^\n]*|\/\*[\s\S]*?\*\/|"(?:[^"\\\n]|\\.)*"|[{}]|\bpublic\b(?=(\s+(abstract|final))*\s+(class|interface|record)\b)/g, m, last = 0;
+    while ((m = re.exec(s))) {
+      if (m[0] === '{') { depth++; } else if (m[0] === '}') { depth--; }
+      else if (m[0] === 'public' && depth === 0) { out += s.slice(last, m.index) + '      '; last = m.index + 6; }
+    }
+    return out + s.slice(last);
+  }
+  function inst(cfg, starter) { var code = {}, j = cfg.ji || {}; for (var k in j) { code[k] = j[k]; } code.starter = String(starter || '').replace(/\n$/, ''); code.vocabHint = HINT; return { I: JI({ code: code }), C: code }; }
+  /* "@Override static String sound()": the runner reports its build-time "does not override" with the topic's overload
+     note (review r1 IE-POLY-04: false for this input). javac says the overriding method is static; use that error when
+     the runner has it, else javac's "static methods cannot be annotated with @Override", with a note that is true here. */
+  var STATIC_NOTE = 'A `static` method belongs to the class, not to an object, so it never overrides anything. Leave out `static` to write an override.';
+  function staticOverride(I, M, e) {
+    var m = /^noovr:(.+)$/.exec(e.code || ''); if (!m) { return null; }
+    var name = m[1], st = false;
+    Object.keys(M.T).forEach(function (n) { var c = M.T[n]; if (c.u) { c.meths.forEach(function (x) { if (x.n === name && x.st && x.an && x.an.indexOf('Override') >= 0) { st = true; } }); } });
+    if (!st) { return null; }
+    var hid = M.errs.filter(function (x) { return x.code === 'ovr-static:' + name; })[0];
+    if (hid) { return new I.Problem('error', 'error: ' + hid.msg, hid.pos >= 0 ? hid.pos : e.pos, I.note(hid.code) || STATIC_NOTE); }
+    return new I.Problem('error', 'error: static methods cannot be annotated with @Override', e.pos, STATIC_NOTE);
+  }
+  /* "var status = new Supplier<String>() {...}" for a statement-mode starter "Supplier<String> status = ...": the keep rule
+     compares declared types, so a var with the same name and the starter's exact type on its new passes it. */
+  function varKeep(I, C, M, st) {
+    if (C.mode !== 'stmt' || !C.keep || !C.keep.length) { return; }
+    var a = M.main.filter(function (s) { return s.u; })[0], b = st[0];
+    if (a && b && a.k === 'local' && b.k === 'local' && a.t === 'var' && a.n === b.n && a.e && a.e.k === 'new' && a.e.t === b.t) { C.keep = []; }
+  }
   /* The compile half of the runner's analyse(): the same checks in the same order, without running main. */
   function compile(I, C, src) {
     var tk = I.lex(src);
     if (!tk.length) { throw new I.Problem('error', 'error: the editor is empty. ' + C.emptyHint, 0); }
-    I.balance(tk, src.length); I.vocab(tk); I.starter();
+    I.balance(tk, src.length);
+    var own = declared(tk);
+    qualified(I, tk, own); suffixed(I, tk);
+    C.vocab = (C.vocab || []).concat(MODELED, own);
+    I.vocab(tk); I.starter();
     var off = C.ty ? I.typed(tk, I.depths(tk)) : -1;
     if (off >= 0) { throw new I.Problem('limit', 'not supported in this practice editor: code outside the braces of a class, interface or record. Each field, constructor and method belongs inside the braces of its type.', tk[off].p); }
     if (C.ty) { var dp = I.depths(tk); for (var q = 0; q < tk.length; q++) { if (dp[q] > 0 && I.DECL.indexOf(tk[q].v) >= 0 && !(q > 0 && tk[q - 1].v === '.')) { throw I.NS('a class, interface or record declared inside another type. Declare each type on its own, outside the braces of the others', tk[q].p); } } }
     try {
       var M = I.build(tk), st = C.mode === 'stmt' ? I.parse(C.st, false, true) : I.parse(C.st, false);
+      varKeep(I, C, M, st);
       I.keep(C.mode === 'stmt' ? M.main.filter(function (s) { return s.u; }) : M.user, tk, st, C.st);
       if (M.errs.length) {
         var e = M.errs.filter(function (x) { return x.pos >= 0; }).sort(function (a, b) { return a.pos - b.pos; })[0] || M.errs[0];
-        throw new I.Problem('error', 'error: ' + e.msg, e.pos >= 0 ? e.pos : tk[0].p, I.note(e.code));
+        throw staticOverride(I, M, e) || new I.Problem('error', 'error: ' + e.msg, e.pos >= 0 ? e.pos : tk[0].p, I.note(e.code));
       }
       return M;
     } catch (x) { if (x instanceof I.Problem) { throw x; } throw I.NS('this code', tk[0].p); }
@@ -1453,14 +1552,14 @@ var MJ = (function () {
     for (var f = 0; f < files.length; f++) {
       if (known.indexOf(files[f]) < 0 && fs.files[files[f]] == null) { lines.push(['e', 'error: file not found: ' + files[f]]); lines.push(['e', 'Usage: javac <options> <source files>']); return { missing: true, compiled: false, lines: lines, compile: { ok: false, diags: [] } }; }
     }
-    var src = fs.files[cfg.file], R = inst(cfg, opts.starter), M;
-    try { M = compile(R.I, R.C, src); }
+    var src = fs.files[cfg.file], R = inst(cfg, opts.starter), M, run = unpublic(src, opts.starter);
+    try { M = compile(R.I, R.C, run); }
     catch (pr) {
       if (!(pr instanceof R.I.Problem)) { throw pr; }
       var ln = lineCol(src, pr.pos).line;
       if (pr.kind === 'limit') {
         var lm = limText(pr.msg);
-        lines.push(['w', cfg.file + ':' + ln + ': not supported in this practice editor: ' + lm]);
+        lines.push(['w', cfg.file + ':' + ln + ': ' + (/not supported in this practice editor/.test(lm) ? lm : 'not supported in this practice editor: ' + lm)]);
         return { compiled: false, limit: { pos: pr.pos, msg: lm, note: html(pr.note) }, lines: lines, compile: { ok: false, diags: [], limit: { pos: pr.pos, msg: lm } } };
       }
       var msg = String(pr.msg).replace(/^error: /, '');
@@ -1468,7 +1567,7 @@ var MJ = (function () {
       return { compiled: false, lines: lines, compile: { ok: false, diags: [{ pos: pr.pos, line: ln, msg: msg, note: html(pr.note) }], partial: true } };
     }
     fs.classes = {}; Object.keys(M.T).forEach(function (n) { var c = M.T[n]; if (!c.lib && !c.anon) { fs.classes[n] = c; } });
-    fs.last = { R: R, M: M, src: src, out: null };
+    fs.last = { R: R, M: M, src: run, out: null };
     return { compiled: true, lines: [], compile: { ok: true, diags: [], unit: { classes: Object.keys(fs.classes) } } };
   }
   function java(cls, fs) {
