@@ -8,101 +8,84 @@
 
 ## Teaching
 
-Secrets handling is new here, so guess; the next activities explain.
-
-A developer commits `spring.datasource.password=winter2026` to `application.properties` on a public branch, then deletes it in the next commit.
-
-Keep the key in configuration but not the value. Boot maps environment variables to properties by relaxed binding: uppercase the key, replace dots with underscores and remove dashes.
+A properties file ships inside the jar as plain text, so it should hold names, not secret values. Boot names the environment variable for a key by one rule:
 
 | Property | Environment variable |
 | --- | --- |
 | `spring.mail.password` | `SPRING_MAIL_PASSWORD` |
 | `app.jwt.secret-key` | `APP_JWT_SECRETKEY` |
+| `app.cache.time-to-live` | `APP_CACHE_TIMETOLIVE` |
 
-To fail fast, reference that variable in a placeholder with no default, for a key your code reads with `@Value`: if the variable is missing, startup stops. Settings Boot binds into `@ConfigurationProperties` classes, such as `spring.datasource.password`, keep an unresolved placeholder as plain text instead.
+Uppercase the key, turn dots into underscores and remove dashes. The team keeps every key in the file with a placeholder, so the file shows what the app needs:
 
 ```
 app.jwt.secret-key=${APP_JWT_SECRETKEY}
+```
 
+and the code reads the key as usual:
+
+```
 @Value("${app.jwt.secret-key}") String key;
 ```
 
-Set the variable for one process when you start it. In a Unix shell:
+Name the variable by Boot's rule, so the same variable also overrides the key directly. Inside `${…}` Spring looks the name up exactly as you write it, and with no default a missing variable stops startup for a key read with `@Value`. A default such as `${APP_JWT_SECRETKEY:fallback}` would let the app start without the secret. Settings that Boot binds into `@ConfigurationProperties` classes, such as `spring.mail.password`, keep an unresolved placeholder as plain text instead.
 
-```
-APP_JWT_SECRETKEY=dev-only java -jar app.jar
-```
-
-Locally, keep real values in an untracked file and list it in `.gitignore`, as in the Git foundations course. In production, a platform secret store injects the variable.
-
-A value that was ever committed stays in Git history and every clone, so it must be rotated: replaced at its source, not only deleted from the file. Secrets must also stay out of logs and error bodies. Never log the raw value, and never return it in an error response.
+Deleting a line would also work, because the variable overrides the key directly, but a commented-out line is still committed.
 
 An endpoint logs each request with `log.info("login {} {}", username, password);` to help debug a login problem.
 
+`NAME=value java -jar app.jar` sets a variable for that one start, as in the configuration topic. Locally, keep real values in an untracked file listed in `.gitignore`; in production, a platform secret store injects them. A secret can leak in more places than the file:
+
+| Where it leaks | What to do |
+| --- | --- |
+| Git history and every clone | Rotate it: replace the secret at its source. Deleting the line is not enough. |
+| Logs | Never log the value, at any level. |
+| Error responses | Send the client a plain message; the cause goes to the server's log. |
+
+The reports service reads `@Value("${app.reports.token}")`, and its committed file holds only a placeholder for that key.
+
 ## Recap
 
-Every activity is answered, but this topic is not complete yet: 0 of 4 activities are done. Open an activity that did not pass and use Restart activity to try it again.
+- A value in `application.properties` ships in the jar and in every clone, so the file keeps names and placeholders, never secret values.
+- Boot's environment name for a key is uppercase, with dots as underscores and dashes removed (`app.jwt.secret-key` is `APP_JWT_SECRETKEY`), and that variable also overrides the key directly.
+- A placeholder with no default stops startup when its variable is missing; a default would hide the gap.
+- A committed secret is rotated at its source, and logs and error responses never carry it.
 
-- Configuration holds keys; the environment holds secret values.
-- A placeholder with no default, for a key read with `@Value`, stops startup if the secret is missing.
-- A committed secret must be rotated, not just deleted, and secrets never belong in logs.
+The Quick reference keeps this syntax handy.
 
 ## Cheat sheet
 
-Where to act: Work on the line that holds the key.
+Name each variable by Boot's rule from the table. Then put that name in a placeholder.
 
-Next step: Write the key in capitals: what does each dot become, what happens to the dash, and which case are the letters in?
+Think about where log lines travel after they are written. Which change keeps the password out of every copy of the log, at any level?
 
-Printed alternative: Replace the literal API key with a placeholder, with no default, for the environment variable that relaxed binding maps to app.payment.api-key, which code reads with @Value. Starter file: `application.properties`.
+The failure names the exact variable it could not resolve. Set that variable on the same line as the command.
 
-Where to act: Use the command box under the log.
-
-Next step: The teaching panel shows the form that sets a variable for one process.
-
-Printed alternative: java -jar app.jar fails: could not resolve the placeholder. APP_PAYMENT_APIKEY=dev-only java -jar app.jar starts normally.
-
-- `app.payment.api-key` maps to `APP_PAYMENT_APIKEY`.
-- Required, when read with `@Value`: `${APP_PAYMENT_APIKEY}`. Optional with default: `${APP_PAYMENT_APIKEY:fallback}`.
+Quick reference Close Cheat sheet Secrets and environment syntax from this topic, with generic examples Command or syntaxWhat it doesExample Environment variable namesUppercase the key, turn dots into underscores, remove dashes; the variable also overrides the key directly`app.jwt.secret-key` is `APP_JWT_SECRETKEY` `key=${VAR}`Reads the variable, looked up exactly as written; for a key read with `@Value`, a missing variable stops startup`app.jwt.secret-key=${APP_JWT_SECRETKEY}` `key=${VAR:fallback}`Optional: a missing variable falls back. Not for secrets`app.cache.mode=${APP_CACHE_MODE:local}` `NAME=value java -jar app.jar`Sets a variable for that one start, in a Unix shell`APP_JWT_SECRETKEY=dev-only java -jar app.jar` `.gitignore`Keeps a local file of real values out of Git`secrets.local.properties` RotationA committed secret is replaced at its source, not only deletedIssue a new key, then revoke the old one The practice editor on this page checks the file against the task's checklist; it does not start anything. The practice terminal answers with canned logs.
 
 ## Sources
 
-Status: Sources checked on 30 November 2026.
+Checked against these live sources on 2026-11-30.
 
-- https://docs.spring.io/spring-boot/reference/features/external-config.html
-- https://docs.spring.io/spring-boot/reference/features/logging.html
-- https://docs.spring.io/spring-boot/appendix/application-properties/index.html
-- https://docs.spring.io/spring-framework/reference/core/beans/annotation-config/value-annotations.html
+- Spring Boot reference: Externalized configuration
+- Spring Boot reference: Logging
+- Spring Boot reference: Common application properties
+- Spring Framework reference: Using @Value
 
 ## Static interaction alternatives
 
 ### predict
 
-**Why each option is right or wrong**
+Question: the repository is private, and the built jar goes to a partner's server. application.properties holds the live payment API key. Who can read the key? Options: nobody, because a jar holds compiled code; only people with access to the repository; anyone who can open the jar, because the file is copied into it as plain text; only the partner's admins, after decompiling the classes. Answer: anyone who can open the jar. Boot packages application.properties inside the jar as a plain text file, so the repository's access rules do not follow it.
 
-- **A. Not this one:** History still holds the old commit, and clones keep it too.
-- **B. Correct answer:** Right. Deleting a line does not delete history, and anyone may have copied it. Treat it as compromised.
-- **C. Not this one:** Going private does not un-expose a secret already seen.
-- **D. Not this one:** Assume exposure. You usually cannot prove no one copied it.
+### explore
 
-### terminal
-
-**Printed alternative:** Replace the literal API key with a placeholder, with no default, for the environment variable that relaxed binding maps to app.payment.api-key, which code reads with @Value. Starter file: `application.properties`.
-
-### terminal
-
-**Printed alternative:** java -jar app.jar fails: could not resolve the placeholder. APP_PAYMENT_APIKEY=dev-only java -jar app.jar starts normally.
-
-### drag
-
-**Your reason**
-
-- **Why rotate: history and clones keep the value.** A later commit hides the line but not the earlier commit, and anyone who cloned or forked the branch has it. Only replacing the secret at its source makes the leaked value useless.
+Practice editor. Starter, application.properties: a spring.datasource.url line for an in-memory H2 database; a comment that the code reads both keys with @Value; a TODO and then app.payment.api-key set to a literal key; and a TODO and then app.payment.webhook-secret set to a literal secret. Run checks the file against the two checklist items; it does not start anything.
 
 ### mcq
 
-**Why each option is right or wrong**
+Question: An endpoint logs log.info("login {} {}", username, password). What should the team do? Options: change the level to DEBUG; keep it because logs are private; remove the password from the log message; encode the password in Base64 first. Answer: Remove the password from the log message. Logs are copied, shipped and retained, so a logged secret spreads far.
 
-- **A. Not this one:** DEBUG can still be enabled in production. The secret must not be logged at any level.
-- **B. Not this one:** Many people and systems can read logs, and they live a long time.
-- **C. Correct answer:** Right. Logs are copied, shipped and retained, so a logged secret spreads far.
-- **D. Not this one:** Base64 is reversible encoding, not protection.
+### terminal
+
+Practice terminal for starting the reports service with java -jar app.jar, with canned logs. A start without its token prints an Application run failed error that ends with a Caused by line about a placeholder it could not resolve. A start with the token set in the environment for that one command prints the Tomcat started line and a Started line. Commands that are not java -jar app.jar starts print Not supported here.
