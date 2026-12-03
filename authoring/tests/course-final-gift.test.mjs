@@ -113,7 +113,10 @@ for (const [file, { category, html, blueprint }] of Object.entries(BANKS)) {
     const questions = validateGift(bytes, category, { html });
     assert.equal(questions.length, expected);
     const lines = bytes.toString("ascii").split("\n");
-    const comments = lines.filter((line) => line.trimStart().startsWith("//"));
+    // Question tag lines hold catalog ids (protected-pages-..., for example), not header text.
+    const comments = lines.filter(
+      (line, index) => line.trimStart().startsWith("//") && !isQuestionTagLine(line, lines[index + 1]),
+    );
     for (const line of comments)
       assert.doesNotMatch(line, /PROTECTED|never commit|not for learners|private route/i, "obsolete private-bank header");
     // GIFT import drops every line that starts with //, so only the leading header and each question's
