@@ -95,7 +95,7 @@ Retrieved from these live sources on 2026-11-04.
 
 ### predict
 
-Question: a visitor posts the comment <img src=x onerror="stealData()"> and the page shows it with card.innerHTML = "<p>" + comment + "</p>". What happens when another visitor views it? Options: the text shows literally with its angle brackets; an img fails to load and stealData() runs; nothing runs because innerHTML never runs scripts; the browser blocks it because the text came from a form. Answer: an img fails to load and stealData() runs. innerHTML parses the string as HTML, so the onerror handler is live.
+Question: a visitor posts the comment `<img src=x onerror="stealData()">` and the page shows it with `card.innerHTML = "<p>" + comment + "</p>"`. What happens when another visitor views it? Options: the text shows literally with its angle brackets; an img fails to load and stealData() runs; nothing runs because innerHTML never runs scripts; the browser blocks it because the text came from a form. Answer: an img fails to load and stealData() runs. innerHTML parses the string as HTML, so the onerror handler is live.
 
 ### explore
 
