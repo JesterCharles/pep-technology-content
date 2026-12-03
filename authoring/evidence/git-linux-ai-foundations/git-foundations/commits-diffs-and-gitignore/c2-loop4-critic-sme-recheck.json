@@ -1,0 +1,215 @@
+{
+  "schemaVersion": 1,
+  "role": "sme",
+  "author": "independent technology SME critic subagent (fresh context, read-only), correction loop 4 recheck of commits-diffs-and-gitignore",
+  "reviewedPath": "git-linux-ai-foundations/git-foundations/commits-diffs-and-gitignore/artifact.html",
+  "reviewedSha256": "5c1e97cd07a13b1bfcb800e73d706e5bc62faf51f5380562ab4c5deda9eee96c",
+  "artifactHashes": {
+    "artifact.html": "5c1e97cd07a13b1bfcb800e73d706e5bc62faf51f5380562ab4c5deda9eee96c",
+    "artifact.gift": "9dd470cbfd76bde35aa6a1b75ab63d7dae3297b002d7017d1073c820520e0c80",
+    "video-artifact.md": "944a6f447ad92655b97a64d960113f8f250f59bda6e457bf91abdc5be7266b56"
+  },
+  "findings": [
+    {
+      "id": "C2S-CD-18",
+      "severity": "high",
+      "location": {
+        "file": "git-linux-ai-foundations/git-foundations/commits-diffs-and-gitignore/artifact.html",
+        "selector": "#activity-3 TOPIC.check step 3, the cf==='price.js' pass reply"
+      },
+      "claim": "E1, untrue statement in the completion reply, and the activity completes after the misconception was committed. The step 3 pass reply is fixed text: \"Committed: the commit holds only the price fix, and scratch.txt is still changed in your working copy.\" Route 1 (present since r1): `git add scratch.txt ; git commit -m \"Notes\"` (page: \"That commit holds scratch.txt. The task wants the price fix alone: press Restart activity\", with the unlock note), then `git add price.js ; git diff --staged ; git commit -m \"Fix total\"`. Route 2 (new with the loop-4 glob commit): `git add price.js ; git commit -m \"Notes\" \"*.txt\"` (page: \"That commit holds scratch.txt ... press Restart activity\"), then `git diff --staged ; git commit -m \"Fix total\"`. Both complete the activity with that reply, but scratch.txt is no longer changed: Git 2.56 and the page's own `git status` show a clean tree, because scratch.txt is committed in \"Notes\". The learner is told the scratch notes are only in the working copy when they are in history, which is the exact thing the activity teaches to avoid, and the task gets completion although the page itself said the task wants the price fix alone. The route is a recovery path after a Restart prompt, as C2S-BS-10 was.",
+      "evidence": [
+        {
+          "url": "https://git-scm.com/docs/git-commit",
+          "section": "DESCRIPTION item 3 (\"record the current content of the listed files (which must already be known to Git)\"), --only (\"taking the updated working tree contents of the paths specified on the command line, disregarding any contents that have been staged for other paths\"), <pathspec>... (page: last updated in 2.55.0, no changes through 2.56.1)",
+          "retrievedAt": "2026-12-02T21:36:00Z"
+        },
+        {
+          "url": "oracle: Git 2.56.0.windows.4 in Git Bash (GIT_CONFIG_GLOBAL=/dev/null), review/git-foundations/r5/scratch-sme-A/oracle/cd.sh (a3-glob-txt-after-add) and edge.sh",
+          "section": "real runs of the quoted inputs on the page's starting state",
+          "retrievedAt": "2026-12-02T21:36:00Z"
+        }
+      ],
+      "recommendation": "In check() step 3, before the pass reply, test whether any commit made since the activity started holds scratch.txt (or whether R.status() still lists scratch.txt). If a commit holds it, do not complete: reply \"Your earlier commit holds scratch.txt, so the scratch notes are in history. Press Restart activity to try again.\" Otherwise say \"scratch.txt is still changed in your working copy\" only when R.status() lists it. Add both routes to e7/commits-diffs-and-gitignore.json as fail cases.",
+      "reviewedSha256": "5c1e97cd07a13b1bfcb800e73d706e5bc62faf51f5380562ab4c5deda9eee96c"
+    },
+    {
+      "id": "C2S-CD-19",
+      "severity": "low",
+      "location": {
+        "file": "git-linux-ai-foundations/git-foundations/commits-diffs-and-gitignore/artifact.html",
+        "selector": "#activity-3 TOPIC.check, kind 'nothing' && ev.wide reply"
+      },
+      "claim": "E1 on a contrived route only, so low: the reply \"No tracked file has changed, so there is nothing to commit: the price fix is no longer in your working copy\" is fixed text for any wide commit with nothing to commit. With a pathspec that does not name price.js it is untrue: `git restore scratch.txt ; git commit -m \"Notes\" \"*.txt\"` (or the same after `git add price.js`) prints Git's status listing price.js as modified (the terminal matches Git 2.56), and the reply says the fix is gone. A learner on this task has no reason to discard the notes and then commit a .txt glob, so no learner is likely to see it.",
+      "evidence": [
+        {
+          "url": "oracle: Git 2.56.0.windows.4 in Git Bash (GIT_CONFIG_GLOBAL=/dev/null), review/git-foundations/r5/scratch-sme-A/oracle/edge.sh",
+          "section": "real runs of the quoted inputs on the page's starting state",
+          "retrievedAt": "2026-12-02T21:36:00Z"
+        }
+      ],
+      "recommendation": "Say the price fix is gone only when R.status() no longer lists price.js; otherwise say \"Nothing that path names has changed, so Git made no commit. Stage price.js and commit it.\"",
+      "reviewedSha256": "5c1e97cd07a13b1bfcb800e73d706e5bc62faf51f5380562ab4c5deda9eee96c"
+    },
+    {
+      "id": "C2S-CD-20",
+      "severity": "low",
+      "location": {
+        "file": "git-linux-ai-foundations/git-foundations/commits-diffs-and-gitignore/artifact.html",
+        "selector": "GITSIM G.commit quote() (kit), all git pages"
+      },
+      "claim": "An unquoted message followed by a pathspec still gets the dot moved into the message. `git add price.js ; git commit -m Fix total .` prints only `error: pathspec 'total' did not match any file(s) known to git` (identical to Git 2.56), and the reply says \"Put the whole message in quotes: git commit -m \"Fix total .\"\". The reason is true, but the suggested message keeps the `.` the learner meant as a path, so following it records the message \"Fix total .\" (-am behaves the same: `git commit -am Fix tax .` suggests `-am \"Fix tax .\"`). Harmless on this page, since the result commits only what is staged, hence low.",
+      "evidence": [
+        {
+          "url": "oracle: Git 2.56.0.windows.4 in Git Bash (GIT_CONFIG_GLOBAL=/dev/null), review/git-foundations/r5/scratch-sme-A/oracle/cd.sh (a3-unquoted-dot)",
+          "section": "real runs of the quoted inputs on the page's starting state",
+          "retrievedAt": "2026-12-02T21:36:00Z"
+        }
+      ],
+      "recommendation": "In quote(), build the suggestion from msg plus the words that are not pathspecs (leave out every word that pathish() or the tracked test accepts), so the reply reads git commit -m \"Fix total\". The page reply stays as it is.",
+      "reviewedSha256": "5c1e97cd07a13b1bfcb800e73d706e5bc62faf51f5380562ab4c5deda9eee96c"
+    },
+    {
+      "id": "C2S-CD-21",
+      "severity": "low",
+      "location": {
+        "file": "git-linux-ai-foundations/git-foundations/commits-diffs-and-gitignore/artifact.html",
+        "selector": "#activity-4, kit kind 'nothing' replies (wide and plain)"
+      },
+      "claim": "In activity 4, committing before the rule exists gets a kit reply whose only next step points at the secret. `git commit -m \"Ignore .env\" .` prints Git's untracked-.env status (identical to Git 2.56) and the reply \"No tracked file that . names has changed since the last commit, so Git made no commit. A new file needs git add before Git tracks it.\" The only new file is .env. The plain `git commit -m \"Ignore .env\"` (pre-existing) gets \"Stage your changes with git add first, then commit.\" Both are true, and the page catches a later `git add .env`, but neither names the task's next step (write the rule into .gitignore).",
+      "evidence": [
+        {
+          "url": "oracle: Git 2.56.0.windows.4 in Git Bash (GIT_CONFIG_GLOBAL=/dev/null), review/git-foundations/r5/scratch-sme-A/oracle/cd.sh (a4-norule-dot)",
+          "section": "real runs of the quoted inputs on the page's starting state",
+          "retrievedAt": "2026-12-02T21:36:00Z"
+        }
+      ],
+      "recommendation": "In check() step 4, answer kind 'nothing' (wide or not) while .gitignore has no .env rule: \"Nothing is committed, and .env is not ignored yet. Add the rule to .gitignore first, then commit .gitignore.\"",
+      "reviewedSha256": "5c1e97cd07a13b1bfcb800e73d706e5bc62faf51f5380562ab4c5deda9eee96c"
+    }
+  ],
+  "recheck": {
+    "of": "authoring/evidence/git-linux-ai-foundations/git-foundations/commits-diffs-and-gitignore/critic-sme.json",
+    "items": [
+      {
+        "findingId": "C2S-CD-01",
+        "status": "resolved",
+        "file": "git-linux-ai-foundations/git-foundations/commits-diffs-and-gitignore/artifact.html",
+        "reviewedSha256": "5c1e97cd07a13b1bfcb800e73d706e5bc62faf51f5380562ab4c5deda9eee96c",
+        "note": "Carried forward from r4 (resolved). Spot-check: the author E7 file (87 cases, every recorded r1-r4 case for this finding included) reruns on the r5 bytes with 0 mismatches and no page errors; the only reply changes in fbdiff-loop4 are the unlock-note rewording and the new . cases."
+      },
+      {
+        "findingId": "C2S-CD-02",
+        "status": "resolved",
+        "file": "git-linux-ai-foundations/git-foundations/commits-diffs-and-gitignore/artifact.html",
+        "reviewedSha256": "5c1e97cd07a13b1bfcb800e73d706e5bc62faf51f5380562ab4c5deda9eee96c",
+        "note": "Carried forward from r4 (resolved). Spot-check: the author E7 file (87 cases, every recorded r1-r4 case for this finding included) reruns on the r5 bytes with 0 mismatches and no page errors; the only reply changes in fbdiff-loop4 are the unlock-note rewording and the new . cases."
+      },
+      {
+        "findingId": "C2S-CD-03",
+        "status": "resolved",
+        "file": "git-linux-ai-foundations/git-foundations/commits-diffs-and-gitignore/artifact.html",
+        "reviewedSha256": "5c1e97cd07a13b1bfcb800e73d706e5bc62faf51f5380562ab4c5deda9eee96c",
+        "note": "Carried forward from r4 (resolved). Spot-check: the author E7 file (87 cases, every recorded r1-r4 case for this finding included) reruns on the r5 bytes with 0 mismatches and no page errors; the only reply changes in fbdiff-loop4 are the unlock-note rewording and the new . cases."
+      },
+      {
+        "findingId": "C2S-CD-04",
+        "status": "resolved",
+        "file": "git-linux-ai-foundations/git-foundations/commits-diffs-and-gitignore/artifact.html",
+        "reviewedSha256": "5c1e97cd07a13b1bfcb800e73d706e5bc62faf51f5380562ab4c5deda9eee96c",
+        "note": "Carried forward from r4 (resolved). Spot-check: the author E7 file (87 cases, every recorded r1-r4 case for this finding included) reruns on the r5 bytes with 0 mismatches and no page errors; the only reply changes in fbdiff-loop4 are the unlock-note rewording and the new . cases."
+      },
+      {
+        "findingId": "C2S-CD-05",
+        "status": "resolved",
+        "file": "git-linux-ai-foundations/git-foundations/commits-diffs-and-gitignore/artifact.html",
+        "reviewedSha256": "5c1e97cd07a13b1bfcb800e73d706e5bc62faf51f5380562ab4c5deda9eee96c",
+        "note": "Carried forward from r4 (resolved). Spot-check: the author E7 file (87 cases, every recorded r1-r4 case for this finding included) reruns on the r5 bytes with 0 mismatches and no page errors; the only reply changes in fbdiff-loop4 are the unlock-note rewording and the new . cases."
+      },
+      {
+        "findingId": "C2S-CD-06",
+        "status": "resolved",
+        "file": "git-linux-ai-foundations/git-foundations/commits-diffs-and-gitignore/artifact.html",
+        "reviewedSha256": "5c1e97cd07a13b1bfcb800e73d706e5bc62faf51f5380562ab4c5deda9eee96c",
+        "note": "Spot-check on r5: `git add price.js ; git diff --staged ; git commit -m Fix total` prints only `error: pathspec 'total' did not match any file(s) known to git`, as Git 2.56 does, with the true quote advice."
+      },
+      {
+        "findingId": "C2S-CD-07",
+        "status": "resolved",
+        "file": "git-linux-ai-foundations/git-foundations/commits-diffs-and-gitignore/artifact.html",
+        "reviewedSha256": "5c1e97cd07a13b1bfcb800e73d706e5bc62faf51f5380562ab4c5deda9eee96c",
+        "note": "Carried forward from r4 (resolved). Spot-check: the author E7 file (87 cases, every recorded r1-r4 case for this finding included) reruns on the r5 bytes with 0 mismatches and no page errors; the only reply changes in fbdiff-loop4 are the unlock-note rewording and the new . cases."
+      },
+      {
+        "findingId": "C2S-CD-08",
+        "status": "resolved",
+        "file": "git-linux-ai-foundations/git-foundations/commits-diffs-and-gitignore/artifact.html",
+        "reviewedSha256": "5c1e97cd07a13b1bfcb800e73d706e5bc62faf51f5380562ab4c5deda9eee96c",
+        "note": "Carried forward from r4 (resolved). Spot-check: the author E7 file (87 cases, every recorded r1-r4 case for this finding included) reruns on the r5 bytes with 0 mismatches and no page errors; the only reply changes in fbdiff-loop4 are the unlock-note rewording and the new . cases."
+      },
+      {
+        "findingId": "C2S-CD-09",
+        "status": "resolved",
+        "file": "git-linux-ai-foundations/git-foundations/commits-diffs-and-gitignore/artifact.html",
+        "reviewedSha256": "5c1e97cd07a13b1bfcb800e73d706e5bc62faf51f5380562ab4c5deda9eee96c",
+        "note": "Carried forward from r4 (resolved). Spot-check: the author E7 file (87 cases, every recorded r1-r4 case for this finding included) reruns on the r5 bytes with 0 mismatches and no page errors; the only reply changes in fbdiff-loop4 are the unlock-note rewording and the new . cases."
+      },
+      {
+        "findingId": "C2S-CD-10",
+        "status": "resolved",
+        "file": "git-linux-ai-foundations/git-foundations/commits-diffs-and-gitignore/artifact.html",
+        "reviewedSha256": "5c1e97cd07a13b1bfcb800e73d706e5bc62faf51f5380562ab4c5deda9eee96c",
+        "note": "Carried forward from r4 (resolved). Spot-check: the author E7 file (87 cases, every recorded r1-r4 case for this finding included) reruns on the r5 bytes with 0 mismatches and no page errors; the only reply changes in fbdiff-loop4 are the unlock-note rewording and the new . cases."
+      },
+      {
+        "findingId": "C2S-CD-11",
+        "status": "resolved",
+        "file": "git-linux-ai-foundations/git-foundations/commits-diffs-and-gitignore/artifact.html",
+        "reviewedSha256": "5c1e97cd07a13b1bfcb800e73d706e5bc62faf51f5380562ab4c5deda9eee96c",
+        "note": "Carried forward from r4 (resolved). Spot-check: the author E7 file (87 cases, every recorded r1-r4 case for this finding included) reruns on the r5 bytes with 0 mismatches and no page errors; the only reply changes in fbdiff-loop4 are the unlock-note rewording and the new . cases."
+      },
+      {
+        "findingId": "C2S-CD-12",
+        "status": "resolved",
+        "file": "git-linux-ai-foundations/git-foundations/commits-diffs-and-gitignore/artifact.html",
+        "reviewedSha256": "5c1e97cd07a13b1bfcb800e73d706e5bc62faf51f5380562ab4c5deda9eee96c",
+        "note": "Carried forward from r4 (resolved). Spot-check: the author E7 file (87 cases, every recorded r1-r4 case for this finding included) reruns on the r5 bytes with 0 mismatches and no page errors; the only reply changes in fbdiff-loop4 are the unlock-note rewording and the new . cases."
+      },
+      {
+        "findingId": "C2S-CD-13",
+        "status": "resolved",
+        "file": "git-linux-ai-foundations/git-foundations/commits-diffs-and-gitignore/artifact.html",
+        "reviewedSha256": "5c1e97cd07a13b1bfcb800e73d706e5bc62faf51f5380562ab4c5deda9eee96c",
+        "note": "Carried forward from r4 (resolved). Spot-check: the author E7 file (87 cases, every recorded r1-r4 case for this finding included) reruns on the r5 bytes with 0 mismatches and no page errors; the only reply changes in fbdiff-loop4 are the unlock-note rewording and the new . cases."
+      },
+      {
+        "findingId": "C2S-CD-14",
+        "status": "resolved",
+        "file": "git-linux-ai-foundations/git-foundations/commits-diffs-and-gitignore/artifact.html",
+        "reviewedSha256": "5c1e97cd07a13b1bfcb800e73d706e5bc62faf51f5380562ab4c5deda9eee96c",
+        "note": "Carried forward from r4 (resolved). Spot-check: the author E7 file (87 cases, every recorded r1-r4 case for this finding included) reruns on the r5 bytes with 0 mismatches and no page errors; the only reply changes in fbdiff-loop4 are the unlock-note rewording and the new . cases."
+      },
+      {
+        "findingId": "C2S-CD-15",
+        "status": "resolved",
+        "file": "git-linux-ai-foundations/git-foundations/commits-diffs-and-gitignore/artifact.html",
+        "reviewedSha256": "5c1e97cd07a13b1bfcb800e73d706e5bc62faf51f5380562ab4c5deda9eee96c",
+        "note": "Spot-check on r5: the K1 cases keep their r4 outcomes. `git add . ; git commit -m Ignore .env` and `-am` give the true staged-.env reply; `git add . ; echo \".env\" >> .gitignore ; git commit -m \"Add rule\" .gitignore` keeps the honest not-available line (exact file name) and the true .env reply; `git commit -m Fix price.js` gets the not-available file-name reply; `-am \"Fix price\" price.js` prints Git's fatal line."
+      },
+      {
+        "findingId": "C2S-CD-16",
+        "status": "closed-by-decision",
+        "file": "git-linux-ai-foundations/git-foundations/commits-diffs-and-gitignore/artifact.html",
+        "reviewedSha256": "5c1e97cd07a13b1bfcb800e73d706e5bc62faf51f5380562ab4c5deda9eee96c",
+        "note": "Attempt-rule known issue (accepted in r4, medium, not in the loop-4 scope). It still reproduces on the r5 bytes: activity 4 `echo \".env\" >> .gitignore ; git status ; git add .gitignore` shows the note before `git commit -m \"Ignore .env\"` completes. The note text is now \"It stays open until it passes\", which is true there."
+      },
+      {
+        "findingId": "C2S-CD-17",
+        "status": "resolved",
+        "file": "git-linux-ai-foundations/git-foundations/commits-diffs-and-gitignore/artifact.html",
+        "reviewedSha256": "5c1e97cd07a13b1bfcb800e73d706e5bc62faf51f5380562ab4c5deda9eee96c",
+        "note": "Wide-commit kit change (loop 4) checked against Git 2.56: every input reruns with Git's exact output (oracle/cd.sh). Activity 4: `echo \".env\" >> .gitignore ; git commit -m \"Ignore .env\" .` prints `[main id] Ignore .env` / ` 1 file changed, 1 insertion(+)` and completes; with .gitignore staged first it also completes. Activity 3: `git add price.js ; git commit -m \"Fix total\" .`, `./` and `git commit . -m \"Fix total\"` commit price.js and scratch.txt (2 files changed, 2 insertions(+), 1 deletion(-)) and get the misconception reply; `\"*.js\"` commits price.js alone (scratch.txt stays M), as in Git. Activity 5: `.` and `\"*.js\"` commit config.js's working copy (timeout = 30, retries = 3) and get the true unreviewed-edit reply; with .gitignore staged, `\"*.js\"` leaves .gitignore staged, as Git does. `-am ... .` prints `fatal: paths '. ...' with -a does not make sense` with no quote advice. No input printed an invented pathspec error for `.`."
+      }
+    ]
+  }
+}

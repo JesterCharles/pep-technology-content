@@ -1,0 +1,217 @@
+<body>
+<noscript><div class="nojs"><p>This topic needs JavaScript for its checks and its SQL practice editor. Turn JavaScript on to take part. Every activity below is still readable in order, with its task, sample data, a static exercise and the recap.</p></div></noscript>
+<main id="lesson" class="pep-main" data-pep-responsive data-pep-guidance-contract data-pep-anatomy="path" data-pep-flow="context-first" data-pep-complete="false" data-pep-current-activity="1" data-pep-unlocked-through="1" data-pep-required-minutes="{{MINUTES}}">
+<header class="pep-topicbar">
+  <h1 id="page-title">Subqueries and CTEs</h1>
+  <div class="pep-topicbar__progress" id="progress" data-pep-progress><span id="prog-text">4 activities · about {{MINUTES}} min</span><span class="pep-progress pep-js-only" aria-hidden="true"><span class="seg is-current"></span><span class="seg"></span><span class="seg"></span><span class="seg"></span></span></div>
+  <div class="pep-topicbar__actions">
+    <details class="pep-objectives" data-pep-objectives>
+      <summary aria-controls="pep-objectives-body" aria-label="Topic objectives"><svg class="pep-objectives__icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="8.25" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10 9v5" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/><circle cx="10" cy="6.25" r="1.1" fill="currentColor"/></svg>Objectives</summary>
+      <div id="pep-objectives-body"><ul>
+        <li>Use a scalar subquery and an IN or EXISTS subquery inside a query</li>
+        <li>Rewrite a nested query as a WITH query (common table expression) with named steps</li>
+      </ul></div>
+    </details>
+    <a class="pep-quickref-trigger pep-noprint" id="quickref-btn" href="#pep-quickref" aria-haspopup="dialog" aria-label="Quick reference" data-pep-quickref-open><svg class="pep-objectives__icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><rect x="3.75" y="2.75" width="12.5" height="14.5" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M7 7h6M7 10h6M7 13h4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>Quick ref</a>
+  </div>
+</header>
+<nav class="pep-path-home pep-noprint" aria-label="Activities" data-pep-path-home><ol class="pep-path" data-pep-path>
+  <li class="pep-path__row" data-pep-path-row="1"><a class="pep-path__link" id="step-link-1" href="#activity-1" data-pep-activity-link aria-current="step"><span class="pep-path__n" aria-hidden="true">1</span><span class="pep-path__title">A query inside a query</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+  <li class="pep-path__row" data-pep-path-row="2"><a class="pep-path__link" id="step-link-2" href="#activity-2" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">2</span><span class="pep-path__title">Subqueries that test rows</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+  <li class="pep-path__row" data-pep-path-row="3"><a class="pep-path__link" id="step-link-3" href="#activity-3" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">3</span><span class="pep-path__title">Name the steps with WITH</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+  <li class="pep-path__row" data-pep-path-row="4"><a class="pep-path__link" id="step-link-4" href="#activity-4" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">4</span><span class="pep-path__title">A customer with no orders</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+</ol></nav>
+
+<section class="pep-activity" id="activity-1" data-pep-activity data-pep-activity-kind="context" aria-labelledby="teach-1-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="true">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><!--pep:before--><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-1-h" tabindex="-1">A query inside a query</h2>
+      <div class="pep-context" data-pep-context>
+        <p>Reports often need one answer before they can give another: the orders above the average total, or the customers who have placed an order. SQL lets you write that inner question as a whole query in parentheses, a subquery, inside the outer query. When the steps pile up, a <code>WITH</code> query names each step at the top instead. A shop keeps <code>orders(id, customer_id, total)</code> with four rows: order 10 for 40, 11 for 90, 12 for 30 and 13 for 60.</p>
+      </div>
+    </div></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="activity">
+      <div class="control q pep-guess" data-restore="1">
+        <fieldset data-interaction="predict" data-pep-predict id="predict-fs" aria-describedby="guess-q" data-static-alt="Question: orders hold totals 40, 90, 30 and 60. Which orders does SELECT id, total FROM orders WHERE total &gt; (SELECT AVG(total) FROM orders); return? Options: orders 11 and 13; only order 11; all four orders; an error, because a query cannot sit inside WHERE. Answer: orders 11 and 13. The subquery computes the average total, 55, and 90 and 60 are greater.">
+          <legend class="pep-task-lead" id="guess-q">Which orders does this query return?</legend>
+          <pre class="code">SELECT id, total
+FROM orders
+WHERE total &gt; (SELECT AVG(total) FROM orders);</pre>
+          <div class="opts"><label class="opt"><input type="radio" name="predict" value="a"><span class="ot">Orders 11 and 13</span></label><label class="opt"><input type="radio" name="predict" value="b"><span class="ot">Only order 11</span></label><label class="opt"><input type="radio" name="predict" value="c"><span class="ot">All four orders</span></label><label class="opt"><input type="radio" name="predict" value="d"><span class="ot">An error: a query cannot sit inside <code>WHERE</code></span></label></div>
+        </fieldset>
+      </div>
+      <div class="feedback" id="fb-1" data-pep-feedback aria-live="polite"></div>
+      <!--pep:actions-->
+    </div>
+    <!--pep:after-->
+  </div>
+</section>
+
+<section class="pep-activity" id="activity-2" data-pep-activity aria-labelledby="teach-2-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><!--pep:before--><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-2-h" tabindex="-1">Subqueries that test rows</h2>
+      <div data-pep-teaching>
+        <p>The model: a subquery is a whole <code>SELECT</code> in parentheses that answers a question for the outer query. What it may return depends on where it sits.</p>
+        <p>A <strong>scalar subquery</strong> must return one column and at most one row; PostgreSQL uses that value, takes no rows as <code>NULL</code>, and raises an error for more than one row.</p>
+        <p><code>x IN (subquery)</code> is true when <code>x</code> equals any row the subquery returns; that subquery must return exactly one column. <code>EXISTS (subquery)</code> is true when the subquery returns at least one row. An <code>EXISTS</code> subquery usually refers to the outer row, so it is evaluated again for each one:</p>
+        <pre class="code">SELECT name FROM customers c
+WHERE EXISTS (SELECT 1 FROM orders o
+              WHERE o.customer_id = c.id);</pre>
+        <p><code>customers(id, name)</code> holds 1 ana, 2 ben, 3 cy and 4 dee; orders belong to customers 1, 1, 3 and 2.</p>
+      </div>
+      <details class="pep-optional pep-optional--anecdote" data-pep-optional="anecdote" data-section-skip>
+        <summary><span>Another way to think about it</span><span class="pep-optional__cue">Optional example</span></summary>
+        <div class="pep-optional__body">
+          <p data-pep-anecdote-story>A receptionist checks each visitor against the guest list. For one visitor they only need to know whether the name appears anywhere on the list; they do not care how many times. Asking a colleague for the single guest of honour is different: if the colleague hands back three names, the question was wrong.</p>
+          <p data-pep-anecdote-map>Membership and existence checks ask yes-or-no questions about many rows; a single-value question must get exactly one answer.</p>
+        </div>
+      </details>
+    </div></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="activity">
+      <div id="task-2" class="task" data-pep-task data-pep-may-stall>
+        <h3>Your task</h3>
+        <p class="pep-task-lead" id="task-2-lead">The goal is the customers who placed at least one order. For each condition, choose what <code>SELECT name FROM customers c WHERE …</code> does with it.</p>
+        <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="intended"><span>The two conditions that return the intended customers are matched correctly</span><span class="st"></span></li><li data-goal="others"><span>The three conditions that do not are matched to what they do instead</span><span class="st"></span></li></ul></section>
+        <details class="pep-hint" data-pep-hint data-pep-hint-for="task-2" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 2 for Activity 2</span></summary><div class="pep-hint__body"><p data-pep-hint-target><strong>Where to act:</strong> The condition at the top of each card.</p><p data-pep-hint-step><strong>Next step:</strong> First name the form: is the subquery compared with <code>=</code>, used with <code>IN</code>, or wrapped in <code>EXISTS</code>? Each form has its own rule about rows and columns.</p><details class="pep-hint" data-pep-hint data-pep-hint-for="task-2" data-pep-hint-order="2" data-section-skip><summary><span>Another hint</span><span class="pep-hint__ordinal">Hint 2 of 2 for Activity 2</span></summary><div class="pep-hint__body"><p data-pep-hint-target><strong>Where to act:</strong> The <code>WHERE</code> inside the subquery, if it has one.</p><p data-pep-hint-step><strong>Next step:</strong> If an <code>EXISTS</code> subquery never mentions <code>c</code>, its answer is the same for every customer; ask whether the orders table is empty.</p></div></details></div></details>
+      </div>
+      <div class="control sorter" data-sorter data-restore="2" data-interaction="explore" data-static-alt="Sorting activity with answers. Goal: customers who placed at least one order, from customers 1 ana, 2 ben, 3 cy, 4 dee and orders for customers 1, 1, 3 and 2. id IN (SELECT customer_id FROM orders) returns the intended customers ana, ben and cy. EXISTS (SELECT 1 FROM orders o WHERE o.customer_id = c.id) returns the intended customers, because it is checked for each customer. EXISTS (SELECT 1 FROM orders) returns every customer, including dee, because the subquery never refers to the customer and orders is not empty. id = (SELECT customer_id FROM orders) raises ERROR: more than one row returned by a subquery used as an expression. id IN (SELECT customer_id, total FROM orders) raises ERROR: subquery has too many columns.">
+        <fieldset class="sitem" data-item="in"><legend><span class="vh">Condition 1 of 5: </span><code>id IN (SELECT customer_id FROM orders)</code></legend><div class="chips"><label><input type="radio" name="2-in" value="want"> <span class="ot">The intended customers</span></label><label><input type="radio" name="2-in" value="all"> <span class="ot">Every customer</span></label><label><input type="radio" name="2-in" value="err"> <span class="ot">An ERROR</span></label></div><span class="mark"></span></fieldset>
+        <fieldset class="sitem" data-item="ex"><legend><span class="vh">Condition 2 of 5: </span><code>EXISTS (SELECT 1 FROM orders o WHERE o.customer_id = c.id)</code></legend><div class="chips"><label><input type="radio" name="2-ex" value="want"> <span class="ot">The intended customers</span></label><label><input type="radio" name="2-ex" value="all"> <span class="ot">Every customer</span></label><label><input type="radio" name="2-ex" value="err"> <span class="ot">An ERROR</span></label></div><span class="mark"></span></fieldset>
+        <fieldset class="sitem" data-item="al"><legend><span class="vh">Condition 3 of 5: </span><code>EXISTS (SELECT 1 FROM orders)</code></legend><div class="chips"><label><input type="radio" name="2-al" value="want"> <span class="ot">The intended customers</span></label><label><input type="radio" name="2-al" value="all"> <span class="ot">Every customer</span></label><label><input type="radio" name="2-al" value="err"> <span class="ot">An ERROR</span></label></div><span class="mark"></span></fieldset>
+        <fieldset class="sitem" data-item="eq"><legend><span class="vh">Condition 4 of 5: </span><code>id = (SELECT customer_id FROM orders)</code></legend><div class="chips"><label><input type="radio" name="2-eq" value="want"> <span class="ot">The intended customers</span></label><label><input type="radio" name="2-eq" value="all"> <span class="ot">Every customer</span></label><label><input type="radio" name="2-eq" value="err"> <span class="ot">An ERROR</span></label></div><span class="mark"></span></fieldset>
+        <fieldset class="sitem" data-item="tc"><legend><span class="vh">Condition 5 of 5: </span><code>id IN (SELECT customer_id, total FROM orders)</code></legend><div class="chips"><label><input type="radio" name="2-tc" value="want"> <span class="ot">The intended customers</span></label><label><input type="radio" name="2-tc" value="all"> <span class="ot">Every customer</span></label><label><input type="radio" name="2-tc" value="err"> <span class="ot">An ERROR</span></label></div><span class="mark"></span></fieldset>
+        <div class="row"><button type="button" class="primary" data-sort-check aria-describedby="task-2-lead">Check my answers</button></div>
+      </div>
+      <div class="feedback" id="fb-2" data-pep-feedback aria-live="polite"></div>
+      <!--pep:actions-->
+    </div>
+    <!--pep:after-->
+  </div>
+</section>
+
+<section class="pep-activity" id="activity-3" data-pep-activity aria-labelledby="teach-3-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><!--pep:before--><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-3-h" tabindex="-1">Name the steps with WITH</h2>
+      <div data-pep-teaching>
+        <p>A subquery can also stand in <code>FROM</code> as a derived table, but nesting soon becomes hard to read. A <strong>WITH query</strong>, or common table expression (CTE), moves that step to the top and names it, like a temporary table that exists only for this one query:</p>
+        <pre class="code">SELECT c.name
+FROM (SELECT customer_id, SUM(total) AS spent
+      FROM orders GROUP BY customer_id) AS t
+JOIN customers c ON c.id = t.customer_id
+WHERE t.spent &gt; 50;</pre>
+        <p>The rewrite starts with <code>WITH name AS (…)</code>, then the main <code>SELECT</code> uses that name like a table. Later steps may refer to earlier ones, separated by commas. The query returns ana (130) and ben (60).</p>
+        <figure class="datafig" aria-labelledby="a3-cust"><figcaption id="a3-cust">Rows of <code>customers</code> </figcaption><div class="datascroll" tabindex="0" role="region" aria-labelledby="a3-cust"><table class="mtable data"><thead><tr><th scope="col">id</th><th scope="col">name</th></tr></thead><tbody><tr><td>1</td><td>ana</td></tr><tr><td>2</td><td>ben</td></tr><tr><td>3</td><td>cy</td></tr><tr><td>4</td><td>dee</td></tr></tbody></table></div></figure>
+        <figure class="datafig" aria-labelledby="a3-ord"><figcaption id="a3-ord">Rows of <code>orders</code> </figcaption><div class="datascroll" tabindex="0" role="region" aria-labelledby="a3-ord"><table class="mtable data"><thead><tr><th scope="col">id</th><th scope="col">customer_id</th><th scope="col">total</th></tr></thead><tbody><tr><td>10</td><td>1</td><td>40</td></tr><tr><td>11</td><td>1</td><td>90</td></tr><tr><td>12</td><td>3</td><td>30</td></tr><tr><td>13</td><td>2</td><td>60</td></tr></tbody></table></div></figure>
+      </div>
+      <section data-pep-where-fits aria-labelledby="on-the-job-3"><h2 id="on-the-job-3">On the job</h2>
+        <p data-pep-fit-decision><strong>Decision:</strong> Nest a subquery, or name the step in a <code>WITH</code> query?</p>
+        <p data-pep-fit-good><strong>Use it when:</strong> A report is built in stages, such as totals per customer and then a filter on those totals, where each named step can be read and tested on its own.</p>
+        <p data-pep-fit-boundary><strong>→ Choose something else when:</strong> Other queries need the same step again and again: a view keeps the definition in the database instead of repeating it in every query.</p>
+        <p data-pep-fit-work><strong>At work:</strong> Report queries tend to grow one step at a time; naming each step in a <code>WITH</code> query lets you and a reviewer check one step's rows before reading the next.</p>
+        <p data-pep-fit-interview><strong>In interviews:</strong> You may be asked to rewrite a nested subquery or to explain when you would use a <code>WITH</code> query: say that naming each step keeps a multi-step query readable and lets you test each step on its own.</p>
+      </section>
+    </div></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="activity">
+      <div id="task-3" class="task" data-pep-task data-pep-may-stall>
+        <h3>Your task</h3>
+        <p class="pep-task-lead" id="task-3-lead" data-mcq-first>Which rewrite returns the same names?</p>
+        <p class="pep-task-lead" id="task-3-lead-b" tabindex="-1" data-mcq-retry hidden>Same idea, new form: this two-step version should return the customers whose single biggest order is over 50. Which one does?</p>
+        <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="answer"><span>Choose the <code>WITH</code> query that returns ana and ben, and see why each other option fails</span><span class="st"></span></li></ul></section>
+        <details class="pep-hint" data-pep-hint data-pep-hint-for="task-3" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 1 for Activity 3</span></summary><div class="pep-hint__body"><p data-pep-hint-target><strong>Where to act:</strong> The first line and the final <code>WHERE</code> of each option.</p><p data-pep-hint-step><strong>Next step:</strong> Check that the named step comes before the main query, and that the main query only uses columns the named step actually outputs.</p></div></details>
+      </div>
+      <div class="pep-js-only control q" data-restore="3">
+        <fieldset data-interaction="mcq" id="mcq-3a" aria-labelledby="task-3-lead" data-mcq-first data-static-alt="Apply question: rewrite the derived-table query as a WITH query. Correct: WITH spending AS (SELECT customer_id, SUM(total) AS spent FROM orders GROUP BY customer_id) SELECT c.name FROM spending s JOIN customers c ON c.id = s.customer_id WHERE s.spent &gt; 50. Wrong: putting the WITH clause after the main SELECT (syntax error at or near WITH); filtering on s.total (ERROR: column s.total does not exist, because the step outputs customer_id and spent); a WITH step with no name and no AS (syntax error). Retry form: biggest order per customer over 50 uses WITH biggest AS (SELECT customer_id, MAX(total) AS top FROM orders GROUP BY customer_id) and then filters b.top &gt; 50, returning ana and ben.">
+          <legend class="vh">Which rewrite returns the same names?</legend>
+          <div class="opts one"><label class="opt"><input type="radio" name="mcq-3a" value="a"><span class="ot"><code>SELECT c.name FROM spending s JOIN customers c ON c.id = s.customer_id WHERE s.spent &gt; 50 WITH spending AS (SELECT customer_id, SUM(total) AS spent FROM orders GROUP BY customer_id);</code></span></label><label class="opt"><input type="radio" name="mcq-3a" value="b"><span class="ot"><code>WITH spending AS (SELECT customer_id, SUM(total) AS spent FROM orders GROUP BY customer_id) SELECT c.name FROM spending s JOIN customers c ON c.id = s.customer_id WHERE s.spent &gt; 50;</code></span></label><label class="opt"><input type="radio" name="mcq-3a" value="c"><span class="ot"><code>WITH spending AS (SELECT customer_id, SUM(total) AS spent FROM orders GROUP BY customer_id) SELECT c.name FROM spending s JOIN customers c ON c.id = s.customer_id WHERE s.total &gt; 50;</code></span></label><label class="opt"><input type="radio" name="mcq-3a" value="d"><span class="ot"><code>WITH (SELECT customer_id, SUM(total) AS spent FROM orders GROUP BY customer_id) SELECT c.name FROM customers c WHERE spent &gt; 50;</code></span></label></div>
+        </fieldset>
+        <fieldset data-interaction="mcq" id="mcq-3b" aria-labelledby="task-3-lead-b" data-mcq-retry data-static-alt="Retry question, shown only after one wrong answer: a second form of the same question, with its own options and an explanation for each option." hidden>
+          <legend class="vh">Which one does?</legend>
+          <div class="opts one"><label class="opt"><input type="radio" name="mcq-3b" value="a"><span class="ot"><code>WITH biggest AS (SELECT customer_id, MIN(total) AS top FROM orders GROUP BY customer_id) SELECT c.name FROM biggest b JOIN customers c ON c.id = b.customer_id WHERE b.top &gt; 50;</code></span></label><label class="opt"><input type="radio" name="mcq-3b" value="b"><span class="ot"><code>WITH biggest AS (SELECT customer_id, MAX(total) AS top FROM orders GROUP BY customer_id) SELECT c.name FROM biggest b JOIN customers c ON c.id = b.customer_id WHERE b.top &gt; 50;</code></span></label><label class="opt"><input type="radio" name="mcq-3b" value="c"><span class="ot"><code>WITH biggest AS (SELECT customer_id, MAX(total) AS top FROM orders GROUP BY customer_id) SELECT c.name FROM biggest b JOIN customers c ON c.id = b.customer_id WHERE b.total &gt; 50;</code></span></label><label class="opt"><input type="radio" name="mcq-3b" value="d"><span class="ot"><code>SELECT c.name FROM biggest b JOIN customers c ON c.id = b.customer_id WHERE b.top &gt; 50 WITH biggest AS (SELECT customer_id, MAX(total) AS top FROM orders GROUP BY customer_id);</code></span></label></div>
+        </fieldset>
+        <div class="row"><button type="button" class="primary" id="check-3">Check</button></div>
+      </div>
+      <noscript data-pep-no-js data-section-skip><div class="pep-expected"><p><strong>Question, with its answer.</strong> The working rewrite is <code>WITH spending AS (SELECT customer_id, SUM(total) AS spent FROM orders GROUP BY customer_id) SELECT c.name FROM spending s JOIN customers c ON c.id = s.customer_id WHERE s.spent &gt; 50;</code></p><ul><li><code>WITH</code> after the main <code>SELECT</code>: wrong; PostgreSQL reports <code>syntax error at or near "WITH"</code>, because the named step must come first.</li><li>Filtering on <code>s.total</code>: wrong; <code>ERROR: column s.total does not exist</code>, because the step outputs only <code>customer_id</code> and <code>spent</code>.</li><li><code>WITH</code> with no name and no <code>AS</code>: wrong; each step needs a name and <code>AS</code> before its parentheses.</li></ul><p><strong>Retry form:</strong> the biggest single order per customer uses <code>MAX(total)</code> in the named step, then filters <code>b.top &gt; 50</code>, returning ana and ben.</p></div></noscript>
+      <div class="feedback" id="fb-3" data-pep-feedback aria-live="polite"></div>
+      <!--pep:actions-->
+    </div>
+    <!--pep:after-->
+  </div>
+</section>
+
+<section class="pep-activity" id="activity-4" data-pep-activity aria-labelledby="teach-4-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false" data-pep-answer-sensitive="sql" data-pep-answer-targets="orders_placed">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><!--pep:before--><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-4-h" tabindex="-1">A customer with no orders</h2>
+      <div data-pep-teaching>
+        <p>Customer 4, dee, has placed no orders. This scalar subquery in the select list is evaluated once for dee's row:</p>
+        <pre class="code">SELECT name,
+       (SELECT MAX(total) FROM orders o
+        WHERE o.customer_id = c.id) AS biggest
+FROM customers c
+WHERE c.id = 4;</pre>
+        <p>It returns one row: <code>dee</code>, <code>NULL</code>. The outer query still finds dee, and the subquery only supplies a column value. An aggregate without <code>GROUP BY</code> returns one row, and <code>MAX</code> over no matching rows is <code>NULL</code>.</p>
+      </div>
+    </div>
+    <section class="recap is-pending" id="recap" data-pep-recap aria-labelledby="recap-h">
+      <h3 id="recap-h" tabindex="-1">What you can now do</h3>
+      <p id="complete-msg" class="complete pep-js-only"></p>
+      <ul>
+        <li>A scalar subquery returns one value; no rows gives <code>NULL</code>, and more than one row is an error.</li>
+        <li><code>IN (subquery)</code> tests membership in a one-column result; <code>EXISTS (subquery)</code> tests whether any row comes back, usually checked per outer row.</li>
+        <li>A <code>WITH</code> query names each step at the top, and the main query uses those names like tables.</li>
+      </ul>
+      <p>The Quick reference keeps this syntax handy.</p>
+    </section></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="code">
+      <div id="task-4" class="task" data-pep-task data-pep-may-stall>
+        <h3>Your task</h3>
+        <p class="pep-task-lead" id="task-4-lead">The account team wants every customer listed with how many orders they have placed, dee included.</p>
+        <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="sub"><span>A <code>placed</code> column, from a subquery in the select list, counts each customer's orders</span><span class="st"></span></li><li data-goal="zero"><span>dee, who has no orders, shows 0 rather than <code>NULL</code></span><span class="st"></span></li></ul></section>
+        <details class="pep-hint" data-pep-hint data-pep-hint-for="task-4" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 2 for Activity 4</span></summary><div class="pep-hint__body"><p data-pep-hint-target><strong>Where to act:</strong> The select list, after <code>c.name</code>.</p><p data-pep-hint-step><strong>Next step:</strong> Add a <code>SELECT</code> in parentheses that reads <code>orders</code>, keeps only the orders of the outer row's customer, as the <code>MAX</code> example in the reading column does, and name the column <code>placed</code>.</p><details class="pep-hint" data-pep-hint data-pep-hint-for="task-4" data-pep-hint-order="2" data-section-skip><summary><span>Another hint</span><span class="pep-hint__ordinal">Hint 2 of 2 for Activity 4</span></summary><div class="pep-hint__body"><p data-pep-hint-target><strong>Where to act:</strong> The aggregate inside your subquery.</p><p data-pep-hint-step><strong>Next step:</strong> <code>MAX</code> and <code>SUM</code> over no rows give <code>NULL</code>. Use the aggregate that counts rows.</p></div></details></div></details>
+      </div>
+      <!--pep:editor n="4" file="orders-placed.sql" alt="Typed final activity. orders-placed.sql starts with comments listing customers 1 ana, 2 ben, 3 cy, 4 dee and orders 10 (customer 1, total 40), 11 (1, 90), 12 (3, 30), 13 (2, 60), then two TODO comments: add a column, placed, where a subquery in the select list counts each customer's orders; make sure dee, who has no orders, shows 0 rather than NULL. The query below them is SELECT c.name FROM customers c ORDER BY c.id;. A correct run lists ana 2, ben 1, cy 1 and dee 0." task="Following the two TODO comments in this starter, add a placed column that counts each customer's orders with a subquery in the select list:" expect="you should see four rows: ana 2, ben 1, cy 1 and dee 0."-->
+      <div class="feedback" id="fb-4" data-pep-feedback aria-live="polite"></div>
+      <details class="pep-optional pep-optional--challenge" data-pep-optional="challenge" data-section-skip>
+        <summary>Challenge (optional)</summary>
+        <div class="pep-optional__body">
+          <p data-pep-optional-time><strong>Optional time:</strong> about 5 minutes, in addition to this topic's time.</p>
+          <p>On your own PostgreSQL database, recreate the four customers and four orders from this page. Write one <code>WITH</code> query with two named steps: the first totals each customer's orders, the second keeps only totals above the average of those totals. The main query then lists the names.</p>
+          <p data-pep-success-criteria><strong>Success criteria:</strong> the query starts with <code>WITH</code>, the second step refers to the first by name, and the result is ana alone, because the per-customer totals are 130, 60 and 30 and their average is about 73.3.</p>
+        </div>
+      </details>
+      <section class="pep-callout pep-done q" id="done-panel" aria-labelledby="done-h" hidden>
+        <h3 id="done-h" tabindex="-1"><svg class="pep-done__icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="8.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M6 10.5l2.8 2.8L14.2 7.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Topic complete</h3>
+        <p>You sorted subqueries by what they return, chose the working <code>WITH</code> rewrite of a nested query and counted each customer's orders with a scalar subquery.</p>
+        <p><strong>Next:</strong> take the topic quiz.</p>
+      </section>
+      <!--pep:actions-->
+    </div>
+    <!--pep:after-->
+  </div>
+</section>
+
+<!--pep:nav-->
+
+<dialog id="pep-quickref" class="pep-quickref" data-pep-quickref data-section-skip aria-labelledby="pep-quickref-title">
+  <div class="pep-quickref__head"><h2 id="pep-quickref-title">Quick reference</h2><button type="button" class="ghost" data-pep-quickref-close>Close</button></div>
+  <section class="pep-quickref__part" data-pep-cheat-sheet aria-labelledby="cheat-h">
+    <h3 id="cheat-h">Cheat sheet</h3>
+    <div class="pep-table-wrap"><table class="pep-table">
+      <caption class="vh">Subquery and WITH syntax from this topic</caption>
+      <thead><tr><th scope="col">Form</th><th scope="col">What it does</th><th scope="col">Example</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Scalar</th><td>Uses one value; no rows gives <code>NULL</code></td><td><code>WHERE total &gt; (SELECT AVG(total) FROM orders)</code></td></tr>
+        <tr><th scope="row">Membership</th><td>True when the value is in a one-column result</td><td><code>WHERE id IN (SELECT customer_id FROM orders)</code></td></tr>
+        <tr><th scope="row">Existence</th><td>True when the subquery returns any row</td><td><code>WHERE EXISTS (SELECT 1 FROM orders o WHERE o.customer_id = c.id)</code></td></tr>
+        <tr><th scope="row">Named step</th><td>Names a step at the top; the main query uses it like a table</td><td><code>WITH step AS (SELECT …) SELECT … FROM step;</code></td></tr>
+      </tbody>
+    </table></div>
+  </section>
+  <section class="pep-quickref__part sources" data-pep-sources aria-labelledby="sources-h">
+    <h3 id="sources-h">Sources and review date</h3>
+    <p>Claims on this page were checked against the live official PostgreSQL 18 documentation below on 7 November 2026 (UTC). Every query result and error message was confirmed on PostgreSQL 17.5. The practice editor runs only the subset listed under it.</p><ul><li><a href="https://www.postgresql.org/docs/current/sql-expressions.html" rel="noopener">4.2.11 Scalar Subqueries</a>: one row and one column; no rows gives null; more than one row is an error.</li><li><a href="https://www.postgresql.org/docs/current/functions-subquery.html" rel="noopener">9.24 Subquery Expressions</a>: <code>EXISTS</code> and <code>IN</code>.</li><li><a href="https://www.postgresql.org/docs/current/queries-with.html" rel="noopener">7.8.1 SELECT in WITH</a>: common table expressions.</li><li><a href="https://www.postgresql.org/docs/current/sql-createview.html" rel="noopener">CREATE VIEW</a>: a stored, reusable query.</li></ul>
+  </section>
+</dialog>
+</main>

@@ -15,20 +15,27 @@ function probe(tags){var host=el('div');host.hidden=true;document.body.appendChi
   tags.forEach(function(t){var e=document.createElement(t);host.appendChild(e);out.push([t,getComputedStyle(e).display]);host.removeChild(e);});
   document.body.removeChild(host);return out;}
 return {
-steps:6,acts:['predict','regions','outline','swap','apply'],
-init:function(){return {ri:0,placed:{},lv:HSTART.slice(),code:{masthead:'div',page:'div',recipe:'div',cols:'div',tips:'div',legal:'div'},cur:null};},
+acts:['context','regions','outline','swap','apply'],
+init:function(){return {ri:0,placed:{},lv:HSTART.slice(),code:{masthead:'div',page:'div',recipe:'div',cols:'div',tips:'div',legal:'div'},cur:null,okk:{}};},
 predict:{correct:'a',why:{
  a:'header, nav, main and footer are landmarks: named regions a screen reader can list and jump to, so a user can go straight to one.',
  b:'layout is only what sighted users see. Meaning comes from the element, and a div carries none.',
  c:'class names are for your CSS and scripts; a screen reader does not treat them as landmarks.',
  d:'these elements look like div by default. Any visual difference comes from CSS, not from the element.'}},
-apply:{A:{fs:'apply-a',correct:'a',okNote:'<p>Billing is a themed group of main content, so <code>section</code>; its heading sits one level below the <code>h1</code>, and the questions one level below that.</p>',
-  why:{a:'a themed group of main content with h2, and its questions one level down at h3.',b:'Billing is part of the help content itself, not tangential to it, so aside is wrong.',c:'going from h2 straight to h4 skips level 3.',d:'nav is for major blocks of navigation links, not for help content.'},
-  miss:{b:'Billing is the content the page exists for, so it is not tangential; <code>aside</code> is for sidebars and related links.',c:'The heading levels skip: <code>h2</code> to <code>h4</code> leaves out level 3. Size is a CSS job.',d:'<code>nav</code> marks major navigation links. A group of help questions is content.'},
+mcq:{act:'apply',
+ A:{name:'apply-a',button:'apply-check',correct:'a',
+  why:{a:'Billing is a themed group of main content, so <code>section</code>; its heading sits one level below the <code>h1</code>, and the questions one level below that.',
+   b:'Billing is the content the page exists for, so it is not tangential; <code>aside</code> is for sidebars and related links.',
+   c:'The heading levels skip: <code>h2</code> to <code>h4</code> leaves out level 3. Size is a CSS job.',
+   d:'<code>nav</code> marks major navigation links. A group of help questions is content.'},
   hint:'Ask two questions: is Billing main content or a side topic, and does each heading go down by exactly one level?'},
- B:{fs:'apply-b',correct:'a',reveal:'Use <code>&lt;section&gt;</code> with <code>&lt;h2&gt;Billing</code>, and <code>&lt;h3&gt;</code> for each question.',
-  why:{a:'main content grouped by theme, then levels 2 and 3.',b:'no level is skipped, but the questions now look like Billing\'s siblings instead of parts of it.',c:'Billing is main content, so not an aside.',d:'h3 to h5 skips level 4, and the page loses its level 2; use CSS for smaller text.'}}},
+ B:{name:'apply-b',button:'apply-check-b',task:'task-apply-b',correct:'a',reveal:'Use <code>&lt;section&gt;</code> with <code>&lt;h2&gt;Billing</code>, and <code>&lt;h3&gt;</code> for each question.',
+  why:{a:'Billing is main content grouped by theme, so a section, with Billing at level 2 and its questions at level 3.',
+   b:'No level is skipped, but the questions now look like Billing\'s siblings instead of parts of it.',
+   c:'Billing is main content, not a side topic, so an aside is the wrong element.',
+   d:'Level 3 to level 5 skips level 4, and the page loses its level 2; use CSS for smaller text.'}}},
 render:function(S,api){var t=S.t,st=S.step;
+ api.$('live-model').hidden=!(st>=2&&st<=4);
  api.$('wire').hidden=(st===3||st===4);
  RK.forEach(function(k){var g=api.$('tag-'+k);g.textContent='<'+(t.placed[k]||'div')+'>';g.parentNode.classList.toggle('cur',st===2&&RK[t.ri]===k);});
  var cn=api.$('cur-name');if(cn){cn.textContent=t.ri<RK.length?REGN[RK[t.ri]]:'all six done';}
@@ -56,6 +63,11 @@ render:function(S,api){var t=S.t,st=S.step;
   var tags=[];CK.forEach(function(k){if(tags.indexOf(t.code[k])<0){tags.push(t.code[k]);}});
   pb.appendChild(el('p','ph','Live layout check: this browser\'s default display for each element in the markup'));
   var ul=el('ul');probe(tags).forEach(function(r){var li=el('li');li.appendChild(el('code',null,r[0]));li.appendChild(document.createTextNode(': display: '+r[1]));ul.appendChild(li);});pb.appendChild(ul);}
+ api.goals(2,{a:!!t.placed.a,b:!!t.placed.b,c:!!t.placed.c,d:!!t.placed.d,e:!!t.placed.e,f:!!t.placed.f});
+ var l1=t.lv.filter(function(x){return x===1;}).length,sk=false;for(var q=1;q<t.lv.length;q++){if(t.lv[q]>t.lv[q-1]+1){sk=true;}}
+ api.goals(3,{t1:t.lv[0]===1&&l1===1,t2:!sk&&t.lv[0]===1,t3:!!S.done.outline});
+ api.goals(4,t.okk);
+ var okf=api.qa('#fb-5 .verdict.ok').length>0;api.goals(5,{el:okf,lv:okf});
 },
 act:function(a,b,S,api){var t=S.t,p=a.split(':');
  if(p[0]==='el'){if(t.ri>=RK.length){return;}var k=RK[t.ri],v=p[1];
@@ -76,6 +88,7 @@ act:function(a,b,S,api){var t=S.t,p=a.split(':');
  if(p[0]==='line'){t.cur=p[1];this.render(S,api);var pf=api.$('pal').querySelector('button');if(pf){pf.focus();}}
  if(p[0]==='pal'&&t.cur){var ck=t.cur;t.code[ck]=p[1];t.cur=null;this.render(S,api);var tb=api.$('tag-'+ck);if(tb){tb.focus();}}
  if(p[0]==='swap'){var wrong=[];CK.forEach(function(k){var v=t.code[k];if(v!==CODE[k]){wrong.push('<li><code>class="'+k+'"</code> is not <code>'+api.esc(v)+'</code>: '+CODEWHY[k]+'</li>');}});
+  CK.forEach(function(k){t.okk[k]=t.code[k]===CODE[k];});this.render(S,api);
   if(!wrong.length){if(!S.done.swap){api.complete('swap');}api.say('<p class="verdict ok">Markup fits, and the layout is unchanged.</p><p>Every element in the markup displays as a block by default, the same as <code>div</code>, and each kept its class for the CSS. The <code>cols</code> wrapper stays a <code>div</code> because it only does layout.</p>');}
   else{api.say('<p class="verdict no">Not yet: '+wrong.length+' of 6 need another look.</p><ul>'+wrong.join('')+'</ul>');}}
 }

@@ -7,123 +7,121 @@
 
 ## Teaching
 
-### Start with a guess
+A tracked file is one Git already has in a commit or the staging area; an untracked file is new and was never added. Each `git stash` saves your changes as one entry in the stash, a stack of saved work, then puts the changed files back to the last commit.
 
-Sometimes you must drop what you are doing: an urgent bug needs you on another branch. Committing half-done work just to switch is messy. Git can set it aside instead.
+| Change | `git stash` | With `-u` |
+| --- | --- | --- |
+| Tracked file, edited | Saved | Saved |
+| Tracked file, staged | Saved | Saved |
+| New untracked file | Stays in your working copy | Saved |
 
-### The stash is a shelf for unfinished work
+Setting aside an edit to `README.md`:
 
-`git stash` saves your changes to tracked files (staged or not) on a stack called the stash, and resets those files to the last commit. Now you can switch branches.
+```
+$ git stash
+Saved working directory and index state WIP on main: 9f2c4e1 Add footer
+$ git status
+On branch main
+nothing to commit, working tree clean
+```
 
-By default untracked files, never added, stay in the working copy; `git stash -u` includes them.
+Ana stashed her search work, switched to `main` and committed the urgent fix. Now she comes back.
 
-`git stash list` shows entries; the newest is `stash@{0}`. `git stash pop` reapplies the newest entry to the branch you are on now and, once it applies cleanly, removes it from the stack, so switch back first. If applying it causes conflicts, the entry stays in the stash: resolve them, then remove it with `git stash drop`.
+| Command | What it does |
+| --- | --- |
+| `git stash list` | Lists the entries: `stash@{0}` is the newest, `stash@{1}` the one before |
+| `git stash pop` | Applies the newest entry to the branch you are on now, then removes it from the stash |
+| `git stash apply` | Applies the newest entry and keeps it in the stash |
+| `git stash drop` | Deletes the newest entry without applying it |
 
-### Apply it to new files
+The label starts `WIP`, short for work in progress, then names the branch and commit the work was saved on.
 
-Same rule: plain `git stash` takes tracked changes only.
+So switch back to the branch you stashed on before you pop. If the entry does not apply cleanly, `pop` keeps it in the stash.
+
+Bringing back the `README.md` edit:
+
+```
+$ git stash list
+stash@{0}: WIP on main: 9f2c4e1 Add footer
+$ git stash pop
+On branch main
+Changes not staged for commit:
+  (use "git add <file>..." to update what will be committed)
+  (use "git restore <file>..." to discard changes in working directory)
+	modified:   README.md
+
+no changes added to commit (use "git add" and/or "git commit -a")
+Dropped refs/stash@{0} (b41f07c2e9d3a5f8c6e1d2b7a9f4c3e8d5b2a1f0)
+```
+
+Ana is on `reviews`. She has edited `product.html` and created `reviews.js`, which she has not added yet. A customer reports that the sale banner on `main` reads `Sale ends Sundy`: `banner.txt` should hold the one line `Sale ends Sunday`.
+
+`echo "`text`" >`file replaces a file's contents with that line.
 
 ## Model
 
-Practice repository Simulation: no real Git runs
+The `shop` repository (simulated)
 
-### Working copy on feature
+On branch `reviews`
 
-- app.js modified
-- draft.md untracked
+| File | Working copy | Staging area |
+| --- | --- | --- |
+| `banner.txt` | same as commit | same as commit |
+| `index.html` | same as commit | same as commit |
+| `product.html` | changed | same as commit |
+| `reviews.js` | new, untracked | not in it |
 
-### Staging area next commit
+Commits, newest first
 
-- nothing staged
+1. `4371360` HEAD -> reviews Add reviews section
+2. `a581732` main Add shop pages
 
-### Branches latest commit
+Stash
 
-- main C3 Fix login
-- HEAD → feature C4 Add search
-
-### Stash newest first
-
-- empty
-
-Practice repository Simulation: no real Git runs
-
-### Working copy on feature
-
-- app.js modified
-- draft.md untracked
-
-### Staging area next commit
-
-- nothing staged
-
-### Branches latest commit
-
-- main C3 Fix login
-- HEAD → feature C4 Add search
-
-### Stash newest first
-
-- empty
-
-New situation: before git stash Simulation: no real Git runs
-
-### Working copy on feature
-
-- cart.js modified
-- todo.txt untracked
-
-### Staging area next commit
-
-- nothing staged
-
-### Branches latest commit
-
-- HEAD → feature C6 Add cart
-
-### Stash newest first
-
-- empty
+1. Empty.
 
 ## Recap
 
-All activities are finished. Read the recap, then move on.
-
-- `git stash` sets aside changes to tracked files and returns them to the last commit, so you can switch.
-- Untracked files stay unless you use `git stash -u`.
-- `git stash list` shows entries; `stash@{0}` is the newest.
-- `git stash pop` reapplies the newest entry to the current branch and removes it once it applies cleanly (after a conflict the entry stays until you drop it), so switch back first.
+- `git stash` saves changes to tracked files, staged or not, and puts those files back to the last commit.
+- Untracked files stay in your working copy unless you add `-u`.
+- `git stash list` shows the entries; `stash@{0}` is the newest.
+- `git stash pop` applies the newest entry to the branch you are on now and removes it once it applies cleanly, so switch back first.
 
 ## Cheat sheet
 
-Where to act: In the practice terminal on `feature`, before you switch to `main`.
+One command saves both tracked changes and puts those files back. Afterwards, `git status` lists whatever stayed: ask yourself whether that file was ever added.
 
-Next step: Git will not switch while `app.js` holds your edit, so put the edit on the stash shelf first, and bring it back only after you return to `feature`.
+The entry's label names the branch the work was saved on. `git stash pop` applies to whichever branch you are on when you run it.
 
-|  |  |
-| --- | --- |
-| `git stash` | set aside tracked changes |
-| `git stash -u` | also set aside untracked files |
-| `git stash list` | show saved entries |
-| `git stash pop` | reapply newest entry here and remove it (kept if it conflicts) |
+Plain `git stash` leaves one of your two files behind. After the fix, the entry's label tells you which branch to return to before you bring the work back.
+
+Quick reference Close Cheat sheet git stash commands from this topic, with generic examples Command or syntaxWhat it doesExample `git stash`Saves changes to tracked files, staged or not, and puts those files back to the last commit`git stash` `git stash -u`Also saves untracked files and removes them from the working copy`git stash -u` `git stash list`Lists the entries, newest first as `stash@{0}``git stash list` `git stash pop`Applies the newest entry to the current branch and removes it once it applies cleanly`git stash pop` `git stash apply`Applies the newest entry and keeps it in the stash`git stash apply` `git stash drop`Deletes the newest entry`git stash drop` `git switch` branchMoves to another branch`git switch docs` Git's messages differ slightly between versions; what a stash saves does not.
 
 ## Sources
 
-Teaching claims were checked on 2026-10-06 (UTC) against live official documentation: the Git reference manual on git-scm.com (latest source release 2.56.0, released 2026-09-28). Simulated command output is illustrative: its exact wording was not checked and varies with Git version and settings.
+Partly checked against these live sources on 2026-12-02. Commands and messages follow Git 2.56 and bash on Linux.
 
-- git-stash: description
-- git-stash: options (--include-untracked)
-- git-switch: description
+- Git reference: git-stash
+- Git reference: git-switch
+- Git reference: git-status
+- GNU Bash 5.3 Reference Manual: redirections
+
+Not confirmed by these sources: the exact wording of the messages Git prints, such as the stash entry labels and the switch refusal, which can change between Git versions.
 
 ## Static interaction alternatives
 
 ### predict
 
-Prediction (not scored). You have an unfinished edit to app.js on feature. You run git stash. What happens to the edit? Options: Saved on a stack; the file goes back to the last commit; Committed to feature; Deleted; Moved to main. Answer: Saved on a stack; the file goes back to the last commit. Saved on a stack; the file goes back to the last commit: git stash saves changes to tracked files on a stack called the stash and cleans them out of your working copy. Committed to feature: Attractive, but stash makes no commit on your branch; the branch history does not change. Deleted: Nothing is lost: the change is kept in the stash until you bring it back. Moved to main: Stash is not tied to switching; it just sets the change aside.
+Question: Ana is halfway through an edit to cart.js when an urgent bug comes in. She runs git stash. What happens to her edit? Options: it stays in the file and Git also keeps a copy; it is set aside and the file matches its last commit; it is committed to her branch; Git throws it away. Answer: it is saved aside in the stash, and cart.js goes back to how it was in the last commit, so she can switch branches. git stash pop brings the edit back later.
 
 ### terminal
 
-Practice terminal (simulated; nothing runs on your computer). Task: Your app.js edit on feature is unfinished, and an urgent fix waits on main. Visit main, then return and resume. Goals: Set aside the app.js edit; Visit main; Back on feature, edit restored, stash empty. One sequence that meets every goal: git stash, then git switch main, then git switch feature, then git stash pop.
+Terminal activity: on branch search, index.html has a staged change, search.js an unstaged edit, and ideas.txt is new and untracked. Run git stash, which saves both tracked changes as stash@{0} and puts those files back to the last commit, then git status, which still lists ideas.txt as untracked: plain git stash leaves untracked files behind.
 
-### mcq
+### terminal
 
-Check (one retry, then the answer is shown). You have a modified tracked file cart.js and a new untracked file todo.txt. You run git stash. What does git status show next? Options: Only todo.txt, as untracked; Nothing: working tree clean; cart.js modified; Both cart.js and todo.txt. Answer: Only todo.txt, as untracked. Only todo.txt, as untracked: Right: the cart.js change went into the stash; untracked todo.txt stays because plain git stash skips untracked files. Nothing: working tree clean: That needs git stash -u, which also takes untracked files. cart.js modified: The tracked change to cart.js is exactly what stash takes away. Both cart.js and todo.txt: Stash did remove the cart.js change; only todo.txt remains. Retry question: The model shows style.css modified (tracked) and notes.md untracked. After plain git stash, where is each file's change? Options: Stash: style.css. Working copy: notes.md; Stash: style.css and notes.md; Stash: notes.md. Working copy: style.css; Neither; both are committed. Answer: Stash: style.css. Working copy: notes.md. Stash: style.css. Working copy: notes.md: Right: tracked change stashed, untracked file left behind. Stash: style.css and notes.md: Only git stash -u would take the untracked notes.md. Stash: notes.md. Working copy: style.css: Backwards: stash takes tracked changes, not untracked ones. Neither; both are committed: Stash never commits to your branch.
+Terminal activity: you are on main, and stash@{0} holds the search work. Run git stash list, which shows stash@{0}: WIP on search, then git switch search, then git stash pop, which brings back the index.html and search.js changes and empties the stash. Popping on main is refused here, because the work belongs on search.
+
+### terminal
+
+Terminal activity: on branch reviews, product.html is edited and reviews.js is new and untracked. Run git stash -u, which sets both aside, git switch main, echo "Sale ends Sunday" > banner.txt, git add banner.txt and git commit -m with a message, then git switch reviews and git stash pop, which brings back both files and empties the stash. Plain git stash would leave reviews.js in the working copy, and it would travel to main.

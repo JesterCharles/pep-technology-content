@@ -8,25 +8,26 @@
 
 ## Teaching
 
-This is not taught yet, so guess. A repository secret is a value stored in GitHub’s settings, not in the code. A step encodes one with base64 (a reversible text encoding) and prints the result.
-
 Store a credential as a repository secret, then reference it with the `secrets` context. Passing it through `env` keeps it out of the command:
 
 ```
-env:
-  DEPLOY_KEY: ${{ secrets.DEPLOY_KEY }}
+env:DEPLOY_KEY: ${{ secrets.DEPLOY_KEY }}
 ```
 
 Each run also gets an automatic `GITHUB_TOKEN`. A `permissions` block sets what it can do; any permission not listed becomes `none`:
 
 ```
-permissions:
-  issues: read
+permissions:  issues: read
 ```
 
 Grant the least access the workflow needs.
 
-GitHub attempts to redact registered secrets from logs by matching values: best effort, not a permission boundary. Anyone with write access can read the repository's secrets through a workflow.
+GitHub attempts to redact registered secrets from logs by matching values: best effort, not a permission boundary. Anyone with write access can read the repository’s secrets through a workflow.
+
+| What the step prints | What the log shows |
+| --- | --- |
+| The exact secret | Usually stars |
+| A transformed value, such as base64 | Can leak unredacted |
 
 So never print a secret. Register other sensitive values, including derived ones, before they appear:
 
@@ -36,11 +37,9 @@ echo "::add-mask::$DERIVED_VALUE"
 
 A run started from a fork (someone else’s copy of your repository) gets no repository secrets, except `GITHUB_TOKEN`.
 
-The job checks out code and pushes an image to the GitHub Container Registry, signing in with `GITHUB_TOKEN`; that push needs `packages: write`.
+The job checks out code and pushes an image to the GitHub Container Registry. GitHub makes a `GITHUB_TOKEN` for each run, and the `packages` permission sets its access to that registry.
 
 ## Recap
-
-You finished 0 of 4 activities and got 0 right. Any activity that did not pass shows what to review; Restart activity lets you try it again.
 
 - Reference a credential as `${{ secrets.NAME }}`; it never goes in the workflow file.
 - Redaction is best effort: never print a secret, mask other sensitive values with `add-mask`, and expect fork runs to get no secrets except `GITHUB_TOKEN`.
@@ -48,19 +47,15 @@ You finished 0 of 4 activities and got 0 right. Any activity that did not pass s
 
 ## Cheat sheet
 
-Reading without JavaScript: decide first, then read on.
+Where to act: Start at the top level of the file, level with `jobs`.
 
-Where to act: Start on the line under `env` that holds a value.
-
-Next step: Look at how the example reads a value through the secrets context.
+Next step: Name the one permission this workflow needs, and the access level it needs.
 
 Another hint Hint 2 of 2 for Activity 2
 
-Where to act: Now look at the top level of the file, level with `jobs`.
+Where to act: Now find the line under `env` that holds a value.
 
-Next step: Name the one permission this job needs, and the access level it needs.
-
-Printed alternative: Replace the literal value with a reference to a repository secret named REGISTRY_PASSWORD, and add a top-level permissions block with read access to contents and nothing else. The starter is shown in the editor box above. Compare your edit with the requirements under What success looks like; this reading does not include a finished answer.
+Next step: Look at how the example reads a value through the secrets context.
 
 A proofreader blacks out one exact phrase in a document. If the writer rewords it or writes it backwards, the proofreader misses it, and the sensitive fact is still on the page.
 
@@ -70,39 +65,35 @@ Where to act: Keep the trigger on this repository first.
 
 Next step: Compare the two behaviours that handle a derived value, and read which one the log hides.
 
-Printed alternative: On a same-repository run: printing nothing is best; an exact secret is usually shown as stars; a base64-encoded value can leak unredacted; a derived value registered with add-mask is hidden. On a run from a fork, repository secrets are empty and only GITHUB_TOKEN is provided.
+### Quick reference
 
-Reading without JavaScript: decide first, then read on.
+Close
 
-- Do not store structured data such as JSON as one secret; redaction can fail on it.
-- Do not pass secrets as Docker build arguments; use build secrets.
-- A leaked secret gets rotated, not just deleted.
+### Cheat sheet
 
-## Sources
-
-Status: Sources fetched on 2026-11-04 and re-checked on 1 December 2026.
-
-- Using secrets: secrets context, not passed to fork-triggered workflows except GITHUB_TOKEN
-- Secrets reference: redaction, structured data
-- Secure use reference: redaction not guaranteed, add-mask, write access reads secrets, least privilege
-- GITHUB_TOKEN: permissions
-- Workflow syntax: permissions; unspecified permissions are none
-- Build secrets: do not use build arguments for secrets
+| Term | Means |
+| --- | --- |
+| `${{ secrets.NAME }}` | Reads a repository secret in a workflow; the value never goes in the file |
+| `GITHUB_TOKEN` | Made for each run; a fork run gets it but no repository secrets |
+| `permissions:` | Limits what `GITHUB_TOKEN` can do; unlisted permissions become `none` |
+| JSON as one secret | Do not store it that way; redaction can fail on structured data |
+| Docker build arguments | Do not pass secrets in them; use build secrets |
+| A leaked secret | Rotate it; deleting the line is not enough |
 
 ## Static interaction alternatives
 
 ### predict
 
-What does the log show? Each option is explained after the question in this reading.
+Question: a step writes a base64-encoded repository secret to the run log. What does the log show? Answer: it may show the value unredacted, and anyone who reads the log can decode it, because redaction matches values and cannot recognise every transformation. Stars for anything derived, nothing because base64 is blocked, and a failed run are all wrong.
 
 ### terminal
 
-Replace the literal value with a reference to a repository secret named REGISTRY_PASSWORD, and add a top-level permissions block with read access to contents and nothing else. The starter is shown in the editor box above. Compare your edit with the requirements under What success looks like; this reading does not include a finished answer.
+Editor activity: fix publish.yml. Given: a workflow with a sign-in job whose step sets REGISTRY_PASSWORD to the literal literal-pw. Under two TODO comments: let the token only read the repository contents; read the password from the repository secret. In the editor, Tab indents by two spaces and Shift+Tab outdents; press Escape, then Tab, to leave the editor.
 
 ### explore
 
-On a same-repository run: printing nothing is best; an exact secret is usually shown as stars; a base64-encoded value can leak unredacted; a derived value registered with add-mask is hidden. On a run from a fork, repository secrets are empty and only GITHUB_TOKEN is provided.
+State finder: choose what triggers the run (a push to this repository or a pull request from a fork) and what the step does (uses the secret and prints nothing, prints it, prints it base64-encoded, or registers a derived value with add-mask and prints it). A log box shows what the log contains. On a same-repository run, the add-mask behaviour hides the derived value; on a fork run, repository secrets are empty and only GITHUB_TOKEN is provided.
 
-### mcq
+### terminal
 
-Which permissions block fits this job? Each option is explained after the question in this reading.
+Editor activity: fix publish.yml. Given: a publish job with permissions write-all, a GHCR_TOKEN set from a stored secret, and a step that echoes the last six characters of the token. Under three TODO comments: grant only what this job uses; sign in with this run's own token; stop the step leaking part of the token. In the editor, Tab indents by two spaces and Shift+Tab outdents; press Escape, then Tab, to leave the editor.

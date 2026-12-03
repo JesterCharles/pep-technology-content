@@ -8,88 +8,69 @@
 
 ## Teaching
 
-### Choose a natural key, then choose who wins
+A natural key is what makes two records the same real thing, such as an order number.
 
-A natural key is what makes two records the same real thing, such as an order number. With a `set` of seen keys you keep the first row. With a dict you overwrite, keeping the last.
+| Strategy | Shape | Which copy wins |
+| --- | --- | --- |
+| A set of seen keys | skip a row whose key is already in `seen` | the first to arrive |
+| A dict that overwrites | `kept[key] = row` for every row | the last to arrive |
+| Compare a timestamp | replace only when `updated_at` is newer | the latest in time |
 
-Last in the file is not the same as latest in time. To keep the latest, compare a timestamp, because rows can arrive out of order.
+Last in the file is not the same as latest in time: rows can arrive out of order.
 
-```
-seen, kept = set(), []
-for r in rows:
-    if r["id"] not in seen:
-        seen.add(r["id"])
-        kept.append(r)
-```
+Python before loading and SQL after loading see different data, and a unique constraint guards the target either way.
 
-### DISTINCT ON and ROW_NUMBER
+| Where | Sees | Cost |
+| --- | --- | --- |
+| Python before loading | this batch only | the seen keys must fit in memory |
+| SQL after loading | every batch already in the table | duplicates land in staging first |
+| Unique constraint + upsert | each insert, as it arrives | the conflict action picks the copy: `DO NOTHING` keeps the first to arrive, `DO UPDATE` the last, and a `WHERE` on `updated_at` the latest |
 
-`DISTINCT ON (key)` keeps the first row per key, and `ORDER BY` decides which is first, so it must start with the same key. It is PostgreSQL-specific and short. `ROW_NUMBER() OVER (PARTITION BY key ORDER BY ...)` numbers rows within each key; you then keep number 1, and it also works in other databases.
+| Form | How it picks one row | Runs on |
+| --- | --- | --- |
+| `DISTINCT ON (key)` | keeps the first row per key in `ORDER BY` order; `ORDER BY` must start with the key | a PostgreSQL extension, not standard SQL |
+| `ROW_NUMBER() OVER (…)` | with `PARTITION BY key ORDER BY …`, numbers the rows within each key; keep number 1 in an outer query or CTE | most databases |
 
 ```
 SELECT DISTINCT ON (device_id) device_id, reading, seen_at
 FROM staging_readings
-ORDER BY device_id, seen_at DESC;
+ORDER BY device_id, seen_at;
 ```
 
-The ROW_NUMBER form is the top-N-per-group query from SQL and JDBC foundations: rank inside a subquery, then keep `rn = 1` outside it.
+`ORDER BY` sorts ascending unless you say otherwise, so this keeps each device's first reading.
 
-```
-SELECT device_id, reading, seen_at FROM (
-  SELECT device_id, reading, seen_at,
-    ROW_NUMBER() OVER (PARTITION BY device_id ORDER BY seen_at DESC) AS rn
-  FROM staging_readings
-) AS t WHERE rn = 1;
-```
-
-### Where the work belongs
-
-Python before loading suits small data, or duplicates that need Python logic, but the seen keys must fit in memory and it only sees this batch. SQL after loading sees everything already in the table and handles more data than memory, at the cost of loading duplicates into staging first.
-
-A unique constraint plus an upsert is a third guard: it stops duplicates reaching the target whichever you choose.
+The `ROW_NUMBER` form is the top-N-per-group query from SQL and JDBC foundations: rank inside a subquery, then keep the first row outside it.
 
 ## Recap
 
 - Pick a natural key first. A `set` of seen keys keeps the first row; a dict that overwrites keeps the last.
 - To keep the latest, compare a timestamp, because file order is not time order.
-- `DISTINCT ON (key)` with `ORDER BY key, time DESC` or `ROW_NUMBER() OVER (PARTITION BY ...)` filtered to 1 keeps one row per key in SQL.
+- `DISTINCT ON (key)`, or `ROW_NUMBER() OVER (PARTITION BY …)` filtered to 1, keeps one row per key in SQL; the `ORDER BY` inside decides which.
 - Use Python for small batches and Python-only keys. Use SQL for large data and duplicates across batches.
 
+The Quick reference keeps this syntax handy.
+
 ## Cheat sheet
-
-A club secretary gets several membership forms from one person. Keeping whichever form sits on top of the pile is quick, but the pile was shuffled in the post. Only the date written on each form tells you which is really newest.
-
-Position in the pile can differ from the true date, so compare the date.
 
 Where to act: The Surviving row for id 1 line in the simulator.
 
 Next step: Choose one strategy, then shuffle several times and see whether the survivor changes.
 
-Where to act: The ORDER BY of your query.
+Where to act: The `ORDER BY` line of your query.
 
 Next step: List the key first, then the column that decides which row counts as first.
 
-Another hint Hint 2 of 2 for Activity 3
+Another hint Hint 2 of 2 for Activity 4
 
 Where to act: The sort direction on your time column.
 
 Next step: Ask whether the row you want should sort first or last within its key, then choose the direction.
 
-Optional time: about 3 minutes
+- This practice editor is not PostgreSQL. It reads `SELECT DISTINCT ON` with `ORDER BY`, or `ROW_NUMBER` in a subquery or CTE filtered to 1, over `staging_customers`.
+- A `ROW_NUMBER` query may replace the starter lines.
+- SQL in any other form is not assessed; Problems says so, and that run is not counted.
 
-Success criteria: Write the same result with whichever form you did not use, `DISTINCT ON` or `ROW_NUMBER`, and explain in one sentence when you would prefer it.
-
-```
--- PostgreSQL only
-SELECT DISTINCT ON (k) k, v, ts FROM t ORDER BY k, ts DESC;
-
--- Portable
-SELECT k, v, ts FROM (
-  SELECT k, v, ts,
-         ROW_NUMBER() OVER (PARTITION BY k ORDER BY ts DESC) AS rn
-  FROM t
-) ranked WHERE rn = 1;
-```
+Quick reference Close Cheat sheet Deduplication patterns from this topic, with generic examples Command or syntaxWhat it doesExample `if key not in seen:`Keeps the first row per key`if r["sku"] not in seen:` d`[key] = row`Keeps the last row to arrive`last[r["sku"]] = r` Compare a timestampKeeps the latest in time`if r["ts"] > kept[key]["ts"]:` `SELECT DISTINCT ON (col) …`The first row per `col` in `ORDER BY` order`… ORDER BY sku, price` keeps the cheapest `ROW_NUMBER() OVER (PARTITION BY col ORDER BY …)`Numbers rows per group; filter in an outer query`… WHERE rank_no = 1`
 
 ## Sources
 
@@ -104,7 +85,7 @@ Sources checked on 2026-11-04. This page was checked against these official page
 
 ### predict
 
-Prediction: a dict comprehension keyed on id runs over three rows where one id repeats. Decide which row survives.
+Question: rows holds {"id": 1, "qty": 2}, {"id": 2, "qty": 5} and {"id": 1, "qty": 9}, in that order. kept = {r["id"]: r for r in rows}. What does print(kept[1]["qty"], len(kept)) print? Options: 2 2; 9 2; 9 3; a KeyError, because id 1 is duplicated. Answer: 9 2. Assigning to an existing dict key replaces the value, so the last row wins and two keys remain.
 
 ### explore
 
@@ -112,12 +93,12 @@ Simulator with three rows for one id, updated at 09:00, 10:00 and 11:00. Keeping
 
 ### mcq
 
-Question: choose the reliable way to keep the latest row per key when arrival order varies.
-
-### terminal
-
-Coding task: write a query that keeps the most recently updated row per customer.
+Question: rows can arrive in any order. How do you reliably keep the latest row per key in Python? Options: sort the rows by id and keep the first of each; build a dict by key and let the last row in the file overwrite; add rows to a set of seen keys; keep a dict by key and replace only when updated_at is newer. Answer: keep a dict by key and replace only when updated_at is newer, because comparing the timestamp gives the same answer whatever the arrival order.
 
 ### mcq
 
-Question: given file size, memory and duplicates across days, choose where to deduplicate.
+Question: a 40 GB daily file on an 8 GB machine, with duplicates across days. Where should deduplication happen? Options: in SQL after loading; in Python with a set of every key, before loading; in Python, after sorting the file by key; nowhere, because a primary key on the staging table is enough by itself. Answer: in SQL after loading, because duplicates across days are only visible where earlier days are stored, and the database handles the volume.
+
+### explore
+
+Coding activity: finish latest.sql. Replace the first placeholder with the columns to return, one row per customer_id, and the second with the ordering that decides which row counts as first, so each customer's most recently updated row is kept. A ROW_NUMBER query in a subquery or CTE may replace the starter lines. Run checks the query against four sample rows; it is not PostgreSQL.

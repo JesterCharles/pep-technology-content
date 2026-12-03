@@ -4,109 +4,97 @@
 
 - Write versioned Flyway migrations named V\<version\>\_\_\<description\>.sql that create and change tables, and let Spring Boot apply them at startup
 - Predict what Flyway does on startup for a new migration, an already applied migration and an edited applied migration (checksum mismatch)
-- Explain why schema changes go in a new migration and why spring.jpa.hibernate.ddl-auto is set to validate or none once Flyway owns the schema
+- Explain why schema changes go in a new migration and why Hibernate must not change the schema through spring.jpa.hibernate.ddl-auto once Flyway owns it
 
 ## Teaching
 
-Flyway, a tool that runs numbered SQL change scripts, is new here, so guess; the next activities explain.
+A migration is a SQL file with a strict name. Each part of `V2__add_floor_to_room.sql` has a job:
 
-A project has already applied `V1__create_workshop.sql` to its database. A developer edits that file to add a column, then restarts the app.
+| Part | What it does |
+| --- | --- |
+| `V` | Marks a versioned migration. |
+| `2` | The version. Flyway applies versions in number order. |
+| `__` | Two underscores separate the version from the description. |
+| `add_floor_to_room` | The description, words joined by single underscores. |
+| `.sql` | The file extension. |
 
-Flyway runs versioned SQL files in order and records each in a history table. The name format is strict:
+Boot looks in `src/main/resources/db/migration` (`classpath:db/migration`) by default, and with `spring-boot-starter-flyway` on the classpath it applies pending migrations at startup. Here is V1, already applied:
 
 ```
-V1__create_room.sql
-V2__add_floor_to_room.sql
+-- V1__create_workshop.sql
+CREATE TABLE workshop (
+  id BIGINT PRIMARY KEY,
+  title VARCHAR(200) NOT NULL
+);
 ```
 
-V2 holds one change:
+A later migration changes a table like this, here on another table:
 
 ```
+-- V2__add_floor_to_room.sql
 ALTER TABLE room ADD COLUMN floor INT NOT NULL DEFAULT 1;
 ```
 
-That is `V`, a version, two underscores, a description and `.sql`. By default, Boot looks in `classpath:db/migration`, so `src/main/resources/db/migration`.
-
-Add `spring-boot-starter-flyway`, and Boot applies pending migrations at startup.
-
-Each file holds plain SQL, like the CREATE TABLE statements from SQL and JDBC Foundations.
-
-On startup, Flyway compares the files with `flyway_schema_history`:
-
-- New file: applied, then recorded with its checksum.
-- Applied, unchanged: skipped.
-- Applied, edited: validation fails with a checksum mismatch.
-
-Hibernate, the JPA library the next module uses to map Java classes (entities) to tables, can change tables itself through `spring.jpa.hibernate.ddl-auto`: `update` alters them and `create` rebuilds them. Once Flyway owns the schema, keep `none`, Boot's default when Flyway is present, or set `validate`, which only checks the schema against the entities.
-
 A team has Flyway migrations but leaves `spring.jpa.hibernate.ddl-auto=update` turned on in every environment.
+
+At startup Flyway compares the files with its history table, `flyway_schema_history`:
+
+| File state | What happens |
+| --- | --- |
+| A new version | Applied, then recorded with its checksum. |
+| Applied and unchanged | Skipped. |
+| Applied but edited | Validation fails with a checksum mismatch. |
+| Two files with one version | Startup fails. |
+
+So an applied file is never edited: every change, even a correction, ships as the next version. A statement such as `ALTER TABLE t ALTER COLUMN c SET NOT NULL` fails if any row still holds `NULL` in that column.
+
+Once Flyway owns the schema, keep `spring.jpa.hibernate.ddl-auto` at `none`, Boot's default with Flyway, or set `validate`, so Hibernate never changes tables itself.
+
+Given, applied everywhere: `V3__add_level_to_workshop.sql` holds `ALTER TABLE workshop ADD COLUMN level VARCHAR(20);`, so older rows hold `NULL`.
 
 ## Recap
 
-Every activity is answered, but this topic is not complete yet: 0 of 4 activities are done. Open an activity that did not pass and use Restart activity to try it again.
+- A migration is `V<version>__<description>.sql` in `db/migration`; Boot runs new ones at startup and records each in `flyway_schema_history`.
+- An applied migration is never edited; every change, even a correction, ships as the next version.
+- Startup stops when two files share a version or an applied file was edited (a checksum mismatch).
+- Once Flyway owns the schema, `spring.jpa.hibernate.ddl-auto` stays `none` or is set to `validate`.
 
-- `V<version>__<description>.sql` files in `db/migration` run in order.
-- Applied migrations are immutable; a change means a new version.
-- Let Flyway own the schema: set `ddl-auto` to `validate` or `none`.
+The Quick reference keeps this syntax handy.
 
 ## Cheat sheet
 
-Where to act: Write one statement in the empty file.
+V1 already created the table, so this file changes it. What does a required column need for the rows that already exist?
 
-Next step: Existing rows need a value for a non-null column, so which clause supplies one?
+Two tools could change the schema here: Flyway and Hibernate. Which one should own every schema change, and what does that leave the other one allowed to do?
 
-Printed alternative: File 1 already creates the table; write one ALTER TABLE statement that adds a required capacity integer column with a default of 20, in a second file named with the next version. Starter: two migration files.
+Which rows lack a level? What would the constraint do if any of them were still empty?
 
-Where to act: Change one control at a time and read the output.
-
-Next step: Startup must pass validation before anything is applied. Which control decides whether validation passes?
-
-Printed alternative: V1 edited: checksum mismatch and startup fails. V1 unedited with no V2: nothing to apply. V1 unedited with a new V2: V2 applied and recorded.
-
-- Two underscores between version and description.
-- History table: `flyway_schema_history`.
-- Starter: `spring-boot-starter-flyway`.
+Quick reference Close Cheat sheet Flyway and schema syntax from this topic, with generic examples Command or syntaxWhat it doesExample `Vversion__description.sql`A versioned migration; two underscores follow the version`V2__add_floor_to_room.sql` `src/main/resources/db/migration`Where Boot looks for migrations by default (`classpath:db/migration`)`db/migration/V2__add_floor_to_room.sql` `flyway_schema_history`Flyway's table of applied migrations and their checksumsOne row per applied file `spring-boot-starter-flyway`The dependency that makes Boot apply pending migrations at startupAdded to the build file `ALTER TABLE t ALTER COLUMN c SET NOT NULL`Makes a column required; fails while any row holds `NULL``ALTER TABLE talk ALTER COLUMN room SET NOT NULL` `spring.jpa.hibernate.ddl-auto`Hibernate setting for schema handling; once Flyway owns the schema, Hibernate should not change tablesSet in `application.properties` The practice editors on this page check SQL against each task's checklist; they do not run it.
 
 ## Sources
 
-Status: Sources checked on 30 November 2026.
+Checked against these live sources on 2026-11-30.
 
-- https://docs.spring.io/spring-boot/reference/data/sql.html
-- https://docs.spring.io/spring-boot/how-to/data-initialization.html
-- https://documentation.red-gate.com/fd/
-- https://documentation.red-gate.com/fd/quickstart-how-flyway-works-184127223.html
-- https://documentation.red-gate.com/fd/migrations-271585107.html
+- Spring Boot reference: SQL databases
+- Spring Boot how-to: Database initialization
+- Redgate Flyway documentation
+- Redgate Flyway: How Flyway works
+- Redgate Flyway: Migrations
 
 ## Static interaction alternatives
 
 ### predict
 
-**Why each option is right or wrong**
-
-- **A. Not this one:** An applied migration is never re-run. History is meant to be immutable.
-- **B. Not this one:** Flyway validates applied migrations and reports the difference.
-- **C. Not this one:** That only happens if you run Flyway's clean command on purpose, never as a side effect here.
-- **D. Correct answer:** Right. Flyway recorded the checksum of the applied file, and the edited file no longer matches.
-
-### drag
-
-**The file name**
-
-- **Second migration: `V2__add_capacity_to_workshop.sql`.** It needs the next version, two underscores and `.sql`. Reusing `V1` clashes with the applied migration, and a name without a version is not a versioned migration.
-
-### terminal
-
-**Printed alternative:** File 1 already creates the table; write one ALTER TABLE statement that adds a required capacity integer column with a default of 20, in a second file named with the next version. Starter: two migration files.
+Question: two teammates each added a migration on their own branch, V2__add_speaker_to_talk.sql and V2__add_room_to_talk.sql, and both branches merged. What happens at the next startup? Options: both run, in name order; Flyway renumbers one of them to V3; startup fails, because two migrations have version 2; the later file replaces the earlier one. Answer: startup fails. A version identifies one migration, so Flyway refuses to start when two files share it. Flyway never renumbers files, and nothing is replaced.
 
 ### explore
 
-**Printed alternative:** V1 edited: checksum mismatch and startup fails. V1 unedited with no V2: nothing to apply. V1 unedited with a new V2: V2 applied and recorded.
+Practice editor. Starter, V2__add_capacity_to_workshop.sql: a comment that V1 created workshop with id and title; a TODO to add an integer capacity column to workshop; and a TODO to make it required, with 20 for rows lacking one. Run checks the SQL against the two checklist items; it does not run it.
 
 ### mcq
 
-**Why each option is right or wrong**
+Question: A team has Flyway migrations but leaves spring.jpa.hibernate.ddl-auto=update on in every environment. Which review comment fits? Options: validate or none so only migrations change the schema; keep update because Hibernate matches Flyway exactly; switch to create because Flyway refuses to run with update; remove Flyway because update rebuilds the data. Answer: Ask for validate or none, so only migrations change the schema and environments do not drift.
 
-- **A. Correct answer:** Right. Flyway owns the schema; `validate` only checks it against the entities, and `none` leaves it alone.
-- **B. Not this one:** Hibernate can add what entities imply, which then exists in no migration.
-- **C. Not this one:** Flyway still runs, and `create` would rebuild the schema on every start, which is worse.
-- **D. Not this one:** `update` does not delete data. It alters the schema, and that bypasses the migrations Flyway records.
+### explore
+
+Practice editor. Starter, V4__require_workshop_level.sql: a comment that V3 added level VARCHAR(20) so old rows hold NULL; a TODO to give workshops with no level 'beginner'; and a TODO to make level required. Run checks the SQL against the two checklist items; it does not run it.

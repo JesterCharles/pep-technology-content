@@ -1,0 +1,241 @@
+<main id="lesson" class="pep-main" data-pep-responsive data-pep-guidance-contract data-pep-anatomy="path" data-pep-flow="context-first" data-pep-complete="false" data-pep-current-activity="1" data-pep-unlocked-through="1" data-pep-required-minutes="{{MINUTES}}">
+<header class="pep-topicbar">
+  <h1>Configuration files and profiles</h1>
+  <div class="pep-topicbar__progress" id="progress" data-pep-progress><span id="prog-text">4 activities · about {{MINUTES}} min</span><span class="pep-progress pep-js-only" aria-hidden="true"><span class="seg is-current"></span><span class="seg"></span><span class="seg"></span><span class="seg"></span></span></div>
+  <div class="pep-topicbar__actions">
+    <details class="pep-objectives" data-pep-objectives>
+      <summary aria-controls="pep-objectives-body" aria-label="Topic objectives"><svg class="pep-objectives__icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="8.25" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10 9v5" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/><circle cx="10" cy="6.25" r="1.1" fill="currentColor"/></svg>Objectives</summary>
+      <div id="pep-objectives-body"><ul>
+        <li>Read settings from <code>application.properties</code> or <code>application.yaml</code> into a <code>@ConfigurationProperties</code> record and with <code>@Value</code></li>
+        <li>Activate a profile with <code>spring.profiles.active</code> and predict which profile-specific value wins for a given set of files</li>
+        <li>Predict the effective value when the same property is set in a properties file, an environment variable and a command-line argument</li>
+      </ul></div>
+    </details>
+    <a class="pep-quickref-trigger pep-noprint" id="quickref-btn" href="#pep-quickref" aria-haspopup="dialog" aria-label="Quick reference" data-pep-quickref-open><svg class="pep-objectives__icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><rect x="3.75" y="2.75" width="12.5" height="14.5" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M7 7h6M7 10h6M7 13h4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>Quick ref</a>
+  </div>
+</header>
+<nav class="pep-path-home pep-noprint" aria-label="Activities" data-pep-path-home><ol class="pep-path" data-pep-path>
+  <li class="pep-path__row" data-pep-path-row="1"><a class="pep-path__link" id="step-link-1" href="#activity-1" data-pep-activity-link aria-current="step"><span class="pep-path__n" aria-hidden="true">1</span><span class="pep-path__title">What configuration is and why it lives outside the code</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+  <li class="pep-path__row" data-pep-path-row="2"><a class="pep-path__link" id="step-link-2" href="#activity-2" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">2</span><span class="pep-path__title">Read settings into code</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+  <li class="pep-path__row" data-pep-path-row="3"><a class="pep-path__link" id="step-link-3" href="#activity-3" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">3</span><span class="pep-path__title">Predict a value set in three places</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+  <li class="pep-path__row" data-pep-path-row="4"><a class="pep-path__link" id="step-link-4" href="#activity-4" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">4</span><span class="pep-path__title">Start the app the way staging runs it</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+</ol></nav>
+
+<section class="pep-activity" id="activity-1" data-pep-activity data-pep-activity-kind="context" aria-labelledby="teach-1-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="true">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-1-h" tabindex="-1">What configuration is and why it lives outside the code</h2>
+      <div class="pep-context" data-pep-context>
+        <p>Configuration is everything your app needs to know that isn't code: the port it listens on, a feed URL, a page size. Spring Boot reads it from <code>application.properties</code> (or <code>application.yaml</code>) inside the jar, so it stays out of your Java code. The same jar then runs on your laptop, in staging and in production, because each place can override what it needs with a profile, an environment variable or a command-line argument. Here you read settings into code, then start an app the way staging runs it.</p>
+      </div>
+    </div></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="activity">
+      <div class="control q pep-guess" data-restore="1">
+        <fieldset data-interaction="predict" data-pep-predict id="predict-fs" aria-describedby="guess-q" data-static-alt="Question: application.properties has app.welcome=Hello and application-local.properties has app.welcome=Hello from local. The app starts with java -jar app.jar and no profile set. What is app.welcome? Options: Hello from local; Hello; Hello and Hello from local joined; startup fails because no profile is set. Answer: Hello. With no profile set, Boot uses the default profile, so application-local.properties never loads. A profile file joins only while its profile is active, properties do not join, and having no active profile is normal.">
+          <legend class="pep-task-lead" id="guess-q">You start the app with <code>java -jar app.jar</code> and set no profile. What is <code>app.welcome</code>?</legend>
+          <pre class="ex" aria-label="The two property files"><code># application.properties
+app.welcome=Hello
+
+# application-local.properties
+app.welcome=Hello from local</code></pre>
+          <div class="opts"><label class="opt"><input type="radio" name="predict" value="local"><span class="ot"><code>Hello from local</code></span></label><label class="opt"><input type="radio" name="predict" value="base"><span class="ot"><code>Hello</code></span></label><label class="opt"><input type="radio" name="predict" value="both"><span class="ot"><code>Hello</code> and <code>Hello from local</code> joined</span></label><label class="opt"><input type="radio" name="predict" value="fail"><span class="ot">Startup fails, because no profile is set</span></label></div>
+        </fieldset>
+      </div>
+      <div class="feedback" id="fb-1" data-pep-feedback aria-live="polite"></div>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
+    </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+  </div>
+</section>
+
+<section class="pep-activity" id="activity-2" data-pep-activity aria-labelledby="teach-2-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-2-h" tabindex="-1">Read settings into code</h2>
+      <div data-pep-teaching>
+        <p>Boot reads a setting into code in one of two ways:</p>
+        <div class="pep-table-wrap"><table class="pep-table">
+          <caption class="vh">The two ways to read settings into code</caption>
+          <thead><tr><th scope="col">Annotation</th><th scope="col">What it reads</th></tr></thead>
+          <tbody>
+            <tr><th scope="row"><code>@Value("${<var>key</var>}")</code></th><td>One setting, into one constructor parameter or field.</td></tr>
+            <tr><th scope="row"><code>@ConfigurationProperties("<var>prefix</var>")</code></th><td>Every key under the prefix, into a typed record. The prefix plus a component name is the key.</td></tr>
+          </tbody>
+        </table></div>
+        <p>With these settings in <code>application.properties</code>:</p>
+        <pre class="ex"><code>app.report.title=Weekly
+app.report.rows=50</code></pre>
+        <p>a record binds the whole group, and a parameter reads one key:</p>
+        <pre class="ex"><code>@ConfigurationProperties("app.report")
+record ReportProperties(String title, int rows) {}
+
+// reads one key into the parameter
+ReportController(@Value("${app.report.title}") String title) {
+  this.title = title;
+}</code></pre>
+        <p>Boot converts <code>rows</code> to an <code>int</code>, and <code>@ConfigurationPropertiesScan</code> on the application class finds the record. <code>application.yaml</code> holds the same keys, nested:</p>
+        <pre class="ex"><code>app:
+  report:
+    title: Weekly
+    rows: 50</code></pre>
+      </div>
+    </div></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="code">
+      <div id="task-2" class="task" data-pep-task data-pep-may-stall>
+        <h3>Your task</h3>
+        <p class="pep-task-lead" id="task-2-lead">Your ticket: make the feed URL and limit configurable, and read the greeting from configuration.</p>
+        <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="prefix"><span><code>FeedProperties</code> is bound to the keys under <code>app.feed</code></span><span class="st"></span></li><li data-goal="fields"><span>Its components match the <code>url</code> and <code>limit</code> keys, with a numeric limit</span><span class="st"></span></li><li data-goal="value"><span>The constructor reads <code>app.greeting</code> into <code>greeting</code></span><span class="st"></span></li></ul></section>
+        <details class="pep-hint" data-pep-hint data-pep-hint-for="task-2" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 1 for Activity 2</span></summary><div class="pep-hint__body"><span data-pep-hint-target>Each TODO is one row of the table.</span> <span data-pep-hint-step>Which annotation binds a whole group of settings, and which one reads a single key?</span></div></details>
+      </div>
+      <div class="pep-js-only control" data-restore="2">
+        <fieldset class="pep-coder" data-interaction="explore" id="cf-2" aria-labelledby="task-2-lead" data-pep-answer-sensitive="java" data-pep-answer-targets="FeedProperties" data-static-alt="Practice editor. Starter, Settings.java: comments listing the three settings in application.properties (app.feed.url, app.feed.limit and app.greeting) and noting that the application class has @ConfigurationPropertiesScan; a TODO above an empty record FeedProperties to bind the app.feed keys, with a TODO inside its parentheses for one component per key; and a GreetingController with a String greeting field, a TODO above its constructor to read app.greeting into the parameter, and the constructor itself. Run checks the code against the three checklist items; it does not compile or run it.">
+          <legend class="vh">Write Settings.java</legend>
+          {{EDITOR:2:Settings.java}}
+        </fieldset>
+      </div>
+      <noscript data-pep-no-js data-section-skip><div class="pep-expected"><p><strong>Practice editor, reading version.</strong> JavaScript is off, so nothing is checked here. Work in your own editor, or on paper.</p><p><strong>Task:</strong> bind <code>FeedProperties</code> to the keys under <code>app.feed</code>, give it one component per key, and read <code>app.greeting</code> into the controller's constructor parameter.</p><p><strong>Starter, Settings.java:</strong></p><pre><code>{{STARTER:2}}</code></pre><p><strong>How to compare:</strong> check each TODO against the table and the report example.</p></div></noscript>
+      <div class="feedback" id="fb-2" data-pep-feedback aria-live="polite"></div>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
+    </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+  </div>
+</section>
+
+<section class="pep-activity" id="activity-3" data-pep-activity aria-labelledby="teach-3-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-3-h" tabindex="-1">Predict a value set in three places</h2>
+      <div data-pep-teaching>
+        <p>The jar has <code>app.limit=10</code>. Production sets <code>APP_LIMIT=50</code> in the environment and starts with <code>java -jar app.jar --app.limit=75</code>.</p>
+      </div>
+    </div></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="activity">
+      <div id="task-3" class="task" data-pep-task data-pep-may-stall>
+        <h3>Your task</h3>
+        <p class="pep-task-lead" id="task-3-lead">Production sets <code>app.limit</code> three ways. Which value does the app use?</p>
+        <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="answer"><span>Choose the right answer</span><span class="st"></span></li></ul></section>
+        <details class="pep-hint" data-pep-hint data-pep-hint-for="task-3" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 1 for Activity 3</span></summary><div class="pep-hint__body"><span data-pep-hint-target>Three sources set <code>app.limit</code> here, and only one value wins.</span> <span data-pep-hint-step>Which of them sits highest in Spring Boot's order: the packaged file, an environment variable, or a command-line argument?</span></div></details>
+      </div>
+      <div class="pep-js-only control" data-restore="3"><fieldset data-interaction="mcq" id="cf-3" data-static-alt="Question: The jar has app.limit=10, production sets APP_LIMIT=50 in the environment and starts with java -jar app.jar --app.limit=75. What is app.limit? Options: 50; 10; startup fails because of the conflict; 75. Answer: 75. Command-line arguments outrank environment variables and files." aria-labelledby="task-3-lead"><legend class="vh">What is <code>app.limit</code>?</legend><div class="opts"><label class="opt"><input type="radio" name="choice-3" value="b"><span class="ot">50</span></label><label class="opt"><input type="radio" name="choice-3" value="c"><span class="ot">10</span></label><label class="opt"><input type="radio" name="choice-3" value="d"><span class="ot">Startup fails because of the conflict.</span></label><label class="opt"><input type="radio" name="choice-3" value="a"><span class="ot">75</span></label></div><button type="button" class="primary" id="check-3">Check</button></fieldset></div>
+      <noscript data-pep-no-js data-section-skip><div class="pep-expected"><p><strong>Question, reading version.</strong> JavaScript is off, so nothing is checked here.</p><p><strong>Question:</strong> The jar has app.limit=10, production sets APP_LIMIT=50 in the environment and starts with java -jar app.jar --app.limit=75. What is app.limit? Options: 50; 10; startup fails because of the conflict; 75.</p><p><strong>Answer:</strong> 75. Command-line arguments outrank environment variables and files.</p></div></noscript>
+      <div class="feedback" id="fb-3" data-pep-feedback aria-live="polite"></div>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
+    </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+  </div>
+</section>
+
+<section class="pep-activity" id="activity-4" data-pep-activity aria-labelledby="teach-4-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-4-h" tabindex="-1">Start the app the way staging runs it</h2>
+      <div data-pep-teaching>
+        <p>One jar runs everywhere because each place overrides only what differs. Later sources override earlier ones:</p>
+        <div class="pep-table-wrap"><table class="pep-table">
+          <caption class="vh">Where a setting can come from, lowest precedence first</caption>
+          <thead><tr><th scope="col">Source</th><th scope="col">Example</th><th scope="col">Overrides</th></tr></thead>
+          <tbody>
+            <tr><th scope="row"><code>application.properties</code> in the jar</th><td><code>app.report.rows=50</code></td><td>Nothing: it is the default.</td></tr>
+            <tr><th scope="row"><code>application-<var>profile</var>.properties</code>, while that profile is active</th><td><code>application-qa.properties</code> with <code>app.report.rows=60</code></td><td>The base file.</td></tr>
+            <tr><th scope="row">An environment variable</th><td><code>APP_REPORT_ROWS=70</code></td><td>Both files.</td></tr>
+            <tr><th scope="row">A command-line argument</th><td><code>--app.report.rows=80</code></td><td>Everything above.</td></tr>
+          </tbody>
+        </table></div>
+        <p>A variable's name is the key in uppercase, with dots turned into underscores and dashes removed. In a Unix shell, <code>NAME=value java -jar app.jar</code> sets a variable for that one start.</p>
+        <p>A profile file joins only while its profile is active; with none set, Boot uses the <code>default</code> profile. Three places can activate one:</p>
+        <div class="pep-table-wrap"><table class="pep-table">
+          <caption class="vh">Three ways to activate a profile</caption>
+          <thead><tr><th scope="col">Where</th><th scope="col">Example</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">In <code>application.properties</code></th><td><code>spring.profiles.active=qa</code></td></tr>
+            <tr><th scope="row">In the environment</th><td><code>SPRING_PROFILES_ACTIVE=qa</code></td></tr>
+            <tr><th scope="row">On the command line</th><td><code>--spring.profiles.active=qa</code></td></tr>
+          </tbody>
+        </table></div>
+        <p>This app's givens: <code>application-staging.properties</code> holds <code>server.port=8081</code>, and the old start script is <code>java -jar app.jar --server.port=7000</code>.</p>
+      </div>
+      <section data-pep-where-fits aria-labelledby="on-the-job-4"><h2 id="on-the-job-4">On the job</h2>
+        <p data-pep-fit-decision><strong>Decision:</strong> <code>@Value</code> or <code>@ConfigurationProperties</code>?</p>
+        <p data-pep-fit-good><strong>Use it when:</strong> A group of related settings that you want typed and in one place.</p>
+        <p data-pep-fit-boundary><strong>→ Choose something else when:</strong> You need one simple value in one place; <code>@Value</code> is shorter.</p>
+        <p data-pep-fit-work><strong>At work:</strong> Tickets like “make the feed limit configurable per environment” mean adding a property, binding it in code and setting it per environment.</p>
+        <p data-pep-fit-interview><strong>In interviews:</strong> Expect “when would you bind settings to a record instead of using <code>@Value</code>?”; Activity 2 practises it.</p>
+      </section>
+    </div>
+    <section class="recap is-pending" id="recap" data-pep-recap aria-labelledby="recap-h">
+      <h3 id="recap-h" tabindex="-1">What you can now do</h3>
+      <ul>
+        <li><code>@ConfigurationProperties("app.report")</code> binds every key under a prefix to a record whose component names finish the keys; <code>@Value("${key}")</code> reads one key.</li>
+        <li>A profile file such as <code>application-qa.properties</code> joins only while its profile is active; with none set, Boot uses the <code>default</code> profile.</li>
+        <li>Later sources override earlier ones: the base file, then the active profile's file, then an environment variable, then a command-line argument.</li>
+        <li>One jar runs everywhere; each place supplies only the settings that differ.</li>
+      </ul>
+      <p>The Quick reference keeps this syntax handy.</p>
+    </section></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="code">
+      <div id="task-4" class="task" data-pep-task data-pep-may-stall>
+        <h3>Your task</h3>
+        <p class="pep-task-lead" id="task-4-lead">Start the app with the staging profile, then start it the way staging runs it, with the port from <code>SERVER_PORT=9090</code>.</p>
+        <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="profile"><span>Started with <code>staging</code> active, on the port its profile file sets</span><span class="st"></span></li><li data-goal="env"><span>Started with <code>staging</code> active, on the port from <code>SERVER_PORT</code></span><span class="st"></span></li></ul></section>
+        <details class="pep-hint" data-pep-hint data-pep-hint-for="task-4" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 1 for Activity 4</span></summary><div class="pep-hint__body"><span data-pep-hint-target>Read the port in the log after each start.</span> <span data-pep-hint-step>Which source outranks the environment variable, and is it on your command line?</span></div></details>
+      </div>
+      <div class="pep-js-only control" data-restore="4">
+        <fieldset class="pep-coder" data-interaction="terminal" data-steps="2" id="cf-4" aria-labelledby="task-4-lead" data-static-alt="Practice terminal for starting the app with java -jar app.jar, with canned logs. The staging profile's file sets server.port=8081. Each start prints which profile is active and the port Tomcat started on. A profile can be activated from the command line, from the environment or with a system property, and the port can come from the profile file, an environment variable, a system property or a command-line argument; the log shows the one that wins. Commands that are not java -jar app.jar starts print Not supported here.">
+          <legend class="vh">Practice terminal for starting the app</legend>
+          <div class="term">
+            <p class="term-top"><span>Terminal (simulated)</span><span class="keys" id="keys-4"><kbd>Enter</kbd> runs · <kbd>↑</kbd><kbd>↓</kbd> history</span></p>
+            <div class="log" id="log-4" role="log" tabindex="0" aria-label="Terminal output, scrollable"></div>
+            <div class="cmdline" data-term="4">
+              <label for="cmd-4"><span class="pr">$</span><span class="vh"> command</span></label>
+              <input type="text" id="cmd-4" data-pep-explore spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="Type a command" aria-describedby="task-4-lead keys-4">
+              <button type="button" class="ghost runbtn">Run</button>
+            </div>
+          </div>
+          <p class="simnote">Answers <code>java -jar app.jar</code> starts for this app with canned logs; nothing else runs.</p>
+        </fieldset>
+      </div>
+      <noscript data-pep-no-js data-section-skip><div class="pep-expected"><p><strong>Practice terminal, reading version.</strong> JavaScript is off, so nothing runs here.</p><p><strong>Task:</strong> start the app so that the <code>staging</code> profile is active and the port comes from its profile file, then start it again so the port comes from <code>SERVER_PORT=9090</code>.</p><p><strong>How to compare:</strong> each start prints the active profile and the port it started on; the port comes from the highest source that sets it.</p></div></noscript>
+      <div class="feedback" id="fb-4" data-pep-feedback aria-live="polite"></div>
+      <section class="pep-callout pep-done q" id="done-panel" aria-labelledby="done-h" hidden>
+        <h3 id="done-h" tabindex="-1"><svg class="pep-done__icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="8.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M6 10.5l2.8 2.8L14.2 7.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Topic complete</h3>
+        <p>You read settings into code, predicted which profile value wins, and started an app the way staging runs it.</p>
+        <p><strong>Next:</strong> take the topic quiz.</p>
+      </section>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
+    </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+  </div>
+</section>
+
+<div class="pep-activity-actions pep-js-only" role="group" aria-label="Activity navigation" data-pep-activity-nav>
+  <button type="button" class="ghost" id="reset" data-pep-reset>Restart activity</button>
+  <button type="button" class="ghost" id="previous-activity" data-pep-previous disabled>Previous activity</button>
+  <button type="button" class="primary" id="next-activity" data-pep-next data-pep-next-mode="continue" disabled>Continue</button>
+</div>
+
+<dialog id="pep-quickref" class="pep-quickref" data-pep-quickref data-section-skip aria-labelledby="pep-quickref-title">
+  <div class="pep-quickref__head"><h2 id="pep-quickref-title">Quick reference</h2><button type="button" class="ghost" data-pep-quickref-close>Close</button></div>
+  <section class="pep-quickref__part" data-pep-cheat-sheet aria-labelledby="cheat-h">
+    <h3 id="cheat-h">Cheat sheet</h3>
+    <div class="pep-table-wrap"><table class="pep-table">
+          <caption class="vh">Configuration syntax from this topic, with generic examples</caption>
+          <thead><tr><th scope="col">Command or syntax</th><th scope="col">What it does</th><th scope="col">Example</th></tr></thead>
+          <tbody>
+            <tr><th scope="row"><code>@ConfigurationProperties("<var>prefix</var>")</code></th><td>Binds every key under the prefix to a record; component names finish the keys</td><td><code>@ConfigurationProperties("app.report")</code></td></tr>
+            <tr><th scope="row"><code>@Value("${<var>key</var>}")</code></th><td>Reads one key into a parameter or field</td><td><code>@Value("${app.report.title}")</code></td></tr>
+            <tr><th scope="row"><code>@ConfigurationPropertiesScan</code></th><td>On the application class: finds <code>@ConfigurationProperties</code> records</td><td><code>@ConfigurationPropertiesScan</code></td></tr>
+            <tr><th scope="row"><code>application-<var>profile</var>.properties</code></th><td>Joins only while that profile is active</td><td><code>application-qa.properties</code></td></tr>
+            <tr><th scope="row"><code>--spring.profiles.active=<var>profile</var></code></th><td>Activates a profile from the command line</td><td><code>--spring.profiles.active=qa</code></td></tr>
+            <tr><th scope="row"><code>NAME=value java -jar app.jar</code></th><td>Sets an environment variable for that one start, in a Unix shell</td><td><code>APP_REPORT_ROWS=70 java -jar app.jar</code></td></tr>
+            <tr><th scope="row">Environment variable names</th><td>Uppercase the key, turn dots into underscores, remove dashes</td><td><code>app.report.rows</code> is <code>APP_REPORT_ROWS</code></td></tr>
+            <tr><th scope="row">Precedence, lowest first</th><td>Base file, active profile's file, environment variable, command-line argument</td><td><code>--app.report.rows=80</code> beats <code>APP_REPORT_ROWS=70</code></td></tr>
+          </tbody>
+        </table></div>
+    <p class="pep-quickref__note">The practice editor on this page checks code against the task's checklist; it does not compile or run it. The practice terminal answers with canned logs.</p>
+  </section>
+  <section class="pep-quickref__part sources" data-pep-sources aria-labelledby="sources-h">
+    <h3 id="sources-h">Sources and review date</h3>
+    <p>Checked against these live sources on 2026-11-30.</p><ul>{{SOURCES}}</ul>
+  </section>
+</dialog>
+</main>

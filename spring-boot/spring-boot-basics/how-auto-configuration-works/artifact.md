@@ -1,4 +1,4 @@
-# Reading: how auto-configuration works
+# How auto-configuration works
 
 ## Objectives
 
@@ -8,111 +8,99 @@
 
 ## Teaching
 
-Auto-configuration is new here, so guess; the next activity explains.
+Auto-configuration classes are ordinary configuration classes guarded by conditions:
 
-Your project has `spring-boot-starter-webmvc` and H2 on the classpath (the libraries your build includes), and no bean of type `DataSource`. You add nothing else and start the app with `spring-boot-starter-data-jpa` present.
+| Condition | Matches when | The report says when it does not |
+| --- | --- | --- |
+| `@ConditionalOnClass` | A class is on the classpath | It did not find the required class, and names it. |
+| `@ConditionalOnMissingBean` | You have not defined a bean of that type | It found a bean of that type already. |
+| `@ConditionalOnProperty` | A property has the expected value, as the boolean form does for true or false | It did not find the property, or found a different value. |
 
-H2 is a small database that runs inside the app, and a `DataSource` is the object that hands out database connections.
+Your own bean usually wins: the auto-configured one backs off when it finds yours.
 
-`@SpringBootApplication` combines three annotations. `@SpringBootConfiguration` makes the class a source of bean definitions, `@ComponentScan` finds your components in and below its package, and `@EnableAutoConfiguration` applies auto-configuration classes. Given explicit base packages, as in `@ComponentScan({"com.example.a", "com.example.b"})`, `@ComponentScan` scans only those.
+Two arguments after the jar name help you see and change what Boot did:
 
-Auto-configuration classes are normal configuration classes guarded by conditions. The common ones are:
+| To do this | Add after the jar name | Example |
+| --- | --- | --- |
+| Print the conditions evaluation report | `--debug` | `java -jar target/inventory.jar --debug` |
+| Set a property for one run | `--name=value` | `java -jar target/inventory.jar --server.port=9090` |
 
-- `@ConditionalOnClass`: a class is on the classpath.
-- `@ConditionalOnMissingBean`: you have not defined your own.
-- `@ConditionalOnProperty`: a property has a given value.
-
-Your own bean usually wins, because the auto-configured one backs off when it finds yours.
-
-To see why something did or did not apply, start the app with `--debug`, or set `debug=true`. Boot prints a conditions evaluation report.
+The report has a Positive matches part for what applied and a Negative matches part for what was skipped, with the reason:
 
 ```
 Positive matches:
-  ...  matched
+-----------------
+   WebMvcAutoConfiguration matched:
+      - @ConditionalOnClass found required classes 'jakarta.servlet.Servlet', ... (OnClassCondition)
+
 Negative matches:
-  ...  Did not match: @ConditionalOnClass did not find class
+-----------------
+   DataSourceConfiguration.Dbcp2:
+      Did not match:
+         - @ConditionalOnClass did not find required class 'org.apache.commons.dbcp2.BasicDataSource' (OnClassCondition)
 ```
 
-Positive matches applied. Negative matches were skipped, with the reason.
+The shop's `pom.xml` has the web MVC starter, the JPA starter, H2 and `spring-boot-h2console`, the Boot 4 module that holds the H2 console's auto-configuration. It is packaged as `target/shop-0.0.1-SNAPSHOT.jar`. A teammate expects the console at `/h2-console`, but it never appears.
 
-You define your own `JsonMapper` bean, the object that turns Java objects into JSON. A teammate worries that Boot will now also create one and that the two will conflict.
+The shop defines its own `JsonMapper` bean, the object that turns Java objects into JSON. A teammate worries that Boot will now also create one and that the two will conflict.
+
+`@SpringBootApplication` is a shortcut for three annotations. Writing them out lets you change one without the others:
+
+| Annotation | What it adds |
+| --- | --- |
+| `@SpringBootConfiguration` | Makes the class a source of bean definitions. |
+| `@EnableAutoConfiguration` | Applies the conditional auto-configuration classes from the last activity. |
+| `@ComponentScan` | Finds your components from the class's package down. Explicit base packages replace that default. |
+
+```
+@ComponentScan({"com.example.a", "com.example.b"})
+```
+
+That example scans only those two packages. The shop's main class, `ShopApplication`, is in `com.acme.shop`, and a teammate's `OrderController` lives in `com.acme.web`, which the default scan does not reach.
 
 ## Recap
-
-Every activity is answered, but this topic is not complete yet: 0 of 4 activities are done. Open an activity that did not pass and use Restart activity to try it again.
 
 - `@SpringBootApplication` turns on auto-configuration and scanning.
 - Conditions on the classpath, missing beans and properties decide what is created.
 - Run with `--debug` to read positive and negative matches.
+- Written out, each part can change on its own: explicit scan packages replace the default.
+
+The Quick reference keeps this syntax handy.
 
 ## Cheat sheet
 
-A hotel room arrives with a kettle unless you say you brought your own. The rule depends on what the room can support and what you already have. Nobody asks you to fit a kettle yourself.
+The second table shows the argument that prints the report and the one that sets a property. Read the report's Negative matches for the console: the property it names is the one to set, in full.
 
-Conditions check what is available and what you already provided, then fill the gap.
+The shop declared its own `JsonMapper` bean, and Boot's version is registered conditionally. What condition does Boot's auto-configured bean check before it is created?
 
-Where to act: Read the report below the controls.
+Each TODO is one row of the table. Explicit scan packages replace the default, so list the shop's own package as well as the new one.
 
-Next step: A did-not-match line tells you exactly which condition to change.
-
-Another hint Hint 2 of 2 for Activity 2
-
-Where to act: The line above `public class`.
-
-Next step: Start from the `@ComponentScan` example in the teaching panel and change only its package names; the other two annotations take no arguments.
-
-Printed alternative: H2 on the classpath, no user DataSource and the feature not disabled creates the bean. Any other combination reports the condition that did not match.
-
-Where to act: The text after each class name.
-
-Next step: Ask whether that text gives a reason something was left out.
-
-- Report: start with `--debug` or set `debug=true`.
-- Skip a specific one: the `exclude` attribute of `@SpringBootApplication`.
+Quick reference Close Cheat sheet Conditions, report options and annotations from this topic, with generic examples Command or syntaxWhat it doesExample `@ConditionalOnClass`Matches when a class is on the classpath`@ConditionalOnClass(DataSource.class)` `@ConditionalOnMissingBean`Matches when you defined no bean of that typeOn an auto-configured `@Bean` method `@ConditionalOnProperty`Matches when a property has the expected value`@ConditionalOnProperty(name = "inventory.audit", havingValue = "true")` `--debug` or `debug=true`Prints the conditions evaluation report at startup`java -jar target/inventory.jar --debug` `--name=value`Sets a property for one run`--server.port=9090` Positive and Negative matchesThe report's two parts: what applied, and what was skipped with the reasonRead Negative matches for a missing feature `@SpringBootApplication(exclude = …)`Turns one auto-configuration off`@SpringBootApplication(exclude = DataSourceAutoConfiguration.class)` `@ComponentScan({…})`Scans only the listed packages`@ComponentScan({"com.acme.inventory", "com.acme.billing"})` The practice editor checks code against the task's checklist; it does not compile or run it. The practice terminal answers with canned responses.
 
 ## Sources
 
-Status: Sources checked on 30 November 2026.
+Checked against these live sources on 2026-11-30.
 
-- https://docs.spring.io/spring-boot/reference/using/auto-configuration.html
-- https://docs.spring.io/spring-boot/reference/using/using-the-springbootapplication-annotation.html
-- https://docs.spring.io/spring-boot/reference/features/developing-auto-configuration.html
-- https://docs.spring.io/spring-boot/reference/features/spring-application.html
-- https://docs.spring.io/spring-boot/4.1/reference/features/json.html
+- Spring Boot reference: Auto-configuration
+- Spring Boot reference: Using the @SpringBootApplication annotation
+- Spring Boot reference: Creating your own auto-configuration
+- Spring Boot reference: SpringApplication
+- Spring Boot 4.1 reference: JSON
 
 ## Static interaction alternatives
 
 ### predict
 
-**Why each option is right or wrong**
-
-- **A. Not this one:** Boot exists to avoid this for common cases.
-- **B. Not this one:** Boot does not download or install anything at startup.
-- **C. Not this one:** Auto-configuration runs while the app starts.
-- **D. Correct answer:** Right. The class is on the classpath and you defined no bean of your own, so the conditions match.
-
-### explore
-
-**Printed alternative:** H2 on the classpath, no user DataSource and the feature not disabled creates the bean. Any other combination reports the condition that did not match.
+Question: your app has the JPA starter and H2 on the classpath, and you wrote no DataSource bean. What does Boot do at startup? Options: it sets up a DataSource for the H2 database; it fails until you write a DataSource bean by hand; it downloads a database server; it ignores the database until a request arrives. Answer: it sets up a DataSource for the H2 database. The class is on the classpath and you defined no bean of your own, so the conditions match. Boot does not download or install anything, and auto-configuration runs while the app starts.
 
 ### terminal
 
-**Printed alternative:** Replace @SpringBootApplication on ShopApplication with the three annotations it combines, and give the scanning annotation both com.acme.shop and com.acme.web. The starter is shown in the editor; this reading does not include a finished answer.
+Practice terminal for the shop, with canned responses. java -jar target/shop-0.0.1-SNAPSHOT.jar --debug starts the app and prints a conditions evaluation report whose Negative matches list H2ConsoleAutoConfiguration as not matching because the spring.h2.console.enabled property was not found. Starting with --spring.h2.console.enabled=true adds the log line that the H2 console is available at /h2-console. Other jar names, JVM options and Maven's own flags answer with an error or a note.
 
 ### mcq
 
-**What each line shows**
+Question: the shop added its own JsonMapper bean, and a teammate fears a clash with Boot's. What happens? Options: both are created and startup fails; the shop's bean is ignored because auto-configuration runs last; Boot's JsonMapper backs off, so the shop's bean is the one used; Boot deletes the shop's bean. Answer: Boot's JsonMapper backs off, so the shop's bean is the one used.
 
-- **Line 1 (leave):** A positive match applied, so it was not skipped.
-- **Line 2 (mark):** Flyway is not on the classpath, so it was skipped.
-- **Line 3 (leave):** This one applied.
-- **Line 4 (mark):** A missing property made this condition fail.
+### explore
 
-### mcq
-
-**Why each option is right or wrong**
-
-- **A. Not this one:** A missing-bean condition is there to prevent exactly this.
-- **B. Not this one:** Running later is what lets it see that your bean already exists.
-- **C. Correct answer:** Right. Auto-configurations commonly guard beans with a missing-bean condition, so yours wins.
-- **D. Not this one:** Boot never removes a bean you defined in order to add its own.
+Practice editor. Starter, ShopApplication.java: package com.acme.shop; three TODOs, each followed by an empty line where an annotation goes (make the class a source of bean definitions, turn on auto-configuration, scan com.acme.shop and com.acme.web); then public class ShopApplication with a main method that runs SpringApplication.run(ShopApplication.class, args) over two lines. Run checks the code against the three checklist items; it does not compile or run it.
