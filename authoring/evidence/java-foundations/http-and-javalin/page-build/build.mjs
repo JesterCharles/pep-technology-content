@@ -105,6 +105,8 @@ ${block("editor.css", "/*", "*/")}${topicCss === null ? "" : `\n${topicCss.trim(
 ${body.trim()}
 <script>
 ${block("javalin.js", "/*", "*/")}
+</script>
+<script>
 ${block("jv-shell.js", "/*", "*/")}
 ${data.trim()}
 ${block("engine.js", "/*", "*/")}

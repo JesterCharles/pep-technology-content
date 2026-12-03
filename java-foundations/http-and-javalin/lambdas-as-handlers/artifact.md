@@ -8,7 +8,7 @@
 
 ## Teaching
 
-`Handler` is a contract with exactly one empty slot, `handle(Context ctx)`. An anonymous class fills the slot with a lot of ceremony; a lambda fills the same slot with only the parameter and the body.
+`Handler` is a contract with exactly one empty slot, `handle(Context ctx)`. An anonymous class fills the slot with ceremony; a lambda fills it with only the parameter and the body.
 
 To rewrite an anonymous class as a lambda, keep only the parameter name and the body of the one method. The compiler already knows the rest from the interface: `new Handler()`, `@Override`, `public void handle` and the parameter's type.
 
@@ -36,6 +36,8 @@ Consumer<String> q =
 ```
 
 An exception handler lambda has two parameters because `ExceptionHandler`'s one abstract method takes two: the exception and the Context.
+
+These lambdas only pass the Context to a controller method, so each can become a method reference.
 
 ## Recap
 
