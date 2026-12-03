@@ -8,60 +8,37 @@
 
 ## Teaching
 
-### Start with a guess
+The module name is the file name without `.py`.
 
-Practice prediction, not scored. In Java you import classes from packages. In Python, every `.py` file is a module you can import.
+| Write | Does | Then use |
+| --- | --- | --- |
+| `import json` | Loads the whole module | `json.dumps(…)` |
+| `from pricing import total` | Pulls one name out of the module | `total(…)` |
 
-### One project, one virtual environment
+Python searches the entries in `sys.path` in order. The entries can change with settings such as `PYTHONPATH`. In the normal script case shown here, the script folder, standard-library locations and the running Python's `site-packages`, the folder where pip installs packages for that Python, are among those entries. If no entry has the module, you get `ModuleNotFoundError`.
 
-A virtual environment is a folder, usually `.venv`, with its own Python and its own installed packages, so projects do not share or clash.
+A virtual environment's Python has its own `site-packages`, so a package installed there is found only when that Python runs.
 
-- Create: `python3 -m venv .venv` (Windows: `py -m venv .venv`).
-- Activate on POSIX shells: `source .venv/bin/activate`. On Windows use `.venv\Scripts\activate.bat` in `cmd.exe`, or `.venv\Scripts\Activate.ps1` in PowerShell. The prompt gains `(.venv)`, and `python` now means the venv's Python.
-- Install a pinned version: `python -m pip install pytest==9.1.1`, or every pin in a file with `-r requirements.txt`.
-- Record what is installed: `python -m pip freeze > requirements.txt` writes each installed package as a `name==version` line.
+A `.venv` folder holds one machine's Python and the packages installed into it, with paths that only work on that machine; it can be deleted and rebuilt at any time.
 
-`python -m pip` runs the pip that belongs to the active Python.
+A pin file such as `requirements.txt` lists one `name==version` line per package, and pip can read it to install exactly those versions into any environment.
 
-### How Python finds a module
+pip installs into whichever Python runs it. On many Linux systems the system Python refuses installs (`externally-managed-environment`), so work inside an environment: activate it, or call its Python by path.
 
-`import json` loads a module; `from pricing import total` pulls one name out of it. The module name is the file name without `.py`.
+| Command | What it does |
+| --- | --- |
+| `python -m pip --version` | Shows which Python's pip runs, and where |
+| `python -m pip freeze >` file | Writes every installed package to file as `name==version` |
+| `python -m pip install -r` file | Installs every pin listed in file |
+| `source` dir`/bin/activate` | Makes dir's Python the one that runs; the prompt shows its name. Windows: dir`\Scripts\Activate.ps1` in PowerShell |
+| `deactivate` | Returns to the system Python |
+| `python3 -m venv` dir | Creates an environment in dir. Windows: `py -m venv` dir |
 
-Python searches the entries in `sys.path` in order. The entries can change with settings such as `PYTHONPATH`. In the normal script case shown here, the script folder, standard-library locations and the running Python's `site-packages`, the folder where pip installs packages for that Python, are among those entries. That last location is why `pytest` imports only when the venv's Python runs. If no entry has it, you get `ModuleNotFoundError`.
-
-### Commit the recipe, not the environment
-
-Record what the project needs in `requirements.txt`, one pin per line such as `pytest==9.1.1`. `python -m pip freeze > requirements.txt` writes the installed packages in requirements format, one `name==version` line each. By default it leaves out tools such as pip itself (`--all` includes them), and it records only what is installed in this venv right now.
-
-A teammate installs the same pinned versions in their own venv: create, activate, then `python -m pip install -r requirements.txt`.
-
-Do not commit `.venv`: it is large, tied to one machine's Python and paths, and meant to be deleted and recreated. Add `.venv/` to `.gitignore` (since Python 3.13, venv also writes its own ignore file inside the folder).
+`.venv/` belongs in `.gitignore`; the pin file is committed.
 
 ## Model
 
-Sam's fictional project folder. The terminal and imports are simulations of real Python 3 behaviour.
-
-pricing.py
-
-```
-def total(prices):
-    return sum(prices)
-```
-
-app.py (same folder)
-
-```
-# which import line?
-print(total([2, 3]))
-```
-
-- **Folder**: /home/sam/shop
-- **Files**: app.py pricing.py requirements.txt
-- **Active environment**: none: system python3
-- **Installed in .venv**: no .venv yet
-- **requirements.txt**: pytest==9.1.1
-
-Normal script example (sys.path is ordered; settings such as PYTHONPATH can change its entries):
+Where the running Python looks, in order (normal script case; settings such as `PYTHONPATH` can change the entries)
 
 |  |  |  |
 | --- | --- | --- |
@@ -69,27 +46,24 @@ Normal script example (sys.path is ordered; settings such as PYTHONPATH can chan
 | 2 | /usr/lib/python3.14 | standard library |
 | 3 | /usr/lib/python3/dist-packages | site-packages of the system python3 |
 
-requirements.txt (commit)
+Sam's project folder, updated after each command
 
 ```
-iniconfig==2.3.1
-packaging==26.3
-pluggy==1.7.0
-Pygments==2.21.0
-pytest==9.1.1
+shop/
+├── .gitignore
+├── app.py
+├── pricing.py
+└── requirements.txt
 ```
 
-.gitignore (commit)
+- .gitignore
+- app.py
+- pricing.py
+- requirements.txt
 
-```
-.venv/
-```
-
-| Step | macOS / Linux | Windows |
-| --- | --- | --- |
-| Create | python3 -m venv .venv | py -m venv .venv |
-| Activate | source .venv/bin/activate | cmd.exe: .venv\Scripts\activate.bat PowerShell: .venv\Scripts\Activate.ps1 |
-| Install | python -m pip install -r requirements.txt |  |
+- **Active environment**: none: system python3
+- **Installed in .venv**: no .venv yet
+- **requirements.txt**: pytest==9.1.1
 
 ## Recap
 
@@ -98,22 +72,15 @@ pytest==9.1.1
 - One venv per project: create, activate, then `python -m pip install` pinned versions.
 - Commit `requirements.txt`; ignore `.venv/`.
 
+The Quick reference keeps this syntax handy.
+
 ## Cheat sheet
 
-Each restaurant in a food hall has its own kitchen with its own pantry, so one chef's favourite flour never replaces another chef's. When a restaurant opens a second site, nobody trucks the stocked pantry across town. The chef sends a short shopping list with exact brands and sizes, the new kitchen restocks from it in an afternoon, and that list is what goes into the shared recipe binder.
+Where to act: The Run app.py with choice and the import buttons.
 
-A virtual environment is one project's pantry; the pinned requirements file is the shopping list you share, never the stocked pantry itself.
+Next step: One item depends on which Python runs: `pytest` is installed in only one of them. Another needs a module that no folder on the path has.
 
-|  |  |
-| --- | --- |
-| `import json` / `from pricing import total` | import a module / one name |
-| `python3 -m venv .venv` | create (Windows: `py -m venv .venv`) |
-| `source .venv/bin/activate` | activate on POSIX shells |
-| `.venv\Scripts\activate.bat` / `.venv\Scripts\Activate.ps1` | activate in Windows cmd.exe / PowerShell |
-| `python -m pip install pytest==9.1.1` | install a pinned version |
-| `python -m pip freeze > requirements.txt` | record exact versions |
-| `python -m pip install -r requirements.txt` | reinstall them |
-| `deactivate` | leave the venv |
+Quick reference Close Cheat sheet Python import and virtual-environment commands from this topic, with generic examples Command or syntaxWhat it doesExample `import` moduleLoads a module (the file name without `.py`)`import json` `from` module `import` namePulls one name out of a module`from pathlib import Path` `python3 -m venv` dirCreates an environment (Windows: `py -m venv` dir)`python3 -m venv tools` `source` dir`/bin/activate`Activates it in bash or zsh`source tools/bin/activate` dir`\Scripts\Activate.ps1`Activates it in PowerShell (cmd.exe: dir`\Scripts\activate.bat`)`tools\Scripts\Activate.ps1` `Set-ExecutionPolicy`If PowerShell says running scripts is disabled, allow them for your account once`Set-ExecutionPolicy` `-ExecutionPolicy RemoteSigned` `-Scope CurrentUser` `python -m pip install -r` fileInstalls every pin in a file`python -m pip install -r pins.txt` `python -m pip freeze >` fileRecords installed packages as `name==version``python -m pip freeze > pins.txt` `python -m pip --version`Shows which Python's pip runs`python -m pip --version` `deactivate`Leaves the environment`deactivate`
 
 ## Sources
 
@@ -130,11 +97,7 @@ Checked against these live official pages on 2026-10-13. The practice terminal s
 
 ### predict
 
-Prediction (practice, not scored): pricing.py defines total(prices); app.py in the same folder calls total([2, 3]). Which import line works? Options: from pricing import total; import pricing.py; import total from pricing; #include "pricing.py". Answer: from pricing import total. The module name is the file name without .py. import pricing.py fails with ModuleNotFoundError: No module named 'pricing.py'; 'pricing' is not a package. import total from pricing is JavaScript order and a SyntaxError in Python, and # starts a comment.
-
-### terminal
-
-Terminal activity in /home/sam/shop, which holds app.py, pricing.py and requirements.txt, which starts with one line, pytest==9.1.1. Worked example: python3 -m venv .venv creates the .venv folder and prints nothing. source .venv/bin/activate activates it; the prompt starts with (.venv). python -m pip install -r requirements.txt installs pytest 9.1.1 and the dependencies pip resolves for it; on 2026-10-15 it ended with Successfully installed iniconfig-2.3.1 packaging-26.3 pluggy-1.7.0 pygments-2.21.0 pytest-9.1.1, and a later install may resolve newer dependency versions. python -m pip --version then reports pip 26.1.2 from /home/sam/shop/.venv/lib/python3.14/site-packages/pip (python 3.14). python -m pip freeze > requirements.txt prints nothing and replaces the file with the installed packages in requirements format, each at its exact version (pip itself is left out by default): iniconfig==2.3.1, packaging==26.3, pluggy==1.7.0, Pygments==2.21.0 and pytest==9.1.1; cat requirements.txt shows those five lines. Reinstalling with python -m pip install -r requirements.txt then reads all five pins and reports each as Requirement already satisfied, because the venv already has exactly those versions. Before activation, installing with the system Python on this Debian-style system fails with error: externally-managed-environment. Windows uses py -m venv .venv, then .venv\Scripts\activate.bat in cmd.exe or .venv\Scripts\Activate.ps1 in PowerShell.
+Question: pricing.py defines total(prices); app.py in the same folder calls total([2, 3]). Which import line works? Options: from pricing import total; import pricing.py; import total from pricing; #include "pricing.py". Answer: from pricing import total. The module name is the file name without .py. import pricing.py fails with ModuleNotFoundError: No module named 'pricing.py'; 'pricing' is not a package. import total from pricing is JavaScript order and a SyntaxError in Python, and # starts a comment.
 
 ### explore
 
@@ -142,4 +105,12 @@ Import activity for /home/sam/shop/app.py. Python searches sys.path in order: th
 
 ### mcq
 
-Apply question: what should the repository contain so a teammate can run the project? Options: the .venv folder (no: large, tied to Sam's machine and paths, and not portable); requirements.txt with pinned versions and .venv/ listed in .gitignore (correct); nothing about packages (the teammate would have to guess versions); a zip of site-packages (the same problem as committing the venv). Retry: the teammate runs python3 -m venv .venv, activates it, then python -m pip install -r requirements.txt. pip freeze writes requirements, it does not install them; copying a venv between machines is not supported; python3 requirements.txt tries to run the text file as a script.
+Question: what should the repository contain so a teammate can run the project? Options: the .venv folder; requirements.txt with pins, and .venv/ listed in .gitignore; nothing about packages; a zip of Sam's site-packages folder. Answer: requirements.txt with pins, and .venv/ listed in .gitignore.
+
+### mcq
+
+Retry question: the teammate has cloned the repository. What rebuilds Sam's environment on their machine? Options: a fresh environment of their own, with the pins from requirements.txt installed into it; recording the pins again with pip freeze; copying Sam's .venv folder; running requirements.txt as a Python script. Answer: a fresh environment with the pins installed into it.
+
+### terminal
+
+Terminal activity: a simulated bash on Linux in /home/sam/shop, which holds app.py, pricing.py, .gitignore and requirements.txt; the file starts with one pin, pytest==9.1.1. The system Python on this Debian-style system refuses installs with error: externally-managed-environment, so packages go into a virtual environment in the project folder. Once that environment is active, the prompt starts with (.venv) and pip reports its location inside .venv/lib/python3.14/site-packages. Installing the pin brings in pytest 9.1.1 and the four dependencies pip resolved on 2026-10-15: iniconfig 2.3.1, packaging 26.3, pluggy 1.7.0 and Pygments 2.21.0 (a later install may resolve newer versions). A successful record writes all five as name==version lines into requirements.txt, and reinstalling from that file reports each one as Requirement already satisfied, because the environment already has exactly those versions.

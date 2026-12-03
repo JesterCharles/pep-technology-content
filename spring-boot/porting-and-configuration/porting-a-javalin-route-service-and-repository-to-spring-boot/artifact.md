@@ -8,105 +8,109 @@
 
 ## Teaching
 
-Porting is new here, so guess.
-
-Your Java Foundations app has a Javalin route, a service and an in-memory repository, and returns 404 for an unknown id and 400 for a non-numeric one.
+The old app wired its layers by hand in `main` and registered the route on a Javalin instance:
 
 ```
-app.get("/items/{id}", ctx -> {
-  ctx.json(service.get(Long.parseLong(ctx.pathParam("id"))));
-});
-app.exception(ItemNotFound.class, (e, ctx) -> ctx.status(404).json(new Err(e.getMessage())));
-app.exception(NumberFormatException.class, (e, ctx) -> ctx.status(400).json(new Err("id must be a number")));
+var repo = new InMemoryToolRepository();
+var service = new ToolService(repo);
+Javalin.create(config -> {
+  config.routes.get("/tools/{id}", ctx ->
+    ctx.json(service.get(Long.parseLong(
+      ctx.pathParam("id")))));
+}).start(7070);
 ```
 
-Port from the outside in. Each Javalin piece has a Spring home:
+In Spring, each of those lines becomes an annotation or a parameter:
 
-| Javalin | Spring Boot |
+| Javalin | Spring |
 | --- | --- |
-| `app.get(path, handler)` | `@GetMapping` on a method in a `@RestController` |
-| `ctx.pathParam("id")` | `@PathVariable long id` |
+| `new InMemoryToolRepository()` in `main` | `@Repository` on the class |
+| `new ToolService(repo)` | `@Service` on the class, with the repository as a constructor parameter |
+| `config.routes.get(path, ctx -> …)` | `@GetMapping(path)` on a method of a `@RestController` |
+| `ctx.pathParam("id")` and `Long.parseLong` | A `@PathVariable long id` parameter |
 | `ctx.json(value)` | `return value;` |
-| `new Service(new Repo())` in `main` | `@Service` and `@Repository` with constructor injection |
-| `app.exception(...)` | `@ExceptionHandler` |
 
-The service and repository method bodies stay unchanged. Each exception mapping becomes a handler method in the controller:
+The service and repository method bodies never touched Javalin, so they stay as they are.
+
+The Javalin version still runs on port 7070 and your port on 8080, so the same request can go to both.
+
+`curl -i` prints the status line and headers before the body; plain `curl` prints only the body, which hides the status.
+
+The old app mapped its two exceptions inside the `Javalin.create` block:
 
 ```
-@ExceptionHandler(ItemNotFound.class)
-@ResponseStatus(HttpStatus.NOT_FOUND)
-Err notFound(ItemNotFound e) { return new Err(e.getMessage()); }
+config.routes.exception(ToolNotFound.class,
+  (e, ctx) -> ctx.status(404)
+    .json(new Err(e.getMessage())));
+config.routes.exception(
+  NumberFormatException.class,
+  (e, ctx) -> ctx.status(400)
+    .json(new Err("id must be a number")));
 ```
 
-A non-numeric id fails path-variable conversion with `MethodArgumentTypeMismatchException`, which a 400 handler catches. Handlers in a controller cover only that controller.
+| Javalin | Spring |
+| --- | --- |
+| `config.routes.exception(X.class, …)` | `@ExceptionHandler(X.class)` on a controller method |
+| `ctx.status(n)` | `@ResponseStatus(HttpStatus.…)` on that method, or a `ResponseEntity` return |
+| `ctx.json(body)` | `return body;` |
 
-A port is finished only when clients see the same responses, errors included: send the same request to both versions and compare the status code and JSON body; `curl -i` prints the status line before the body.
+Here is one on a different case, in the `ResponseEntity` shape:
 
-After your port, a missing item returns status 200 with `{"error":"item 99 not found"}`. The old version returned 404 with the same body.
+```
+@ExceptionHandler(ToolOnLoan.class)
+ResponseEntity<Err> onLoan(ToolOnLoan e) {
+  return ResponseEntity
+    .status(HttpStatus.CONFLICT)
+    .body(new Err(e.getMessage()));
+}
+```
+
+A non-numeric id now fails while Spring converts the path variable, which throws `MethodArgumentTypeMismatchException`, with the `NumberFormatException` further down its cause chain. A handler matches an exception or any of its causes, so either type works. Handlers in a controller cover only that controller.
 
 ## Recap
 
-Every activity is answered, but this topic is not complete yet: 0 of 4 activities are done. Open an activity that did not pass and use Restart activity to try it again.
+- The service and repository keep their method bodies; `@Repository` and `@Service` plus a constructor parameter replace the wiring in `main`.
+- `@GetMapping` with a `@PathVariable` replaces the route lambda, and the return value replaces `ctx.json`.
+- An exception nothing handles answers 500 with Spring Boot's default error body.
+- `@ExceptionHandler` with `@ResponseStatus` (or a `ResponseEntity`) replaces `config.routes.exception`.
+- A port is finished when both versions give the same status and body; `curl -i` shows both.
 
-- The web edge moves to annotations; the service and repository logic stays.
-- `app.exception` becomes `@ExceptionHandler` with the same status and body.
+The Quick reference keeps this syntax handy.
 
 ## Cheat sheet
 
-Where to act: Start with the repository and service TODOs, then the route, using the table rows.
+Each TODO is one row of the table; the controller's field and constructor are already done. Which type should the service's constructor ask for: the interface the field holds, or the in-memory class?
 
-Next step: The handler lambda becomes a method. What does a `ctx.json` call become there?
+Only the port changes between the two commands. What makes curl show the status line, and which ids does the service not know?
 
-Another hint Hint 2 of 2 for Activity 2
+Port each `config.routes.exception` line with the table; the Quick ref lists the `HttpStatus` names. Which status does each Javalin line set, and what does it put in the body?
 
-Where to act: Look at the parameter of the new method.
-
-Next step: `ctx.pathParam` plus `Long.parseLong` both disappear; which annotation replaces the pair?
-
-Printed alternative: Register the repository and service with constructor injection, port the route to a path-variable method returning the Item, and add 404 and 400 handlers with the same error body. Starter file: `Items.java`.
-
-Where to act: Use the command box under the log.
-
-Next step: Only the port differs between the two versions. What must stay the same in your two commands?
-
-Printed alternative: Run curl -i for /items/abc on both ports. Both answer 400 with the same error JSON.
-
-- `ctx.pathParam` to `@PathVariable`, `ctx.json(x)` to `return x`, `app.exception` to `@ExceptionHandler`.
+Quick reference Close Cheat sheet Spring port annotations and curl options from this topic, with generic examples Command or syntaxWhat it doesExample `@Repository`Marks a data-access class as a Spring beanOn `class InMemoryLampRepository` `@Service`Marks a service class as a Spring beanOn `class LampService` A constructor parameterSpring passes the bean in when it builds the class`LampService(LampRepository repo)` `@GetMapping("/path/{id}")` with `@PathVariable`Sends GET requests to a method and binds the path part to a parameter`@GetMapping("/lamps/{id}")` and `@PathVariable long id` `@ExceptionHandler(X.class)`Runs a method when `X` is thrown in this controller`@ExceptionHandler(LampBroken.class)` `@ResponseStatus(HttpStatus.NAME)`Sets the status a handler answers with`@ResponseStatus(HttpStatus.CONFLICT)` `HttpStatus` namesThe constant for a status code`BAD_REQUEST` is 400, `NOT_FOUND` is 404, `CONFLICT` is 409 `curl -i url`Prints the status line and headers before the body`curl -i localhost:8080/lamps/1` The practice editors on this page check code against each task's checklist; they do not compile or run it. The practice terminal answers with canned responses.
 
 ## Sources
 
-Status: Sources checked on 30 November 2026.
+Checked against these live sources on 2026-11-30.
 
-- https://spring.io/guides/gs/rest-service/
-- https://docs.spring.io/spring-boot/reference/web/servlet.html
-- https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-controller/ann-requestmapping.html
-- https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-controller/ann-exceptionhandler.html
-- https://javalin.io/documentation
+- Spring guide: Building a RESTful Web Service
+- Spring Boot reference: Servlet web applications
+- Spring Framework reference: Mapping requests
+- Spring Framework reference: Exceptions
+- Javalin documentation
 
 ## Static interaction alternatives
 
 ### predict
 
-**Why each option is right or wrong**
+Question: your Spring port of the tool library answers GET /tools/{id}, and its service throws ToolNotFound for an id it does not know, but nothing handles that exception yet. What does a client get for GET /tools/57? Options: a 404 with Javalin's error body; a 500 with Spring Boot's default error body; a 200 with an empty body; the app fails to start because ToolNotFound has no handler. Answer: a 500 with Spring Boot's default error body. An exception nothing handles reaches Spring Boot's error handling, which answers 500 with its own JSON. Spring reads no meaning from an exception's name, a thrown exception never becomes a normal 200, and handlers are optional, so the app starts.
 
-- **A. Not this one:** A service is ordinary Java. It gains an annotation and a constructor, not new logic.
-- **B. Correct answer:** Right. Business logic has no web framework in it, so the web edge is what moves.
-- **C. Not this one:** Plain Java classes and records carry over directly.
-- **D. Not this one:** Spring does not run Javalin handler lambdas. The routes must be rewritten.
+### explore
 
-### terminal
-
-**Printed alternative:** Register the repository and service with constructor injection, port the route to a path-variable method returning the Item, and add 404 and 400 handlers with the same error body. Starter file: `Items.java`.
+Practice editor. Starter, Tools.java: a TODO above InMemoryToolRepository to mark it with the data-access stereotype; a TODO above ToolService to make it a service bean; ToolService with a final ToolRepository field and a constructor with no parameters that builds an InMemoryToolRepository, with a TODO to take the repository as a constructor parameter; and a finished @RestController ToolController with a ToolService field and constructor, plus a TODO for GET /tools/{id} returning that tool. Run checks the code against the four checklist items; it does not compile or run it.
 
 ### terminal
 
-**Printed alternative:** Run curl -i for /items/abc on both ports. Both answer 400 with the same error JSON.
+Practice terminal for the Javalin app on localhost:7070 and the Spring port on localhost:8080, with canned responses. With curl -i, a missing tool such as /tools/57 prints 404 and {"error":"tool 57 not found"} from Javalin but 500 and Spring Boot's default error body from the port; a non-numeric id such as /tools/hammer prints 400 from both, with {"error":"id must be a number"} from Javalin and Spring Boot's default error body from the port. Without -i only the body prints.
 
-### mcq
+### explore
 
-**Why each option is right or wrong**
-
-- **A. Not this one:** Many clients branch on status first, so they would treat this as success.
-- **B. Not this one:** A handler chooses its status with `@ResponseStatus` or `ResponseEntity`.
-- **C. Correct answer:** Right. The status code is part of the contract. Add the not-found status to the handler.
-- **D. Not this one:** You can return any body. Keeping it the same is the goal of this port.
+Practice editor. Starter, ToolController.java: a @RestController ToolController, a comment that its field, constructor and GET route are as ported in Activity 2, a TODO to port the ToolNotFound mapping (404), and a TODO to port the bad-id mapping (400). Run checks the code against the two checklist items; it does not compile or run it.

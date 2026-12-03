@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
-  "author": "new-flow sweep author session for git-linux-ai-foundations (did not decide)",
-  "decidedBy": "new-flow sweep: independent non-author reconciler subagents, one per review round (fresh context, read-only)",
+  "author": "new-flow sweep author session for git-linux-ai-foundations (did not decide); new-flow sweep author session for git-linux-ai-foundations (did not decide)",
+  "decidedBy": "new-flow sweep: independent non-author reconciler subagents, one per review round (fresh context, read-only); new-flow sweep: independent non-author reconciler subagents, one per review round (fresh context, read-only)",
   "reviewedPath": "git-linux-ai-foundations/linux-foundations/localhost-and-ports/artifact.html",
-  "reviewedSha256": "119f3f9532815cc1cb6bee5d814f79d345a7c46a5953550b2d008afb02d46518",
+  "reviewedSha256": "5e7b74d847956355eb1b9dae9cc8ee35146a7b23c6cb70feb9b275d1bfd40f33",
   "decisions": [
     {
       "findingId": "C2E-LP-01",
@@ -83,13 +83,6 @@
       "file": "git-linux-ai-foundations/linux-foundations/localhost-and-ports/artifact.html"
     },
     {
-      "findingId": "C2E-LP-07",
-      "decision": "escalate",
-      "rationale": "Round r4 reconciliation: Confirmed in code and in the browser. In the r4 bytes the kit's openLeft() appends '<p data-pep-open-left>Activity 2 is still open. Go back to it to finish the topic.</p>' once when activity 5 passes, and nothing ever removes or rewrites it; progress() shows #done-panel only when pageDone&&S.step===N, and complete() never moves the learner. Reconciler run on the pinned r4 bytes (headless Chromium, script in the reconciler's scratchpad, page untouched): xyzzy, xyzzy, Continue in activity 2; the e7 solve path for 3-5; #step-link-2 and the activity 2 solve path. Right after activity 2 passes: topic bar 'Topic complete · 5 of 5 done', #done-panel hidden, Continue enabled, focus on #cmd-2, and activity 2's feedback ends with its success line and 'All done.' only. Back on activity 5: the panel shows and, directly above it, the line still says 'Activity 2 is still open. Go back to it to finish the topic.' That statement is untrue (severity rule: a statement is untrue = high), and ★ G12 fails for the learner whose last required activity is not the final one: no completion panel appears, focus does not move and Continue is still offered. The same DOM state reproduces identically on pipes-and-grep, file-permissions, environment-variables-and-secrets and localhost-and-ports, and the code is the shared kit's, so it applies to every page built with kit/attempt-rule.cjs. Loop 3 introduced it: before the attempt rule, an activity could not be left open, so the final activity was always the last to complete. This is a real high on the confirmation round; no further loop is allowed, so it is escalated into the PR as a known defect with the fix below.",
-      "fix": "Follow-up in the shared kit (kit/attempt-rule.cjs), then rebuild all 18 pages that carry it and re-pin: (1) replace the one-shot openLeft() paragraph with a refresh: from complete(), recompute the still-open list; if it is empty remove every [data-pep-open-left] paragraph, otherwise rewrite the one paragraph so it names only the activities still open. (2) When complete() sets pageDone while n!==N, take the learner to the Topic complete panel as G12 requires: go(N,'push',false) and move focus to #done-h, so the panel is shown, announced once, Continue is gone and 'Next: take the topic quiz' is in view (a lighter alternative is a success line in the current activity's feedback, 'Topic complete: all N activities are done.', with a button that does the same go(N) and focus). (3) Add both checks to ar-probe (C): skip activity 2 (xyzzy twice, Continue), solve 3-5, return to 2 and solve it; expect the panel shown with focus on #done-h and no [data-pep-open-left] in activity N; and with two skipped activities, solving one leaves a line naming only the other.",
-      "file": "git-linux-ai-foundations/linux-foundations/localhost-and-ports/artifact.html"
-    },
-    {
       "findingId": "C2E-LP-08",
       "decision": "accept",
       "rationale": "Round r4 reconciliation: Confirmed. Reconciler run on the pinned r4 bytes (headless Chromium, script in the reconciler's scratchpad, page untouched), activity 4: ls ('Command run.', failed 1), ss -ltn (no tick, failed 2) -> the unlock note before the learner has made any mistake; python3 -m http.server 8001 and curl http://localhost:8001/faq.txt then complete. Same cause as the file-permissions and environment-variables-and-secrets findings: the counter at line 1084 lacks '||r.progress' and TOPIC.run returns no progress for correct reads. Low stands: the hint says 'recall' which ports are taken rather than run ss, so the two reads are optional, and the note is true.",
@@ -101,6 +94,13 @@
       "decision": "accept",
       "rationale": "Round r4 reconciliation: Confirmed: the kit's NOTE constant in kit/attempt-rule.cjs is 'You can go on with Continue now and come back to this task later. It stays open, with no credit, until it passes.', inserted as <p data-pep-unlocked> into the aria-live feedback. authoring/docs/practice-feedback-policy.md lists 'credit' among the grader words learner-visible text never uses and names aria-live announcements as covered (B4). The user's attempt rule (SWEEP-BRIEF 'Attempt rule for hands-on tasks') says the task stays open 'with no credit'; that line states the behaviour, not the words the learner reads, so the two decisions do not conflict and no user decision is needed. Low: B4 is not ★ and the sentence is true. One fix in the kit covers every page; decided identically on all four linux topics.",
       "fix": "Follow-up in kit/attempt-rule.cjs, then rebuild every page: NOTE = 'You can go on with Continue now and come back to this task later. It stays open, and is not marked done, until it passes.' Add 'credit' to the grader-word scan for the note in ar-probe.",
+      "file": "git-linux-ai-foundations/linux-foundations/localhost-and-ports/artifact.html"
+    },
+    {
+      "findingId": "C2E-LP-07",
+      "decision": "accept",
+      "rationale": "Round r5 reconciliation: Both r5 rechecks confirm the loop-4 kit fix (attempt-rule openLeft()/complete()/afterComplete() rewrite so the open-left line is rewritten or cleared and the learner lands on the last activity with the Topic complete panel and focus on #done-h). Education recheck marks C2E-LP-07 resolved: ar-probe part (C) on the r5 bytes gives problems [], pageErrors [], panel shown, 0 open-left lines, plus multi-skip and skip-4 routes. SME recheck verified the same completion flow independently (ar-probe part C, e7 0 mismatches) with no objection and no new finding. At 390 px the panel is visible and #done-h in the viewport.",
+      "fix": "None further; the kit fix shipped in loop 4 is verified.",
       "file": "git-linux-ai-foundations/linux-foundations/localhost-and-ports/artifact.html"
     }
   ]

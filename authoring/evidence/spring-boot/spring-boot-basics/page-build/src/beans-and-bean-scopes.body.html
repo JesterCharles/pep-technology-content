@@ -1,0 +1,208 @@
+<main id="lesson" class="pep-main" data-pep-responsive data-pep-guidance-contract data-pep-anatomy="path" data-pep-flow="context-first" data-pep-complete="false" data-pep-current-activity="1" data-pep-unlocked-through="1" data-pep-required-minutes="{{MINUTES}}">
+<header class="pep-topicbar">
+  <h1>Beans and bean scopes</h1>
+  <div class="pep-topicbar__progress" id="progress" data-pep-progress><span id="prog-text">4 activities · about {{MINUTES}} min</span><span class="pep-progress pep-js-only" aria-hidden="true"><span class="seg is-current"></span><span class="seg"></span><span class="seg"></span><span class="seg"></span></span></div>
+  <div class="pep-topicbar__actions">
+    <details class="pep-objectives" data-pep-objectives>
+      <summary aria-controls="pep-objectives-body" aria-label="Topic objectives"><svg class="pep-objectives__icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="8.25" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10 9v5" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/><circle cx="10" cy="6.25" r="1.1" fill="currentColor"/></svg>Objectives</summary>
+      <div id="pep-objectives-body"><ul>
+        <li>Register a bean with a stereotype annotation found by component scanning and with a <code>@Bean</code> method in a <code>@Configuration</code> class, and choose between them</li>
+        <li>Predict whether two injections receive the same instance for the <code>singleton</code> and <code>prototype</code> scopes</li>
+        <li>Explain why a stateless singleton service must not keep per-request data in instance fields</li>
+      </ul></div>
+    </details>
+    <a class="pep-quickref-trigger pep-noprint" id="quickref-btn" href="#pep-quickref" aria-haspopup="dialog" aria-label="Quick reference" data-pep-quickref-open><svg class="pep-objectives__icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><rect x="3.75" y="2.75" width="12.5" height="14.5" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M7 7h6M7 10h6M7 13h4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>Quick ref</a>
+  </div>
+</header>
+<nav class="pep-path-home pep-noprint" aria-label="Activities" data-pep-path-home><ol class="pep-path" data-pep-path>
+  <li class="pep-path__row" data-pep-path-row="1"><a class="pep-path__link" id="step-link-1" href="#activity-1" data-pep-activity-link aria-current="step"><span class="pep-path__n" aria-hidden="true">1</span><span class="pep-path__title">What a bean is and how many Spring makes</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+  <li class="pep-path__row" data-pep-path-row="2"><a class="pep-path__link" id="step-link-2" href="#activity-2" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">2</span><span class="pep-path__title">Register a library class and your own</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+  <li class="pep-path__row" data-pep-path-row="3"><a class="pep-path__link" id="step-link-3" href="#activity-3" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">3</span><span class="pep-path__title">Keep shared beans free of request data</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+  <li class="pep-path__row" data-pep-path-row="4"><a class="pep-path__link" id="step-link-4" href="#activity-4" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">4</span><span class="pep-path__title">Fix a service that mixes up users</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+</ol></nav>
+
+<section class="pep-activity" id="activity-1" data-pep-activity data-pep-activity-kind="context" aria-labelledby="teach-1-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="true">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-1-h" tabindex="-1">What a bean is and how many Spring makes</h2>
+      <div class="pep-context" data-pep-context>
+        <p>A bean is any object Spring creates and hands to you, like the services you have been injecting through constructors. Some of those classes are yours to annotate and some come from libraries, so Spring gives you two ways to register them. Spring also decides how many copies of each bean exist. Getting that wrong is behind a classic bug where two users' requests overwrite each other's data. Here you register beans both ways, predict how scopes behave, and fix that bug.</p>
+      </div>
+    </div></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="activity">
+      <div class="control q pep-guess" data-restore="1">
+        <fieldset data-interaction="predict" data-pep-predict id="predict-fs" aria-describedby="guess-q" data-static-alt="Question: ClockService is marked @Component and @Scope(&quot;prototype&quot;). Two controllers each receive it and log System.identityHashCode(clockService). Do the two logs show the same number? Options: the same number, because both controllers share one instance; different numbers, because each injection gets its own new instance; a different number on every request; zero, because beans have no identity. Answer: different numbers. A prototype bean is made for each injection point, so each controller holds its own instance.">
+          <legend class="pep-task-lead" id="guess-q">Two controllers each receive this bean and log <code>System.identityHashCode(clockService)</code>. Do the two logs show the same number?</legend>
+          <pre class="ex" aria-label="ClockService, a prototype-scoped bean"><code>@Component
+@Scope("prototype")
+class ClockService {
+  // no fields needed
+}</code></pre>
+          <div class="opts"><label class="opt"><input type="radio" name="predict" value="same"><span class="ot">The same number, because both controllers share one instance</span></label><label class="opt"><input type="radio" name="predict" value="diff"><span class="ot">Different numbers, because each injection gets its own new instance</span></label><label class="opt"><input type="radio" name="predict" value="perreq"><span class="ot">A different number on every request</span></label><label class="opt"><input type="radio" name="predict" value="zero"><span class="ot">Zero, because beans have no identity</span></label></div>
+        </fieldset>
+      </div>
+      <div class="feedback" id="fb-1" data-pep-feedback aria-live="polite"></div>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
+    </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+  </div>
+</section>
+
+<section class="pep-activity" id="activity-2" data-pep-activity aria-labelledby="teach-2-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-2-h" tabindex="-1">Register a library class and your own</h2>
+      <div data-pep-teaching>
+        <p>Spring gives you three tools for registering beans, and you choose by whether you can annotate the class.</p>
+        <div class="pep-table-wrap"><table class="pep-table">
+          <caption class="vh">The three ways to register a bean and when each fits</caption>
+          <thead><tr><th scope="col">Route</th><th scope="col">Use it for</th><th scope="col">How it works</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Stereotype on the class</th><td>A class you own</td><td><code>@Component</code>, <code>@Service</code>, <code>@Repository</code> or <code>@RestController</code> on the class; component scanning finds it.</td></tr>
+            <tr><th scope="row"><code>@Configuration</code> class</th><td>Holding bean methods</td><td>Marks a class whose <code>@Bean</code> methods Spring reads.</td></tr>
+            <tr><th scope="row"><code>@Bean</code> method</th><td>A class you do not own, or one that needs setup code</td><td>Returns the object; the method name is the bean name and the return type is what other beans can inject.</td></tr>
+          </tbody>
+        </table></div>
+        <pre class="ex"><code>@Configuration
+class TokenConfig {
+  @Bean
+  SecureRandom tokens() {
+    return new SecureRandom();
+  }
+}</code></pre>
+      </div>
+    </div></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="code">
+      <div id="task-2" class="task" data-pep-task data-pep-may-stall>
+        <h3>Your task</h3>
+        <p class="pep-task-lead" id="task-2-lead">Make a UTC <code>Clock</code> and your own <code>PriceFormatter</code> injectable, each the way that fits.</p>
+        <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="config"><span><code>TimeConfig</code> is marked as a configuration class</span><span class="st"></span></li><li data-goal="clock"><span>A bean method provides the system clock in UTC</span><span class="st"></span></li><li data-goal="fmt"><span><code>PriceFormatter</code> is registered the way that fits a class you own</span><span class="st"></span></li></ul></section>
+        <details class="pep-hint" data-pep-hint data-pep-hint-for="task-2" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 1 for Activity 2</span></summary><div class="pep-hint__body"><span data-pep-hint-target>Work through the TODOs from the top, with the table beside you.</span> <span data-pep-hint-step>You cannot put a stereotype on <code>Clock</code>, because you do not own that class. Which route is left for it, and which fits <code>PriceFormatter</code>?</span></div></details>
+      </div>
+      <div class="pep-js-only control" data-restore="2">
+        <fieldset class="pep-coder" data-interaction="explore" id="cf-2" aria-labelledby="task-2-lead" data-pep-answer-sensitive="java" data-pep-answer-targets="clock" data-static-alt="Practice editor. Starter, TimeConfig.java: an import of java.time.Clock; a TODO above class TimeConfig to mark it as a configuration class, with a TODO inside it for a bean method that returns the system UTC clock; and a TODO above class PriceFormatter, a class you own with a format(long cents) method, to register it the way that fits. Run checks the code against the three checklist items; it does not compile or run it.">
+          <legend class="vh">Write TimeConfig.java</legend>
+          {{EDITOR:2:TimeConfig}}
+        </fieldset>
+      </div>
+      <noscript data-pep-no-js data-section-skip><div class="pep-expected"><p><strong>Practice editor, reading version.</strong> JavaScript is off, so nothing is checked here. Work in your own editor, or on paper.</p><p><strong>Task:</strong> mark <code>TimeConfig</code> as a configuration class with a bean method that returns the system UTC <code>Clock</code>, and register <code>PriceFormatter</code> the way that fits a class you own.</p><p><strong>Starter, TimeConfig.java:</strong></p><pre><code>{{STARTER:2}}</code></pre><p><strong>How to compare:</strong> check each TODO against the table.</p></div></noscript>
+      <div class="feedback" id="fb-2" data-pep-feedback aria-live="polite"></div>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
+    </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+  </div>
+</section>
+
+<section class="pep-activity" id="activity-3" data-pep-activity aria-labelledby="teach-3-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-3-h" tabindex="-1">Keep shared beans free of request data</h2>
+      <div data-pep-teaching>
+        <p><strong>Singleton</strong> is the default scope: one instance per container, shared by every injection and every concurrent request. <strong>Prototype</strong> gives a new instance each time the bean is requested from the container, but a prototype injected into a singleton is created only once, when that singleton is built.</p>
+        <p>Because a singleton is shared, its instance fields act as shared memory. Two requests running at once can overwrite each other, so per-request data belongs in local variables and parameters.</p>
+      </div>
+    </div></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="activity">
+      <div id="task-3" class="task" data-pep-task data-pep-may-stall>
+        <h3>Your task</h3>
+        <p class="pep-task-lead" id="task-3-lead">Find the setup where injections share one instance and each request keeps its user.</p>
+        <p>Set both rows, then press <strong>Check rows</strong>.</p>
+        <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="rows"><span>Both injections share one instance, and each request keeps its own username</span><span class="st"></span></li></ul></section>
+        <details class="pep-hint" data-pep-hint data-pep-hint-for="task-3" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 1 for Activity 3</span></summary><div class="pep-hint__body"><span data-pep-hint-target>The second line of the result: which user each request reads.</span> <span data-pep-hint-step>Look at what happens to the username when the data is held in an instance field.</span></div></details>
+      </div>
+      <div class="pep-js-only control" data-restore="3">
+        <fieldset id="cf-3" data-static-alt="Rows and answers: Scope: singleton (default); Where the username lives: a local variable. Singleton with a field: one instance, and both requests can see the last username written. Singleton with a local variable: one instance, each request keeps its own. Prototype: two instances from two injections, but a prototype held in a field is still overwritten.">
+          <legend class="vh">Scope and where the username lives</legend>
+          <fieldset class="pep-group"><legend>Scope</legend><div class="opts"><label class="opt"><input type="radio" name="row0" value="singleton"><span class="ot">singleton (default)</span></label><label class="opt"><input type="radio" name="row0" value="prototype" checked><span class="ot">prototype</span></label></div></fieldset>
+          <fieldset class="pep-group"><legend>Where the username lives</legend><div class="opts"><label class="opt"><input type="radio" name="row1" value="field" checked><span class="ot">Instance field</span></label><label class="opt"><input type="radio" name="row1" value="local"><span class="ot">Local variable</span></label></div></fieldset>
+          <button type="button" class="primary" id="apply-3">Check rows</button>
+        </fieldset>
+      </div>
+      <noscript data-pep-no-js data-section-skip><div class="pep-expected"><p><strong>Rows, reading version.</strong> JavaScript is off, so nothing is checked here.</p><p><strong>Task:</strong> choose the scope and where the username lives so that both injections share one instance and each request keeps its own user.</p><p><strong>Answers:</strong> singleton, with the username in a local variable.</p></div></noscript>
+      <div class="feedback" id="fb-3" data-pep-feedback aria-live="polite"></div>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
+    </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+  </div>
+</section>
+
+<section class="pep-activity" id="activity-4" data-pep-activity aria-labelledby="teach-4-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-4-h" tabindex="-1">Fix a service that mixes up users</h2>
+      <div data-pep-teaching>
+        <p>A code review found that when two requests overlap, one is greeted with the other's user.</p>
+      </div>
+      <section data-pep-where-fits aria-labelledby="on-the-job-4"><h2 id="on-the-job-4">On the job</h2>
+        <p data-pep-fit-decision><strong>Decision:</strong> Stereotype annotation or <code>@Bean</code> method?</p>
+        <p data-pep-fit-good><strong>Use it when:</strong> The class is yours and Spring can build it; annotate it.</p>
+        <p data-pep-fit-boundary><strong>→ Choose something else when:</strong> The class comes from a library or needs setup code; write a <code>@Bean</code> method instead.</p>
+        <p data-pep-fit-work><strong>At work:</strong> Adding a library client often means a small configuration class so other code can inject it.</p>
+        <p data-pep-fit-interview><strong>In interviews:</strong> Expect “what is the default bean scope, and when does it cause bugs?”; Activities 3 and 4 practise it.</p>
+      </section>
+    </div>
+    <section class="recap is-pending" id="recap" data-pep-recap aria-labelledby="recap-h">
+      <h3 id="recap-h" tabindex="-1">What you can now do</h3>
+      <ul>
+        <li>Annotate classes you own so scanning finds them; use a <code>@Bean</code> method in a <code>@Configuration</code> class for classes you cannot annotate.</li>
+        <li>Singleton is the default: one shared instance per container.</li>
+        <li>Prototype gives a new instance per lookup, but one injected into a singleton is made once.</li>
+        <li>Keep singletons stateless: per-request data lives in parameters and locals.</li>
+      </ul>
+      <p>The Quick reference keeps this syntax handy.</p>
+    </section></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="code">
+      <div id="task-4" class="task" data-pep-task data-pep-may-stall>
+        <h3>Your task</h3>
+        <p class="pep-task-lead" id="task-4-lead">Fix <code>CartService</code> so each request is greeted by its own user.</p>
+        <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="state"><span><code>CartService</code> keeps no user in a field</span><span class="st"></span></li><li data-goal="param"><span><code>greeting</code> takes the user as a parameter and greets that user</span><span class="st"></span></li></ul></section>
+        <details class="pep-hint" data-pep-hint data-pep-hint-for="task-4" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 1 for Activity 4</span></summary><div class="pep-hint__body"><span data-pep-hint-target>The start and greeting methods are where the shared state lives.</span> <span data-pep-hint-step>If <code>greeting</code> receives the user, nothing needs to remember it between calls.</span></div></details>
+      </div>
+      <div class="pep-js-only control" data-restore="4">
+        <fieldset class="pep-coder" data-interaction="explore" id="cf-4" aria-labelledby="task-4-lead" data-pep-answer-sensitive="java" data-pep-answer-targets="CartService" data-static-alt="Practice editor. Starter, CartService.java: a @Service class CartService with a private String currentUser field, a start(String user) method that sets it, and a greeting() method that returns &quot;Hello &quot; plus the field. A TODO above the field says to drop the stored user and the code that sets it, and a TODO above greeting says it should take the user as a parameter. Run checks the code against the two checklist items; it does not compile or run it.">
+          <legend class="vh">Write CartService.java</legend>
+          {{EDITOR:4:CartService}}
+        </fieldset>
+      </div>
+      <noscript data-pep-no-js data-section-skip><div class="pep-expected"><p><strong>Practice editor, reading version.</strong> JavaScript is off, so nothing is checked here. Work in your own editor, or on paper.</p><p><strong>Task:</strong> change <code>CartService</code> so it stores no user in a field and <code>greeting</code> takes the user as a parameter.</p><p><strong>Starter, CartService.java:</strong></p><pre><code>{{STARTER:4}}</code></pre><p><strong>How to compare:</strong> no field should hold the user, and no method should write a field of the shared bean.</p></div></noscript>
+      <div class="feedback" id="fb-4" data-pep-feedback aria-live="polite"></div>
+      <section class="pep-callout pep-done q" id="done-panel" aria-labelledby="done-h" hidden>
+        <h3 id="done-h" tabindex="-1"><svg class="pep-done__icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="8.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M6 10.5l2.8 2.8L14.2 7.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Topic complete</h3>
+        <p>You registered beans both ways, predicted how scopes share instances and fixed a service that mixed up users.</p>
+        <p><strong>Next:</strong> take the topic quiz.</p>
+      </section>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
+    </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+  </div>
+</section>
+
+<div class="pep-activity-actions pep-js-only" role="group" aria-label="Activity navigation" data-pep-activity-nav>
+  <button type="button" class="ghost" id="reset" data-pep-reset>Restart activity</button>
+  <button type="button" class="ghost" id="previous-activity" data-pep-previous disabled>Previous activity</button>
+  <button type="button" class="primary" id="next-activity" data-pep-next data-pep-next-mode="continue" disabled>Continue</button>
+</div>
+
+<dialog id="pep-quickref" class="pep-quickref" data-pep-quickref data-section-skip aria-labelledby="pep-quickref-title">
+  <div class="pep-quickref__head"><h2 id="pep-quickref-title">Quick reference</h2><button type="button" class="ghost" data-pep-quickref-close>Close</button></div>
+  <section class="pep-quickref__part" data-pep-cheat-sheet aria-labelledby="cheat-h">
+    <h3 id="cheat-h">Cheat sheet</h3>
+    <div class="pep-table-wrap"><table class="pep-table">
+      <caption class="vh">Bean registration and scope syntax from this topic, with generic examples</caption>
+      <thead><tr><th scope="col">Command or syntax</th><th scope="col">What it does</th><th scope="col">Example</th></tr></thead>
+      <tbody>
+        <tr><th scope="row"><code>@Component</code>, <code>@Service</code></th><td>Registers a class you own through scanning</td><td><code>@Service class TaxRules</code></td></tr>
+        <tr><th scope="row"><code>@Configuration</code></th><td>Marks a class whose <code>@Bean</code> methods register beans</td><td><code>@Configuration class HttpConfig</code></td></tr>
+        <tr><th scope="row"><code>@Bean</code> method</th><td>Registers the returned object under the method's name</td><td><code>@Bean SecureRandom random()</code></td></tr>
+        <tr><th scope="row"><code>@Scope("prototype")</code></th><td>A new instance per lookup instead of the shared singleton</td><td><code>@Scope("prototype") @Component class Draft</code></td></tr>
+        <tr><th scope="row">Instance field on a singleton</th><td>Shared by every request, so keep request data out of it</td><td>A field that holds the last caller's data</td></tr>
+      </tbody>
+    </table></div>
+    <p class="pep-quickref__note">The practice editors on this page check code against each task's checklist; they do not compile or run it.</p>
+  </section>
+  <section class="pep-quickref__part sources" data-pep-sources aria-labelledby="sources-h">
+    <h3 id="sources-h">Sources and review date</h3>
+    <p>Checked against these live sources on 2026-11-30.</p><ul>{{SOURCES}}</ul>
+  </section>
+</dialog>
+</main>

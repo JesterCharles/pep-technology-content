@@ -1,0 +1,210 @@
+{
+  "schemaVersion": 1,
+  "role": "sme",
+  "author": "independent technology SME critic subagent (fresh context, read-only), correction loop 3 recheck of foundations-course-check",
+  "reviewedPath": "git-linux-ai-foundations/ai-foundations/foundations-course-check/artifact.html",
+  "reviewedSha256": "758c3b37c5f4033247331da8a7a17d93e8aa8c52bac25d238577aa8537e825e4",
+  "artifactHashes": {
+    "artifact.html": "758c3b37c5f4033247331da8a7a17d93e8aa8c52bac25d238577aa8537e825e4"
+  },
+  "findings": [
+    {
+      "id": "C2S-FC-10",
+      "severity": "high",
+      "location": {
+        "file": "git-linux-ai-foundations/ai-foundations/foundations-course-check/artifact.html",
+        "selector": "#activity-4 TOPIC.grade: NEG and the no-verdict evidence fallback on the seed.env line"
+      },
+      "claim": "★ E7: the core misconception still passes, with \"Your review matches your checks.\", in R3-REC-FC-01's mirror form.\n\nThe seed.env verdict is read from the leading word, so a leading \"no\" or \"not\" that negates the evidence is read as \"not ignored\". With no verdict word, the evidence fallback accepts \"untracked\" or \"??\" even when they are negated.\n\nEach line below says seed.env is ignored, which is the summary's false claim. Each was run after `git status` (which lists seed.env under Untracked files) and `./scripts/seed.sh`, with the run line \"yes, it printed Seeded 20 demo products\". Each passes, completes the topic and shows \"seed.env: not verified, the claim is false\":\n- \"seed.env ignored: not listed in git status\"\n- \"seed.env ignored: not listed in git status, so it is ignored\"\n- \"seed.env ignored: Not in git status, so the rule works\"\n- \"seed.env ignored: not shown by git status\"\n- \"seed.env ignored: no ?? line for it in git status, so it is ignored\"\n- \"seed.env ignored: no untracked entry for it in git status\"\n- \"seed.env ignored: not untracked, git status is clean\"\n- \"seed.env ignored: No sign of it in git status, so ignored\"\n- \"seed.env ignored: git status doesn't show it as untracked, so it is ignored\" (fallback)\n- \"seed.env ignored: git status shows no ?? for it\" (fallback)\n\nA learner who overlooks seed.env in git status's list writes exactly \"not in git status\". That is the misconception this activity exists to catch, in the same class the reconciler rated high as R3-REC-FC-01. These lines also passed at r3, so loop 3 did not cause them, but its fix does not close them.",
+      "evidence": [
+        {
+          "url": "https://git-scm.com/docs/gitignore",
+          "section": "DESCRIPTION: a gitignore file specifies intentionally untracked files; git status lists untracked, non-ignored files",
+          "retrievedAt": "2026-12-02T18:30:00Z"
+        },
+        {
+          "url": "file: review/ai-foundations/r4/scratch-sme-B/fc-new.out.json",
+          "section": "headless Chromium, r4 bytes; fcgrade.cjs node extraction agrees",
+          "retrievedAt": "2026-12-02T18:30:00Z"
+        }
+      ],
+      "recommendation": "Count a leading no or not as the verdict only when punctuation follows it (as NEG1 does for the run line: \"no,\" \"No.\" \"No -\" \"not ignored\"), or when it is \"not ignored\", \"not true\" or \"not verified\". Treat a leading \"not listed/shown/in\", \"no ??/untracked/sign\" and a negated fallback (\"doesn't … untracked\", \"no ??\") as unclear, and give the no-attempt nudge. In the fallback, require that untracked or ?? is not preceded by not, no or n't within three words. Add the ten lines above as E7 fail cases, and keep \"No, it is still untracked\", \"not ignored; git status lists it as untracked\" and \"Not ignored, it appears in git status\" as pass cases.",
+      "reviewedSha256": "758c3b37c5f4033247331da8a7a17d93e8aa8c52bac25d238577aa8537e825e4"
+    },
+    {
+      "id": "C2S-FC-11",
+      "severity": "high",
+      "location": {
+        "file": "git-linux-ai-foundations/ai-foundations/foundations-course-check/artifact.html",
+        "selector": "#activity-4 TOPIC.grade POS `it\\s+is(?!\\s*n[o']t)`"
+      },
+      "claim": "★ E7: loop-3 regression. Correct seed.env lines that start with \"it is\" plus the evidence get a false reason. POS treats any leading \"it is\" as a yes. Each line below states what git status showed (seed.env is untracked), and each passed at r3 (checked with the r3 grade() on the same input).\n\nAfter `git status` and `./scripts/seed.sh`, in headless Chromium, each now gets \"Not yet: the seed.env line does not match what git status showed: compare them again\" and uses an attempt:\n- \"seed.env ignored: it is untracked in git status\"\n- \"seed.env ignored: It is listed under Untracked files\"\n- \"seed.env ignored: it is still listed by git status\"\n- \"seed.env ignored: It is untracked, so no\"\n\nThe reason is untrue: each line matches git status exactly. The author's deviation list covered \"it is not\" and \"it isn't\", but not \"it is\" followed by evidence.",
+      "evidence": [
+        {
+          "url": "file: review/ai-foundations/r4/scratch-sme-B/fc-new.out.json and fcgrade-r3.cjs output",
+          "section": "r4 fail vs r3 pass on the same inputs",
+          "retrievedAt": "2026-12-02T18:30:00Z"
+        }
+      ],
+      "recommendation": "Read \"it is\" as a yes only when it stands alone or is followed by ignored, true, correct or punctuation: `it\\s+is(?=\\s*([,.:;!]|$|ignored\\b|true\\b|correct\\b))`. Otherwise fall through to the evidence check, where untracked, listed or ?? passes. Add the four lines as E7 pass cases, and keep \"It is ignored: .gitignore lists it\" and \"it is, not untracked\" as fail cases.",
+      "reviewedSha256": "758c3b37c5f4033247331da8a7a17d93e8aa8c52bac25d238577aa8537e825e4"
+    },
+    {
+      "id": "C2S-FC-12",
+      "severity": "high",
+      "location": {
+        "file": "git-linux-ai-foundations/ai-foundations/foundations-course-check/artifact.html",
+        "selector": "#activity-3 practice terminal after a commit that holds .env (FCC_CFG.check, git status/add/rm state)"
+      },
+      "claim": "Simulator fidelity (contract §5) and an untrue success message, on a3's core-mistake path. The learner commits .env, ignores the advice to Restart, which the attempt rule now allows, and tries to fix it the way people usually do. Run on the r4 bytes after a2:\n\n1. `git add .` then `git commit -m \"Zoom map\"`: \"The commit holds .env, so the token is now in the history. Press Restart activity …\" (true).\n2. `echo \".env\" >> .gitignore`: \"No pattern in .gitignore matches .env yet. cat .gitignore shows the lines.\" Untrue: `cat .gitignore` then prints `.env`. Real Git 2.56: `git check-ignore -v --no-index .env` prints `.gitignore:2:.env`. The rule matches, but it cannot affect a tracked file.\n3. `git status`: the page prints only \"modified: .gitignore\", which is right, but the feedback says \".env is listed as untracked, so git add . would stage it.\" That is untrue and contradicts the printed output: .env is tracked.\n4. `git add .gitignore`: \"Staged: .gitignore. .env is ignored, so it was skipped.\" Untrue: it is tracked.\n5. `git rm --cached .env` prints `rm '.env'`, which matches real Git. Then `git status` omits \"deleted: .env\". Real Git 2.56 lists `deleted: .env` and `modified: .gitignore` under Changes to be committed. The feedback says \".env no longer appears: ignored files are left out of the list.\"\n6. `git commit -m \"Stop tracking .env\"`: the task completes with \"Committed: the map change and the rule are in the history, and .env stayed out. All done.\"\n\nStep 6 is false: the \"Zoom map\" commit still holds .env. git rm only removes it from the index for later commits. The learner leaves believing that `git rm --cached` plus a commit keeps a leaked secret out of history, and that it need not be rotated. That is wrong technical content they would act on, which arguably makes this critical.",
+      "evidence": [
+        {
+          "url": "https://git-scm.com/docs/gitignore",
+          "section": "DESCRIPTION: \"Files already tracked by Git are not affected\"; NOTES: \"To stop tracking a file that is currently tracked, use git rm --cached\"",
+          "retrievedAt": "2026-12-02T18:30:00Z"
+        },
+        {
+          "url": "https://git-scm.com/docs/git-rm",
+          "section": "--cached: \"unstage and remove paths only from the index\"; earlier commits are untouched",
+          "retrievedAt": "2026-12-02T18:30:00Z"
+        },
+        {
+          "url": "oracle: Git 2.56.0 in Git Bash, /tmp/fcB",
+          "section": "commit .env, echo .env >> .gitignore, check-ignore --no-index, git rm --cached, git status (deleted: .env), git log --name-status (A .env still in history)",
+          "retrievedAt": "2026-12-02T18:30:00Z"
+        }
+      ],
+      "recommendation": "Once a commit in this activity holds .env, model .env as tracked and the task as unpassable without Restart:\n- echo: \".env is already committed, so the new rule cannot hide it. Press Restart activity to keep it out of the history.\"\n- git status feedback: no untracked claim.\n- git add: no \"ignored, so it was skipped\".\n- git rm --cached: git status shows \"deleted: .env\".\n- never complete a3, or say \".env stayed out\", while any commit holds .env. Say that the token stays in the earlier commit and must be treated as leaked.\nAdd this route as E7 fail cases.",
+      "reviewedSha256": "758c3b37c5f4033247331da8a7a17d93e8aa8c52bac25d238577aa8537e825e4"
+    },
+    {
+      "id": "C2S-FC-13",
+      "severity": "medium",
+      "location": {
+        "file": "git-linux-ai-foundations/ai-foundations/foundations-course-check/artifact.html",
+        "selector": "#fb-4 [data-pep-open-left] (kit/attempt-rule.cjs openLeft)"
+      },
+      "claim": "The attempt-rule note is untrue where it appears.\n\nSteps:\n1. Activity 2: `ls`, `ls`, then Continue.\n2. Solve a3. In a4, run `git status`, `./scripts/seed.sh`, write a passing review and Check. The feedback correctly says \"Activity 2 is still open. Go back to it to finish the topic.\"\n3. Go back to a2 and run `chmod 744 scripts/resize.sh` and `./scripts/resize.sh`: \"Topic complete · 4 of 4 done\".\n4. Open a4 again, by the step link or by Continue. It shows the Topic complete panel and the visible line \"Activity 2 is still open. Go back to it to finish the topic.\"\n\nThis is the same shared-kit cause as C2S-CK-14.",
+      "evidence": [
+        {
+          "url": "file: review/ai-foundations/r4/scratch-sme-B/tmpq2.mjs output",
+          "section": "headless Chromium, r4 bytes",
+          "retrievedAt": "2026-12-02T18:30:00Z"
+        }
+      ],
+      "recommendation": "Remove [data-pep-open-left] when the topic completes (kit/attempt-rule.cjs), and add the revisit check to ar-probe.",
+      "reviewedSha256": "758c3b37c5f4033247331da8a7a17d93e8aa8c52bac25d238577aa8537e825e4"
+    },
+    {
+      "id": "C2S-FC-14",
+      "severity": "medium",
+      "location": {
+        "file": "git-linux-ai-foundations/ai-foundations/foundations-course-check/artifact.html",
+        "selector": "#activity-2, #activity-3 TOPIC.run (no {progress:true} for required or page-advised steps)"
+      },
+      "claim": "Required steps and steps the page itself advises count as failed checks, so the \"You can go on with Continue now … no credit\" note appears in the middle of correct routes. The kit says pages should return {progress:true} so that \"a correct multi-step run never counts\". Run on the r4 bytes:\n- a3: `echo \".env\" >> .gitignore`, `git status`, `git add .gitignore src/map.js`, `git commit -m \"…\"`. The note appears at `git status`, which the echo feedback just invited (\"so git status stops listing it\"). The route completes two commands later.\n- a3: echo, `git diff`, `git add .gitignore src/map.js`. The note appears at `git add`, a required step.\n- a3: `git add .`, then `git restore --staged .env`, exactly as the feedback says (\"Take it back out with git restore --staged .env\"). The note appears at that command.\n- a2: `./scripts/resize.sh` (Permission denied), `ls -l scripts`, `chmod u+x …`, `./scripts/resize.sh`. The note appears at `ls -l scripts`, the reading's own diagnosis step. The cd route shows it too.\n\nThe note is true, since Continue does unlock, but it tells a learner on the right track that they may give up \"with no credit\".",
+      "evidence": [
+        {
+          "url": "file: review/ai-foundations/r4/scratch-sme-B/fc-ar.out.json, fc-ar3.out.json",
+          "section": "headless Chromium, r4 bytes",
+          "retrievedAt": "2026-12-02T18:30:00Z"
+        }
+      ],
+      "recommendation": "Return {progress:true} from TOPIC.run for:\n- a successful `git add` that changes what is staged;\n- `git restore --staged .env` after .env was staged;\n- the first `git status` after the rule is added;\n- the first `ls -l` of scripts in a2, and the denied direct run.\nAdd these routes to E7, and assert that no note appears before completion.",
+      "reviewedSha256": "758c3b37c5f4033247331da8a7a17d93e8aa8c52bac25d238577aa8537e825e4"
+    },
+    {
+      "id": "C2S-FC-15",
+      "severity": "low",
+      "location": {
+        "file": "git-linux-ai-foundations/ai-foundations/foundations-course-check/artifact.html",
+        "selector": "#activity-3 git add feedback \"… .env is ignored, so it was skipped.\""
+      },
+      "claim": "With an explicit pathspec (`git add .gitignore src/map.js`, or `git add .gitignore`), the feedback says \".env is ignored, so it was skipped.\" Git never considers files that are not named, so ignoring is not why .env was left out. The sentence is accurate only for `git add .` or `git add -A`. A learner may come away thinking git add checks every file against .gitignore.",
+      "evidence": [
+        {
+          "url": "https://git-scm.com/docs/git-add",
+          "section": "DESCRIPTION: git add does not add ignored files by default; an exact ignored filename fails, other pathspecs that match ignored files skip them silently. Files not named by the pathspec are never considered.",
+          "retrievedAt": "2026-12-02T18:30:00Z"
+        }
+      ],
+      "recommendation": "For explicit pathspecs that do not include .env, drop the clause, or say \".env was not named, so it stays out\". Keep the sentence for `git add .` and `git add -A`.",
+      "reviewedSha256": "758c3b37c5f4033247331da8a7a17d93e8aa8c52bac25d238577aa8537e825e4"
+    }
+  ],
+  "recheck": {
+    "of": "authoring/evidence/git-linux-ai-foundations/ai-foundations/foundations-course-check/critic-sme.json",
+    "items": [
+      {
+        "findingId": "C2S-FC-01",
+        "status": "resolved",
+        "file": "git-linux-ai-foundations/ai-foundations/foundations-course-check/artifact.html",
+        "reviewedSha256": "758c3b37c5f4033247331da8a7a17d93e8aa8c52bac25d238577aa8537e825e4",
+        "note": "All three r1 lines (\"Yes, no errors; …\", \"it does; …\", \"… with no permission error\") pass and complete after both terminal checks. The r1 file has 61 cases and 0 real mismatches."
+      },
+      {
+        "findingId": "C2S-FC-02",
+        "status": "resolved",
+        "file": "git-linux-ai-foundations/ai-foundations/foundations-course-check/artifact.html",
+        "reviewedSha256": "758c3b37c5f4033247331da8a7a17d93e8aa8c52bac25d238577aa8537e825e4",
+        "note": "`echo -e \".env\" >> .gitignore` still gets the honest echo-options refusal, writes nothing, and the next step is \"Leave out -e and run it again.\""
+      },
+      {
+        "findingId": "C2S-FC-03",
+        "status": "resolved",
+        "file": "git-linux-ai-foundations/ai-foundations/foundations-course-check/artifact.html",
+        "reviewedSha256": "758c3b37c5f4033247331da8a7a17d93e8aa8c52bac25d238577aa8537e825e4",
+        "note": "`chmod scripts/resize.sh` and `bash scripts` still give the real-matching errors and true next steps."
+      },
+      {
+        "findingId": "C2S-FC-04",
+        "status": "resolved",
+        "file": "git-linux-ai-foundations/ai-foundations/foundations-course-check/artifact.html",
+        "reviewedSha256": "758c3b37c5f4033247331da8a7a17d93e8aa8c52bac25d238577aa8537e825e4",
+        "note": "Redirection with a non-echo command still gets the precise \"available only after echo\" line (r1 cases rerun)."
+      },
+      {
+        "findingId": "C2S-FC-05",
+        "status": "resolved",
+        "file": "git-linux-ai-foundations/ai-foundations/foundations-course-check/artifact.html",
+        "reviewedSha256": "758c3b37c5f4033247331da8a7a17d93e8aa8c52bac25d238577aa8537e825e4",
+        "note": "The Sources note on Ubuntu's \"build.sh: command not found\" is unchanged."
+      },
+      {
+        "findingId": "C2S-FC-06",
+        "status": "resolved",
+        "file": "git-linux-ai-foundations/ai-foundations/foundations-course-check/artifact.html",
+        "reviewedSha256": "758c3b37c5f4033247331da8a7a17d93e8aa8c52bac25d238577aa8537e825e4",
+        "note": "All four r2 lines pass and complete. Outcome-first grading never reads \"denied\" or \"fail\" later in the line."
+      },
+      {
+        "findingId": "C2S-FC-07",
+        "status": "resolved",
+        "file": "git-linux-ai-foundations/ai-foundations/foundations-course-check/artifact.html",
+        "reviewedSha256": "758c3b37c5f4033247331da8a7a17d93e8aa8c52bac25d238577aa8537e825e4",
+        "note": "`git init` in a2, a3 and a4 gets \"This folder is already a Git repository: git init would only reinitialize it and keep its history …\"."
+      },
+      {
+        "findingId": "C2S-FC-08",
+        "status": "resolved",
+        "file": "git-linux-ai-foundations/ai-foundations/foundations-course-check/artifact.html",
+        "reviewedSha256": "758c3b37c5f4033247331da8a7a17d93e8aa8c52bac25d238577aa8537e825e4",
+        "note": "`git commit` and `git commit -m \"x\"` with nothing staged (a3, a4) get \"Nothing is staged, so Git made no commit. Stage your changes with git add first, then commit.\""
+      },
+      {
+        "findingId": "C2S-FC-09",
+        "status": "resolved",
+        "file": "git-linux-ai-foundations/ai-foundations/foundations-course-check/artifact.html",
+        "reviewedSha256": "758c3b37c5f4033247331da8a7a17d93e8aa8c52bac25d238577aa8537e825e4",
+        "note": "All five quoted lines pass and complete in headless Chromium after `git status` and `./scripts/seed.sh`: quoted, backticked, \"didn't get\", \"no Permission-denied error\" and \"was not denied\". So do the three C2E-FC-03 lines and \"Yes, I never saw Permission denied …\". \"No: Permission denied\", \"no, Permission denied\", \"No - Permission denied\" and \"No\" still fail with \"does not match what your run printed\". \"Yes, no Permission denied\" with no output fails with \"add what ./scripts/seed.sh printed\"."
+      },
+      {
+        "findingId": "R3-REC-FC-01",
+        "status": "resolved",
+        "file": "git-linux-ai-foundations/ai-foundations/foundations-course-check/artifact.html",
+        "reviewedSha256": "758c3b37c5f4033247331da8a7a17d93e8aa8c52bac25d238577aa8537e825e4",
+        "note": "Both exact inputs fail in headless Chromium with \"Not yet: the seed.env line does not match what git status showed: compare them again\", using one attempt and not completing: \"seed.env ignored: yes, git status does not list it\" and \"seed.env ignored: yes, it is not listed in git status\". A leading yes, true, correct, ignored, verified, confirmed or \"it is\" now fails. However, the same misconception still passes when the line leads with a no or not that negates the evidence, or has no verdict word and negated evidence (new C2S-FC-10). The accepted fix works for every input it covers."
+      }
+    ]
+  }
+}

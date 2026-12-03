@@ -8,8 +8,6 @@
 
 ## Teaching
 
-So far data has flowed from the server to the screen. Now the screen changes the server. Sending data from a React screen is new here, so make a guess; Activity 2 explains.
-
 Requests that change data on the server are often called mutations. They use `fetch` with options, as in the POST you sent in the html-css-js course's Calling your Spring Boot API from the browser page:
 
 ```
@@ -23,8 +21,7 @@ fetch('/api/items', {
 - POST to the collection, the URL for the whole list such as `/api/items`, creates an item.
 - PUT to one item replaces it; PATCH changes part of it.
 - DELETE to one item removes it, with no body needed.
-
-`JSON.stringify` makes the body, and the header tells the server what it is.
+- `JSON.stringify` makes the body, and the header tells the server what it is.
 
 A successful mutation changes the server, so the screen must catch up. Two options:
 
@@ -60,57 +57,49 @@ A solid save handler has one shape: set saving, send the request, check `res.ok`
 
 ## Recap
 
-Send mutations with `fetch`, using `method`, a `Content-Type` header and a `JSON.stringify` body: POST creates, PUT or PATCH edits, DELETE removes. After success, update the list from the response or by reloading, and only after checking `res.ok`. Disable the submit control while a request is in flight, clearing that state in `finally`, so a double click cannot send a duplicate.
+- Send mutations with `fetch`, using `method`, a `Content-Type` header and a `JSON.stringify` body: POST creates, PUT or PATCH edits, DELETE removes.
+- After success, update the list from the response or by reloading, and only after checking `res.ok`.
+- Disable the submit control while a request is in flight, clearing that state in `finally`, so a double click cannot send a duplicate.
+
+The Quick reference keeps these forms handy.
 
 ## Cheat sheet
 
-Static version: fetch is called with method POST and body set to a plain object. Decide what is actually sent, then compare with Activity 2.
+Where to act: Under each TODO comment in `syncItems`.
 
-Where to act: The Method and URL lists.
+Do one change at a time. For each, decide whether you are talking to the collection or to one item, and whether a name is needed.
 
-Next step: Do one change at a time. For each, decide whether you are talking to the collection or to one item, and whether a name is needed.
+async function syncItems(fetch) { // TODO: rename item 1 (Lamp) to Desk lamp // TODO: remove item 2 (Chair) // TODO: add a new item named Mouse }
 
-Without JavaScript the builder cannot run. On paper, starting from Lamp (id 1) and Chair (id 2), write the three requests needed to rename Lamp to Desk lamp, remove Chair and add Mouse: the method, the URL and any body.
+Where to act: The two TODO comments in `addItem`.
 
-Where to act: The options object of the `fetch` call in `addItem`.
-
-Next step: Compare it with the example above. Then parse the response and add that object to a new array.
+Compare with the example above. Then parse the response and add that object to a new array.
 
 Another hint Hint 2 of 2 for Activity 3
 
-Where to act: `removeItem`.
+Where to act: The TODO in `removeItem`.
 
-Next step: No body is sent and none comes back, so there is nothing to parse. After the ok check, filter the list you already have.
+No body is sent and none comes back, so there is nothing to parse. After the ok check, filter the list you already have.
 
-Without JavaScript the editor cannot run. Starter: addItem sends a raw object body and pushes to the list; removeItem is empty. On paper, rewrite both using the request shape from Activity 2, a res.ok check, and non-mutating updates. When scripted, the code runs against a fake fetch.
+async function addItem(fetch, items, name) { const res = await fetch('/api/items', { method: 'POST', // TODO: send a JSON body, and tell the server it is JSON body: { name }, }); // TODO: check res.ok, then return a new list with the item items.push({ name }); return items; } async function removeItem(fetch, items, id) { // TODO: send the DELETE, check ok, return a new array }
 
-Where to act: The Save button and the Requests waiting line.
+Where to act: The first TODO, and the lines around the request.
 
-Next step: Press Save twice in a row before responding. Compare the count of requests and of records in each mode.
+The request and the clean-up have to sit in one try and finally, so that every outcome reaches the clean-up.
 
-Without JavaScript the lab cannot run. On paper, trace two quick presses of Save with and without a disabled-while-saving button. Say how many requests are sent, and how many records exist after the responses.
+Another hint Hint 2 of 2 for Activity 5
 
-Static version: a save function sets saving, posts JSON, always adds the parsed response to the list, and clears saving last. Name what happens on a 500 and on a network failure. Then check against the teaching text.
+Where to act: The second and third TODOs.
 
-```
-setBusy(true);
-try {
-  const reply = await fetch('/api/notes', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(note),
-  });
-  if (!reply.ok) throw new Error('Failed: ' + reply.status);
-  const saved = await reply.json();
-  setNotes(all => [...all, saved]);
-} finally {
-  setBusy(false);
-}
-```
+Check the reply before you read it, then build a new array instead of changing the one you were given.
+
+async function saveTask(fetch, tasks, title, setSaving) { // TODO: mark saving, and make sure it is cleared again const res = await fetch('/api/tasks', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ title }), }); // TODO: throw an Error when res.ok is false // TODO: return a new list with the task from the reply return tasks; }
+
+Quick reference Close Cheat sheet Request and update syntax from this topic, with generic examples Command or syntaxWhat it doesExample `fetch(`url`, { method, headers, body })`Sends a request with options`fetch('/api/notes', { method: 'POST' });` `JSON.stringify(`value`)`Turns a value into the JSON text a body needs`body: JSON.stringify({ text });` `'Content-Type': 'application/json'`Header that tells the server the body is JSON`headers: { 'Content-Type': 'application/json' }` `res.ok`True for statuses 200 to 299`if (!res.ok) throw new Error('Failed');` `[...`list`,`item`]`Builds a new array with one more item`[...notes, saved]` `try { … } finally { … }`Runs the finally block after success or failure`try { await send(); } finally { setBusy(false); }`
 
 ## Sources
 
-Official sources checked on 30 November 2026:
+Official sources checked on 30 November 2026.
 
 - developer.mozilla.org/en-US/docs/Web/API/Fetch_API/Using_Fetch: Making a request
 - developer.mozilla.org/en-US/docs/Web/API/RequestInit: Instance properties (method, headers, body)
@@ -122,20 +111,20 @@ Official sources checked on 30 November 2026:
 
 ### predict
 
-Static version: fetch is called with method POST and body set to a plain object. Decide what is actually sent, then compare with Activity 2.
-
-### explore
-
-Without JavaScript the builder cannot run. On paper, starting from Lamp (id 1) and Chair (id 2), write the three requests needed to rename Lamp to Desk lamp, remove Chair and add Mouse: the method, the URL and any body.
+Question: a create request calls fetch with method POST and a plain object as its body. What body does the server receive? Options: the text [object Object]; the JSON {"name":"Lamp"}; an empty body; fetch throws because the body must be a string. Decide, then compare with Activity 2.
 
 ### terminal
 
-Without JavaScript the editor cannot run. Starter: addItem sends a raw object body and pushes to the list; removeItem is empty. On paper, rewrite both using the request shape from Activity 2, a res.ok check, and non-mutating updates. When scripted, the code runs against a fake fetch.
+Practice editor holding requests.js. syncItems(fetch) is an empty async function with three TODO comments: rename item 1 (Lamp) to Desk lamp, remove item 2 (Chair), and add a new item named Mouse. It runs against a practice server that holds 1: Lamp and 2: Chair and answers with a status for each request. Task: make the server hold exactly Desk lamp and Mouse, using the request shapes from the reading.
 
-### explore
+### terminal
 
-Without JavaScript the lab cannot run. On paper, trace two quick presses of Save with and without a disabled-while-saving button. Say how many requests are sent, and how many records exist after the responses.
+Practice editor holding items.js. addItem sends a POST whose body is a raw object with no headers, then pushes onto the input list and returns it. removeItem is empty. TODO comments mark the body and header, the res.ok check with a new list, and the DELETE. It runs against a practice fetch with a frozen input list. Task: send each change to the server, throw on a failed response, and return a new list.
 
 ### mcq
 
-Static version: a save function sets saving, posts JSON, always adds the parsed response to the list, and clears saving last. Name what happens on a 500 and on a network failure. Then check against the teaching text.
+Question: a quick double click on Save sends two identical POST requests. Which change stops the second one? Options: disable Save while the request is in flight and clear that state in finally; disable Save only after the response arrives; set saving before the request and clear it only after a successful reply; switch from POST to PUT so repeats are ignored. Work it out from the reading.
+
+### terminal
+
+Practice editor holding save.js. saveTask(fetch, tasks, title, setSaving) posts a JSON body to /api/tasks and returns the same list it was given. Three TODO comments mark where to mark saving and make sure it is cleared again, where to throw when res.ok is false, and where to return a new list with the task. It runs against a practice fetch that can answer with success, a 500 or a network failure. Task: follow the whole save shape.

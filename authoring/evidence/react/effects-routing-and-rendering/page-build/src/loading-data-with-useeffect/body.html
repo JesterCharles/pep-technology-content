@@ -1,0 +1,201 @@
+<body>
+<noscript><div class="nojs"><p>This topic needs JavaScript for its practice editors and checks. Turn JavaScript on to take part. Every activity below is still readable in order, with its task and the recap.</p></div></noscript>
+<main id="lesson" class="pep-main" data-pep-responsive data-pep-guidance-contract data-pep-anatomy="path" data-pep-flow="context-first" data-pep-complete="false" data-pep-current-activity="1" data-pep-unlocked-through="1" data-pep-required-minutes="@@MINUTES@@">
+<header class="pep-topicbar">
+  <h1>Loading data with useEffect</h1>
+  <div class="pep-topicbar__progress" id="progress" data-pep-progress><span id="prog-text">4 activities · about @@MINUTES@@ min</span><span class="pep-progress pep-js-only" aria-hidden="true"><span class="seg is-current"></span><span class="seg"></span><span class="seg"></span><span class="seg"></span></span></div>
+  <div class="pep-topicbar__actions">
+    <details class="pep-objectives" data-pep-objectives>
+      <summary aria-controls="pep-objectives-body" aria-label="Topic objectives">@@ICON_OBJ@@Objectives</summary>
+      <div id="pep-objectives-body"><ul>
+        <li>Fetch data inside an Effect with useEffect and store the result in state</li>
+        <li>Set an Effect's dependency array so it re-runs exactly when the values it reads change, and state what an empty array means</li>
+        <li>Write an Effect cleanup that ignores or aborts a stale request, and explain why Strict Mode runs Effects twice in development</li>
+      </ul></div>
+    </details>
+    <a class="pep-quickref-trigger pep-noprint" id="quickref-btn" href="#pep-quickref" aria-haspopup="dialog" aria-label="Quick reference" data-pep-quickref-open>@@ICON_QR@@Quick ref</a>
+  </div>
+</header>
+<nav class="pep-path-home pep-noprint" aria-label="Activities" data-pep-path-home><ol class="pep-path" data-pep-path>
+  <li class="pep-path__row" data-pep-path-row="1"><a class="pep-path__link" id="step-link-1" href="#activity-1" data-pep-activity-link aria-current="step"><span class="pep-path__n" aria-hidden="true">1</span><span class="pep-path__title">Why data loads in an Effect</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+  <li class="pep-path__row" data-pep-path-row="2"><a class="pep-path__link" id="step-link-2" href="#activity-2" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">2</span><span class="pep-path__title">Load a ticket, and reload only when it should</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+  <li class="pep-path__row" data-pep-path-row="3"><a class="pep-path__link" id="step-link-3" href="#activity-3" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">3</span><span class="pep-path__title">Make double requests in development harmless</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+  <li class="pep-path__row" data-pep-path-row="4"><a class="pep-path__link" id="step-link-4" href="#activity-4" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">4</span><span class="pep-path__title">Stop a late reply from showing the wrong person</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+</ol></nav>
+
+<section class="pep-activity" id="activity-1" data-pep-activity data-pep-activity-kind="context" aria-labelledby="teach-1-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="true">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-1-h" tabindex="-1">Why data loads in an Effect</h2>
+      <div class="pep-context" data-pep-context>
+        <p>Most screens show data that lives on a server: a ticket, a profile, a list of orders. A component can't fetch while it renders, because rendering only works out what to show. React gives you an <strong>Effect</strong> for that: code in <code>useEffect</code> that runs after the screen updates, keeping the component in step with something outside React. Here you load a ticket, decide when the load runs again, and stop a slow reply from showing the wrong person.</p>
+      </div>
+    </div></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="activity">
+      <div class="control q pep-guess" data-restore="1">
+        <fieldset data-interaction="predict" data-pep-predict id="predict-fs" aria-describedby="guess-q" data-static-alt="Question: inside a teammate's Alerts component, an Effect with no dependency array fetches /api/alerts and stores the parsed list with setList; the component shows the list's length. What happens once it is on screen? Options: it never fetches, because an Effect needs an array to start; it fetches once and shows the count; it fetches again after every render, without end; React rejects it as a syntax error. Answer: it fetches again after every render, without end. No array means it runs after each render, and storing a new array renders again.">
+          <legend class="pep-task-lead" id="guess-q">Inside a teammate's <code>Alerts</code> component. What happens once it is on screen?</legend>
+          <pre class="pep-code" aria-label="Code for the question"><code>const [list, setList] = useState([]);
+useEffect(() =&gt; {
+  fetch('/api/alerts')
+    .then(r =&gt; r.json())
+    .then(setList);
+});
+return &lt;p&gt;{list.length} alerts&lt;/p&gt;;</code></pre>
+          <div class="opts"><label class="opt"><input type="radio" name="predict" value="never"><span class="ot">It never fetches: an Effect needs an array to start</span></label><label class="opt"><input type="radio" name="predict" value="once"><span class="ot">It fetches once and shows the count</span></label><label class="opt"><input type="radio" name="predict" value="loop"><span class="ot">It fetches again after every render, without end</span></label><label class="opt"><input type="radio" name="predict" value="error"><span class="ot">React rejects it as a syntax error</span></label></div>
+        </fieldset>
+      </div>
+      <div class="feedback" id="fb-1" data-pep-feedback aria-live="polite"></div>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
+    </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+  </div>
+</section>
+
+<section class="pep-activity" id="activity-2" data-pep-activity aria-labelledby="teach-2-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-2-h" tabindex="-1">Load a ticket, and reload only when it should</h2>
+      <div data-pep-teaching>
+        <p>An Effect runs after React updates the screen. Call <code>fetch</code> there and pass the parsed JSON to a state setter; storing it renders the component again with the data. The first render has no data yet, so show <code>Loading</code> until it arrives.</p>
+        <p>The second argument to <code>useEffect</code>, the <strong>dependency array</strong>, decides when the Effect runs again:</p>
+        <div class="pep-table-wrap"><table class="pep-table">
+          <caption class="vh">What each second argument to useEffect means</caption>
+          <thead><tr><th scope="col">Second argument</th><th scope="col">When the Effect runs</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">none</th><td>After every render</td></tr>
+            <tr><th scope="row"><code>[]</code></th><td>Once, after the component first appears (mounts)</td></tr>
+            <tr><th scope="row"><code>[ticketId]</code></th><td>After mount, and again when <code>ticketId</code> changes</td></tr>
+          </tbody>
+        </table></div>
+        <p>List every prop and state value the Effect reads. A value it does not read only adds runs. This practice editor uses a fake <code>fetch</code>, so nothing leaves the browser.</p>
+      </div>
+      <section data-pep-where-fits aria-labelledby="on-the-job-2"><h2 id="on-the-job-2">On the job</h2>
+        <p data-pep-fit-decision><strong>Decision:</strong> Does this work belong in an Effect, or in a click handler?</p>
+        <p data-pep-fit-good><strong>Use it when:</strong> The work keeps the screen in step with something outside React, such as loading the data for the ticket being shown.</p>
+        <p data-pep-fit-boundary><strong>→ Choose something else when:</strong> A click caused the work, such as saving a form; put it in that click's handler.</p>
+        <p data-pep-fit-work><strong>At work:</strong> A common early ticket is "show this API's data on the page"; reviewers check where your <code>fetch</code> runs and what its dependency array lists.</p>
+        <p data-pep-fit-interview><strong>In interviews:</strong> Interviewers often ask what an empty dependency array means compared with no array, or ask you to write a fetching Effect like the one in Activity 4.</p>
+      </section>
+    </div></div></div>
+    <div class="pep-region pep-region--workspace" id="a2-workspace" data-pep-workspace="code" data-pep-answer-sensitive="jsx-editor" data-pep-answer-targets="Ticket">
+      <div id="task-2" class="task" data-pep-task data-pep-may-stall>
+        <h3>Your task</h3>
+        <p class="pep-task-lead" id="task-2-lead">Fetch the ticket in an Effect and choose when it runs again.</p>
+        <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="load"><span>The card shows ticket 7's title after its reply</span><span class="st"></span></li><li data-goal="deps"><span>Next ticket loads the new ticket; Theme sends no request</span><span class="st"></span></li></ul></section>
+        <details class="pep-hint" data-pep-hint data-pep-hint-for="task-2" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 1 for Activity 2</span></summary><div class="pep-hint__body"><p data-pep-hint-target>Press Next ticket and Theme in the preview and watch the Requests line.</p><p data-pep-hint-step>Which value is the URL built from?</p></div></details>
+      </div>
+      @@READONLY:a2-app@@
+      @@EDITOR:2@@
+      <div class="pep-feedback" id="fb-2" data-pep-feedback aria-live="polite"></div>
+      <noscript data-pep-no-js data-section-skip><p><strong>Reading this without JavaScript.</strong> The editor and its checks need JavaScript. The task and checklist above still describe what to build.</p></noscript>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
+    </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+  </div>
+</section>
+
+<section class="pep-activity" id="activity-3" data-pep-activity aria-labelledby="teach-3-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-3-h" tabindex="-1">Make double requests in development harmless</h2>
+      <div data-pep-teaching>
+        <p>An Effect can return a <strong>cleanup</strong> function. React runs it before the Effect runs again, and when the component leaves the screen (unmounts):</p>
+        <pre class="pep-code"><code>useEffect(() =&gt; {
+  const id = setInterval(poll, 5000);
+  return () =&gt; clearInterval(id);
+}, []);</code></pre>
+        <p>In development, <strong>Strict Mode</strong> (the app wrapped in <code>&lt;StrictMode&gt;</code>) runs one extra setup and cleanup cycle before the real setup, to expose Effects that have no cleanup. It does not happen in production. A correct Effect with a cleanup looks the same to the user either way.</p>
+      </div>
+    </div></div></div>
+    <div class="pep-region pep-region--workspace" id="a3-workspace" data-pep-workspace="activity">
+      <div id="task-3" class="task" data-pep-task>
+        <h3>Your task</h3>
+        <p class="pep-task-lead" id="task-3-lead">Choose what an Effect needs so that its extra development run does no harm.</p>
+        <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="fix"><span>The Effect's fix is chosen</span><span class="st"></span></li></ul></section>
+      </div>
+      <div class="control q pep-mcq">
+        <fieldset data-pep-mcq data-interaction="mcq" id="a3-mcq" aria-describedby="a3-q" data-static-alt="Question: the Network tab shows each ticket request twice, only in development. What should the Effect have so this is harmless? Options: a ref flag that skips the second run; remove StrictMode; a cleanup that ignores or cancels the earlier request; remove the dependency array. Work it out from what a cleanup does in the reading.">
+          <legend id="a3-q">The Network tab shows each ticket request twice, only in development. What should the Effect have so this is harmless?</legend>
+          <div class="opts"><label class="opt"><input type="radio" name="a3-fix" value="flag"><span class="ot">A ref flag that skips the second run</span></label><label class="opt"><input type="radio" name="a3-fix" value="strict"><span class="ot">Remove <code>&lt;StrictMode&gt;</code></span></label><label class="opt"><input type="radio" name="a3-fix" value="cleanup"><span class="ot">A cleanup that ignores or cancels the earlier request</span></label><label class="opt"><input type="radio" name="a3-fix" value="array"><span class="ot">Remove the dependency array</span></label></div>
+        </fieldset>
+        <div class="row"><button type="button" class="pep-btn pep-btn--primary pep-needs-js" id="a3-check" data-pep-check>Check</button></div>
+      </div>
+      <div class="pep-feedback feedback" id="fb-3" data-pep-feedback aria-live="polite"></div>
+      <noscript data-pep-no-js data-section-skip><p><strong>Reading this without JavaScript.</strong> This question needs JavaScript to check your pick. The reading above describes what a cleanup does.</p></noscript>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
+    </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+  </div>
+</section>
+
+<section class="pep-activity" id="activity-4" data-pep-activity aria-labelledby="teach-4-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-4-h" tabindex="-1">Stop a late reply from showing the wrong person</h2>
+      <div data-pep-teaching>
+        <p>Replies can arrive in any order. Open person 1, switch to person 2, and a slow reply for person 1 can land last and overwrite the screen. Fix it in the cleanup, which runs before the next run:</p>
+        <pre class="pep-code"><code>let ignore = false;
+fetchResults(query).then(json =&gt; {
+  if (!ignore) setResults(json);
+});
+return () =&gt; { ignore = true; };</code></pre>
+        <p>An <code>AbortController</code> cleanup works too: <code>abort()</code> makes the old <code>fetch</code> reject with an <code>AbortError</code>, so catch it and ignore it.</p>
+      </div>
+    </div>
+    <section class="recap is-pending" id="recap" data-pep-recap aria-labelledby="recap-h">
+      <h3 id="recap-h" tabindex="-1">What you can now do</h3>
+      <p id="complete-msg" class="complete pep-js-only"></p>
+      <ul>
+        <li>Fetch in an Effect and store the parsed JSON in state.</li>
+        <li>List in the dependency array what the Effect reads.</li>
+        <li>Return a cleanup so a stale reply is ignored, which Strict Mode tests in development.</li>
+      </ul>
+      <p>The Quick reference keeps this syntax handy.</p>
+    </section></div></div>
+    <div class="pep-region pep-region--workspace" id="a4-workspace" data-pep-workspace="code" data-pep-answer-sensitive="jsx-editor" data-pep-answer-targets="Assignee">
+      <div id="task-4" class="task" data-pep-task data-pep-may-stall>
+        <h3>Your task</h3>
+        <p class="pep-task-lead" id="task-4-lead">Load each person, and ignore a reply that arrives after a newer one.</p>
+        <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="load"><span>The card replaces Loading with the person's name</span><span class="st"></span></li><li data-goal="stale"><span>Person 1's late reply changes nothing</span><span class="st"></span></li><li data-goal="deps"><span>Show person 2 sends a new request</span><span class="st"></span></li></ul></section>
+        <details class="pep-hint" data-pep-hint data-pep-hint-for="task-4" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 1 for Activity 4</span></summary><div class="pep-hint__body"><p data-pep-hint-target>Press Show person 2 right after the card appears, and watch who ends on screen.</p><p data-pep-hint-step>Then let each run of the Effect know when it is out of date.</p></div></details>
+      </div>
+      @@READONLY:a4-app@@
+      @@EDITOR:4@@
+      <div class="pep-feedback" id="fb-4" data-pep-feedback aria-live="polite"></div>
+      @@DONE_PANEL@@
+      <noscript data-pep-no-js data-section-skip><p><strong>Reading this without JavaScript.</strong> The editor and its checks need JavaScript. The task and checklist above still describe what to build.</p></noscript>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
+    </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+  </div>
+</section>
+
+<div class="pep-activity-actions pep-js-only" role="group" aria-label="Activity navigation" data-pep-activity-nav>
+  <button type="button" class="ghost" id="reset" data-pep-reset>Restart activity</button>
+  <button type="button" class="ghost" id="previous-activity" data-pep-previous disabled>Previous activity</button>
+  <button type="button" class="primary" id="next-activity" data-pep-next data-pep-next-mode="continue">Continue</button>
+</div>
+
+<dialog id="pep-quickref" class="pep-quickref" data-pep-quickref data-section-skip aria-labelledby="pep-quickref-title">
+  <div class="pep-quickref__head"><h2 id="pep-quickref-title">Quick reference</h2><button type="button" class="ghost" data-pep-quickref-close>Close</button></div>
+  <section class="pep-quickref__part" data-pep-cheat-sheet aria-labelledby="cheat-h">
+    <h3 id="cheat-h">Cheat sheet</h3>
+    <div class="pep-table-wrap"><table class="pep-table">
+      <caption class="vh">useEffect syntax from this topic, with generic examples</caption>
+      <thead><tr><th scope="col">Command or syntax</th><th scope="col">What it does</th><th scope="col">Example</th></tr></thead>
+      <tbody>
+        <tr><th scope="row"><code>useEffect(</code><var>fn</var><code>, [a, b])</code></th><td>Runs <var>fn</var> after render, and again when <code>a</code> or <code>b</code> changes</td><td><code>useEffect(() =&gt; { … }, [query]);</code></td></tr>
+        <tr><th scope="row"><code>useEffect(</code><var>fn</var><code>, [])</code></th><td>Runs once, after the component first appears</td><td><code>useEffect(() =&gt; { … }, []);</code></td></tr>
+        <tr><th scope="row"><code>return () =&gt; { … };</code></th><td>Cleanup: runs before the next run and on unmount</td><td><code>return () =&gt; clearInterval(id);</code></td></tr>
+        <tr><th scope="row"><code>await res.json()</code></th><td>Reads the reply body as JSON</td><td><code>const data = await res.json();</code></td></tr>
+        <tr><th scope="row"><code>&lt;StrictMode&gt;</code></th><td>In development, runs each Effect's setup and cleanup one extra time</td><td><code>&lt;StrictMode&gt;&lt;App /&gt;&lt;/StrictMode&gt;</code></td></tr>
+      </tbody>
+    </table></div>
+  </section>
+  <section class="pep-quickref__part sources" data-pep-sources aria-labelledby="sources-h">
+    <h3 id="sources-h">Sources and review date</h3>
+    <p>Official sources checked on 2 December 2026.</p><ul><li><a href="https://react.dev/reference/react/useEffect" rel="noopener">react.dev: useEffect</a> (parameters: dependencies; fetching data with Effects; "My Effect runs twice when the component mounts"; "My Effect keeps re-running in an infinite cycle")</li><li><a href="https://react.dev/learn/synchronizing-with-effects" rel="noopener">react.dev: Synchronizing with Effects</a> (specify the Effect dependencies; add cleanup if needed; how to handle the Effect firing twice in development; don't use refs to prevent Effects from firing; fetching data)</li><li><a href="https://react.dev/reference/react/StrictMode" rel="noopener">react.dev: StrictMode</a> (fixing bugs found by re-running Effects in development)</li><li><a href="https://developer.mozilla.org/en-US/docs/Web/API/AbortController" rel="noopener">MDN: AbortController</a> (instance methods: abort)</li></ul>
+  </section>
+</dialog>
+</main>

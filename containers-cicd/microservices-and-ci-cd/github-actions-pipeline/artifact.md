@@ -8,47 +8,32 @@
 
 ## Teaching
 
-This is not taught yet, so guess. Two jobs (named groups of commands), `test` and `build`, never mention each other.
+A workflow is a YAML file in `.github/workflows/`.
 
-A workflow is a YAML file in `.github/workflows/`, started by an event in `on`. It has jobs, each with ordered steps on a runner, a fresh machine.
-
-```
-on: [push, pull_request]
-jobs:
-  test:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - run: ./mvnw test
-```
-
-A step runs a command (`run`) or a packaged action (`uses`); the long commit pins its exact version.
-
-`needs` makes a job wait for another; if that one fails or is skipped, so is this one. A runner starts empty, so `actions/checkout` copies your repository first. This job builds an image after `lint` passes, without pushing:
+| Part | What it does |
+| --- | --- |
+| Trigger | The `on` key: the events that start the workflow |
+| Job | A key under `jobs`: ordered steps on one runner |
+| Runner | The `runs-on` key: the fresh machine for the job |
+| Step | An entry under `steps`: a command (`run`) or an action (`uses`) |
 
 ```
-  package:
-    needs: lint
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
-        with:
-          context: ./web
-          push: false
+on: [push, pull_request]jobs:  test:    runs-on: ubuntu-latest    steps:      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1      - run: ./mvnw test
 ```
 
-The build action publishes the image to a registry (an image server such as Docker Hub) only when `push` is true. A common setting:
+`needs` makes a job wait for another; if that one fails or is skipped, so is this one. A runner starts empty, so `actions/checkout` copies your repository first.
+
+A job that waits for `lint`.
 
 ```
-push: ${{ github.event_name != 'pull_request' }}
+package:  needs: lint  runs-on: ubuntu-latest  steps:    - run: ./package.sh
 ```
 
-After the change, `build` still pushes on every push to `main`.
+The build action publishes the image to a registry (an image server) only when `push` is true. `github.event_name` is `pull_request` on a pull request.
+
+GitHub works out an expression in `${{ … }}` for each run, as in `if: ${{ runner.os == 'Linux' }}` on a step.
 
 ## Recap
-
-You finished 0 of 5 activities and got 0 right. Any activity that did not pass shows what to review; Restart activity lets you try it again.
 
 - A workflow: a trigger (`on`), jobs, a runner per job and ordered steps.
 - `needs` makes build wait for tests; otherwise jobs run in parallel.
@@ -56,67 +41,68 @@ You finished 0 of 5 activities and got 0 right. Any activity that did not pass s
 
 ## Cheat sheet
 
-Reading without JavaScript: decide first, then read on.
+Where to act: Start with the row you are surest of.
 
-Reading without JavaScript: decide first, then read on.
+Next step: For each line, ask which part of the workflow it belongs to.
 
-Where to act: Add the new job under `jobs`, level with `test`.
+Where to act: Start at the first TODO, inside the `build` job.
 
 Next step: Find the line that makes `package` wait in the example, and decide which job `build` waits for.
 
 Another hint Hint 2 of 2 for Activity 3
 
-Where to act: Now look at the steps of the new job.
+Where to act: Now look at the steps of the job.
 
 Next step: A runner starts with no copy of your repository, and `context: .` reads local files. Decide which step has to come first.
 
-Printed alternative: Add a build job on ubuntu-latest that runs only after test succeeds, then checks out the code and builds the image without pushing. The starter is shown in the editor box above. Compare your edit with the requirements under What success looks like; this reading does not include a finished answer.
-
 Where to act: Start by setting the Event to a pull request.
 
-Next step: Then ask which push value would still let a push to main publish the image.
+Next step: Then ask which `push` value would still let a push to main publish the image.
 
-Printed alternative: push true publishes on every event, including pull requests. push false publishes on no event. The expression publishes on a push to main and only builds on a pull request.
+Where to act: Start with the order of the steps.
 
-Reading without JavaScript: decide first, then read on.
+Next step: The build reads files from the runner. Then ask which value of `push` differs between the two events.
 
 Optional time: about 4 minutes
 
-Success criteria: Sketch a third job, deploy-staging, that runs only after build succeeds and only on main, using needs and a conditional you look up in the workflow syntax reference.
+Success criteria: Sketch a third job, `smoke-test`, that runs only after `build` succeeds and only on `main`, using `needs` and a conditional you look up in the workflow syntax reference.
 
-- Pin actions to a full commit, with the tag in a comment.
-- A failed or skipped job skips the jobs that need it.
-- Build on pull requests; push from `main`.
+### Quick reference
 
-## Sources
+Close
 
-Status: Sources fetched on 2026-11-04 and re-checked on 1 December 2026.
+### Cheat sheet
 
-- Understanding GitHub Actions: workflows, events, jobs, runners, steps
-- Workflow syntax: on, jobs, needs, runs-on, steps; jobs run in parallel by default
-- Using jobs: needs, and skipped jobs when a dependency fails
-- actions/checkout README
-- docker/build-push-action README: Git and path context, push, tags
-- Docker Build GitHub Actions
+| Syntax | What it does | Example |
+| --- | --- | --- |
+| `on:` | Lists the events that start the workflow | `on: [release]` |
+| `runs-on:` | Chooses the machine a job runs on | `runs-on: windows-latest` |
+| `steps:` | The ordered steps of a job; `run` runs a command | `- run: ./mvnw verify` |
+| `uses:` | Runs a packaged action; pin it to a full commit, with the tag in a comment | `uses: actions/setup-node@<commit> # v6` |
+| `needs:` | Makes a job wait for another; a failed or skipped job skips the jobs that need it | `needs: lint` |
+| `with:` | Gives an action its inputs | `with:` `node-version: 24` |
+| `${{ … }}` | An expression GitHub works out for each run | `if: ${{ runner.os == 'Linux' }}` |
+
+Pinned versions shown: `actions/checkout` v7.0.1 and `docker/build-push-action` v7.4.0. The editors check a YAML subset; no workflow is run.
 
 ## Static interaction alternatives
 
 ### predict
 
-What happens to build? Each option is explained after the question in this reading.
-
-### drag
-
-What does this line define? Each row and its explanation follow in this reading.
-
-### terminal
-
-Add a build job on ubuntu-latest that runs only after test succeeds, then checks out the code and builds the image without pushing. The starter is shown in the editor box above. Compare your edit with the requirements under What success looks like; this reading does not include a finished answer.
+Question: a workflow has two jobs, test and build, that never mention each other. The test job fails on a push. What does build do? Options: it still runs, because jobs run in parallel unless told otherwise; it is skipped, because jobs run in file order; it is skipped, because any failure stops the whole workflow at once; it waits until someone fixes the test. Answer: it still runs, because with no dependency a failing test cannot stop build.
 
 ### explore
 
-push true publishes on every event, including pull requests. push false publishes on no event. The expression publishes on a push to main and only builds on a pull request.
+Rows: name the part each line of a teammate's workflow sets, choosing Trigger, Job, Runner or Step. Rows: on: [push, pull_request]; test: under jobs; runs-on: ubuntu-latest; - run: ./mvnw test.
 
-### mcq
+### terminal
 
-What should the comment say? Each option is explained after the question in this reading.
+Editor activity: complete a CI workflow. Given: a workflow triggered by pushes and pull requests, with a test job on ubuntu-latest that checks out the code and runs ./mvnw test, and a build job on ubuntu-latest whose only step is the pinned docker/build-push-action. Three TODO comments mark where to make the build job wait for test, put the repository on the runner before the build step, and set the build to read the current folder without pushing.
+
+### explore
+
+State finder: choose an Event (a pull request or a push to main) and a push input (true, false, or the expression github.event_name != 'pull_request'). An outcome box says whether the image is built and whether it is pushed. With true, pull requests publish; with false, nothing publishes; the expression builds on a pull request and publishes on a push to main.
+
+### terminal
+
+Editor activity: fix a teammate's image workflow. Given: workflow images.yml, triggered by pushes to main and by pull requests, with one build job on ubuntu-latest. Its steps are the pinned docker/build-push-action with context . and push true, then the pinned actions/checkout after it. Two TODO comments mark the build step that cannot see the repository and the push line that publishes on every run.

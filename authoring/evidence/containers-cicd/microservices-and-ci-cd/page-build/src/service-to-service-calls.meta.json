@@ -1,0 +1,32 @@
+{
+  "id": "service-to-service-calls",
+  "title": "Service-to-service calls: tokens, timeouts and failed downstream calls",
+  "minutes": 14,
+  "examples": {
+    "httpx": "headers = {\"Authorization\": f\"Bearer {settings.api_token}\"}\nlimits = httpx.Timeout(10.0, connect=60.0, read=30.0)\nawait client.get(url, headers=headers, timeout=limits)\n",
+    "rest": "var http = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(2)).build();\nvar factory = new JdkClientHttpRequestFactory(http);\nfactory.setReadTimeout(Duration.ofSeconds(3));\nvar client = RestClient.builder().requestFactory(factory).build();\n",
+    "rows": "if resp.status_code == 404:\n    raise HTTPException(404, \"no such report\")\n"
+  },
+  "editors": {
+    "2": {
+      "lang": "python",
+      "indent": "    ",
+      "keys": "<kbd>Tab</kbd> indents · <kbd>Esc</kbd> then <kbd>Tab</kbd> leaves",
+      "file": "main.py",
+      "steps": 2,
+      "starter": "@app.get(\"/reports/{report_id}/owner\")\nasync def owner(report_id: int, authorization: str = Header()):\n    # TODO: give the client a 2 s connect and 3 s read limit\n    async with httpx.AsyncClient() as client:\n        # TODO: send the caller's token to api\n        resp = await client.get(f\"{API_URL}/users/me\")\n    return resp.json()\n",
+      "alt": "Editor activity: complete main.py. Given: the owner handler for /reports/{report_id}/owner, which takes an authorization header and calls api with httpx. Under two TODO comments: give the client a 2 second connect and 3 second read limit; send the caller's token to api. In the editor, Tab indents by four spaces and Shift+Tab outdents; press Escape, then Tab, to leave the editor.",
+      "noscript": "<p><strong>Task:</strong> make this owner lookup give its client a 2 s connect and 3 s read limit and send the caller’s token to <code>api</code>.</p><pre>@app.get(&quot;/reports/{report_id}/owner&quot;)\nasync def owner(report_id: int, authorization: str = Header()):\n    # TODO: give the client a 2 s connect and 3 s read limit\n    async with httpx.AsyncClient() as client:\n        # TODO: send the caller's token to api\n        resp = await client.get(f&quot;{API_URL}/users/me&quot;)\n    return resp.json()\n</pre><p><strong>Supported:</strong> plain Python lines, strings, keyword arguments and comments.</p><p><strong>How to compare:</strong> the client has explicit connect and read limits, and the call sends the incoming authorization value unchanged in an Authorization header.</p>"
+    },
+    "5": {
+      "lang": "python",
+      "indent": "    ",
+      "keys": "<kbd>Tab</kbd> indents · <kbd>Esc</kbd> then <kbd>Tab</kbd> leaves",
+      "file": "main.py",
+      "steps": 2,
+      "starter": "@app.get(\"/reports/{report_id}/totals\")\nasync def totals(report_id: int, authorization: str = Header()):\n    headers = {\"Authorization\": authorization}\n    # TODO: make the wait on api end\n    async with httpx.AsyncClient(timeout=None) as client:\n        # TODO: answer a timeout with a clear status\n        resp = await client.get(f\"{API_URL}/reports/{report_id}/totals\", headers=headers)\n    resp.raise_for_status()\n    return resp.json()\n",
+      "alt": "Editor activity: fix totals in main.py. Given: a handler that calls api with httpx.AsyncClient(timeout=None) and the caller's authorization header. Under two TODO comments: make the wait on api end; answer a timeout with a clear status. In the editor, Tab indents by four spaces and Shift+Tab outdents; press Escape, then Tab, to leave the editor.",
+      "noscript": "<p><strong>Task:</strong> make this handler stop waiting on a hung <code>api</code> and answer a timeout with a clear status.</p><pre>@app.get(&quot;/reports/{report_id}/totals&quot;)\nasync def totals(report_id: int, authorization: str = Header()):\n    headers = {&quot;Authorization&quot;: authorization}\n    # TODO: make the wait on api end\n    async with httpx.AsyncClient(timeout=None) as client:\n        # TODO: answer a timeout with a clear status\n        resp = await client.get(f&quot;{API_URL}/reports/{report_id}/totals&quot;, headers=headers)\n    resp.raise_for_status()\n    return resp.json()\n</pre><p><strong>Supported:</strong> plain Python lines, try and except, strings, keyword arguments and comments.</p><p><strong>How to compare:</strong> no timeout is turned off; a timeout is caught and answered with an error status, not an empty reply.</p>"
+    }
+  }
+}

@@ -4,21 +4,19 @@
 
 - Choose const by default and let only when a variable is reassigned
 - Predict that a const object's properties can still change while the binding (the link from the name to its value) cannot
-- Predict the results of == and === comparisons across types, and use === by default
+- Predict the results of == and === across types, and use === by default
 
 ## Teaching
 
-`const` declares a name, like `final` on a Java variable. It has not been explained yet, so make a guess: what do you think it protects in the three lines below?
+`const` protects the binding (the link from the name to its value), not the object: that is why `user.name` could change. The three ways to declare a name differ like this:
 
-```
-const user = { name: "Ada" };
-user.name = "Grace";
-console.log(user.name);
-```
+| Keyword | Reassign later? | Use it for |
+| --- | --- | --- |
+| `const` | No: assigning again throws a `TypeError` | The default, including objects and arrays you change in place |
+| `let` | Yes | Counters, running totals and values that really get replaced |
+| `var` | Yes, and it ignores block scope | Nothing new: you meet it only in older code |
 
-`let` and `const` both declare block-scoped names. `const` must be initialized and can never be reassigned; assigning to it throws a `TypeError` at run time. `let` may be reassigned.
-
-Use `const` by default, because a reader then knows the name always refers to one value. Reach for `let` only when you actually reassign. Older code uses `var`; avoid it in new code because it ignores block scope.
+A name followed directly by `=` later in the code is reassigned. A dot first, as in `order.paid = true`, only changes a property.
 
 ```
 let max = 10;      // never reassigned below: make it const
@@ -26,112 +24,81 @@ let tries = 0;
 tries = tries + 1; // reassigned, so let is right
 ```
 
-Changing a property is not reassignment, so a `const` object can still be mutated.
+| Write | What it does | Example |
+| --- | --- | --- |
+| `===` | Strict equality: different types are never equal; same-type values compare directly | `0 === "0"` is `false` |
+| `==` | Loose equality: when the types differ, it converts the values first | `"" == 0` is `true` |
+| `Number.isNaN(x)` | The test for `NaN`, which equals nothing, not even itself | `NaN === NaN` is `false` |
 
-`===` is strict equality: different types are never equal, and same-type values compare directly. `==` is loose equality: when the types differ, it converts values first, using rules that surprise people. `"" == 0` is `true` because the string becomes a number.
+`null == undefined` is true, but neither loosely equals anything else. Objects compare by identity under both operators. Use `===` by default.
 
-`null == undefined` is true, but neither loosely equals anything else. `NaN` equals nothing, not even itself; test it with `Number.isNaN`.
-
-Objects compare by identity under both operators. Use `===` by default.
-
-A teammate reads a quantity from a text field, where an empty field gives the empty string.
+A form field always gives text, and an empty field gives the empty string, `""`. A teammate's check treats that as zero:
 
 ```
-const input = "";     // the user typed nothing
-if (input == 0) {
-  console.log("Out of stock");
-}
+if (input == 0) { return "Out of stock"; }
 ```
 
-This is one of the most common code-review comments on JavaScript pull requests, and “why prefer `===`?” is a common interview question.
+`==` converts `""` to the number `0`, and so does `Number("")`, so a blank field and `"0"` look the same to that check.
+
+"Why prefer `===`?" is one of the most common review comments and interview questions on JavaScript.
 
 ## Recap
 
-Use `const` by default and `let` only for names you reassign; `const` protects the binding, not the object. Use `===` by default, because `==` converts types first. `NaN` equals nothing, so test it with `Number.isNaN`.
+- Declare with `const` by default and `let` only for a name you reassign; `const` protects the binding, not the object.
+- Compare with `===` by default, because `==` converts types first.
+- Test for blank text before you convert it, and test `NaN` with `Number.isNaN`.
+
+The Quick reference keeps this syntax handy.
 
 ## Cheat sheet
 
-What does this program do?
+Look below each declaration for a line that starts with the same name.
 
-- It prints `Ada`: not correct. The assignment does take effect, because the object itself is not frozen.
-- It throws a TypeError on line 2: not correct. That error comes from reassigning the name, as in `user = {}`, not from changing a property.
-- It prints `Grace`: correct. `const` stops the name `user` from being pointed at a different value. The object it points at can still change.
-- It fails to parse: not correct. All three lines are valid syntax.
+The name followed directly by `=` is reassigned; a dot first is only a property change.
 
-A permanent label glued to a storage box always names that same box, yet you can still swap what is inside. A chalk label can be wiped and moved to a different box whenever you like.
-
-The glued label behaves like the stricter keyword; the chalk label behaves like the flexible one.
-
-Where to act: Look below each declaration for a line that starts with the same name.
-
-Next step: If you see the name followed directly by `=`, that is reassignment. If you see a dot first, that is only a property change.
-
-___ taxRate = 0.2; ___ itemCount = 0; itemCount = itemCount + 3; ___ order = { id: 7, paid: false }; order.paid = true; console.log(itemCount, order.paid, taxRate);
+// TODO: Replace each blank keyword below with const or let. // TODO: Use let only for the name that is reassigned. ___ taxRate = 0.2; ___ itemCount = 0; itemCount = itemCount + 3; ___ order = { id: 7, paid: false }; order.paid = true; // TODO: Run it so Output shows 3 true 0.2. console.log(itemCount, order.paid, taxRate);
 
 Decide each keyword by looking for a later assignment to that name. A property change is not reassignment. The program prints 3 true 0.2.
 
-Where to act: The Left value and Right value groups in the comparer.
+Use the Left value and Right value groups.
 
-Next step: Try a number on one side and a string that looks like that number on the other.
+Try a number on one side and a string that looks like that number on the other.
 
-Examples: 0 == "0" and "" == 0 and false == 0 and null == undefined are all true under loose equality and false under strict equality. NaN === NaN and NaN == NaN are both false. Identical same-type values are true under both.
+Examples: 0 == "0" and "" == 0 and false == 0 and null == undefined are all true under loose equality and false under strict equality. NaN === NaN and NaN == NaN are both false.
 
-Which review comment is correct?
+Start at the first line inside `stockMessage`.
 
-- A blank field logs "Out of stock", just like `0`: correct. Loose equality converts the empty string to the number 0, so a blank field looks like a real zero. Converting first and comparing strictly makes the intent explicit.
-- It never logs, because a string can never equal a number: not correct. That is true of `===`. `==` converts before comparing.
-- It throws a TypeError because the types differ: not correct. Neither operator throws for differing types here.
-- Change `const` to `let` so the comparison works: not correct. The declaration keyword has no effect on how `==` compares.
+Return early when `input` is exactly the empty string; only then turn the text into a number.
 
-| Expression | `==` | `===` |
-| --- | --- | --- |
-| `0` and `"0"` | true | false |
-| `""` and `0` | true | false |
-| `null` and `undefined` | true | false |
-| `null` and `0` | false | false |
-| `NaN` and `NaN` | false | false |
+// input is the text from the quantity field function stockMessage(input) { // TODO: Return "Enter a quantity" for a blank field. // TODO: Use const for names that are never reassigned, // and compare only with ===. let count = input; // TODO: Keep "0" as "Out of stock" and "12" as "In stock". if (count == 0) { return "Out of stock"; } return "In stock"; } console.log(stockMessage("0")); // a real zero console.log(stockMessage("")); // a blank field console.log(stockMessage("12"));
+
+A blank field must return Enter a quantity, "0" must return Out of stock and "12" In stock.
+
+Quick reference Close Cheat sheet JavaScript declaration and comparison syntax from this topic, with generic examples SyntaxWhat it doesExample `const` name `=` valueDeclares a name that cannot be reassigned`const rate = 0.1;` `let` name `=` valueDeclares a name you can reassign later`let total = 0;` name `=` valueReassigns a `let` name; throws a `TypeError` for a `const` one`total = total + 5;` obj`.`prop `=` valueChanges a property, which a `const` object allows`cart.open = false;` a `===` bStrict equality: different types are never equal`size === 3` a `==` bLoose equality: converts types first; avoid it`size == "3"` `Number(`text`)`Converts text to a number`Number("42")` `Number.isNaN(`x`)`Tests for `NaN``Number.isNaN(price)` `Object.freeze(`obj`)`Blocks changes to an object's own properties, one level deep`Object.freeze(config)`
 
 ## Sources
 
-- MDN: Equality comparisons and sameness, retrieved 2026-11-04
-- MDN: const, retrieved 2026-11-04
-- MDN: let, retrieved 2026-11-04
-- ECMAScript language specification, retrieved 2026-11-04
+Checked against these live sources on 2026-11-04 and re-checked on 2026-11-30.
 
-Sources checked on 2026-11-04 and re-checked on 2026-11-30.
+- MDN: Equality comparisons and sameness
+- MDN: const
+- MDN: let
+- ECMAScript language specification
 
 ## Static interaction alternatives
 
 ### predict
 
-### Static alternative
-
-What does this program do?
-
-- It prints `Ada`: not correct. The assignment does take effect, because the object itself is not frozen.
-- It throws a TypeError on line 2: not correct. That error comes from reassigning the name, as in `user = {}`, not from changing a property.
-- It prints `Grace`: correct. `const` stops the name `user` from being pointed at a different value. The object it points at can still change.
-- It fails to parse: not correct. All three lines are valid syntax.
+Question: this code changes a property of a const object; what does it print? const user = { name: "Ada" }; user.name = "Grace"; console.log(user.name); Options: it prints Ada; it throws a TypeError on line 2; it prints Grace; it fails to parse. Answer: it prints Grace. const stops the name user from pointing at a different value; the object it points at can still change.
 
 ### terminal
-
-### Static alternative
 
 Decide each keyword by looking for a later assignment to that name. A property change is not reassignment. The program prints 3 true 0.2.
 
 ### explore
 
-### Static alternative
+Examples: 0 == "0" and "" == 0 and false == 0 and null == undefined are all true under loose equality and false under strict equality. NaN === NaN and NaN == NaN are both false.
 
-Examples: 0 == "0" and "" == 0 and false == 0 and null == undefined are all true under loose equality and false under strict equality. NaN === NaN and NaN == NaN are both false. Identical same-type values are true under both.
+### terminal
 
-### mcq
-
-### Static alternative
-
-Which review comment is correct?
-
-- A blank field logs "Out of stock", just like `0`: correct. Loose equality converts the empty string to the number 0, so a blank field looks like a real zero. Converting first and comparing strictly makes the intent explicit.
-- It never logs, because a string can never equal a number: not correct. That is true of `===`. `==` converts before comparing.
-- It throws a TypeError because the types differ: not correct. Neither operator throws for differing types here.
-- Change `const` to `let` so the comparison works: not correct. The declaration keyword has no effect on how `==` compares.
+A blank field must return Enter a quantity, "0" must return Out of stock and "12" In stock.

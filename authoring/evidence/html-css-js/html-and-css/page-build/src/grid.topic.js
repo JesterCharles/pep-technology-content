@@ -16,33 +16,35 @@ function sideRight(api){var g=api.$('g2'),h=R(api.$('ga-header')),s=R(api.$('ga-
 function shellOk(api){var g=api.$('g2'),I=R(g),h=R(api.$('ga-header')),s=R(api.$('ga-side')),m=R(api.$('ga-main')),f=R(api.$('ga-footer'));var w=g.clientWidth;
  return near(h.width,w)&&near(f.width,w)&&near(s.top,m.top)&&s.right<=m.left+1&&h.bottom<=s.top+1&&m.bottom<=f.top+1&&near(s.width,100);}
 return {
-steps:6,acts:['predict','tracks','areas','choose','apply'],
+acts:['context','tracks','areas','choose','apply'],
 init:function(){return {col:null,g:{},cells:['.','.','.','.','.','.'],cur:null,applied:null,li:0,sorted:0};},
 predict:{correct:'a',why:{
  a:'the leftover after the 200px track is 400px; 1fr 2fr splits it into thirds, so the 2fr column is two thirds: about 267px.',
  b:'400px is the whole leftover; 1fr and 2fr share it, so the third column gets two thirds of it.',
  c:'fr is not a pixel unit; 2fr is two shares of the leftover space.',
  d:'fr shares only what is left after the fixed 200px column, not the full 600px.'}},
-apply:{A:{fs:'apply-a',correct:'a',okNote:'<p>The cards must line up in two dimensions, and <code>repeat(auto-fill, minmax(200px, 1fr))</code> fits as many 200px-plus columns as the width allows.</p>',
-  why:{a:'two-dimensional alignment, with as many 200px-plus columns as fit.',b:'space-between spreads one row; cards in different rows will not line up in columns.',c:'200px is a single fixed column, so every card is on its own row.',d:'a single column, not as many per row as fit.'},
-  miss:{b:'Flexbox lays out each wrapped line on its own, so cards in different lines will not line up as shared columns, and <code>space-between</code> spreads out a short last row.',c:'<code>grid-template-columns: 200px</code> is one column: every card would be on its own row.',d:'<code>flex-direction: column</code> stacks every card in one column.'},
-  hint:'Must the cards line up down columns as well as across rows? And how do you ask for as many columns as fit?'},
- B:{fs:'apply-b',correct:'a',reveal:'Grid fits because the cards must line up in two dimensions: <code>grid-template-columns: repeat(auto-fill, minmax(200px, 1fr))</code>.',
-  why:{a:'two-dimensional alignment is the deciding reason.',b:'the number of items does not decide it; Flexbox can lay out many items along one axis.',c:'same content does not decide the layout model.',d:'age is not a reason; each model solves a different problem.'}}},
+mcq:{act:"apply",
+ A:{name:'apply-a',button:'apply-check',correct:"a",why:{"a":"The cards must line up in two dimensions, and <code>repeat(auto-fill, minmax(200px, 1fr))</code> fits as many 200px-plus columns as the width allows.","b":"Flexbox lays out each wrapped line on its own, so cards in different lines will not line up as shared columns, and <code>space-between</code> spreads out a short last row.","c":"<code>grid-template-columns: 200px</code> is one column: every card would be on its own row.","d":"<code>flex-direction: column</code> stacks every card in one column."},hint:"Must the cards line up down columns as well as across rows? And how do you ask for as many columns as fit?"},
+ B:{name:'apply-b',button:'apply-check-b',task:'task-apply-b',correct:"a",why:{"a":"Two-dimensional alignment is the deciding reason.","b":"The number of items does not decide it; Flexbox can lay out many items along one axis.","c":"Same content does not decide the layout model.","d":"Age is not a reason; each model solves a different problem."},reveal:"Grid fits because the cards must line up in two dimensions: <code>grid-template-columns: repeat(auto-fill, minmax(200px, 1fr))</code>."}},
+change:function(el,S,api){if(/^apply-/.test(el.name)){this.render(S,api);}},
 render:function(S,api){var t=S.t,st=S.step;
- api.$('dims').style.display=(st===1||st>=4)?'':'none';
+ api.$('live-model').hidden=!(st>=2&&st<=4);api.$('dims').style.display=(st===4)?'':'none';
  api.$('g1wrap').hidden=(st!==2);api.$('amap').hidden=(st!==3);api.$('g2wrap').hidden=(st!==3);
  var out=api.$('css-out');out.hidden=!(st===2||st===3);var go=api.$('g-out');go.textContent='';
  if(st===2){setCols(api,t.col===null?'none':COLS[t.col],300);out.textContent='.cells {\n  display: grid;\n  width: 300px;\n  grid-template-columns: '+(t.col===null?'none':COLS[t.col])+';\n}';
   api.qa('[data-act^="cols:"]').forEach(function(b){b.setAttribute('aria-pressed',String(t.col)===b.getAttribute('data-act').split(':')[1]?'true':'false');});
   go.textContent='Measured first-row columns: '+colWidths(api).map(function(w){return w+'px';}).join(', ')+'.';
-  [['equal','gg-equal'],['side','gg-side'],['fit','gg-fit']].forEach(function(p){var li=api.$(p[1]);li.classList.toggle('done',!!t.g[p[0]]);li.querySelector('.st').textContent=t.g[p[0]]?'done':'not yet';});}
+  }
  if(st===3){var am=api.$('amap');am.innerHTML='';t.cells.forEach(function(v,i){var b=document.createElement('button');b.type='button';b.className='acell';b.id='cell-'+i;b.setAttribute('data-act','cell:'+i);b.setAttribute('aria-pressed',t.cur===i?'true':'false');b.setAttribute('aria-label','Row '+(Math.floor(i/2)+1)+', column '+(i%2+1)+': '+(v==='.'?'empty':v));b.textContent=v;am.appendChild(b);});
   api.$('apal-note').textContent=t.cur===null?'Press a cell in the area map first.':'Choosing the name for row '+(Math.floor(t.cur/2)+1)+', column '+(t.cur%2+1)+'.';
   api.qa('#apal button').forEach(function(b){b.disabled=t.cur===null;});
   var g=api.$('g2');g.style.display='grid';g.style.gridTemplateColumns='100px 1fr';g.style.width='300px';g.style.gridTemplateAreas=t.applied||'';NAMES.forEach(function(n){api.$('ga-'+n).style.gridArea=n;});
-  out.textContent='.shell {\n  display: grid;\n  grid-template-columns: 100px 1fr;\n  grid-template-areas: '+(t.applied||'(not applied yet)')+';\n}\n.header { grid-area: header; } /* and side, main, footer */';
+  out.textContent='.frame {\n  display: grid;\n  grid-template-columns: 100px 1fr;\n  grid-template-areas: '+(t.applied||'(not applied yet)')+';\n}\n.header { grid-area: header; } /* and side, main, footer */';
   go.textContent=t.applied?(g.style.gridTemplateAreas?'The browser accepted the areas.':'The browser rejected this grid-template-areas value, so the items fall back to automatic placement.'):'';}
+ api.goals(2,{equal:!!t.g.equal,side:!!t.g.side,fit:!!t.g.fit});
+ api.goals(3,{named:NAMES.every(function(n){return t.cells.indexOf(n)>=0;}),shell:!!S.done.areas});
+ api.goals(4,{sorted:t.sorted>=5});
+ api.goals(5,{choose:!!S.done.apply||!!api.qa('input[name="apply-a"]:checked,input[name="apply-b"]:checked').length,read:!!S.done.apply});
  var ln=api.$('lay-name');if(ln){ln.textContent=t.li<LAYS.length?LAYS[t.li].n:'all five sorted';api.$('lay-count').textContent=t.sorted+' of 5 sorted';}
 },
 act:function(a,b,S,api){var t=S.t,p=a.split(':');

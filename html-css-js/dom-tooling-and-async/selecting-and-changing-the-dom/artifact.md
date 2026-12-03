@@ -8,13 +8,6 @@
 
 ## Teaching
 
-This has not been taught yet, so make your best guess. `document.querySelectorAll("li")` looks up the `li` elements on the page, and `textContent` is an element's text. The page has three `li` elements.
-
-```
-const items = document.querySelectorAll("li");
-items.textContent = "Done";
-```
-
 The DOM (Document Object Model) is the live tree of objects the browser builds from your HTML, one object per element. The CSS selectors you wrote in the HTML and CSS module find elements in it.
 
 ```
@@ -53,104 +46,85 @@ document.querySelector("#totl").textContent = "5";
 // TypeError: Cannot set properties of null (setting 'textContent')
 ```
 
+A selector that matches nothing is not an error by itself: `querySelector` returns `null` and `querySelectorAll` returns an empty list. The error, or the silence, comes later, where the result is used.
+
+Wrapping the line in `if (el)` stops the error, but the page still does not change. Fix the selector instead.
+
 ## Recap
 
-`querySelector` returns the first match or `null`, and `querySelectorAll` returns a list you must loop over. Change text with `textContent`, attributes with `setAttribute`, and classes with `classList`. Create with `createElement`, attach with `append` or `prepend`, and remove with `remove`. Changes apply in order to the page as it stands.
+- `querySelector` returns the first match or `null`; `querySelectorAll` returns a list, possibly empty, that you loop over.
+- Change text with `textContent`, attributes with `setAttribute` and classes with `classList`.
+- Create with `createElement`, attach with `append` or `prepend`, and remove with `remove`; changes apply in order to the page as it stands.
+- A `null` error or an empty list usually means the selector matched nothing: fix the selector rather than hiding the error.
+
+The Quick reference keeps this syntax handy.
 
 ## Cheat sheet
 
-What does the page show afterwards?
+The two selector strings.
 
-- Nothing visible changes: correct. `querySelectorAll` returns a NodeList, not an element. Setting `textContent` on the list changes no element, and no error is raised.
-- All three items now read "Done": not correct. That would need a loop over the list, setting each element in turn.
-- Only the first item changes: not correct. That is how it would work with `querySelector`, which returns one element.
-- A TypeError is thrown: not correct. JavaScript lets you add a property to the list object, so it fails silently.
+In a selector, an id starts with one symbol and a class starts with another. They are the same symbols you use in CSS.
 
-Where to act: The two selector strings.
+// TODO: Select the heading. const title = ___; // TODO: Set its text to Open orders. // TODO: Select every .item element. const items = ___; console.log(items.length);
 
-Next step: In a selector, an id starts with one symbol and a class starts with another. They are the same symbols you use in CSS.
+Select the heading with an id selector and set its textContent to Open orders. Select the items with a class selector using the method that returns a list, and log its length, which is 3.
 
-const title = ___; // Set the heading's text here. const items = ___; console.log(items.length);
+The new list item.
 
-Select the heading with an id selector and set its textContent. Select the items with a class selector using the method that returns a list, and log its length, which is 3.
+After creating it and setting its text, it still is not on the page. Find the list and attach the item to it.
 
-Where to act: The new list item.
-
-Next step: After creating it and setting its text, it still is not on the page. Find the list and attach the item to it.
-
-const link = document.querySelector("#docs"); const list = document.querySelector("#groceries"); const note = document.querySelector("#note"); // Make your four changes below.
+const link = document.querySelector("#docs"); const list = document.querySelector("#groceries"); const note = document.querySelector("#note"); // TODO: Point the link at #new and // mark it active. // TODO: Add a Milk item at the end of // the list, then remove the note.
 
 Use setAttribute for the href, classList.add for the class, createElement then append for the list item, and remove for the note. The list then reads Tea, Milk, and the note has gone.
 
-Where to act: Line 2 of the code in the stepper.
+Line 2 of the code in the stepper.
 
-Next step: Ask which element this call returns, then carry that change through the later lines one at a time.
+Ask which element this call returns, then carry that change through the later lines one at a time.
 
 The list starts as Milk, Eggs, Bread. Line 2 changes the first item to Tea. Lines 3 and 4 add Jam at the start. Line 5 removes Bread, the last item. The final list is Jam, Tea, Eggs.
 
-What does the error tell you?
+The selector string on line 3.
 
-- `textContent` cannot be set to a string containing a number: not correct. `"5"` is a string, and any string is fine.
-- The element exists but is read-only: not correct. The error mentions `null`, so no element was found at all.
-- It needs `querySelectorAll`: not correct. That returns a list, which would hide the mistake rather than fix it.
-- The selector has a typo and matched nothing: correct. `#totl` does not match `total`. `querySelector` returns `null` for no match, and setting a property on `null` throws.
+Compare it, letter by letter, with the id of the span in the preview.
 
-```
-document.querySelector("#id");
-document.querySelectorAll(".cls").forEach((el) => {});
-el.textContent = "text";
-el.setAttribute("href", "#x");
-el.classList.add("on"); el.classList.remove("on");
-const n = document.createElement("li"); list.append(n);
-n.remove();
-```
+Another hint Hint 2 of 2 for Activity 5
+
+The selector string under the second TODO.
+
+On its own, a word in a selector matches a tag name. A class needs its symbol in front.
+
+// TODO: Match the span on the page. const tally = document.querySelector("#taly"); tally.textContent = "2"; // TODO: Match every element with // class line. const lines = document.querySelectorAll("line"); console.log(lines.length);
+
+Both selectors match nothing. Fix the id so the tally shows 2, and give the class selector its symbol so the log shows 2.
+
+Quick reference Close Cheat sheet DOM selection and change syntax from this topic, with generic examples SyntaxWhat it doesExample `document.querySelector(`sel`)`First matching element, or `null``document.querySelector("#menu")` `document.querySelectorAll(`sel`)`A NodeList of every match, possibly empty`document.querySelectorAll(".card")` el`.textContent`Reads or sets an element's text`heading.textContent = "Hi"` el`.setAttribute(`name, value`)`Sets an attribute`img.setAttribute("alt", "Logo")` el`.classList.add / remove`Adds or removes one class, leaving the others`panel.classList.add("open")` `document.createElement(`tag`)`, parent`.append(`el`)`Makes an element, then attaches it at the end`menu.append(item)` el`.remove()`Takes the element off the page`banner.remove()`
 
 ## Sources
 
-- MDN: Document.querySelector, retrieved 2026-11-04
-- MDN: Node.textContent, retrieved 2026-11-04
-- WHATWG DOM standard, retrieved 2026-11-04
+Retrieved from these live sources on 2026-11-04.
 
-Sources checked on 2026-11-04 and re-checked on 2026-11-30.
+- MDN: Document.querySelector
+- MDN: Node.textContent
+- WHATWG DOM standard
 
 ## Static interaction alternatives
 
 ### predict
 
-### Static alternative
-
-What does the page show afterwards?
-
-- Nothing visible changes: correct. `querySelectorAll` returns a NodeList, not an element. Setting `textContent` on the list changes no element, and no error is raised.
-- All three items now read "Done": not correct. That would need a loop over the list, setting each element in turn.
-- Only the first item changes: not correct. That is how it would work with `querySelector`, which returns one element.
-- A TypeError is thrown: not correct. JavaScript lets you add a property to the list object, so it fails silently.
+Question: const items = document.querySelectorAll("li"); items.textContent = "Packed"; on a page with three li elements, what does the page show afterwards? Options: nothing visible changes; all three items now read Packed; only the first item changes; a TypeError is thrown. Answer: nothing visible changes. querySelectorAll returns a NodeList, not an element, so setting textContent on the list changes no element and raises no error.
 
 ### terminal
 
-### Static alternative
-
-Select the heading with an id selector and set its textContent. Select the items with a class selector using the method that returns a list, and log its length, which is 3.
+Select the heading with an id selector and set its textContent to Open orders. Select the items with a class selector using the method that returns a list, and log its length, which is 3.
 
 ### terminal
-
-### Static alternative
 
 Use setAttribute for the href, classList.add for the class, createElement then append for the list item, and remove for the note. The list then reads Tea, Milk, and the note has gone.
 
 ### explore
 
-### Static alternative
-
 The list starts as Milk, Eggs, Bread. Line 2 changes the first item to Tea. Lines 3 and 4 add Jam at the start. Line 5 removes Bread, the last item. The final list is Jam, Tea, Eggs.
 
-### mcq
+### terminal
 
-### Static alternative
-
-What does the error tell you?
-
-- `textContent` cannot be set to a string containing a number: not correct. `"5"` is a string, and any string is fine.
-- The element exists but is read-only: not correct. The error mentions `null`, so no element was found at all.
-- It needs `querySelectorAll`: not correct. That returns a list, which would hide the mistake rather than fix it.
-- The selector has a typo and matched nothing: correct. `#totl` does not match `total`. `querySelector` returns `null` for no match, and setting a property on `null` throws.
+Both selectors match nothing. Fix the id so the tally shows 2, and give the class selector its symbol so the log shows 2.

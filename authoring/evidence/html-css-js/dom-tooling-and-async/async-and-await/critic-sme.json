@@ -1,33 +1,41 @@
 {
   "schemaVersion": 1,
   "role": "sme",
-  "author": "Shrike (independent sme critic subagent, fresh context, read-only)",
+  "author": "Claude Sonnet conformance checker (subagent, fresh context, read-only; new-flow conformance round 1)",
+  "reviewedAt": "2026-12-02",
+  "reviewedHead": "b1b3ba575a5ff165ec8da9d461a40e841b55c256",
   "reviewedPath": "html-css-js/dom-tooling-and-async/async-and-await/artifact.html",
-  "reviewedSha256": "bd19be676ce915a7e163148441132d8089360922df0a461949b43434c426a52f",
+  "reviewedSha256": "263ca1ca94448a550db6e5848db003d186c90e11ebf73203a3a2b3c384f2e324",
   "artifactHashes": {
-    "artifact.html": "bd19be676ce915a7e163148441132d8089360922df0a461949b43434c426a52f",
+    "artifact.html": "263ca1ca94448a550db6e5848db003d186c90e11ebf73203a3a2b3c384f2e324",
     "artifact.gift": "cb01fd3a2664b45c9cbb488badbbd2edc9e1ffef68c4315c7e6a92b11daf9c91",
     "video-artifact.md": "3ca03d08b3ca15e14a69930a6598e413fefbd0e193f3823024fa7096b8902b51"
   },
+  "scope": "Conformance of the page to the context-first flow contract (hc-engine@2) and technical correctness of keys, explanations and cheat-sheet rows. Every final check was read against its common-correct and core-misconception sets, and the probe results in STATUS.md were taken as run results (not re-executed by the checker). This is a conformance review, not a full re-run of the original topic critics.",
+  "verdict": "conforms-with-fixes",
+  "sourceNote": "Summarises conformance-sme-r1.md (0 HIGH). Original ids M2, M7. The checker read artifact.html sha256 402cc64dc53e39bbcccc0a5a43f3b5c05aadd00537a02abf33b5756c6bda8ba4 at b1b3ba57. Commits after that review that changed this page: 052cca3e (fix loop 1, answer-safety text edits; this record's findings M2 were fixed there); e7f94971 (markup structure only: reused labs keep their actions and static alternative inside the lab); 2544b856 (CSS only: lab checkbox and text-field touch targets). Of these, e7f94971 changed only markup structure and 2544b856 only CSS; the others are listed with what they changed. The hashes and the binding here are the current bytes at 960da7cb. Open MEDIUM/LOW items are recorded, not fixed in this landing.",
   "findings": [
     {
-      "id": "C2-SME-async-01",
+      "id": "C3-M2-asy",
       "severity": "medium",
       "location": {
-        "file": "html-css-js/dom-tooling-and-async/async-and-await/artifact.html",
-        "selector": "#activity-3 [data-pep-task]"
+        "file": "html-css-js/dom-tooling-and-async/async-and-await/artifact.html"
       },
-      "claim": "E3 (author-flagged check): the task legitimately requires the form. It says \"Use await inside try and catch, not a .catch call\", and the objective is \"Handle a rejected await with try and catch\". MDN on await: \"If the promise is rejected, the await expression throws the rejected value.\" So failing `return getUser(id).then((u) => u.name).catch(() => \"Unknown\")` is correct for the stated task. Two problems remain. (1) The result arrives as a failure verdict, \"Not yet: Use await with try and catch in this activity.\", although the code is right in substance and differs in one named detail. That is a near-miss under policy 1.1, and the engine supports `near: true`. (2) The rule `!/\\bawait\\b/.test(s) || !/\\bcatch\\b/.test(s)` does not test what the task asks, because `\\bcatch\\b` also matches `.catch`. `return await getUser(id).then((u) => u.name).catch(() => \"Unknown\")` has no try, yet it passes with the success message \"A rejected await became an ordinary caught exception.\" Point (2) is a lenient known limit. It is reported only because it makes the rule inconsistent: the same .catch idea fails without `await` and passes with it. Variant run (sme-cases/async-and-await.results.txt and .extra.results.txt): three try/await forms pass. The core misconception, returning an un-awaited promise inside try, fails with \"A rejection escaped ... Keep the await inside the try\".",
-      "evidence": [
-        {
-          "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/await",
-          "section": "await, Description",
-          "retrievedAt": "2026-11-30T19:49:07Z",
-          "textSha256": "645acd93190b659451034138ce092b6002a22873e5c62efd94df9cd66e8ef3e7"
-        }
-      ],
-      "recommendation": "Change the rule to `if (!/\\bawait\\b/.test(s) || !/\\btry\\b/.test(s)) return { ok: false, near: true, msg: 'Use `await` with `try` and `catch` in this activity.' };`, keeping the current message. Both .catch forms then get the same near-miss nudge. No reading-column text changes.",
-      "reviewedSha256": "bd19be676ce915a7e163148441132d8089360922df0a461949b43434c426a52f"
+      "claim": "Cheat sheet row `try { await ... } catch` has example `catch (err) { return null; }`, which is the final's catch answer. Status after review: fixed in 052cca3e (fix loop 1).",
+      "evidence": [],
+      "recommendation": "Use a different catch body, e.g. `catch (err) { showError(err.message); }`.",
+      "reviewedSha256": "263ca1ca94448a550db6e5848db003d186c90e11ebf73203a3a2b3c384f2e324"
+    },
+    {
+      "id": "C3-M7-asy",
+      "severity": "low",
+      "location": {
+        "file": "html-css-js/dom-tooling-and-async/async-and-await/artifact.html"
+      },
+      "claim": "A5 check requires `await` textually inside `try {` with no `}` between (regex `/try\\s*\\{[^}]*await/`); an object literal or block before the await would give a \"near\" rejection.",
+      "evidence": [],
+      "recommendation": "Strip comments and allow nested braces, or accept any run where behaviour is right.",
+      "reviewedSha256": "263ca1ca94448a550db6e5848db003d186c90e11ebf73203a3a2b3c384f2e324"
     }
   ]
 }

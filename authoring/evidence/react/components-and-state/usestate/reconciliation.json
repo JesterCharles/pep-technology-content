@@ -1,63 +1,8 @@
 {
   "schemaVersion": 1,
-  "author": "c2-react-author (author of the C2 re-authoring; did not decide)",
-  "decidedBy": "c2-react-cas-reconciler (independent non-author reconciliation subagent, read-only)",
+  "author": "react new-flow author (page author; did not decide)",
+  "decidedBy": "react new-flow non-author reconciler (independent subagent)",
   "reviewedPath": "react/components-and-state/usestate/artifact.html",
-  "reviewedSha256": "040181080869d54896be9e770d983fd6516857cbce48d17525f50b0c4dee0cf9",
-  "decisions": [
-    {
-      "findingId": "C2E-CAS-state-01",
-      "decision": "accept",
-      "rationale": "Verified with rvariants.mjs and recon/usestate.recon-cases.json: the pitfall the page teaches (calling the handler or setter with parentheses in onClick) gives only the raw engine text \"Maximum call stack size exceeded\" as a not-run problem in Activity 3 (setter called in onClick) and Activity 4 (handler called in onClick), with no translation or next step (E1; react.dev useState Troubleshooting: \"Too many re-renders\"). Merged fix for C2E-CAS-state-01 and C2S-CAS-usestate-02. Fix in both editor evaluates (PEP_ACTIVITIES[2] and [3]; each ends with the same line \"} catch (e) { return kit.compileError(e); }\" before \"}},\"): replace that catch with one that, when e is a RangeError or its message matches /Maximum call stack|Too many re-renders/i, returns { incomplete: true, ok: false, problems: [{ kind: 'error', line, msg }] }, where line is the 1-based index of the first source line matching /onClick=\\{\\s*[\\w.]+\\s*\\(/ (omit it when none matches); msg is \"Too many re-renders: onClick calls the function while the button is being drawn, and setting state there starts the drawing again. Pass the function itself, without parentheses.\" when such a line exists, and otherwise (for example a setter called directly in the component body) \"Too many re-renders: the component sets state while it is being drawn, and each update draws it again. Call the setter only inside an event handler.\"; any other error still returns kit.compileError(e). After the change on a patched copy: both onClick render-loop cases report the onClick message at the onClick line (Activity 3 line 3, Activity 4 line 8) and stay not run as before; a setter called in Likes' body gets the second message with no line; all correct variants in the file still pass; the qa-paths.json fill values keep their verdicts.",
-      "file": "react/components-and-state/usestate/artifact.html"
-    },
-    {
-      "findingId": "C2S-CAS-usestate-02",
-      "decision": "accept",
-      "rationale": "Verified with rvariants.mjs and recon/usestate.recon-cases.json: the pitfall the page teaches (calling the handler or setter with parentheses in onClick) gives only the raw engine text \"Maximum call stack size exceeded\" as a not-run problem in Activity 3 (setter called in onClick) and Activity 4 (handler called in onClick), with no translation or next step (E1; react.dev useState Troubleshooting: \"Too many re-renders\"). Merged fix for C2E-CAS-state-01 and C2S-CAS-usestate-02. Fix in both editor evaluates (PEP_ACTIVITIES[2] and [3]; each ends with the same line \"} catch (e) { return kit.compileError(e); }\" before \"}},\"): replace that catch with one that, when e is a RangeError or its message matches /Maximum call stack|Too many re-renders/i, returns { incomplete: true, ok: false, problems: [{ kind: 'error', line, msg }] }, where line is the 1-based index of the first source line matching /onClick=\\{\\s*[\\w.]+\\s*\\(/ (omit it when none matches); msg is \"Too many re-renders: onClick calls the function while the button is being drawn, and setting state there starts the drawing again. Pass the function itself, without parentheses.\" when such a line exists, and otherwise (for example a setter called directly in the component body) \"Too many re-renders: the component sets state while it is being drawn, and each update draws it again. Call the setter only inside an event handler.\"; any other error still returns kit.compileError(e). After the change on a patched copy: both onClick render-loop cases report the onClick message at the onClick line (Activity 3 line 3, Activity 4 line 8) and stay not run as before; a setter called in Likes' body gets the second message with no line; all correct variants in the file still pass; the qa-paths.json fill values keep their verdicts.",
-      "file": "react/components-and-state/usestate/artifact.html"
-    },
-    {
-      "findingId": "C2E-CAS-state-02",
-      "decision": "accept",
-      "rationale": "Verified: the page uses click handlers without naming the html-css-js topic \"Events and event bubbling\" (dom-tooling-and-async), where learners attached click listeners. Plain text, no link. Fix: in the Activity 3 teaching replace \"Clicking calls the setter from the event handler, and React re-renders with the new value.\" with \"Clicking calls the setter from the event handler, like the click listeners in the Events and event bubbling topic, and React re-renders with the new value.\"; mirror in artifact.md. No cut is needed (measured below). Timing for every accepted text fix on this page together, measured with the frozen estimator on a patched copy: 971 to 986 words, P50 9.46 to 9.53, interaction counts unchanged, so the modeled worst path moves from 13.38 to about 13.45, under the 14 label; refresh topic.json minutes basis.",
-      "file": "react/components-and-state/usestate/artifact.html"
-    },
-    {
-      "findingId": "C2E-CAS-state-03",
-      "decision": "accept",
-      "rationale": "Verified: the first Activity 2 check \"You press Add to variable three times, then Add to state once.\" restates task steps 1 and 2 (F4). Fix: replace \"<li>You press Add to variable three times, then Add to state once.</li>\" with \"<li>You can explain from the lab log why the variable counter shows that value.</li>\" (keeps the second check about the value itself and adds the why, which also addresses the reasoning concern behind C2E-CAS-state-06). Timing for every accepted text fix on this page together, measured with the frozen estimator on a patched copy: 971 to 986 words, P50 9.46 to 9.53, interaction counts unchanged, so the modeled worst path moves from 13.38 to about 13.45, under the 14 label; refresh topic.json minutes basis.",
-      "file": "react/components-and-state/usestate/artifact.html"
-    },
-    {
-      "findingId": "C2E-CAS-state-04",
-      "decision": "accept",
-      "rationale": "Verified: both starters omit the import line the Activity 3 teaching shows, so passing code copied into a Vite project would fail with useState undefined. The practice runtime strips imports, so the line is harmless here: on a patched copy a Likes solution starting with the import line passes, and Activity 4's three correct variants pass with it. Fix: in both editor textareas insert \"import { useState } from 'react';\" and one blank line before the function line (Likes.jsx: replace rows=\"5\">function Likes() { with rows=\"7\"> plus the import line, a blank line, then function Likes() {; Score.jsx: the same with rows=\"10\" to rows=\"12\"), and update the spec starters. The qa-paths.json fill values are whole-editor fills that do not depend on the starter and keep their non-passing verdicts, so qa-paths.json stays unchanged.",
-      "file": "react/components-and-state/usestate/artifact.html"
-    },
-    {
-      "findingId": "C2E-CAS-state-05",
-      "decision": "accept",
-      "rationale": "Verified: while Activity 1 asks what a plain-variable counter shows, the visible row 2 (also Activity 2's heading) \"See why a variable is not enough\" tells the learner the variable fails, ruling out the option that it shows 3. Fix: replace \"See why a variable is not enough\" with \"Compare a variable counter with a state counter\" (2 occurrences: path row and h2; ids unchanged) and in the spec titles. Timing for every accepted text fix on this page together, measured with the frozen estimator on a patched copy: 971 to 986 words, P50 9.46 to 9.53, interaction counts unchanged, so the modeled worst path moves from 13.38 to about 13.45, under the 14 label; refresh topic.json minutes basis.",
-      "file": "react/components-and-state/usestate/artifact.html"
-    },
-    {
-      "findingId": "C2E-CAS-state-06",
-      "decision": "reject-with-evidence",
-      "rationale": "Activity 2 is the observe step after Activity 1's prediction (workflow §2.3 predict, teach, do): seeing that the variable counter's screen stays at 0 after three clicks and a state update is the evidence the activity exists to show, so reading it off the Screen panel is intended, not a shortcut. The reasoning (the function re-ran and the variable restarted) is required by the reworded first check accepted under C2E-CAS-state-03 (\"You can explain from the lab log why the variable counter shows that value\"). Rewriting the question and sim check to ask for the in-handler value is a redesign of a working observation step, not a defect fix. No further change.",
-      "file": "react/components-and-state/usestate/artifact.html"
-    },
-    {
-      "findingId": "C2S-CAS-usestate-01",
-      "decision": "accept",
-      "rationale": "Verified with rvariants.mjs and recon/usestate.recon-cases.json: Activity 4 counts the text \"setScore(\" in the source, so a helper that wraps one updater call and is invoked three times, and a counted loop of updater calls, both get near-miss \"Almost\" with the false reason \"The setter is called 1 times in the code\" (before), although one click adds 3. Fix in PEP_ACTIVITIES[3].evaluate: replace the line that computes calls from the source text with a run-time probe: let calls = null; then, in a try, build a second app with kit.app(code, ['Score'], { useState: init => [typeof init === 'function' ? init() : init, () => { n++; }] }) (n a local counter starting at 0), mount Score into a detached div, click its button once and set calls = n > 0 ? n : null (a count of 0 is treated as unknown, so a setter reached another way, for example React.useState once the shared runtime fix adds the React namespace, is never misreported); on any error leave calls null. Change the count message to \"One click calls the setter N time(s). Keep three calls, so that you practise the queue.\" (template: `One click calls the setter ${calls} time${calls === 1 ? '' : 's'}. ...`), guard it with calls !== null && calls !== 3, and change the near flag to problems.length === 1 && calls !== null && calls !== 3. After the change on a patched copy: four correct variants pass (three updater calls; a shadowing score parameter with a block body; the helper invoked three times; the counted loop); the core misconception (three snapshot calls) fails with the snapshot message; a single call adding 3 stays a near-miss with the new count message; a handler with every setter call removed fails on the value check; the render-loop case is translated per C2S-CAS-usestate-02; the qa-paths.json fill value keeps its verdict.",
-      "file": "react/components-and-state/usestate/artifact.html"
-    },
-    {
-      "findingId": "C2S-CAS-usestate-03",
-      "decision": "reject-with-evidence",
-      "rationale": "Three calls that each pass score + 3 reach Score: 3 and pass. That is a wrong variant outside the topic's core misconception (three snapshot calls of score + 1, which fails), so by authoring/docs/html-artifact-contract.md §5 (Good-enough practice checks, rule 4) and workflow §2.4 it is a known limit of the checker, not a defect: \"three plain score + 3 calls pass without the updater\" is recorded here as that known limit. No check change.",
-      "file": "react/components-and-state/usestate/artifact.html"
-    }
-  ]
+  "reviewedSha256": "44a712735da647b4459030b6ff0cb4e7dcb2be2cce2b5199398ed0ff7fe9f1ae",
+  "decisions": []
 }

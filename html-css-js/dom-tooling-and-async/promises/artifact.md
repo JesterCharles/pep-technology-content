@@ -8,14 +8,6 @@
 
 ## Teaching
 
-This has not been taught yet, so make your best guess. A promise is an object that stands for a result that may arrive later. `Promise.resolve(1)` makes one that already holds `1`, and `p.then(fn)` asks for `fn` to be called with that value.
-
-```
-const p = Promise.resolve(1);
-p.then((v) => console.log("value", v));
-console.log("after");
-```
-
 A promise stands for a result that may not exist yet. It starts pending, then settles (finishes) once as either fulfilled with a value or rejected with a reason. Once settled, it never changes.
 
 `then` registers what to do on fulfilment, and `catch` what to do on rejection.
@@ -37,113 +29,86 @@ A missing final `catch` is a common review comment.
 
 `Promise.allSettled` waits for all and reports each outcome.
 
-Two requests start together. `slow` takes 300 ms and succeeds; `fast` takes 100 ms and rejects.
-
-```
-Promise.all([slow(), fast()])
-  .then((values) => console.log(values))
-  .catch((err) => console.log("failed", err.message));
-```
+When several lookups run together, one rejection can make the whole group fail and hide the results that did arrive. When partial results still matter, you want the group to wait for every promise and hand back what happened to each, whether it was fulfilled or rejected.
 
 ## Recap
 
-A promise is pending, then settles once as fulfilled or rejected. `then` returns a new promise, so chains pass values along, and `catch` handles any rejection earlier in the chain. `Promise.all` gives results in input order and rejects on the first failure; `allSettled` reports every outcome.
+- A promise is pending, then settles once as fulfilled or rejected; later settle calls are ignored.
+- `then` returns a new promise, so a chain passes each returned value along, and a `catch` handles a rejection from any earlier step.
+- `Promise.all` gives results in input order and rejects on the first failure; use it when you need every result.
+- `Promise.allSettled` waits for everything and reports each outcome, so one failure does not hide the rest.
+
+The Quick reference keeps this syntax handy.
 
 ## Cheat sheet
 
-What is printed, in order?
+The three buttons at the top of the promise panel.
 
-- `value 1`, then `after`: not correct. That treats `then` as a direct call. Callbacks are always delayed, so behavior stays consistent.
-- `after`, then `value 1`: correct. A `then` callback never runs during the `then` call, even when the promise already holds its value. It waits until the current code has finished.
-- Only `after`: not correct. The callback does run, once the current code finishes.
-- It throws, because the promise has already finished: not correct. Attaching handlers to a promise that has already finished works fine.
-
-Where to act: The three buttons at the top of the promise panel.
-
-Next step: Settling a promise twice is the interesting case, so press a second settle button before creating a new promise.
+Settling a promise twice is the interesting case, so press a second settle button before creating a new promise.
 
 A new promise is pending. resolve makes it fulfilled and runs the then handler. reject makes a new promise rejected and runs the catch handler. Calling either again after settling has no effect.
 
-Where to act: The first `.then` of the first chain.
+The first `.then` of the first chain.
 
-Next step: The callback receives a user object and returns only the part the next step needs.
+The callback receives a user object and returns only the part the next step needs.
 
 Another hint Hint 2 of 2 for Activity 3
 
-Where to act: The `.catch` calls.
+The `.catch` calls.
 
-Next step: The callback receives the rejection reason, an `Error`. Log the property that holds its text.
+The callback receives the rejection reason, an `Error`. Log the property that holds its text.
 
-getUser(1) .then(___) .then(___) .catch(___); getUser(99) .then(___) .then(___) .catch(___);
+// TODO: Fill each blank so a step returns // the name, and the next logs it. // TODO: Fill each catch blank so a failure // logs its message. getUser(1) .then(___) .then(___) .catch(___); getUser(99) .then(___) .then(___) .catch(___);
 
-The first then returns the user name, the second logs it, and the catch logs the error message. getUser(1) leads to Ada, and getUser(99) skips the then callbacks and logs User not found.
+In each chain, the first then returns user.name, the second logs it, and catch logs err.message. Output then shows Ada and User not found.
 
-Where to act: The readout after each run.
+The readout after each run.
 
-Next step: Compare the elapsed time with each delay, and see which results are present.
+Compare the elapsed time with each delay, and see which results are present.
 
 With no failures, Promise.all gives results in input order after about 300 ms. If orders rejects, it rejects at about 100 ms with that reason. allSettled waits about 300 ms and reports every outcome.
 
-What happens?
+The line under the first TODO.
 
-- The `catch` runs at about 300 ms, after both have finished: not correct. That is how `allSettled` waits. `Promise.all` rejects right away.
-- The `then` runs with `slow`'s value and `undefined`: not correct. Any rejection rejects the whole `Promise.all`, so `then` does not run.
-- Rejecting `fast` cancels `slow` immediately: not correct. A plain promise has no cancellation. The work continues.
-- The `catch` runs at about 100 ms; `slow`'s result is ignored: correct. `Promise.all` rejects on the first rejection. It cannot cancel the other work, so that keeps going with nothing listening for the result.
+This call gives up at the first failure. Is there a combinator that waits for every outcome?
 
-```
-task()
-  .then((v) => next(v))
-  .catch((e) => showError(e));
-Promise.all([a(), b()]);        // all or first failure
-Promise.allSettled([a(), b()]); // every outcome
-```
+Another hint Hint 2 of 2 for Activity 5
+
+The callback under the second TODO.
+
+Each outcome is an object, not a user. Check its `status`, then read `value` or `reason`.
+
+const calls = [getUser(1), getUser(99)]; // TODO: Wait for every lookup, even if // one of them rejects. Promise.all(calls) // TODO: Log each name, or the message // of each failed lookup. .then((results) => { results.forEach((r) => console.log(r.name)); });
+
+Use Promise.allSettled(calls) so the rejection does not discard the other result. For each outcome, log value.name when its status is fulfilled and reason.message when it is rejected.
+
+Quick reference Close Cheat sheet Promise syntax from this topic, with generic examples SyntaxWhat it doesExample p`.then(`fn`)`Runs fn with the fulfilment value; returns a new promise`load().then((x) => x.total)` p`.catch(`fn`)`Handles a rejection from any earlier step`load().catch((e) => e.message)` `Promise.all(`list`)`All results in input order, or the first rejection`Promise.all([a(), b()])` `Promise.allSettled(`list`)`Every outcome: status plus value or reason`Promise.allSettled([a(), b()])`
 
 ## Sources
 
-- MDN: Using promises, retrieved 2026-11-04
-- MDN: Promise, retrieved 2026-11-04
+Retrieved from these live sources on 2026-11-04.
 
-Sources checked on 2026-11-04 and re-checked on 2026-11-30.
+- MDN: Using promises
+- MDN: Promise
 
 ## Static interaction alternatives
 
 ### predict
 
-### Static alternative
-
-What is printed, in order?
-
-- `value 1`, then `after`: not correct. That treats `then` as a direct call. Callbacks are always delayed, so behavior stays consistent.
-- `after`, then `value 1`: correct. A `then` callback never runs during the `then` call, even when the promise already holds its value. It waits until the current code has finished.
-- Only `after`: not correct. The callback does run, once the current code finishes.
-- It throws, because the promise has already finished: not correct. Attaching handlers to a promise that has already finished works fine.
+Question: a promise already holds 1; code calls then to log value 1, and the next line logs after. In what order do they print? Options: value 1 then after; after then value 1; only after; it throws. Answer: after, then value 1. A then callback is always delayed until the current code finishes.
 
 ### explore
-
-### Static alternative
 
 A new promise is pending. resolve makes it fulfilled and runs the then handler. reject makes a new promise rejected and runs the catch handler. Calling either again after settling has no effect.
 
 ### terminal
 
-### Static alternative
-
-The first then returns the user name, the second logs it, and the catch logs the error message. getUser(1) leads to Ada, and getUser(99) skips the then callbacks and logs User not found.
+In each chain, the first then returns user.name, the second logs it, and catch logs err.message. Output then shows Ada and User not found.
 
 ### explore
 
-### Static alternative
-
 With no failures, Promise.all gives results in input order after about 300 ms. If orders rejects, it rejects at about 100 ms with that reason. allSettled waits about 300 ms and reports every outcome.
 
-### mcq
+### terminal
 
-### Static alternative
-
-What happens?
-
-- The `catch` runs at about 300 ms, after both have finished: not correct. That is how `allSettled` waits. `Promise.all` rejects right away.
-- The `then` runs with `slow`'s value and `undefined`: not correct. Any rejection rejects the whole `Promise.all`, so `then` does not run.
-- Rejecting `fast` cancels `slow` immediately: not correct. A plain promise has no cancellation. The work continues.
-- The `catch` runs at about 100 ms; `slow`'s result is ignored: correct. `Promise.all` rejects on the first rejection. It cannot cancel the other work, so that keeps going with nothing listening for the result.
+Use Promise.allSettled(calls) so the rejection does not discard the other result. For each outcome, log value.name when its status is fulfilled and reason.message when it is rejected.
