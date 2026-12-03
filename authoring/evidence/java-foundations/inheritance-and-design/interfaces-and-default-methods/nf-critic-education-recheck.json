@@ -1,0 +1,90 @@
+{
+  "schemaVersion": 1,
+  "role": "education",
+  "author": "independent education critic subagent (fresh context, read-only), first new-flow conformance review of the context-first re-authoring, reviewed commit e31d61bf453c1aef31435fe7347a06469428ba9a",
+  "reviewedPath": "java-foundations/inheritance-and-design/interfaces-and-default-methods/artifact.html",
+  "reviewedSha256": "c17d778ecc5b22e336beaf56d28907532529730ebe150ff6427d8fabbc06dfff",
+  "artifactHashes": {
+    "artifact.html": "c17d778ecc5b22e336beaf56d28907532529730ebe150ff6427d8fabbc06dfff",
+    "artifact.gift": "fd94eeef78c1fe1e2e5333bfbab285f2f5e086122796c9ddcb77b4ffa7862bd4",
+    "video-artifact.md": "11a7b7b2e7df1846f62ffacb71f3d731db64ade74ba1e729cd1b9fd35aefab64"
+  },
+  "findings": [
+    {
+      "id": "IE-IFM-01",
+      "severity": "high",
+      "location": {
+        "file": "java-foundations/inheritance-and-design/interfaces-and-default-methods/artifact.html",
+        "selector": "#activity-4 #cf-4 (editor, Run)"
+      },
+      "claim": "Common correct code is rejected as 'Not supported here' in the final editor, and A4 is the last activity, so a learner who writes it naturally cannot finish the topic. Rejected valid forms (all compile and print 30 cm / 50 cm on a real JDK): a returned local in tag() (String t = size() + \" cm\"; return t;), the same with var, String.valueOf(size()) + \" cm\" and Integer.toString(size()), a helper default method (default String unit() { return \" cm\"; } used by tag()), java.lang.String written in full, StringBuilder. The message is correctly worded as the practice compiler's limit, not the learner's mistake, but the course rule requires var locals, a returned local, helper methods and equivalent expressions to pass. Root cause is the shared runner (ji-runner.js, main's mini-interpreter byte for byte): it allows only the names in the starter and task, so one engine change (accept learner-declared locals including var, helper methods and a few common String/Integer calls inside the editable code) would clear this finding on every topic of the module. Interim, narrower fix: the task lead must tell the learner the allowed shape. Evidence: E7-style probes on the built page: 'Not supported here, line 4: the name t' (returned local and var), 'the name valueOf', 'the name unit' (helper default), 'the name java', 'the name Integer', 'the name StringBuilder'.; Passing forms confirmed: \"\" + size() + \" cm\", this.size(), parenthesised expression, @Override on size(), private final field, public interface, classes before the interface, final classes, abstract int size().",
+      "evidence": [],
+      "recommendation": "Let the runner accept learner-declared local variables (including var) and returns of them, user-declared helper methods and the simple String/Integer conversions; re-run E7 with these forms as pass cases.",
+      "reviewedSha256": "c17d778ecc5b22e336beaf56d28907532529730ebe150ff6427d8fabbc06dfff"
+    },
+    {
+      "id": "IE-IFM-02",
+      "severity": "medium",
+      "location": {
+        "file": "java-foundations/inheritance-and-design/interfaces-and-default-methods/artifact.html",
+        "selector": "#activity-3 [data-pep-teaching] p; #activity-2 lane items 1,2,3,6"
+      },
+      "claim": "Answer safety. The A3 lead sentence ('A class's own method always replaces an interface default, whether you call it through the class or through the interface type') states both A3 answers (question 1 and the retry Speaker s = new Parrot()) and the keyed answer of GIFT o2 'own method wins' before the learner predicts. In A2 the lane items and feedback restate GIFT o3 and o1: item 1 (unrelated Recipe/Video that need a capability and already extend classes: interface) is the o3 'interface choice' scenario renamed; items 2 and 6 and their feedback ('An interface's fields are constants, not per-object state', 'cannot hold an instance field') are the o3 'fields in interfaces' key; item 3 ('can implement both') is the o1 'several interfaces' key. Surface names differ from the GIFT but the keyed answers are stated. The A3 lead sentence is inherited from main. Evidence: artifact.gift o1 several interfaces, o2 own method wins, o3 interface choice, o3 fields in interfaces.",
+      "evidence": [],
+      "recommendation": "Remove the generalising sentence from the A3 lead (keep it for the recap) so the prediction is a prediction; reword lane items 1, 2, 3, 6 so they test a different case than the GIFT keys, or accept the overlap explicitly in the PR.",
+      "reviewedSha256": "c17d778ecc5b22e336beaf56d28907532529730ebe150ff6427d8fabbc06dfff"
+    },
+    {
+      "id": "IE-IFM-03",
+      "severity": "medium",
+      "location": {
+        "file": "java-foundations/inheritance-and-design/interfaces-and-default-methods/artifact.html",
+        "selector": "#activity-2 lanes (data-pep-act buttons)"
+      },
+      "claim": "Course rule: widget tasks never settle; they complete only on a pass, and Continue unlocks after 2 failed checks. The lane sort (JT.lanes) reveals each item after two tries and, when the last item is resolved with any reveal, sets data-pep-settled=true, completed=true, credit=0 while the checklist line stays To do (observed: attempts=12/14 then settled=true completed=true credit=0 continue=true, path shows Done). That is the MCQ settle rule applied to a widget, so the activity counts as done without a pass. Also, with two lanes the feedback 'Try another button for the same item' names the answer after one miss. Evidence: Driven in the browser: wrong lane clicked twice for every item; final state settled=true completed=true credit=0 continue=true, goal 'To do'.",
+      "evidence": [],
+      "recommendation": "Decide with the coordinator whether lane sorts follow the widget rule (stay open, Continue unlocks after 2 failed checks, no settle) or are accepted as main's lane behaviour; if the widget rule applies, change JT.lanes to complete only when every item is placed right and to unlock Continue via the failed-check path. For two-lane sorts drop 'Try another button' from the first-miss message.",
+      "reviewedSha256": "c17d778ecc5b22e336beaf56d28907532529730ebe150ff6427d8fabbc06dfff"
+    },
+    {
+      "id": "IE-IFM-04",
+      "severity": "medium",
+      "location": {
+        "file": "java-foundations/inheritance-and-design/interfaces-and-default-methods/artifact.html",
+        "selector": "#activity-4 #fb-4 / #prob-4"
+      },
+      "claim": "Valid Java is reported as a compile error. A Box that overrides tag() and calls the default with Sized.super.tag() is legal and compiles on a real JDK, but Run says 'It did not compile. Line N: <identifier> expected. A statement sits outside every method.' That blames the learner for correct code and sends them to fix a non-error. (It is also off-task, since the task asks Box and Tube to keep the default, but the message should be 'not supported here'.) Evidence: Probe: Box with 'public String tag() { return Sized.super.tag(); }' gives Problems 'Error, line 10: <identifier> expected'.",
+      "evidence": [],
+      "recommendation": "Teach the runner to treat X.super.m() as a known limit (the 'Not supported here' path) or to accept it and then apply the 'task asks both classes to keep the default' note.",
+      "reviewedSha256": "c17d778ecc5b22e336beaf56d28907532529730ebe150ff6427d8fabbc06dfff"
+    },
+    {
+      "id": "IE-IFM-05",
+      "severity": "low",
+      "location": {
+        "file": "java-foundations/inheritance-and-design/interfaces-and-default-methods/artifact.html",
+        "selector": "#scope-4"
+      },
+      "claim": "The scope line says Run 'also compiles Sized.java and the classes shown beside the task', but no classes are shown beside the task and the editor already holds Sized, Box and Tube; the line describes a different layout. Evidence: #scope-4 text on the built page.",
+      "evidence": [],
+      "recommendation": "Use a scope line that matches a single file with the fixed main loop.",
+      "reviewedSha256": "c17d778ecc5b22e336beaf56d28907532529730ebe150ff6427d8fabbc06dfff"
+    },
+    {
+      "id": "IE-IFM-06",
+      "severity": "low",
+      "location": {
+        "file": "java-foundations/inheritance-and-design/interfaces-and-default-methods/artifact.md",
+        "selector": "whole file"
+      },
+      "claim": "artifact.md and video-artifact.md are still main's text (Greeter guess that mirrors GIFT o2, old order), not the new page. Known Stage F work, listed so it is not shipped stale. Evidence: STATUS.md: 'Not done (phase B): minutes, md/video companions, qa-paths, receipts'.",
+      "evidence": [],
+      "recommendation": "Re-derive artifact.md and refresh the video script from the final page in stage F.",
+      "reviewedSha256": "c17d778ecc5b22e336beaf56d28907532529730ebe150ff6427d8fabbc06dfff"
+    }
+  ],
+  "recheck": {
+    "of": "authoring/evidence/java-foundations/inheritance-and-design/interfaces-and-default-methods/critic-education.json",
+    "items": []
+  }
+}

@@ -1,0 +1,62 @@
+{
+  "schemaVersion": 1,
+  "role": "sme",
+  "author": "independent technology SME critic subagent (fresh context, read-only), recheck after correction loop 2 of the context-first re-authoring, reviewed commit e52b1fc467ab02a70dec002b01575c5779cee702",
+  "reviewedPath": "java-foundations/inheritance-and-design/functional-interfaces-and-anonymous-classes/artifact.html",
+  "reviewedSha256": "8bcdac86c3a7396dec462491221b3a69df462b790fc42a0e8e44ac598b6a312a",
+  "artifactHashes": {
+    "artifact.html": "8bcdac86c3a7396dec462491221b3a69df462b790fc42a0e8e44ac598b6a312a",
+    "artifact.gift": "d88f3a10ed11f39f01a62001e21d8f066459438adfe185332330b69a60aee768",
+    "video-artifact.md": "747bcd751c61ff1469e2d83e71d8c5de7df1bda6dc6ea7c7ddba091cf5b81a26"
+  },
+  "findings": [
+    {
+      "id": "IS-R3-FI-01",
+      "severity": "medium",
+      "location": {
+        "file": "java-foundations/inheritance-and-design/functional-interfaces-and-anonymous-classes/artifact.html",
+        "selector": "#ed-4 / #run-4 (shared ji-shell.js readable())"
+      },
+      "claim": "A valid `return .5;` (and `.5` after any keyword token such as return) is not routed: the learner is told 'It did not compile. illegal start of expression' for correct Java. The new `.5` rule skips a preceding token of kind id, and `return` is lexed as id; `double d = .5;` and `(.5)` do route to the limit. Evidence: E7-style probe at e52b1fc4: helper `double h() { return .5; }` -> 'It did not compile. Line N: illegal start of expression.'; `double d = .5;` inside a method -> limit message (correct).",
+      "evidence": [],
+      "recommendation": "In unread(), treat keyword ids (return, case, else, throw...) as not-an operand when testing the token before '.'; or restrict the exclusion to non-keyword ids. Otherwise list as a residual limit.",
+      "reviewedSha256": "8bcdac86c3a7396dec462491221b3a69df462b790fc42a0e8e44ac598b6a312a"
+    },
+    {
+      "id": "IS-R3-FI-02",
+      "severity": "medium",
+      "location": {
+        "file": "java-foundations/inheritance-and-design/functional-interfaces-and-anonymous-classes/artifact.html",
+        "selector": "#fb-4 limit routing"
+      },
+      "claim": "Routing is whole-parse, not per statement: when any routed form (X.this, X.class, shift, bitwise, text block, .5) appears anywhere, a core-misconception answer or a genuine javac error elsewhere (undefined symbol, type error, `this` in static, `Drink.super.nope()`) gets 'That is its limit, not your mistake' instead of its own feedback. Never a pass (no goal ticks, attempts not credited), so the misconception cannot be accepted, but the wording excuses a real mistake. Evidence: getValue() + shift, non-public get() + bitand, no class body + `|`, Integer return + `&`, wrong text + `.5`, lambda + shift -> limit, not own feedback; `x = 5;` before a shift in get() -> limit; all goals stayed unticked",
+      "evidence": [],
+      "recommendation": "Accept as a documented residual for the PR (the runner cannot grade code it cannot parse), or soften the limit wording when the statement also failed an earlier semantic check. Not a blocker.",
+      "reviewedSha256": "8bcdac86c3a7396dec462491221b3a69df462b790fc42a0e8e44ac598b6a312a"
+    },
+    {
+      "id": "IS-R3-FI-03",
+      "severity": "low",
+      "location": {
+        "file": "java-foundations/inheritance-and-design/functional-interfaces-and-anonymous-classes/artifact.html",
+        "selector": "#fb-4 limit routing"
+      },
+      "claim": "A missing `;` on the statement just before a routed form (`String n = Drink.this.name` newline next stmt, `Object c = Supplier.class` newline) routes to the limit instead of \"';' expected\" (the documented 'Sized . super' residual, wider than stated: any routed form in the merged statement). Evidence: abstract G4 and functional G4 probes -> limit; the missing-; before an unrouted next line, and before `int p = 1 << 2;` on the next line, still gives \"';' expected\" (G2/G3).",
+      "evidence": [],
+      "recommendation": "List with the existing residual limits.",
+      "reviewedSha256": "8bcdac86c3a7396dec462491221b3a69df462b790fc42a0e8e44ac598b6a312a"
+    }
+  ],
+  "recheck": {
+    "of": "authoring/evidence/java-foundations/inheritance-and-design/functional-interfaces-and-anonymous-classes/critic-sme.json",
+    "items": [
+      {
+        "findingId": "IS-FI-01",
+        "status": "resolved",
+        "file": "java-foundations/inheritance-and-design/functional-interfaces-and-anonymous-classes/artifact.html",
+        "reviewedSha256": "8bcdac86c3a7396dec462491221b3a69df462b790fc42a0e8e44ac598b6a312a",
+        "note": "Re-confirmed on e52b1fc4 bytes. E7 16 variants 0 unexpected (returned local, var status, private helper, private final field pass; getValue() misconception, non-public get, lambda, no class body fail with own feedback; FQN, shift, qualified forms give the limit; missing ; gives compile error). My control probe passes. routecheck all ok. this.t in the anonymous body gives the honest limit (low)."
+      }
+    ]
+  }
+}
