@@ -64,19 +64,32 @@ code:{
   var green=x.allPass(),o=x.own('class FakeRemembersCheck {\n    @Test\n    void namesAreRemembered() {\n        SignupService service = new SignupService(new InMemoryUserStore());\n        assertEquals("welcome", service.signup("ada"));\n        assertEquals("welcome", service.signup("bo"));\n        assertEquals("taken", service.signup("ada"));\n        assertEquals("taken", service.signup("bo"));\n    }\n}'),
    t2=x.test('FakeRemembersCheck','namesAreRemembered',o),p2=!!t2&&t2.status==='pass';
   /* save: its body adds to the names list, and that call ran during the checker's own test. Widened after review r1
-     (TE-TDF-03): the add may sit in a helper method of the fake that save calls. */
-  var fake=x.types(o).filter(function(t){return t.name==='InMemoryUserStore';})[0],save=fake&&fake.methods.filter(function(k){return k.name==='save';})[0],adds=false,empty=!!save&&!!save.body&&!save.body.body.length;
-  function onNames(r){return !!r&&((r.k==='name'&&r.name==='names')||(r.k==='field'&&r.name==='names'&&r.recv&&r.recv.k==='this'));}
-  var seen=[],written=false;
-  function walk(n){if(!n||typeof n!=='object'||seen.indexOf(n)>=0){return;}seen.push(n);if(Array.isArray(n)){n.forEach(walk);return;}
-   if(n.k==='call'&&/^add/.test(n.name)&&onNames(n.recv)){written=true;if(n.ran){adds=true;}}
-   if(n.k==='call'&&(!n.recv||n.recv.k==='this')){var hm=fake.methods.filter(function(k){return k.name===n.name&&k.body&&k.name!=='exists';})[0];if(hm){walk(hm.body);}}
-   Object.keys(n).forEach(function(k){if(k!=='ran'&&n[k]&&typeof n[k]==='object'){walk(n[k]);}});}
-  if(save&&save.body){walk(save.body);}
+     (TE-TDF-03): the add may sit in a helper method of the fake that save calls. Widened after review RC (TS-RC-TDF-01):
+     the list is whichever field the fake declares (the starter's names, or names, seen or saved after a rename), read by
+     its declared name; a save that never touches a field of the fake is the wrong answer, and a save that reaches a field
+     in a way this check cannot follow (an alias, another method) is its limit, never a wrong answer. */
+  var fake=x.types(o).filter(function(t){return t.name==='InMemoryUserStore';})[0],save=fake&&fake.methods.filter(function(k){return k.name==='save';})[0],adds=false,empty=!!save&&!!save.body&&!save.body.body.length,
+   fields=fake?fake.fields.map(function(k){return k.name;}):[],
+   lists=fake?fake.fields.filter(function(k){return k.type&&/List|Set|Collection/.test(k.type.name);}).map(function(k){return k.name;}):[],
+   list=lists.length===1?lists[0]:fields.length===1?fields[0]:null,
+   shadow={};
+  function onField(r){return !!r&&((r.k==='name'&&fields.indexOf(r.name)>=0&&!shadow[r.name])||(r.k==='field'&&fields.indexOf(r.name)>=0&&r.recv&&r.recv.k==='this'));}
+  var seen=[],written=false,touched=false;
+  function walk(n,m){if(!n||typeof n!=='object'||seen.indexOf(n)>=0){return;}seen.push(n);if(Array.isArray(n)){n.forEach(function(v){walk(v,m);});return;}
+   if(n.k==='call'&&/^add/.test(n.name)&&onField(n.recv)){written=true;if(n.ran){adds=true;}}
+   if(onField(n)){touched=true;}
+   if(n.k==='call'&&(!n.recv||n.recv.k==='this')){var hm=fake.methods.filter(function(k){return k.name===n.name&&k.body&&k.name!=='exists';})[0];if(hm){var keep=shadow;shadow=locals(hm);walk(hm.body,hm);shadow=keep;}}
+   Object.keys(n).forEach(function(k){if(k!=='ran'&&k!=='ty'&&n[k]&&typeof n[k]==='object'){walk(n[k],m);}});}
+  /* A parameter or local of the method with a field's name hides that field. */
+  function locals(m){var o2={},sn=[];m.params.forEach(function(p){o2[p.name]=1;});(function w(v){if(!v||typeof v!=='object'||sn.indexOf(v)>=0){return;}sn.push(v);if(Array.isArray(v)){v.forEach(w);return;}
+    if(v.k==='decl'){v.decls.forEach(function(d){o2[d.name]=1;});}Object.keys(v).forEach(function(k){if(k!=='ran'&&k!=='ty'&&v[k]&&typeof v[k]==='object'){w(v[k]);}});})(m.body);return o2;}
+  if(save&&save.body){shadow=locals(save);walk(save.body,save);}
+  var unread=!adds&&!written&&!empty&&touched,L=list?C(list)+' list':'list field of the fake';
   g.save=adds?1:0;g.exists=green&&p2?1:0;
   /* Review r1 TDS-MSG-01: save is written but never ran, because exists already says the name is taken. */
   if(!adds&&written){return C('save')+' keeps the name, but it never ran: '+C('exists')+' says every name is already taken, so '+C('signup')+' never calls '+C('save')+'. '+C('exists')+' must answer from the names saved so far.';}
-  if(!adds){return empty?C('save')+' does nothing yet: keep the name it is given in the '+C('names')+' list.':C('save')+' does not put the name into the '+C('names')+' list. Keep each name it is given there.';}
+  if(unread){return !green?'A test is red: Output shows which one and why.':!p2?'The provided test is green, but the checker’s own test is not: on a fresh store it signs up '+C('"ada"')+' and then '+C('"bo"')+' (welcome for each), then each again (taken for each).':'Every test passes, but this check cannot follow how '+C('save')+' keeps the name, so it cannot tell whether the name reaches the list. That is the checker’s limit, not your mistake: to have it checked, keep the name in the list field directly, in '+C('save')+' or in a helper method of the fake.';}
+  if(!adds){return empty?C('save')+' does nothing yet: keep the name it is given in the '+L+'.':C('save')+' does not put the name into the '+L+'. Keep each name it is given there.';}
   if(!green){var t=x.test('SignupServiceTest','secondSignupWithSameNameIsTaken');
    return t&&/but was: <welcome>/.test(t.message||'')?C('save')+' keeps the names, but '+C('exists')+' does not answer from them yet, so the second signup of '+C('"ada"')+' is welcome again. Answer from the list.':'A test is red: Output shows which one and why.';}
   if(!p2){return 'The provided test is green, but the checker’s own test is not: on a fresh store it signs up '+C('"ada"')+' and then '+C('"bo"')+' (welcome for each), then each again (taken for each). '+C('exists')+' must answer for the name it is asked about.';}

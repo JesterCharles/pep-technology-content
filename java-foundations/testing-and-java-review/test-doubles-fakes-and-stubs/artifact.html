@@ -11,7 +11,7 @@
 <meta name="pep:source" content="authoring/evidence/java-foundations/testing-and-java-review/test-doubles-fakes-and-stubs/sources.json">
 <meta name="jt-engine" content="base.css sha256:cd8358864f35dd39b70f4223c41d3d84baa3a44496281c62a4f2495a6a623804">
 <meta name="jt-engine" content="editor.css sha256:67e74e9edf8527e7562bec724d90ea624fd876527e5404e01d1bd8814f19e17a">
-<meta name="jt-engine" content="pepjunit.js sha256:cd88fab726d45912815068229b77b386ed2ca939d912bba1f7446704b5ba106a">
+<meta name="jt-engine" content="pepjunit.js sha256:7617ab866e9b8ecd5363ad1141e65dd3f36fc00ba472fa3f7a02eae6c8da3202">
 <meta name="jt-engine" content="pepjunit-shell.js sha256:4484e681962588c79a37bccd68d2fde2e96f0d6ef761633a6500f2d943c4a1d8">
 <meta name="jt-engine" content="engine.js sha256:83671e485b8574e45266087d48aa9ed9ee42bd3d7ab03c7173df664bd2fe2906">
 <title>Test doubles: fakes and stubs · Testing and Java Review</title>
@@ -924,7 +924,10 @@ class SignupServiceTest {
    jt-engine changes (testing-and-java-review review r1, 2026-12-02; main's runner otherwise): the class imports
    org.junit.jupiter.api.Assertions and org.mockito.Mockito, so Assertions.assertEquals(..) and Mockito.mock(..) run as
    their static imports do; an unqualified call to a static method of the enclosing class from a static method or a
-   lambda runs instead of stopping. */
+   lambda runs instead of stopping. Review RC (2026-12-03): final lambda parameters, (final String a, final String b) -> ..,
+   parse; a lambda cast to its interface, (Comparator<String>) (a, b) -> .., runs as the lambda; any other cast to a generic
+   type is a limit, not "illegal start of expression"; a static or instance initializer block is a limit, not "<identifier>
+   expected"; var with a lambda initialiser is javac's "cannot infer type" error. */
 var PepTest = (function () {
   'use strict';
   var KW = ['class', 'interface', 'implements', 'extends', 'public', 'private', 'protected', 'static', 'final', 'abstract', 'void', 'int', 'long', 'double', 'boolean', 'char', 'new', 'return', 'if', 'else', 'throw', 'true', 'false', 'null', 'this', 'import', 'package', 'for', 'while', 'do', 'switch', 'case', 'default', 'try', 'catch', 'finally', 'break', 'continue', 'super', 'enum', 'synchronized', 'instanceof', 'throws', 'byte', 'short', 'float', 'assert', 'transient', 'volatile', 'native', 'strictfp', 'goto', 'const'];
@@ -1070,6 +1073,7 @@ var PepTest = (function () {
       if (eat(';')) return;
       var annos = annotations(), mods = modifiers(), start = peek();
       if (is('class') || is('interface')) throw limit(start, 'nested classes are outside this practice editor; declare each class at the top level.');
+      if (is('{')) throw limit(start, 'initializer blocks are outside this practice editor; give a field its value where it is declared.');
       if (start.t === 'id' && start.v === 'record' && peek(1).t === 'id') throw limit(start, 'records are outside this practice editor.');
       if (start.t === 'id' && start.v === decl.name && is('(', 1)) {
         next(); var ps = params(); var body = block();
@@ -1129,7 +1133,8 @@ var PepTest = (function () {
       }
       if (looksLikeDecl()) {
         eat('final'); var ty = type(true), decls = [];
-        do { var nm = ident('variable name'), init = null; if (eat('=')) init = expr(); else if (ty.isVar) throw err(nm, "cannot infer type for local variable " + nm.v + " (variable initializer is required)"); decls.push({ name: nm.v, init: init, line: nm.line, col: nm.col }); } while (eat(','));
+        do { var nm = ident('variable name'), init = null; if (eat('=')) init = expr(); else if (ty.isVar) throw err(nm, "cannot infer type for local variable " + nm.v + " (variable initializer is required)");
+          if (ty.isVar && init && init.k === 'lambda' && !init.cast) throw err(nm, "cannot infer type for local variable " + nm.v + " (lambda expression needs an explicit target-type)"); decls.push({ name: nm.v, init: init, line: nm.line, col: nm.col }); } while (eat(','));
         want(';', "';'");
         return { k: 'decl', ty: ty, decls: decls, line: t.line, col: t.col };
       }
@@ -1162,9 +1167,29 @@ var PepTest = (function () {
       if (t.t === 'op' && (t.v === '!' || t.v === '-' || t.v === '+')) { next(); return { k: 'un', op: t.v, a: unary(), line: t.line }; }
       if (t.t === 'op' && (t.v === '++' || t.v === '--')) { next(); var tg = unary(); return { k: 'incdec', op: t.v, target: tg, pre: true, line: t.line }; }
       if (t.t === 'op' && (t.v === '&' || t.v === '|' || t.v === '^' || t.v === '~')) throw limit(t, 'bitwise operators are outside this practice editor.');
+      /* A lambda cast to its interface, (Comparator<String>) (a, b) -> ..., gives the lambda a target type and runs as the
+         lambda itself; any other cast to a generic type is a limit (review RC, TS-RC-ROJ-02). */
+      var ck = castClose();
+      if (ck && lambdaAhead(ck + 1)) { next(); var cty = type(); if (is('&')) throw limit(peek(), 'intersection casts are outside this practice editor.'); want(')', "')'"); var cl = lambda(); cl.cast = cty; return cl; }
+      if (ck && castOperand(peek(ck + 1))) throw limit(t, 'casts are outside this practice editor.');
       if (t.t === 'op' && t.v === '(' && peek(1).t === 'kw' && PRIM[peek(1).v] && is(')', 2)) throw limit(t, 'casts are outside this practice editor.');
-      if (t.t === 'op' && t.v === '(' && peek(1).t === 'id' && is(')', 2)) { var af = peek(3); if (af.t === 'id' || af.t === 'str' || af.t === 'char' || af.t === 'int' || af.t === 'long' || af.t === 'double' || (af.t === 'kw' && /^(this|new|true|false|null)$/.test(af.v)) || (af.t === 'op' && af.v === '(')) throw limit(t, 'casts are outside this practice editor.'); }
+      if (t.t === 'op' && t.v === '(' && peek(1).t === 'id' && is(')', 2)) { var af = peek(3); if (castOperand(af)) throw limit(t, 'casts are outside this practice editor.'); }
       return postfix(primary());
+    }
+    function castOperand(af) { return af.t === 'id' || af.t === 'str' || af.t === 'char' || af.t === 'int' || af.t === 'long' || af.t === 'double' || (af.t === 'kw' && /^(this|new|true|false|null)$/.test(af.v)) || (af.t === 'op' && af.v === '('); }
+    /* The offset of the ')' that closes a parenthesised reference type, (Name) or (Name<..>), or 0. A sequence with no
+       type argument counts only as (Name), so (a < b) and (x) + y keep their meaning. */
+    function castClose() {
+      if (!is('(') || peek(1).t !== 'id') return 0;
+      var k = 2, depth = 0, generic = false;
+      for (;;) {
+        var t = peek(k);
+        if (t.t === 'op' && t.v === ')') return depth === 0 && (generic || k === 2) ? k : 0;
+        if (t.t === 'op' && t.v === '<') { depth++; generic = true; }
+        else if (t.t === 'op' && t.v === '>') { if (--depth < 0) return 0; }
+        else if (!(t.t === 'id' || (t.t === 'op' && /^[.,?&]$/.test(t.v)) || (t.t === 'kw' && /^(extends|super)$/.test(t.v)))) return 0;
+        k++;
+      }
     }
     function args() { want('(', "'('"); var a = []; if (!is(')')) { do { a.push(expr()); } while (eat(',')); } want(')', "')'"); return a; }
     function postfix(e) {
@@ -1186,16 +1211,17 @@ var PepTest = (function () {
         return e;
       }
     }
-    function lambdaAhead() {
-      if (peek().t === 'id' && is('->', 1)) return true;
-      if (!is('(')) return false;
-      var depth = 0, k = 0;
+    function lambdaAhead(at) {
+      at = at || 0;
+      if (peek(at).t === 'id' && is('->', at + 1)) return true;
+      if (!is('(', at)) return false;
+      var depth = 0, k = at;
       for (;;) { var t = peek(k); if (t.t === 'eof') return false; if (t.t === 'op' && t.v === '(') depth++; if (t.t === 'op' && t.v === ')') { depth--; if (depth === 0) return is('->', k + 1); } k++; }
     }
     function lambda() {
       var t = peek(), ps = [];
       if (t.t === 'id') { next(); ps.push(t.v); }
-      else { next(); if (!is(')')) { do { if (peek().t === 'id' && (is(',', 1) || is(')', 1))) ps.push(next().v); else { type(true); ps.push(ident('lambda parameter').v); } } while (eat(',')); } want(')', "')'"); }
+      else { next(); if (!is(')')) { do { if (eat('final')) { type(true); ps.push(ident('lambda parameter').v); } else if (peek().t === 'id' && (is(',', 1) || is(')', 1))) ps.push(next().v); else { type(true); ps.push(ident('lambda parameter').v); } } while (eat(',')); } want(')', "')'"); }
       want('->');
       var body = is('{') ? block() : expr();
       return { k: 'lambda', params: ps, body: body, line: t.line, col: t.col };
@@ -2178,19 +2204,32 @@ code:{
   var green=x.allPass(),o=x.own('class FakeRemembersCheck {\n    @Test\n    void namesAreRemembered() {\n        SignupService service = new SignupService(new InMemoryUserStore());\n        assertEquals("welcome", service.signup("ada"));\n        assertEquals("welcome", service.signup("bo"));\n        assertEquals("taken", service.signup("ada"));\n        assertEquals("taken", service.signup("bo"));\n    }\n}'),
    t2=x.test('FakeRemembersCheck','namesAreRemembered',o),p2=!!t2&&t2.status==='pass';
   /* save: its body adds to the names list, and that call ran during the checker's own test. Widened after review r1
-     (TE-TDF-03): the add may sit in a helper method of the fake that save calls. */
-  var fake=x.types(o).filter(function(t){return t.name==='InMemoryUserStore';})[0],save=fake&&fake.methods.filter(function(k){return k.name==='save';})[0],adds=false,empty=!!save&&!!save.body&&!save.body.body.length;
-  function onNames(r){return !!r&&((r.k==='name'&&r.name==='names')||(r.k==='field'&&r.name==='names'&&r.recv&&r.recv.k==='this'));}
-  var seen=[],written=false;
-  function walk(n){if(!n||typeof n!=='object'||seen.indexOf(n)>=0){return;}seen.push(n);if(Array.isArray(n)){n.forEach(walk);return;}
-   if(n.k==='call'&&/^add/.test(n.name)&&onNames(n.recv)){written=true;if(n.ran){adds=true;}}
-   if(n.k==='call'&&(!n.recv||n.recv.k==='this')){var hm=fake.methods.filter(function(k){return k.name===n.name&&k.body&&k.name!=='exists';})[0];if(hm){walk(hm.body);}}
-   Object.keys(n).forEach(function(k){if(k!=='ran'&&n[k]&&typeof n[k]==='object'){walk(n[k]);}});}
-  if(save&&save.body){walk(save.body);}
+     (TE-TDF-03): the add may sit in a helper method of the fake that save calls. Widened after review RC (TS-RC-TDF-01):
+     the list is whichever field the fake declares (the starter's names, or names, seen or saved after a rename), read by
+     its declared name; a save that never touches a field of the fake is the wrong answer, and a save that reaches a field
+     in a way this check cannot follow (an alias, another method) is its limit, never a wrong answer. */
+  var fake=x.types(o).filter(function(t){return t.name==='InMemoryUserStore';})[0],save=fake&&fake.methods.filter(function(k){return k.name==='save';})[0],adds=false,empty=!!save&&!!save.body&&!save.body.body.length,
+   fields=fake?fake.fields.map(function(k){return k.name;}):[],
+   lists=fake?fake.fields.filter(function(k){return k.type&&/List|Set|Collection/.test(k.type.name);}).map(function(k){return k.name;}):[],
+   list=lists.length===1?lists[0]:fields.length===1?fields[0]:null,
+   shadow={};
+  function onField(r){return !!r&&((r.k==='name'&&fields.indexOf(r.name)>=0&&!shadow[r.name])||(r.k==='field'&&fields.indexOf(r.name)>=0&&r.recv&&r.recv.k==='this'));}
+  var seen=[],written=false,touched=false;
+  function walk(n,m){if(!n||typeof n!=='object'||seen.indexOf(n)>=0){return;}seen.push(n);if(Array.isArray(n)){n.forEach(function(v){walk(v,m);});return;}
+   if(n.k==='call'&&/^add/.test(n.name)&&onField(n.recv)){written=true;if(n.ran){adds=true;}}
+   if(onField(n)){touched=true;}
+   if(n.k==='call'&&(!n.recv||n.recv.k==='this')){var hm=fake.methods.filter(function(k){return k.name===n.name&&k.body&&k.name!=='exists';})[0];if(hm){var keep=shadow;shadow=locals(hm);walk(hm.body,hm);shadow=keep;}}
+   Object.keys(n).forEach(function(k){if(k!=='ran'&&k!=='ty'&&n[k]&&typeof n[k]==='object'){walk(n[k],m);}});}
+  /* A parameter or local of the method with a field's name hides that field. */
+  function locals(m){var o2={},sn=[];m.params.forEach(function(p){o2[p.name]=1;});(function w(v){if(!v||typeof v!=='object'||sn.indexOf(v)>=0){return;}sn.push(v);if(Array.isArray(v)){v.forEach(w);return;}
+    if(v.k==='decl'){v.decls.forEach(function(d){o2[d.name]=1;});}Object.keys(v).forEach(function(k){if(k!=='ran'&&k!=='ty'&&v[k]&&typeof v[k]==='object'){w(v[k]);}});})(m.body);return o2;}
+  if(save&&save.body){shadow=locals(save);walk(save.body,save);}
+  var unread=!adds&&!written&&!empty&&touched,L=list?C(list)+' list':'list field of the fake';
   g.save=adds?1:0;g.exists=green&&p2?1:0;
   /* Review r1 TDS-MSG-01: save is written but never ran, because exists already says the name is taken. */
   if(!adds&&written){return C('save')+' keeps the name, but it never ran: '+C('exists')+' says every name is already taken, so '+C('signup')+' never calls '+C('save')+'. '+C('exists')+' must answer from the names saved so far.';}
-  if(!adds){return empty?C('save')+' does nothing yet: keep the name it is given in the '+C('names')+' list.':C('save')+' does not put the name into the '+C('names')+' list. Keep each name it is given there.';}
+  if(unread){return !green?'A test is red: Output shows which one and why.':!p2?'The provided test is green, but the checker’s own test is not: on a fresh store it signs up '+C('"ada"')+' and then '+C('"bo"')+' (welcome for each), then each again (taken for each).':'Every test passes, but this check cannot follow how '+C('save')+' keeps the name, so it cannot tell whether the name reaches the list. That is the checker’s limit, not your mistake: to have it checked, keep the name in the list field directly, in '+C('save')+' or in a helper method of the fake.';}
+  if(!adds){return empty?C('save')+' does nothing yet: keep the name it is given in the '+L+'.':C('save')+' does not put the name into the '+L+'. Keep each name it is given there.';}
   if(!green){var t=x.test('SignupServiceTest','secondSignupWithSameNameIsTaken');
    return t&&/but was: <welcome>/.test(t.message||'')?C('save')+' keeps the names, but '+C('exists')+' does not answer from them yet, so the second signup of '+C('"ada"')+' is welcome again. Answer from the list.':'A test is red: Output shows which one and why.';}
   if(!p2){return 'The provided test is green, but the checker’s own test is not: on a fresh store it signs up '+C('"ada"')+' and then '+C('"bo"')+' (welcome for each), then each again (taken for each). '+C('exists')+' must answer for the name it is asked about.';}
