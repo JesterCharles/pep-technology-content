@@ -1,0 +1,126 @@
+{
+  "schemaVersion": 1,
+  "role": "education",
+  "author": "independent education critic subagent (fresh context, read-only), first new-flow conformance review of the context-first re-authoring, reviewed commit 33605ce54e79a98418abc4d493111a9bf03a3e0e",
+  "reviewedPath": "java-foundations/testing-and-java-review/test-doubles-fakes-and-stubs/artifact.html",
+  "reviewedSha256": "91a8d2a3b630fae9a39bff7fa3f8bbde8e02e63ee2d701f4a8eb67fd73b9a327",
+  "artifactHashes": {
+    "artifact.html": "91a8d2a3b630fae9a39bff7fa3f8bbde8e02e63ee2d701f4a8eb67fd73b9a327",
+    "artifact.gift": "b3a131350c860d82aecea270075b48a60731d47ec751f0484ee910e4f36ffa71",
+    "video-artifact.md": "bbcd63caa8538b8402360c28eb59d4b3612ef97c73a002a680965f30b5ecb732"
+  },
+  "findings": [
+    {
+      "id": "TE-TDF-01",
+      "severity": "high",
+      "location": {
+        "file": "java-foundations/testing-and-java-review/test-doubles-fakes-and-stubs/artifact.html",
+        "selector": "#activity-2 stub editor, #activity-4 fake editor"
+      },
+      "claim": "Valid Java outside the subset blames the learner. `return java.time.LocalTime.now().getHour();` in the stub and a `java.util.List<String>`/`new java.util.ArrayList<>()` field in the fake both get \"It did not compile. Line N: cannot find symbol. A name here is misspelled or has the wrong capitals. Fix that, then run again.\" instead of \"Not supported here\". The cheat sheet says anything unmodelled is not a claim the Java is wrong. (Imports and unmodelled calls such as stream/indexOf/HashSet already get the correct limit text.) Evidence: e7run probe C:\\Users\\Charles\\AppData\\Local\\Temp\\claude\\23cb2aae4695fe56\\83057f2c-d3c2-494c-9336-c38b7fcd3c73\\scratchpad\\tst-edu1\\td.cases.mjs: 'FQN java.time in stub', 'java.util.List FQN field'",
+      "evidence": [],
+      "recommendation": "Report a dotted java./org. name outside an import line as a limit, not cannot-find-symbol.",
+      "reviewedSha256": "91a8d2a3b630fae9a39bff7fa3f8bbde8e02e63ee2d701f4a8eb67fd73b9a327"
+    },
+    {
+      "id": "TE-TDF-02",
+      "severity": "medium",
+      "location": {
+        "file": "java-foundations/testing-and-java-review/test-doubles-fakes-and-stubs/artifact.html",
+        "selector": "#activity-2 goal \"stub\""
+      },
+      "claim": "Valid stubs rejected with \"A stub has no real logic: its hour() is a single return of a fixed whole number from 0 to 11\": a constructor-parameter `new FixedClock(9)` (the commonest stub shape), a constant field returned, and a returned local (`int h = 8; return h;`). The first is a legitimate canned stub and the message is not true of it. Evidence: e7run probe td.cases.mjs: parameterised stub FixedClock(9), constant field, returned local = BAD",
+      "evidence": [],
+      "recommendation": "Accept a stub whose hour() returns a literal, a final field or a local of a literal, or a ctor value, judged by running greet() under 0-11; or word the message as a page requirement (\"this task asks for a single return of a literal\").",
+      "reviewedSha256": "91a8d2a3b630fae9a39bff7fa3f8bbde8e02e63ee2d701f4a8eb67fd73b9a327"
+    },
+    {
+      "id": "TE-TDF-03",
+      "severity": "medium",
+      "location": {
+        "file": "java-foundations/testing-and-java-review/test-doubles-fakes-and-stubs/artifact.html",
+        "selector": "#activity-2, #activity-4"
+      },
+      "claim": "Helper-method forms get false statements: a `build()` helper creating `new GreetingService(new MorningClock())` gives \"greetsInTheMorning does not use your stub yet\"; a fake whose save calls a helper that adds to names gives \"save does not put the name into the names list\". Lambda/anonymous Clock gets \"Write the stub first: a class of your own\" (matches the task). Changing the field to a Map gets the same names-list message. Evidence: e7run probe td.cases.mjs: helper method builds service, helper method (A4), Map-based fake",
+      "evidence": [],
+      "recommendation": "Judge by behaviour (the test run with the stub; the fake satisfying the checker-owned test) or word the messages as required shape, not as a fact about the code.",
+      "reviewedSha256": "91a8d2a3b630fae9a39bff7fa3f8bbde8e02e63ee2d701f4a8eb67fd73b9a327"
+    },
+    {
+      "id": "TE-TDF-04",
+      "severity": "medium",
+      "location": {
+        "file": "java-foundations/testing-and-java-review/test-doubles-fakes-and-stubs/artifact.html",
+        "selector": "#run-N (every Run tests)"
+      },
+      "claim": "Carry-over (STATUS Phase B notes) still open: every Run tests counts as an attempt, including an unchanged starter. Driven: Run on the untouched starter gives data-pep-attempts=1, second Run gives attempts=2 and Continue unlocks (continue=true) with nothing tried. Course rule says Continue unlocks after 2 failed checks; an empty run is not a check. Evidence: Playwright (test-doubles A2): run, run on starter -> attempts=1 then 2, continue=true",
+      "evidence": [],
+      "recommendation": "Do not count a Run whose editor text equals the starter (and the deliberate red run if it is the first failing run of a red/green step) as an attempt.",
+      "reviewedSha256": "91a8d2a3b630fae9a39bff7fa3f8bbde8e02e63ee2d701f4a8eb67fd73b9a327"
+    },
+    {
+      "id": "TE-TDF-05",
+      "severity": "medium",
+      "location": {
+        "file": "java-foundations/testing-and-java-review/test-doubles-fakes-and-stubs/artifact.html",
+        "selector": "[data-pep-where-fits]"
+      },
+      "claim": "The On the job card has Decision / Use it when / Choose something else, but no \"At work\" and no \"In interviews\" row (grep finds neither string in the page); T08 requires both and the reference digest running-a-first-program shows them. Evidence: grep 'At work\\|In interviews' artifact.html -> 0 hits",
+      "evidence": [],
+      "recommendation": "Stage F: add one short answer-free At work line and one In interviews line.",
+      "reviewedSha256": "91a8d2a3b630fae9a39bff7fa3f8bbde8e02e63ee2d701f4a8eb67fd73b9a327"
+    },
+    {
+      "id": "TE-TDF-06",
+      "severity": "medium",
+      "location": {
+        "file": "java-foundations/testing-and-java-review/test-doubles-fakes-and-stubs/artifact.html",
+        "selector": "#activity-2 reading, #activity-3, #activity-4 reading"
+      },
+      "claim": "GIFT proximity: A2 \"With a stub that always says hour 9, the test gives the same result at any time of day\" is the key of GIFT 'a fixed hour' (same GreetingService/Clock, hour 20); A3 reading \"A class that creates its own dependency ... gives a test no way to swap it\" is the key of 'new inside the class'; A4 \"A fake is a working but simplified implementation ... keep names in a List in memory\" is the key of 'what a fake is'. The A3 MCQ itself is a different scenario (SignupService) so no item states a keyed answer. Evidence: artifact.gift o1/o2/o3 vs page text",
+      "evidence": [],
+      "recommendation": "Change the A2 example value/wording and the A3 'no way to swap' sentence so quiz items are not a restatement; keep the concepts.",
+      "reviewedSha256": "91a8d2a3b630fae9a39bff7fa3f8bbde8e02e63ee2d701f4a8eb67fd73b9a327"
+    },
+    {
+      "id": "TE-TDF-07",
+      "severity": "low",
+      "location": {
+        "file": "java-foundations/testing-and-java-review/test-doubles-fakes-and-stubs/artifact.html",
+        "selector": "#activity-2 reading, recap, hints"
+      },
+      "claim": "The page names the exact stub value as its worked example (\"always says hour 9\", recap \"such as hour 9\") and hints 1-3 walk the header, the method and the test in words; the whole stub class and test can be copied from words. No code body is public (not a T06 breach). Evidence: page text",
+      "evidence": [],
+      "recommendation": "Use a non-morning example value in the teaching (the afternoon case) and keep the morning value for the learner.",
+      "reviewedSha256": "91a8d2a3b630fae9a39bff7fa3f8bbde8e02e63ee2d701f4a8eb67fd73b9a327"
+    },
+    {
+      "id": "TE-TDF-08",
+      "severity": "low",
+      "location": {
+        "file": "java-foundations/testing-and-java-review/test-doubles-fakes-and-stubs/artifact.html",
+        "selector": "#activity-3 checklist, #activity-2/#activity-4 checks"
+      },
+      "claim": "Checklist line for the MCQ reads \"You chose an explanation, and you can say what would stop a test from swapping a dependency\" (unverifiable second clause). Renamed test method (A2) is rejected with an honest \"keep the name\" message. After a revealed MCQ the page shows \"Topic complete · 4 of 4 done\" with that line still To do (per the settle rule, fine). Evidence: Playwright full path",
+      "evidence": [],
+      "recommendation": "Shorten the checklist line to the choice alone.",
+      "reviewedSha256": "91a8d2a3b630fae9a39bff7fa3f8bbde8e02e63ee2d701f4a8eb67fd73b9a327"
+    },
+    {
+      "id": "TE-TDF-09",
+      "severity": "low",
+      "location": {
+        "file": "java-foundations/testing-and-java-review/test-doubles-fakes-and-stubs/artifact.html",
+        "selector": "#activity-1, #activity-3"
+      },
+      "claim": "Key positions: A1 correct is b; A3 correct is the first option and the longest. Two other topics' guesses also key b. Evidence: page option order",
+      "evidence": [],
+      "recommendation": "Vary or shuffle the correct position and balance option lengths.",
+      "reviewedSha256": "91a8d2a3b630fae9a39bff7fa3f8bbde8e02e63ee2d701f4a8eb67fd73b9a327"
+    }
+  ],
+  "recheck": {
+    "of": "authoring/evidence/java-foundations/testing-and-java-review/test-doubles-fakes-and-stubs/critic-education.json",
+    "items": []
+  }
+}
