@@ -2165,7 +2165,10 @@ code:{
   var rec=ones.filter(function(m){return selfCalls(m).length;}),m=rec[0];
   if(!ones.length){return 'Above '+C('main')+', declare a '+C('static')+' method with one '+C('int n')+' parameter.';}
   if(!m){return 'Your method does not call itself yet: after the base case, call it with '+C('n - 1')+'.';}
-  var pname=m.node.params[0].name,calls=selfCalls(m),same=calls.every(function(c){var a=c.args[0];return a&&a.k==='name'&&a.name===pname;});
+  /* LC-EDU-001: a parameter lowered before the self-call (n--; f(n); n = n - 1; n -= 1) is a changed argument: only a never-reassigned parameter passed back as-is counts as "the same n". */
+  var pname=m.node.params[0].name,calls=selfCalls(m),reassigned=false;
+  PepJava.walk(m.node.body,function(n){if((n.k==='assign'||n.k==='incdec')&&n.target&&n.target.k==='name'&&n.target.name===pname){reassigned=true;}});
+  var same=!reassigned&&calls.every(function(c){var a=c.args[0];return a&&a.k==='name'&&a.name===pname;});
   if(same){return 'It calls itself with the same '+C(pname)+', so it never gets closer to the base case: pass '+C(pname+' - 1')+'.';}
   g.method=1;
   var bigger=calls.some(function(c){var a=c.args[0];return a&&a.k==='bin'&&a.op==='+';});
