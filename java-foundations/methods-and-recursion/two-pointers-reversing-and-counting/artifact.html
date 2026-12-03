@@ -2155,6 +2155,13 @@ function q(s){return '"'+s+'"';}
 function probe(x,name,words){var p=x.probe('class PepProbe { public static void main(String[] a) { '+words.map(function(w){return 'System.out.println("[" + Main.'+name+'('+q(w)+') + "]");';}).join(' ')+' } }');
  if(!p){return null;}p.vals=p.got.map(function(l){return l.replace(/^\[|\]$/g,'');});return p;}
 function sorted(s){return s.split('').sort().join('');}
+/* FUS-TWP-03: why a reverse gives the word back unchanged: it returns its own parameter, or no loop assigns an array
+   element (a call of a method of its own inside the loop, such as swap(chars, i, j), counts as a possible swap). */
+function isLoop(n){return n.k==='while'||n.k==='for'||n.k==='do'||n.k==='dowhile'||n.k==='foreach';}
+function loops(m){var hit=false;PepJava.walk(m.node.body,function(n){if(isLoop(n)){hit=true;}});return hit;}
+function swaps(m){var hit=false;PepJava.walk(m.node.body,function(n){if(isLoop(n)){PepJava.walk(n.body,function(e){if((e.k==='assign'&&e.target&&e.target.k==='index')||(e.k==='call'&&!e.obj)){hit=true;}});}});return hit;}
+function same(m){var p=m.node.params[0]&&m.node.params[0].name,rs=[];PepJava.walk(m.node.body,function(n){if(n.k==='return'){rs.push(n.e);}});
+ return !!p&&rs.length>0&&rs.every(function(e){while(e&&e.k==='paren'){e=e.e;}return isN(e,p);});}
 /* MRS-TWP-01: the count diagnosis reads the loop: the two-index loop, whether each index moves, a loop over the whole word. */
 function idxLoop(m){var L=null;PepJava.walk(m.node.body,function(n){var c=n.cond;if(!L&&(n.k==='while'||n.k==='for'||n.k==='do')&&c&&c.k==='bin'&&/^(<|<=|>|>=)$/.test(c.op)&&c.a.k==='name'&&c.b.k==='name'&&c.a.name!==c.b.name){L=n;}});return L;}
 function moved(L,v){var hit=false;PepJava.walk(L,function(e){if((e.k==='incdec'||e.k==='assign')&&isN(e.target,v)){hit=true;}});return hit;}
@@ -2199,6 +2206,10 @@ code:{
      /IndexOutOfBounds/.test(t||'')?C(rv.name)+' stopped with '+C(t)+': an index went outside the word. With an even length '+C('i')+' and '+C('j')+' cross without ever being equal, so loop while '+C('i < j')+'.':
      pr.stopped?'The loop in '+C(rv.name)+' never ends: move '+C('i')+' up and '+C('j')+' down on each pass.':
      rOk?'That reverses the word, but this task asks for two indexes, one starting at each end: loop while the front index is below the back one, and swap '+C('chars[i]')+' and '+C('chars[j]')+'.':
+     /* FUS-TWP-03: an unchanged word is "swapped twice" only when a loop does swap array elements and the method returns
+        the array, not the parameter it was given. */
+     v==='drawer'&&same(rv)?C(rv.name+'("drawer")')+' returns the word unchanged: '+C('return '+rv.node.params[0].name)+' gives back the '+C('String')+' it was given. Swap the characters in '+C('chars')+' and return '+C('new String(chars)')+'.':
+     v==='drawer'&&!swaps(rv)?C(rv.name+'("drawer")')+' comes back unchanged: '+(loops(rv)?'nothing in the loop swaps':'there is no loop, so nothing swaps')+' '+C('chars[i]')+' and '+C('chars[j]')+'. Keep '+C('chars[i]')+' in a temporary variable, copy '+C('chars[j]')+' into '+C('chars[i]')+', then put the temporary into '+C('chars[j]')+'.':
      v==='drawer'?C(rv.name+'("drawer")')+' comes back unchanged: the loop runs past the middle, so every pair is swapped twice. Stop when '+C('i')+' and '+C('j')+' meet or cross.':
      v!==null&&sorted(v)!==sorted('drawer')?'Some letters are lost: '+C(rv.name+'("drawer")')+' gives '+C(v)+'. A character was overwritten before it was copied: keep one in a temporary variable first.':
      wrongWord(x,rv.name,RW,RX,pr.vals,pr.thrown,true));}}

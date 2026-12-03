@@ -49,20 +49,23 @@ code:{
   return [m1.html,m2.html,m3.html].filter(function(h,i,a){return h&&a.indexOf(h)===i;}).join('');}},
  3:{file:'Main.java',cls:'Main',goals:['calls','count'],check:function(x){var C=x.C,g=x.g,got=x.got;
   if(x.stage!=='ran'){return null;}
-  var main=SM.mainOf(x),own=SM.cls(x,'Main').methods.filter(function(m){return m.name==='toFahrenheit';}).length>0;
-  var cs=SM.nodes(x,main&&main.body,function(e){return e.k==='call'&&e.name==='toFahrenheit';});
+  var main=SM.mainOf(x),mc=SM.cls(x,'Main'),own=mc.methods.filter(function(m){return m.name==='toFahrenheit';}).length>0;
+  /* FUS-ST-02, FUS-ST-03: the calls are counted as they ran (n, from the trace), not as call sites in main, so a loop in
+     main, or a static helper in Main that converts and prints, counts each call it makes. Every call site in Main's
+     methods must still go through the class name. */
+  var cs=[];mc.methods.forEach(function(m){cs=cs.concat(SM.nodes(x,m.body,function(e){return e.k==='call'&&e.name==='toFahrenheit';}));});
   var via=cs.filter(function(c){return c.obj&&c.obj.typeRef==='Temperature';});
   var rs=SM.rets(x,'Temperature.toFahrenheit'),n=rs.length;
   /* MRE-SM-03, MRS-ST-01: a labelled line ("20 C = 68.0", "Conversions: 2") shows its value when the value is a whole number in it. */
   var shows=function(l,v){v=String(v);return l===v||new RegExp('(^|[^\\d.\\-])'+v.replace(/[.\-]/g,'\\$&')+'(?!\\.?\\d)').test(String(l||''));};
   var printed=n>=2&&got.length>=n&&rs.every(function(v,i){return shows(got[i],v);});
   var reads=SM.nodes(x,main&&main.body,function(e){return e.k==='field'&&e.name==='conversions'&&e.fieldCls==='Temperature'&&e.staticRef;}).length>0;
-  g.calls=!own&&via.length>=2&&via.length===cs.length&&printed?1:0;
+  g.calls=!own&&via.length>=1&&via.length===cs.length&&printed?1:0;
   g.count=g.calls&&reads&&got.length===n+1&&shows(got[n],n)?1:0;
   if(own){return C('Main')+' now has its own '+C('toFahrenheit')+'. Remove it and call the one in '+C('Temperature')+' through its class name.';}
   if(!cs.length){return C('main')+' does not call '+C('toFahrenheit')+' yet. Call it through its class name, as '+C('Math.max(3, 7)')+' is called, and print the result.';}
   if(via.length<cs.length){return 'It works, but '+C('toFahrenheit')+' is '+C('static')+': call it through the class name '+C('Temperature')+', with no object.';}
-  if(via.length<2){return 'One '+C('Temperature.toFahrenheit')+' call so far. Print the result of a second one.';}
+  if(n<2){return 'One '+C('Temperature.toFahrenheit')+' call so far. Print the result of a second one.';}
   if(!printed){return 'Print each '+C('toFahrenheit')+' result: Output should show the converted values first, then the count.';}
   if(!g.count){
    if(got.length===n+1&&shows(got[n],n)&&!reads){return C('main')+' prints the count itself. Print '+C('Temperature.conversions')+', so it follows the calls.';}
