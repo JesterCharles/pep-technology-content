@@ -8,10 +8,6 @@
 
 ## Teaching
 
-The OWASP (Open Worldwide Application Security Project) API list is new here, so guess; the next activity explains.
-
-`GET /orders/1042` returns any order to any logged-in user. The handler checks only that the caller has a valid token. A user changes the number in the URL, and sees someone else's order.
-
 The OWASP API Security Top 10 2023 lists common API risks. For this course, focus on three:
 
 | Id | Risk | Example |
@@ -20,81 +16,62 @@ The OWASP API Security Top 10 2023 lists common API risks. For this course, focu
 | API2 | Broken Authentication | Tokens with no expiry, or weak login |
 | API5 | Broken Function Level Authorization | A normal user calling an admin endpoint |
 
-Object level asks "this record, for this user?". Function level asks "this action, for this role?".
+Object level asks “this record, for this user?”. Function level asks “this action, for this role?”. Think of a hotel key that should open only your own room, while an ordinary guest should not walk into the manager's office: your room is an object-level rule, and the office is a function-level rule.
 
-A role check does not fix object-level access: both users have the same role. Compare the owner with the caller, in the service or the query:
+Earlier topics in this module each reduce one kind of risk:
+
+| Earlier practice | What it reduces |
+| --- | --- |
+| Validation (Bean Validation on requests) | Bad input reaching your code |
+| DTOs (DTOs and mapping) | Mass assignment and leaked fields |
+| Safe errors (Standard error responses with ProblemDetail) | Error bodies that reveal internals |
+| Password hashing | Weak login (API2) |
+| Role checks (Role-protected endpoints) | A normal user reaching an admin action (API5) |
+
+An object-level check needs the record's owner and the caller side by side, in the service or the query. A role check cannot supply that, because both users share the same role. This lookup filters by the customer as well as the id:
 
 ```
 Invoice i = invoices.findByIdAndCustomer(id, customer)
     .orElseThrow(() -> new InvoiceNotFound(id));
 ```
 
-A 404 also hides that the record exists. Earlier practices help too: validation (Bean Validation on requests) limits bad input; DTOs (DTOs and mapping) stop mass assignment and leaks; safe errors (Standard error responses with ProblemDetail) reveal less; hashing and role checks (Password hashing, Role-protected endpoints) protect login and actions.
-
-A team has added `hasRole("USER")` to `GET /orders/**` and believes this closes the order-reading issue.
+A 404 for someone else's record also hides that the record exists.
 
 ## Recap
 
-Every activity is answered, but this topic is not complete yet: 0 of 4 activities are done. Open an activity that did not pass and use Restart activity to try it again.
-
 - API1, API2 and API5 are three risks to watch in this API.
-- Object level checks need the record and the caller; a role check is not enough.
+- An object-level check needs the record and the caller; a role check is not enough.
 - Validation, DTOs, safe errors, hashing and role checks each reduce a risk.
+
+The Quick reference keeps the three risks handy.
 
 ## Cheat sheet
 
-A hotel key should open only your own room, and an ordinary guest should not walk into the manager's office.
+Use the two questions in the reading. Is the failing check about this record, this action, or who the caller is?
 
-Your room is an object-level rule; the office is a function-level rule.
+A role check answers who may call the endpoint, not whose record comes back. If every customer holds the role `USER`, what stops one customer from asking for another customer's order id?
 
-Where to act: Use the two questions in the teaching panel.
+The reading shows a lookup that takes the customer as well as the id. Which parameter of `get` does the plain lookup ignore?
 
-Next step: Is the failing check about this record, this action, or who the caller is?
-
-Where to act: Change the repository call.
-
-Next step: Which argument stops the lookup from finding another user's order?
-
-Printed alternative: Use findByIdAndOwner with the id and owner, and keep raising OrderNotFound when nothing matches. Starter file: `OrderService.java`.
-
-- API1: BOLA (broken object level authorization), API2: Broken Authentication, API5: BFLA (broken function level authorization).
-- Full list: OWASP API Security Top 10 2023 (optional reference).
+Quick reference Close Cheat sheet The three OWASP API risks from this topic, with the question each asks IdRiskThe question it asks API1Broken Object Level Authorization (BOLA)This record, for this user? API2Broken AuthenticationIs the proof of identity sound? API5Broken Function Level Authorization (BFLA)This action, for this role? The practice editor checks code against the task's checklist; it does not compile or run it. The full list is the OWASP API Security Top 10 2023, an optional reference.
 
 ## Sources
 
-Status: Sources checked on 30 November 2026.
+Checked against these live sources on 2026-11-30.
 
-- https://api-security.owasp.org/
-- https://api-security.owasp.org/editions/2023/en/0x11-t10/
+- OWASP API Security Project
+- OWASP API Security Top 10 2023
 
 ## Static interaction alternatives
 
 ### predict
 
-**Why each option is right or wrong**
-
-- **A. Not this one:** The token is valid. The check that it does not make is the problem.
-- **B. Not this one:** Rate limits slow scraping, but one request here already leaks data.
-- **C. Not this one:** HTTPS protects the transport. The user is authorized by no rule here.
-- **D. Correct answer:** Right. This is broken object level authorization (API1), the top risk on the OWASP API list.
-
-### drag
-
-**Answer and reason for each row**
-
-- **Changing `/invoices/77` to `/invoices/78` shows another customer's invoice: API1 Object Level.** This record belongs to someone else.
-- **A JWT is accepted years after issue, because expiry is not checked: API2 Authentication.** The identity proof itself is broken.
-- **A normal user calls `DELETE /admin/users/9` and it works: API5 Function Level.** This needs an admin role.
-
-### terminal
-
-**Printed alternative:** Use findByIdAndOwner with the id and owner, and keep raising OrderNotFound when nothing matches. Starter file: `OrderService.java`.
+Question: GET /orders/1042 returns any order to any logged-in user, and the handler checks only that the caller has a valid token. A user changes the number in the URL and sees someone else's order. What is missing? Options: a stronger signing key for the token, so it cannot be forged; rate limiting; HTTPS; an object-level check that this user owns order 1042. Answer: the object-level check. The token is valid, and the missing check is whether this record belongs to this user. This is broken object level authorization, API1 on the OWASP list.
 
 ### mcq
 
-**Why each option is right or wrong**
+Question: a team adds hasRole("USER") to GET /orders/** and believes that closes the issue from Activity 1. Does it? Options: no, because every customer has the role USER, so each can still read the others' orders; yes, because a role check like this always covers access to each record as well; yes, if the token is short-lived; no, because hasRole is deprecated. Answer: the first. A role check answers the function question, not the object question.
 
-- **A. Correct answer:** Right. A role check answers the function question, not the object question.
-- **B. Not this one:** A role says nothing about which records they own.
-- **C. Not this one:** Token lifetime does not change which orders a valid user can read.
-- **D. Not this one:** It is not deprecated. It just does not answer this question.
+### explore
+
+Practice editor. Starter, OrderService.java: an OrderService class with an OrderRepository field set by its constructor, and a comment that the repository can look up by id, or by id and owner together. A TODO above the get method asks for a lookup by id and owner, not id alone. The method get(long id, String owner) returns the order found by id alone, or throws OrderNotFound. Run checks the code against the checklist item; it does not compile or run it.

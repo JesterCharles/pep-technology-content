@@ -11,7 +11,7 @@
 <meta name="pep:source" content="authoring/evidence/spring-boot/api-security/a-dev-profile-that-keeps-endpoints-open-during-front-end-work/sources.json">
 <meta name="sb-engine" content="base.css sha256:b1e16c6c088ebaa000769a96a9cb57444d7528007cff3576edd9ef502191e33b">
 <meta name="sb-engine" content="editor.css sha256:572f54043176913f853abe665bcda38ae610054b197fb7bc14371ac9b965805e">
-<meta name="sb-engine" content="engine.js sha256:28e87998fd1693e58f9fd5f8ee34c80731455ad9f1aed6b97b7ff157ea57cab7">
+<meta name="sb-engine" content="engine.js sha256:033a56ecf103990c439569a6ee8526f84946c8b624455363c876aa354227e05b">
 <title>A dev profile that keeps endpoints open during front-end work · API Security and Spring Review</title>
 <script>document.documentElement.classList.add('pep-js');</script>
 <style>
@@ -563,7 +563,7 @@ textarea.pep-ch-on.pep-ch-ime { -webkit-text-fill-color: currentColor !important
         <fieldset data-interaction="predict" data-pep-predict id="predict-fs" aria-describedby="guess-q" data-static-alt="Question: two security chains exist: a bean open(...) marked @Profile(&quot;dev&quot;) that permits everything, and a bean real(...) marked @Profile(&quot;!dev&quot;) that protects endpoints. The app starts with no active profile. Which chain applies? Options: open, because it is written first; real, because dev is not active; both, and the most permissive one wins; neither, so everything is open. Answer: real. A profile condition decides which beans exist, not their order, and without dev the open chain is never created.">
           <legend class="pep-task-lead" id="guess-q">The app starts with no active profile: which security chain applies?</legend>
           <p>Two security chains exist. One is open and one protects endpoints.</p>
-          <pre class="ex" aria-label="Two security chains"><code>@Profile("dev")
+          <pre class="ex" tabindex="0" aria-label="Two security chains"><code>@Profile("dev")
 SecurityFilterChain open(...)   // permits everything
 
 @Profile("!dev")
@@ -593,7 +593,7 @@ SecurityFilterChain real(...)   // protects endpoints</code></pre>
           </tbody>
         </table></div>
         <p>The test for the first part looks like this:</p>
-        <pre class="ex"><code>@SpringBootTest @AutoConfigureMockMvc
+        <pre class="ex" tabindex="0"><code>@SpringBootTest @AutoConfigureMockMvc
 class DefaultProfileIsProtectedTest {
   @Test void anonymousIsRejected() throws Exception {
     mvc.perform(get("/reports"))
@@ -606,6 +606,8 @@ class DefaultProfileIsProtectedTest {
       <div id="task-2" class="task" data-pep-task>
         <h3>Your task</h3>
         <p class="pep-task-lead" id="task-2-lead">An operator sets <code>SPRING_PROFILES_ACTIVE=dev</code> on the production server by mistake, after the build's tests passed: which defense stops the open API?</p>
+        <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="answer"><span>Choose the right answer</span><span class="st"></span></li></ul></section>
+        <details class="pep-hint" data-pep-hint data-pep-hint-for="task-2" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 1 for Activity 2</span></summary><div class="pep-hint__body"><span data-pep-hint-target>The mistake happens after the build, on the production server, so a check that ran earlier never saw it.</span> <span data-pep-hint-step>Which defense is evaluated on the production machine at the moment the app is launched?</span></div></details>
       </div>
       <div class="pep-js-only control" data-restore="2">
         <fieldset data-interaction="mcq" id="cf-2" aria-labelledby="task-2-lead" data-static-alt="Question: an operator sets SPRING_PROFILES_ACTIVE=dev on the production server by mistake, after the build's tests passed. Which defense stops the open API? Options: the security test that runs without the dev profile; a startup check that refuses to start when dev is active in production; the CORS origin list, which names only the local front end; nothing is needed, because the default profile always wins over an environment variable. Answer: the startup check. The test ran in the build and never saw the production server, CORS does not decide who may call the API, and the environment variable is what activates the profile.">
@@ -632,6 +634,8 @@ class DefaultProfileIsProtectedTest {
       <div id="task-3" class="task" data-pep-task>
         <h3>Your task</h3>
         <p class="pep-task-lead" id="task-3-lead">A teammate sets the dev profile in <code>application.properties</code>. What can go wrong?</p>
+        <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="answer"><span>Choose the right answer</span><span class="st"></span></li></ul></section>
+        <details class="pep-hint" data-pep-hint data-pep-hint-for="task-3" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 1 for Activity 3</span></summary><div class="pep-hint__body"><span data-pep-hint-target>The packaged file travels to every environment, production included.</span> <span data-pep-hint-step>If an environment sets no profile of its own, what does the file's default give it?</span></div></details>
       </div>
       <div class="pep-js-only control" data-restore="3">
         <fieldset data-interaction="mcq" id="cf-3" aria-labelledby="task-3-lead" data-static-alt="Question: a teammate sets the dev profile in application.properties. What can go wrong? Options: nothing, because production always sets its own profile anyway; dev will not activate from a file; the jar's default opens any environment that sets no profile; the tests will run slower. Answer: the third. Activation belongs on developer machines, not in the packaged defaults.">
@@ -652,7 +656,7 @@ class DefaultProfileIsProtectedTest {
       <h2 class="pep-activity-heading" id="teach-4-h" tabindex="-1">Open the API for dev only</h2>
       <div data-pep-teaching>
         <p>A bean marked with <code>@Profile("name")</code> exists only while that profile is active. For example, a seeding bean can exist only under a <code>seeded</code> profile:</p>
-        <pre class="ex"><code>@Bean
+        <pre class="ex" tabindex="0"><code>@Bean
 @Profile("seeded")
 DataSeeder seeder() {
   return new DataSeeder();  // exists only under this profile
@@ -939,7 +943,7 @@ function checkMcq(n){var P=MQ[n],s=A[n-1],name='choice-'+n,ch=checked(name),btn=
   if(btn){btn.disabled=true;}
   var ok=ch===P.correct,html='<p class="verdict">'+(ok?(s.attempts===1?'Right.':'Right on the second try.'):'Not this one either.')+'</p><p><strong>Correct answer:</strong> '+optHtml(right)+(ok?' (your answer). ':'. ')+P.why[P.correct]+'</p><p><strong>Why each other option is wrong:</strong></p><ul>';
   ins.forEach(function(i){if(i.value===P.correct){return;}html+='<li><span class="on">'+optHtml(i)+'</span>'+(i.value===ch?' (your answer)':'')+': '+P.why[i.value]+'</li>';});
-  complete(n,ok&&s.attempts===1?1:0);if(!ok){s.missed=true;render();}
+  if(ok){s.right=true;}complete(n,ok&&s.attempts===1?1:0);if(!ok){s.missed=true;render();}
   say(html+'</ul>',n);}
 
 /* Code activities: an editor whose text the practice compiler reads, a checklist that ticks from what actually ran. */
@@ -985,7 +989,10 @@ function makeOther(n,cfg){if(cfg.canned&&!cfg.sim){cfg.sim=cannedSim(cfg.canned)
   ED[n]=E;E.reset();return E;}
 Object.keys(TOPIC.code).forEach(function(k){makeEditor(+k);});
 
-function ticks(){Object.keys(ED).forEach(function(k){var E=ED[k];qa('#activity-'+k+' .goals li').forEach(function(li){var g=li.getAttribute('data-goal'),on=!!E.g[g];li.classList.toggle('done',on);li.querySelector('.st').textContent=on?'Done':'To do';});});}
+/* An MCQ activity's checklist has one goal (data-goal="answer"); it ticks only when a pick is right. */
+function ticks(){function tick(k,on){qa('#activity-'+k+' .goals li').forEach(function(li){var o=on(li.getAttribute('data-goal'));li.classList.toggle('done',o);li.querySelector('.st').textContent=o?'Done':'To do';});}
+  Object.keys(ED).forEach(function(k){var E=ED[k];tick(k,function(g){return !!E.g[g];});});
+  Object.keys(MQ).forEach(function(k){var s=A[k-1];tick(k,function(g){return g==='answer'&&!!s.right;});});}
 function left(E){return E.cfg.goals.filter(function(g){return !E.g[g];});}
 /* The final activity ends with the Topic complete panel, so it gets no "All done." line of its own. */
 function finish(E,msg){var done=!left(E).length,wasDone=pageDone,s=A[E.n-1],freed='';ticks();

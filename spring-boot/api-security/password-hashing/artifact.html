@@ -11,7 +11,7 @@
 <meta name="pep:source" content="authoring/evidence/spring-boot/api-security/password-hashing/sources.json">
 <meta name="sb-engine" content="base.css sha256:b1e16c6c088ebaa000769a96a9cb57444d7528007cff3576edd9ef502191e33b">
 <meta name="sb-engine" content="editor.css sha256:572f54043176913f853abe665bcda38ae610054b197fb7bc14371ac9b965805e">
-<meta name="sb-engine" content="engine.js sha256:28e87998fd1693e58f9fd5f8ee34c80731455ad9f1aed6b97b7ff157ea57cab7">
+<meta name="sb-engine" content="engine.js sha256:033a56ecf103990c439569a6ee8526f84946c8b624455363c876aa354227e05b">
 <title>Password hashing · API Security and Spring Review</title>
 <script>document.documentElement.classList.add('pep-js');</script>
 <style>
@@ -597,6 +597,8 @@ textarea.pep-ch-on.pep-ch-ime { -webkit-text-fill-color: currentColor !important
       <div id="task-2" class="task" data-pep-task>
         <h3>Your task</h3>
         <p class="pep-task-lead" id="task-2-lead">A teammate proposes encrypting passwords with AES and keeping the key in configuration, so support can read them back. Which review comment would you leave?</p>
+        <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="answer"><span>Choose the right answer</span><span class="st"></span></li></ul></section>
+        <details class="pep-hint" data-pep-hint data-pep-hint-for="task-2" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 1 for Activity 2</span></summary><div class="pep-hint__body"><span data-pep-hint-target>The plan keeps a key next to the data so support can read passwords back.</span> <span data-pep-hint-step>Does the system ever need the original password, or only a way to check a login attempt, and what does a leaked key mean for reversible storage?</span></div></details>
       </div>
       <div class="pep-js-only control" data-restore="2">
         <fieldset data-interaction="mcq" id="cf-2" aria-labelledby="task-2-lead" data-static-alt="Question: a teammate proposes encrypting passwords with AES and keeping the key in configuration, so support can read them back. Which review comment would you leave? Options: hash them with a slow, salted algorithm; encrypt them with AES because it is a stronger cipher than bcrypt; hash them with one round of SHA-256 for speed; store plain text but restrict access to the database. Answer: hash them with a slow, salted algorithm, so nobody can read them back. Encryption is reversible, so a leaked key would expose every password.">
@@ -619,7 +621,7 @@ textarea.pep-ch-on.pep-ch-ime { -webkit-text-fill-color: currentColor !important
       <h2 class="pep-activity-heading" id="teach-3-h" tabindex="-1">Change the algorithm without breaking logins</h2>
       <div data-pep-teaching>
         <p>A delegating hash starts with its algorithm id:</p>
-        <pre class="ex"><code>{bcrypt}$2a$10$...
+        <pre class="ex" tabindex="0"><code>{bcrypt}$2a$10$...
 {argon2@SpringSecurity_v5_8}$argon2id$...</code></pre>
         <p>When checking, the encoder reads the prefix and hands the check to that algorithm, so old hashes keep working after you change the default. New passwords use the new default, and a hash can be upgraded when its user next logs in.</p>
         <p>A salt is not a secret: it is stored inside the hash. Cost settings make hashing slower as hardware improves.</p>
@@ -629,6 +631,8 @@ textarea.pep-ch-on.pep-ch-ime { -webkit-text-fill-color: currentColor !important
       <div id="task-3" class="task" data-pep-task>
         <h3>Your task</h3>
         <p class="pep-task-lead" id="task-3-lead">The default moves from bcrypt to argon2, and a user who registered before the change logs in with a stored <code>{bcrypt}$2a$10$...</code> hash. What happens?</p>
+        <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="answer"><span>Choose the right answer</span><span class="st"></span></li></ul></section>
+        <details class="pep-hint" data-pep-hint data-pep-hint-for="task-3" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 1 for Activity 3</span></summary><div class="pep-hint__body"><span data-pep-hint-target>The stored value starts with an algorithm id in braces.</span> <span data-pep-hint-step>When the encoder checks a login, what does it do with that prefix: look at it, or use only the current default?</span></div></details>
       </div>
       <div class="pep-js-only control" data-restore="3">
         <fieldset data-interaction="mcq" id="cf-3" aria-labelledby="task-3-lead" data-static-alt="Question: the default moves from bcrypt to argon2, and a user who registered before the change logs in with a stored {bcrypt}$2a$10$... hash. What happens? Options: the login works because the prefix sends the check to bcrypt; the login fails because matches only uses the current default; the login works only after every old hash is re-encoded in a bulk job; the login works because matches ignores the prefix. Answer: the login works, because the prefix sends the check to bcrypt.">
@@ -651,7 +655,7 @@ textarea.pep-ch-on.pep-ch-ime { -webkit-text-fill-color: currentColor !important
       <h2 class="pep-activity-heading" id="teach-4-h" tabindex="-1">Hash and check passwords</h2>
       <div data-pep-teaching>
         <p>Spring Security provides a delegating encoder whose default algorithm is bcrypt. Its two calls store and check:</p>
-        <pre class="ex"><code>@Bean
+        <pre class="ex" tabindex="0"><code>@Bean
 PasswordEncoder passwordEncoder() {
   return PasswordEncoderFactories.createDelegatingPasswordEncoder();
 }
@@ -919,7 +923,7 @@ function checkMcq(n){var P=MQ[n],s=A[n-1],name='choice-'+n,ch=checked(name),btn=
   if(btn){btn.disabled=true;}
   var ok=ch===P.correct,html='<p class="verdict">'+(ok?(s.attempts===1?'Right.':'Right on the second try.'):'Not this one either.')+'</p><p><strong>Correct answer:</strong> '+optHtml(right)+(ok?' (your answer). ':'. ')+P.why[P.correct]+'</p><p><strong>Why each other option is wrong:</strong></p><ul>';
   ins.forEach(function(i){if(i.value===P.correct){return;}html+='<li><span class="on">'+optHtml(i)+'</span>'+(i.value===ch?' (your answer)':'')+': '+P.why[i.value]+'</li>';});
-  complete(n,ok&&s.attempts===1?1:0);if(!ok){s.missed=true;render();}
+  if(ok){s.right=true;}complete(n,ok&&s.attempts===1?1:0);if(!ok){s.missed=true;render();}
   say(html+'</ul>',n);}
 
 /* Code activities: an editor whose text the practice compiler reads, a checklist that ticks from what actually ran. */
@@ -965,7 +969,10 @@ function makeOther(n,cfg){if(cfg.canned&&!cfg.sim){cfg.sim=cannedSim(cfg.canned)
   ED[n]=E;E.reset();return E;}
 Object.keys(TOPIC.code).forEach(function(k){makeEditor(+k);});
 
-function ticks(){Object.keys(ED).forEach(function(k){var E=ED[k];qa('#activity-'+k+' .goals li').forEach(function(li){var g=li.getAttribute('data-goal'),on=!!E.g[g];li.classList.toggle('done',on);li.querySelector('.st').textContent=on?'Done':'To do';});});}
+/* An MCQ activity's checklist has one goal (data-goal="answer"); it ticks only when a pick is right. */
+function ticks(){function tick(k,on){qa('#activity-'+k+' .goals li').forEach(function(li){var o=on(li.getAttribute('data-goal'));li.classList.toggle('done',o);li.querySelector('.st').textContent=o?'Done':'To do';});}
+  Object.keys(ED).forEach(function(k){var E=ED[k];tick(k,function(g){return !!E.g[g];});});
+  Object.keys(MQ).forEach(function(k){var s=A[k-1];tick(k,function(g){return g==='answer'&&!!s.right;});});}
 function left(E){return E.cfg.goals.filter(function(g){return !E.g[g];});}
 /* The final activity ends with the Topic complete panel, so it gets no "All done." line of its own. */
 function finish(E,msg){var done=!left(E).length,wasDone=pageDone,s=A[E.n-1],freed='';ticks();
