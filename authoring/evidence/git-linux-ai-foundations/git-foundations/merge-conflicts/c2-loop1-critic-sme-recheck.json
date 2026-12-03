@@ -1,0 +1,113 @@
+{
+  "schemaVersion": 1,
+  "role": "sme",
+  "author": "independent technology SME critic subagent (fresh context, read-only), correction loop 1 recheck of merge-conflicts",
+  "reviewedPath": "git-linux-ai-foundations/git-foundations/merge-conflicts/artifact.html",
+  "reviewedSha256": "785c63fa7ec57a0e5673764c5b58eb8c082f86314336b8d4f850096902cebabc",
+  "artifactHashes": {
+    "artifact.html": "785c63fa7ec57a0e5673764c5b58eb8c082f86314336b8d4f850096902cebabc",
+    "artifact.gift": "8c437bbdf14c974bcba3784dfcbd2edd1e78814776778f54b9b68ac3782ae9c3",
+    "video-artifact.md": "b9135f69b6efb57f4f919d844ee7cec9b56a28e2b87338a7c4962c897f216cca"
+  },
+  "findings": [
+    {
+      "id": "C2S-MC-05",
+      "severity": "high",
+      "location": {
+        "file": "git-linux-ai-foundations/git-foundations/merge-conflicts/artifact.html",
+        "selector": "#activity-3, #activity-5 .term (kit git merge --continue) and the [data-pep-feedback] editor note after git merge --continue"
+      },
+      "claim": "Contract §5 (simulated success for input real Git rejects) and the loop-1 feedback check: the new feedback after git merge --continue says \"In a real terminal Git would open your text editor for the message first; --no-edit keeps Git's message and skips the editor.\", and the simulator then accepts git merge --continue --no-edit, records the merge commit and completes the activity. Git 2.56 rejects that command: \"fatal: --continue expects no arguments\" plus the usage block, exit 129, and the merge stays in progress (git-merge's synopsis lists --continue alone). A learner who takes the note's hint and adds --no-edit to the command they just ran learns a form that fails at work. Oracle: Git 2.56.0 (Git Bash, GIT_CONFIG_GLOBAL=/dev/null, GIT_CONFIG_NOSYSTEM=1) in a throwaway repository rebuilt from the page scenario; GNU coreutils in WSL Ubuntu (C.UTF-8) for ls.",
+      "evidence": [
+        {
+          "url": "https://git-scm.com/docs/git-merge",
+          "section": "SYNOPSIS: git merge (--continue | --abort | --quit), --continue takes no other options (page sha256 0d08c60b0775000cb2db50c2cf1c7e9dc17a04311c8aab22ef56a7e2c67e28cb)",
+          "retrievedAt": "2026-12-02T10:12:47Z"
+        }
+      ],
+      "recommendation": "Kit: when --continue comes with any other argument, print \"fatal: --continue expects no arguments\" (usage lines may be left out with a note) and fail. Editor note after git merge --continue: \"... first; to keep Git's message without the editor, finish with git commit --no-edit instead.\" Keep the current note for a bare git commit, where --no-edit is valid. Add git merge --continue --no-edit to the E7 file.",
+      "reviewedSha256": "785c63fa7ec57a0e5673764c5b58eb8c082f86314336b8d4f850096902cebabc"
+    },
+    {
+      "id": "C2S-MC-06",
+      "severity": "low",
+      "location": {
+        "file": "git-linux-ai-foundations/git-foundations/merge-conflicts/artifact.html",
+        "selector": "#activity-3, #activity-5 .term: git merge refused over a saved local edit (kit merge)"
+      },
+      "claim": "Simulator fidelity (contract §5, kit-level): when a saved edit blocks the merge, the terminal prints Git's four lines ending \"Aborting\", but Git 2.56 adds a fifth, \"Merge with strategy ort failed.\", for this non-fast-forward merge (exit 2). The page reply (\"Git refused the merge, because it would overwrite your saved edit.\") is true. Oracle: Git 2.56.0 (Git Bash, GIT_CONFIG_GLOBAL=/dev/null, GIT_CONFIG_NOSYSTEM=1) in a throwaway repository rebuilt from the page scenario; GNU coreutils in WSL Ubuntu (C.UTF-8) for ls.",
+      "evidence": [
+        {
+          "url": "https://git-scm.com/docs/git-merge",
+          "section": "SYNOPSIS: git merge (--continue | --abort | --quit), --continue takes no other options (page sha256 0d08c60b0775000cb2db50c2cf1c7e9dc17a04311c8aab22ef56a7e2c67e28cb)",
+          "retrievedAt": "2026-12-02T10:12:47Z"
+        }
+      ],
+      "recommendation": "In the kit's merge refusal for local changes, print \"Merge with strategy ort failed.\" after \"Aborting\" when the merge is not a fast-forward.",
+      "reviewedSha256": "785c63fa7ec57a0e5673764c5b58eb8c082f86314336b8d4f850096902cebabc"
+    },
+    {
+      "id": "C2S-MC-07",
+      "severity": "low",
+      "location": {
+        "file": "git-linux-ai-foundations/git-foundations/merge-conflicts/artifact.html",
+        "selector": "#activity-3 .term, git commit -m <unquoted words> during the merge (kit G.commit)"
+      },
+      "claim": "Simulator fidelity (contract §5, kit-level): during a merge, git commit -m Merge sale banner prints \"error: pathspec 'sale' ...\" and \"error: pathspec 'banner' ...\". Git 2.56 prints \"fatal: cannot do a partial commit during a merge.\" for any paths during a merge (and \"fatal: paths 'sale ...' with -a does not make sense\" with -am). The reply (put the whole message in quotes) is the right next step here. Oracle: Git 2.56.0 (Git Bash, GIT_CONFIG_GLOBAL=/dev/null, GIT_CONFIG_NOSYSTEM=1) in a throwaway repository rebuilt from the page scenario; GNU coreutils in WSL Ubuntu (C.UTF-8) for ls.",
+      "evidence": [
+        {
+          "url": "https://git-scm.com/docs/git-commit",
+          "section": "SYNOPSIS [--] [<pathspec>...]; OPTIONS -a/--all (page sha256 23b079af0ee6e09fff6785207ff87b831884e60c8722bccfd9938d2743d1d6f5)",
+          "retrievedAt": "2026-12-02T10:14:26Z"
+        }
+      ],
+      "recommendation": "In kit G.commit, check the merge state before the pathspec check: while a merge is in progress and extra words are given, print \"fatal: cannot do a partial commit during a merge.\" and keep the quoting advice.",
+      "reviewedSha256": "785c63fa7ec57a0e5673764c5b58eb8c082f86314336b8d4f850096902cebabc"
+    },
+    {
+      "id": "C2S-MC-08",
+      "severity": "low",
+      "location": {
+        "file": "git-linux-ai-foundations/git-foundations/merge-conflicts/artifact.html",
+        "selector": "#activity-5 MC.judge (hours regex \\b8-18\\b) and the 'other' reply"
+      },
+      "claim": "E7: the loop-1 change of the hours to 8-18 checks them with /\\b8-18\\b/, so a combined line that writes the same hours as 08-18 (\"<p>Open 08-18, call 555-0199</p>\") is judged 'other' and told \"Keep the <h2> line, plus one <p> line that holds both updates.\", though the line does hold both updates. The reply does not say what is off. Reordered text (\"Call 555-0199, open 8-18\") passes, so the checker is otherwise tolerant.",
+      "evidence": [],
+      "recommendation": "Accept a leading zero (/\\b0?8-18\\b/), and make the 'other' reply name the expected values: \"Use the new hours from HEAD, 8-18, and the new number from new-phone, 555-0199, in one <p> line.\"",
+      "reviewedSha256": "785c63fa7ec57a0e5673764c5b58eb8c082f86314336b8d4f850096902cebabc"
+    }
+  ],
+  "recheck": {
+    "of": "authoring/evidence/git-linux-ai-foundations/git-foundations/merge-conflicts/critic-sme.json",
+    "items": [
+      {
+        "findingId": "C2S-MC-01",
+        "status": "resolved",
+        "file": "git-linux-ai-foundations/git-foundations/merge-conflicts/artifact.html",
+        "reviewedSha256": "785c63fa7ec57a0e5673764c5b58eb8c082f86314336b8d4f850096902cebabc",
+        "note": "Activity 2 table rows now read \"Both changed different parts, with unchanged lines between: Combines both\" and \"Both changed the same or neighbouring lines, or added lines at the same spot: Stops with a conflict\"; the recap says \"the same part of a file\"; artifact.md matches. Re-checked with Git 2.56: neighbouring-line edits conflict, edits with one unchanged line between merge cleanly, two insertions at the same spot conflict."
+      },
+      {
+        "findingId": "C2S-MC-02",
+        "status": "resolved",
+        "file": "git-linux-ai-foundations/git-foundations/merge-conflicts/artifact.html",
+        "reviewedSha256": "785c63fa7ec57a0e5673764c5b58eb8c082f86314336b8d4f850096902cebabc",
+        "note": "At 390 px all three editors (activities 3, 4, 5, each made visible) have textarea and highlight overlay at 16px/24px with matching 12 px padding, gutter line-height 24 px, overlay text equal to the textarea value, max-height 320 px kept as reconciled, no sideways scroll (scrollWidth = clientWidth = 294), no page-level overflow. At 570 and 1280 px both stay 14/20."
+      },
+      {
+        "findingId": "C2S-MC-03",
+        "status": "closed-by-decision",
+        "file": "git-linux-ai-foundations/git-foundations/merge-conflicts/artifact.html",
+        "reviewedSha256": "785c63fa7ec57a0e5673764c5b58eb8c082f86314336b8d4f850096902cebabc",
+        "note": "Rejected with evidence; unchanged: git commit -a / -am while unmerged prints the honest not-available line and \"Stage the fixed file with git add, then commit.\" (activities 3, 4, 5)."
+      },
+      {
+        "findingId": "C2S-MC-04",
+        "status": "closed-by-decision",
+        "file": "git-linux-ai-foundations/git-foundations/merge-conflicts/artifact.html",
+        "reviewedSha256": "785c63fa7ec57a0e5673764c5b58eb8c082f86314336b8d4f850096902cebabc",
+        "note": "Rejected with evidence; blank lines render at 20 px with the shared kit rule."
+      }
+    ]
+  }
+}

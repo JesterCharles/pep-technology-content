@@ -1,0 +1,64 @@
+{
+  "schemaVersion": 1,
+  "role": "sme",
+  "author": "sme-conformance-critic (sonnet)",
+  "reviewedPath": "python/fastapi-services/calling-the-spring-boot-api-from-fastapi-service-url-token-and-timeouts/artifact.html",
+  "reviewedSha256": "dbac4884d707bf182ce1585c9d235f4a3d238d2b49986fb7f1a781e1fd20f051",
+  "artifactHashes": {
+    "artifact.html": "dbac4884d707bf182ce1585c9d235f4a3d238d2b49986fb7f1a781e1fd20f051",
+    "artifact.gift": "ca3e86c86c2a768060e5a611566c3e59e3e6f9ddc28048b8ccd89047bf9ea382",
+    "video-artifact.md": "b1e575b17337d9c912c5b8d6b97e3ee80f386e34bc6c6b38d55b566f527b9249"
+  },
+  "findings": [
+    {
+      "id": "CF-SME-CSB-01",
+      "severity": "medium",
+      "location": {
+        "file": "python/fastapi-services/calling-the-spring-boot-api-from-fastapi-service-url-token-and-timeouts/artifact.html",
+        "selector": "main"
+      },
+      "claim": "Final rejects module-level `httpx.get(url, timeout=5.0)` and `with httpx.Client(...) as c:` (\"Call the upstream with the client...\"). The page's own predict code uses `httpx.get`, and the TODO says only \"Get /customers/{customer_id}\", not `client`. The Problems message does name the client, and the simulator limit notice covers it.",
+      "evidence": [],
+      "recommendation": "Optionally accept `httpx.get(...)` / any `<name>.get(...)`, or say \"with the client\" in the TODO.",
+      "reviewedSha256": "dbac4884d707bf182ce1585c9d235f4a3d238d2b49986fb7f1a781e1fd20f051"
+    },
+    {
+      "id": "CF-SME-CSB-02",
+      "severity": "low",
+      "location": {
+        "file": "python/fastapi-services/calling-the-spring-boot-api-from-fastapi-service-url-token-and-timeouts/artifact.html",
+        "selector": "main"
+      },
+      "claim": "Hand-written status check (`if response.status_code >= 400: raise ...`) is rejected; the page teaches `raise_for_status()` and its HTTPStatusError handler. Known limit.",
+      "evidence": [],
+      "recommendation": "none",
+      "reviewedSha256": "dbac4884d707bf182ce1585c9d235f4a3d238d2b49986fb7f1a781e1fd20f051"
+    }
+  ],
+  "recheck": {
+    "of": "authoring/evidence/python/fastapi-services/calling-the-spring-boot-api-from-fastapi-service-url-token-and-timeouts/critic-sme.json",
+    "items": [
+      {
+        "findingId": "C2-SME-CSB-04",
+        "status": "resolved",
+        "file": "python/fastapi-services/calling-the-spring-boot-api-from-fastapi-service-url-token-and-timeouts/artifact.html",
+        "reviewedSha256": "dbac4884d707bf182ce1585c9d235f4a3d238d2b49986fb7f1a781e1fd20f051",
+        "note": "Renamed response variable (`resp`/`r`) with `return resp.json()` now passes the final (probe variant passes)."
+      },
+      {
+        "findingId": "C2L3-SME-CSB-01",
+        "status": "resolved",
+        "file": "python/fastapi-services/calling-the-spring-boot-api-from-fastapi-service-url-token-and-timeouts/artifact.html",
+        "reviewedSha256": "dbac4884d707bf182ce1585c9d235f4a3d238d2b49986fb7f1a781e1fd20f051",
+        "note": "Chained `client.get(...).raise_for_status()` passes (probe variant passes)."
+      },
+      {
+        "findingId": "C2-SME-CSB-01",
+        "status": "resolved",
+        "file": "python/fastapi-services/calling-the-spring-boot-api-from-fastapi-service-url-token-and-timeouts/artifact.html",
+        "reviewedSha256": "dbac4884d707bf182ce1585c9d235f4a3d238d2b49986fb7f1a781e1fd20f051",
+        "note": "Handlers that log (`logger.warning` / `logger.exception`) before raising, positional `HTTPException(504, ...)` and `from exc` all pass; the core miss (transport before timeout) still fails with its own message."
+      }
+    ]
+  }
+}

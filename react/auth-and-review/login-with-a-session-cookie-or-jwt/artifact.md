@@ -8,11 +8,9 @@
 
 ## Teaching
 
-Once a user signs in, the browser must hold some proof of that, called a credential. Where it lives matters. You met these browser storage risks in the HTML, CSS & JS course; answer from memory, and Activity 2 revisits them.
-
 You compared these from the server side in the Spring Boot course, and their browser storage on the HTML, CSS & JS page Cookies vs localStorage, where tokens should live; here they are side by side.
 
-Session cookie: the server sets it, the browser keeps it and sends it automatically. With `HttpOnly`, scripts cannot read it. Its main risk is cross-site request forgery (CSRF), since the browser sends it even for requests another site triggered. `SameSite` and CSRF tokens reduce that; Spring Security expects a CSRF token on POST, PUT, PATCH and DELETE requests by default.
+Session cookie: the server sets it, the browser keeps it and sends it automatically. With `HttpOnly`, scripts cannot read it. Its main risk is cross-site request forgery (CSRF), since the browser sends it even for requests another site triggered. `SameSite` and CSRF tokens reduce that; Spring Security expects a CSRF token on POST, PUT, PATCH and DELETE requests by default. The practice code leaves the token out to keep the exercise small; a real cookie-session app would send it.
 
 JWT in JavaScript: your code keeps it and adds it to each request. It is not sent automatically, so classic CSRF does not apply, but XSS can steal it if it is kept in `localStorage`.
 
@@ -29,80 +27,67 @@ async function saveNote(fetch, text) {
 Later requests must carry the credential:
 
 ```
-fetch(url, { credentials: 'include' });           // cookie
+fetch(url, { credentials: 'include' }); // cookie
 fetch(url, { headers: { Authorization: 'Bearer ' + token } }); // JWT
 ```
 
 Same-origin requests send cookies by default; `credentials: 'include'` also sends and stores them across origins, such as the Vite dev server calling `localhost:8080`, which the server's CORS setup must also allow.
 
-The credential proves who you are, and is sent with requests. The user in app state is only a copy that decides what the screen shows. A JWT can be decoded by anyone holding it, so never put secrets in it. Sensitive data in `localStorage` is readable by any script on the page.
+The credential proves who you are and is sent with requests. The user in app state is only a copy that decides what the screen shows, so after a refresh you fetch the user again instead of keeping anything secret in the browser.
+
+A JWT can be decoded by anyone holding it, so never put secrets in it. Sensitive data in `localStorage` is readable by any script on the page. A password must never be stored just so a refresh keeps people signed in: keep the session credential, and ask the server who the user is when the app loads.
 
 ## Recap
 
-A session cookie is kept and sent by the browser, and `HttpOnly` hides it from scripts, so CSRF is its main risk. A JWT handled by your code is sent in an `Authorization: Bearer` header; it is not sent automatically, but it can be stolen by XSS if kept in `localStorage`. Submit the login form, handle both outcomes, and keep the user in application state. Send the credential on later requests: `credentials: 'include'` for a cookie, or the Bearer header for a JWT.
+- A session cookie is kept and sent by the browser, and `HttpOnly` hides it from scripts, so CSRF is its main risk.
+- A JWT handled by your code is sent in an `Authorization: Bearer` header; it is not sent automatically, but XSS can steal it if it is kept in `localStorage`.
+- Submit the login form, handle both outcomes, keep only the user in application state, and send the credential on later requests: `credentials: 'include'` for a cookie, or the Bearer header for a JWT.
+
+The Quick reference keeps this syntax handy.
 
 ## Cheat sheet
 
-Static version: an app stores a JWT in localStorage, and an injected script calls localStorage.getItem. Decide what the script receives. Compare with Activity 2.
+Where to act: the options of the login `fetch`, then `getOrders` and `getOrdersWithJwt`.
 
-Where to act: The outcome panel after each attack.
+Start from the note example's request, change the address and body, and add the option that allows cookies. One order request needs an option from the teaching text, and the other a header holding the word Bearer, a space and the token.
 
-Next step: Ask for each credential: can script read it? Does the browser attach it by itself?
+async function loginWithCookie(fetch, email, password) { // TODO: POST JSON to /api/login, credentials included // TODO: return { user } on success, { error } on a 401 } // TODO: send the cookie with this request function getOrders(fetch) { return fetch('/api/orders'); } // TODO: send the token as a Bearer header function getOrdersWithJwt(fetch, token) { return fetch('/api/orders'); }
 
-Without JavaScript the lab cannot run. On paper, fill in a small table: for an HttpOnly cookie and a JWT in localStorage, can script read it, and does the browser attach it by itself? Then say which attack each is more exposed to.
+Where to act: the two TODO lines in `signIn`, then the one in `restoreOnLoad`.
 
-Where to act: The options of the login `fetch`.
+Reuse the request shape from Activity 3. Check `res.ok` before keeping anything, and keep the user from the response body, not the values you sent.
 
-Next step: Start from the note example's request, change the address and body, and add the option that allows cookies.
+const state = { user: null }; async function signIn(fetch, email, password) { // TODO: POST the email and password as JSON, cookie included // TODO: on success only, keep the user, not the password } async function restoreOnLoad(fetch) { // TODO: GET /api/me with the cookie, then keep the user }
 
-Another hint Hint 2 of 2 for Activity 3
-
-Where to act: `getOrders` and `getOrdersWithJwt`.
-
-Next step: One needs an option from the teaching text, and the other needs a header holding the word Bearer, a space and the token.
-
-Without JavaScript the editor cannot run. Starter: an empty login function and two fetches with no credential. On paper, write the login with credentials included and both outcomes, then add credentials to one fetch and an Authorization header to the other. When scripted, it runs against a fake fetch.
-
-Static version: someone wants to keep a password in localStorage to survive a refresh. Compare a session cookie or token with a user fetched on load, base64 encoding, a JWT claim, and React state. Choose using the teaching text.
-
-```
-// Cookie session: add this option to every request
-{ credentials: 'include' }
-
-// JWT: add this header to every request
-{ headers: { Authorization: `Bearer ${jwt}` } }
-
-// On a successful sign-in: keep the user in state
-setCurrentUser(await reply.json());
-```
+Quick reference Close Cheat sheet Browser requests that carry a credential, with generic examples Command or syntaxWhat it doesExample `fetch(url, { method: 'POST', headers, body })`Sends a request with a body`body: JSON.stringify({ text })` `'Content-Type': 'application/json'`Tells the server the body is JSON`headers: { 'Content-Type': 'application/json' }` `credentials: 'include'`Sends and stores cookies, also across origins`fetch('/api/notes', { credentials: 'include' })` `Authorization: 'Bearer ' +`tokenSends a token in a header`headers: { Authorization: 'Bearer ' + key }` `res.ok`True for a 2xx response`if (!res.ok) return { error: 'Failed' }` `HttpOnly` cookie flagHides the cookie from scripts`Set-Cookie: id=abc; HttpOnly`
 
 ## Sources
 
-Official sources checked on 30 November 2026:
+Official sources checked on 2 December 2026.
 
-- cheatsheetseries.owasp.org/cheatsheets/HTML5_Security_Cheat_Sheet.html: Storage APIs (Local Storage)
-- developer.mozilla.org/en-US/docs/Web/API/RequestInit: credentials
-- developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Cookies: Creating, removing, and updating cookies; Security
-- docs.spring.io/spring-security/reference/servlet/exploits/csrf.html: CSRF Considerations
-- www.rfc-editor.org/rfc/rfc6265.html: 4.1.2.5 The Secure Attribute; 4.1.2.6 The HttpOnly Attribute; 8 Security Considerations
-- www.rfc-editor.org/rfc/rfc7519.html: 1 Introduction; 4.1 Registered Claim Names
-- www.rfc-editor.org/rfc/rfc8725.html: 3 Best Practices
-- www.rfc-editor.org/rfc/rfc9110.html: 11.6.2 Authorization
+- OWASP: HTML5 Security Cheat Sheet (local storage and script access)
+- MDN: RequestInit (`credentials`)
+- MDN: Using HTTP cookies (cookies, `HttpOnly`, `SameSite`)
+- Spring Security: CSRF (CSRF token on state-changing requests)
+- RFC 6265: HTTP State Management (cookies)
+- RFC 7519: JSON Web Token (claims are readable)
+- RFC 8725: JWT Best Current Practices (handling tokens)
+- RFC 9110: HTTP Semantics (status codes and headers)
 
 ## Static interaction alternatives
 
 ### predict
 
-Static version: an app stores a JWT in localStorage, and an injected script calls localStorage.getItem. Decide what the script receives. Compare with Activity 2.
-
-### explore
-
-Without JavaScript the lab cannot run. On paper, fill in a small table: for an HttpOnly cookie and a JWT in localStorage, can script read it, and does the browser attach it by itself? Then say which attack each is more exposed to.
-
-### terminal
-
-Without JavaScript the editor cannot run. Starter: an empty login function and two fetches with no credential. On paper, write the login with credentials included and both outcomes, then add credentials to one fetch and an Authorization header to the other. When scripted, it runs against a fake fetch.
+Question: an app stores its JWT with localStorage.setItem('token', jwt), and a script injected through a cross-site scripting flaw runs localStorage.getItem('token'). What does the injected script get? Options: nothing, because localStorage is encrypted; the token, which it can send anywhere; nothing, because a JWT is signed; an error, because only your own code may read it. Decide from what you know about browser storage.
 
 ### mcq
 
-Static version: someone wants to keep a password in localStorage to survive a refresh. Compare a session cookie or token with a user fetched on load, base64 encoding, a JWT claim, and React state. Choose using the teaching text.
+Question: which match is right? Options: a cookie is more exposed to theft by XSS and a JWT in localStorage to CSRF; a cookie is more exposed to CSRF and a JWT in localStorage to theft by XSS; the reverse of that second option; neither has any exposure. Decide using the reading.
+
+### terminal
+
+Practice editor holding auth.js. loginWithCookie takes fetch, an email and a password and has two TODO comments with no code under them yet. getOrders and getOrdersWithJwt each call fetch for /api/orders with no credential, and each has a TODO above it. The task is to make the login send a JSON POST that includes credentials and return the user or an error, make getOrders send the cookie, and make getOrdersWithJwt send the token in a Bearer header. Use the request shapes in the reading; the check runs the functions against a fake fetch.
+
+### terminal
+
+Practice editor holding session.js. A state object holds a user that starts as null. signIn takes fetch, an email and a password; restoreOnLoad takes fetch. Each has TODO comments and no code yet. The task is to make signIn send the email and password as JSON with the cookie included and keep only the returned user on success, never the password, and to make restoreOnLoad ask the server for the current user with the cookie and keep it. Use the request shapes from the reading and the previous activity; the check runs both against a fake fetch.

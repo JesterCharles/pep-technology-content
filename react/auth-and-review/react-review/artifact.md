@@ -7,9 +7,11 @@
 
 ## Teaching
 
-This review page mixes everything from the course. Interviewers often ask what makes a component render again; answer from memory before looking anything up.
-
 Most React bugs fall into a few families: mutated state (screen stays stale), unstable keys (state lands on the wrong row), wrong dependency array (stale data, or endless fetching), and unhandled error status (error body treated as data). Name the family first, and the fix usually follows.
+
+An Effect's dependency array must match what it reads. With no array, it runs after every render; with `[]`, once (twice in development's Strict Mode); with values, when they change. A fetch that stores a new object in state after every render is a loop.
+
+Good React code has one owner for each value, and data flowing down through props or context, with events flowing back up. Forms are controlled, Effects sync with the outside, and the server enforces the rules.
 
 Rendering a list needs a stable key from the data. Toggling one item needs a new array and a new object for that item, not an assignment into state. For example, pinning one note held in state, and keying a list row:
 
@@ -20,82 +22,57 @@ setNote({ ...note, pinned: !note.pinned });
 
 Work one bug at a time: Problems reports what the practice runtime sees, and the check then clicks a row.
 
-An Effect's dependency array must match what it reads. With no array, it runs after every render; with `[]`, once (twice in development's Strict Mode); with values, when they change. A fetch that stores a new object in state after every render is a loop.
-
-Good React code has one owner for each value, and data flowing down through props or context, with events flowing back up. Forms are controlled, Effects sync with the outside, and the server enforces the rules.
-
 ## Recap
 
-Three things re-render a component: a state update, a parent re-render, and a changed context value. Common bugs come in families: mutated state leaves the screen stale, so make new objects; unstable keys put state on the wrong row, so use stable ids; a wrong dependency array leaves stale data or endless requests, so list what the Effect reads; and an unhandled status treats errors as data, so check `res.ok`.
+- Three things re-render a component: a state update, a parent re-render, and a changed context value.
+- Common bugs come in families: mutated state leaves the screen stale, so make new objects; unstable keys put state on the wrong row, so use stable ids; a wrong dependency array leaves stale data or endless requests, so list what the Effect reads; and an unhandled status treats errors as data, so check `res.ok`.
+
+The Quick reference keeps these forms handy.
 
 ## Cheat sheet
 
-Static version: from memory, list the three things taught in this course that cause a component to re-render. Compare with the recap.
+The `key` prop on the `li`.
 
-Where to act: Each case list.
+Which property of a todo belongs to that item, however the list changes?
 
-Next step: Read the code in the symptom, and ask what the data or identity is doing, not just what the screen shows.
+Another hint Hint 2 of 2 for Activity 5
 
-Another hint Hint 2 of 2 for Activity 2
+The body of `toggle`.
 
-Where to act: Any case you are unsure about.
+Build a new array in which one item is replaced by a copy with done flipped. You have done this in Updating state immutably.
 
-Next step: For each case, ask what React or `fetch` does with the code quoted in the symptom: when does the Effect run again, was the status checked, is React handed the same object, and does each row keep its identity?
+function Todos() { const [todos, setTodos] = useState([ { id: 'a', title: 'Learn', done: false }, { id: 'b', title: 'Build', done: false }, ]); function toggle(id) { // TODO: Build new state, not an edit of state. const todo = todos.find(t => t.id === id); todo.done = !todo.done; setTodos(todos); } return ( <ul> {todos.map((t, i) => ( // TODO: Key each row from its data. <li key={i}> <button onClick={() => toggle(t.id)} > {t.title}:{' '} {t.done ? 'done' : 'open'} </button> </li> ))} </ul> ); }
 
-Without JavaScript the clinic cannot run. On paper, name the bug family and fix for each: push and then set with the same array; notes jumping with index keys; a stale profile with an empty array; and an error body added to a list after a failed save.
-
-Where to act: The `key` prop on the `li`.
-
-Next step: Which property of a todo belongs to that item, however the list changes?
-
-Another hint Hint 2 of 2 for Activity 3
-
-Where to act: The body of `toggle`.
-
-Next step: Build a new array in which one item is replaced by a copy with done flipped. You have done this in Updating state immutably.
-
-Without JavaScript the editor cannot run. Starter: Todos uses key={i}, and toggle assigns done on the found item, then sets the same array. On paper, rewrite both. When scripted, the runtime clicks the first button to check the result.
-
-Static version: an Effect fetches using id, sets state, and has no second argument. Compare adding [id], adding [], removing the setter, and using memo. Choose using the teaching text.
-
-Static version: the signed-in user is needed on every screen, and it changes. Compare state with context, a global variable, local toolbar state, and prop drilling. Choose using the teaching text.
-
-```
-setItems([...items, x]);                         // new array
-<li key={item.id}>                               // stable key
-useEffect(() => { /* ... */ }, [id]);            // list what it reads
-if (!res.ok) throw new Error('Status ' + res.status);
-const user = useContext(UserContext);            // widely needed value
-```
+Quick reference Close Cheat sheet React patterns from this review, with generic examples Command or syntaxWhat it doesExample setList`([...`list`,` item`])`Sets state to a new array instead of changing the old one`setTags([...tags, 'new']);` set`({ ...`obj`,` key`:` value `})`Sets state to a copy with one property changed`setNote({ ...note, pinned: true });` `key={`item`.id}`Gives each list row an identity that comes from its data`<Row key={order.id} />` `useEffect(`fn`, [`deps`])`Runs after a render in which a listed value changed`useEffect(() => { load(page); }, [page]);` `if (!res.ok)`Handles a non-2xx status before reading the body`if (!res.ok) throw new Error(res.status);` `useContext(`Ctx`)`Reads the nearest provider value; a changed value re-renders the reader`const theme = useContext(ThemeContext);`
 
 ## Sources
 
-Official sources checked on 30 November 2026:
+Official sources checked on 2 December 2026.
 
-- developer.mozilla.org/en-US/docs/Web/API/Response/ok: Value
-- react.dev/learn/rendering-lists: Keeping list items in order with key
-- react.dev/learn/updating-arrays-in-state: Updating arrays without mutation
-- react.dev/reference/react/useEffect: Troubleshooting
-- react.dev/versions: Latest version: 19.3
+- MDN: Response.ok (Value)
+- react.dev: Rendering lists (Keeping list items in order with key)
+- react.dev: Updating arrays in state (Updating arrays without mutation)
+- react.dev: useEffect (Troubleshooting)
+- react.dev: Versions (Latest version: 19.3)
 
 ## Static interaction alternatives
 
 ### predict
 
-Static version: from memory, list the three things taught in this course that cause a component to re-render. Compare with the recap.
+Question: which list names all three things that make a React component render again? Options: a state update, a changed local variable, and a parent re-render; a click, a scroll and a fetch; a state update, a mutated array in state, and a changed context value; a state update, a parent re-render, and a changed context value. Commit to one, then read Activity 2.
 
-### explore
+### mcq
 
-Without JavaScript the clinic cannot run. On paper, name the bug family and fix for each: push and then set with the same array; notes jumping with index keys; a stale profile with an empty array; and an error body added to a list after a failed save.
+Question: a failed save shows undefined in the list, because the code calls res.json() and adds the result without looking at the status. Which bug family and fix match? Options: mutated state, pass a new array; wrong dependency array, list what it reads; unhandled status, check res.ok first; unstable key, use a stable id. Work it out from the four families in the reading.
+
+### mcq
+
+Question: an Effect runs fetch('/api/items/' + id), parses the JSON and calls setItem, with no dependency array, and the Network tab shows the same request over and over. What is the correct fix? Options: wrap the component in memo; add [id] as the dependency array; add an empty array; remove the setItem call. Work it out from the dependency-array rules in the reading.
+
+### mcq
+
+Question: a deep toolbar and every screen need the signed-in user, which changes on login and logout. Where should it live? Options: in state near the top, shared through context and read with useContext; in local state in the toolbar; in a plain global variable; passed down by props through every layer, including layers that never use it. Work it out from the one-owner rule in the reading.
 
 ### terminal
 
-Without JavaScript the editor cannot run. Starter: Todos uses key={i}, and toggle assigns done on the found item, then sets the same array. On paper, rewrite both. When scripted, the runtime clicks the first button to check the result.
-
-### mcq
-
-Static version: an Effect fetches using id, sets state, and has no second argument. Compare adding [id], adding [], removing the setter, and using memo. Choose using the teaching text.
-
-### mcq
-
-Static version: the signed-in user is needed on every screen, and it changes. Compare state with context, a global variable, local toolbar state, and prop drilling. Choose using the teaching text.
+Practice editor holding a Todos component with two todos, Learn and Build, each with an id, a title and a done flag, shown as a list of buttons that read like Learn: open. The li key is the map index, and the toggle function changes the todo found in state and passes the same array to the setter, so clicking does nothing. Two TODO comments mark the key and the toggle body. Task: give each row a key from its data, and make toggle build new state instead of changing the state it already has, keeping the button text format.

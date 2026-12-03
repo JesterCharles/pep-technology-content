@@ -1,0 +1,239 @@
+<noscript><div class="nojs"><p>This topic needs JavaScript for its practice editors and checks. Turn JavaScript on to take part. Every activity below is still readable in order, with its task and the recap.</p></div></noscript>
+<main id="lesson" class="pep-main" data-pep-responsive data-pep-guidance-contract data-pep-anatomy="path" data-pep-flow="context-first" data-pep-complete="false" data-pep-current-activity="1" data-pep-unlocked-through="1" data-pep-required-minutes="15">
+<header class="pep-topicbar">
+  <h1>Reading: image layers and build caching</h1>
+  <div class="pep-topicbar__progress" id="progress" data-pep-progress><span id="prog-text">5 activities · about 15 min</span><span class="pep-progress pep-js-only" aria-hidden="true"><span class="seg is-current"></span><span class="seg"></span><span class="seg"></span><span class="seg"></span><span class="seg"></span></span></div>
+  <div class="pep-topicbar__actions">
+    <details class="pep-objectives" data-pep-objectives>
+      <summary aria-controls="pep-objectives-body" aria-label="Topic objectives"><svg class="pep-objectives__icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="8.25" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10 9v5" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/><circle cx="10" cy="6.25" r="1.1" fill="currentColor"/></svg>Objectives</summary>
+      <div id="pep-objectives-body"><ul>
+        <li>Explain that <code>RUN</code>, <code>COPY</code> and <code>ADD</code> instructions each add an image layer and that a changed step invalidates the build cache for every later step</li>
+        <li>Reorder a Dockerfile so dependency files are copied and installed before application source, and predict which steps rebuild after a source-only change</li>
+        <li>Use a <code>.dockerignore</code> file to keep build output, version-control folders and local secret files out of the build context</li>
+      </ul></div>
+    </details>
+    <button type="button" class="pep-quickref-btn pep-js-only" id="quickref-btn" aria-haspopup="dialog" aria-label="Quick reference"><svg class="pep-objectives__icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><rect x="3.75" y="2.75" width="12.5" height="14.5" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M7 7h6M7 10h6M7 13h4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>Quick ref</button>
+  </div>
+</header>
+<nav class="pep-path-home pep-noprint" aria-label="Activities" data-pep-path-home><ol class="pep-path" data-pep-path>
+  <li class="pep-path__row" data-pep-path-row="1"><a class="pep-path__link" id="step-link-1" href="#activity-1" data-pep-activity-link aria-current="step"><span class="pep-path__n" aria-hidden="true">1</span><span class="pep-path__title">Why one edit can rebuild everything</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+  <li class="pep-path__row" data-pep-path-row="2"><a class="pep-path__link" id="step-link-2" href="#activity-2" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">2</span><span class="pep-path__title">Read which build steps Docker reused</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+  <li class="pep-path__row" data-pep-path-row="3"><a class="pep-path__link" id="step-link-3" href="#activity-3" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">3</span><span class="pep-path__title">Reorder a Dockerfile so installs stay cached</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+  <li class="pep-path__row" data-pep-path-row="4"><a class="pep-path__link" id="step-link-4" href="#activity-4" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">4</span><span class="pep-path__title">Keep secrets and old output out of the build</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+  <li class="pep-path__row" data-pep-path-row="5"><a class="pep-path__link" id="step-link-5" href="#activity-5" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">5</span><span class="pep-path__title">Fix a teammate's slow build</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+</ol></nav>
+<section class="pep-activity" id="activity-1" data-pep-activity data-pep-activity-kind="context" aria-labelledby="teach-1-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="true">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-1-h" tabindex="-1">Why one edit can rebuild everything</h2>
+      <div class="pep-context" data-pep-context>
+        <p>Every time CI builds your image, Docker runs the Dockerfile from top to bottom. It stores each step as a layer and reuses that layer on the next build when it can, so one rebuild takes seconds and the next takes minutes. Which one you get depends mostly on the order of your steps. A short ignore file also keeps old output and secrets out of the build. You will read build output, reorder a Dockerfile, write that ignore file and fix a teammate's slow build.</p>
+      </div>
+    </div>
+    </div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="activity">
+      <div data-model-slot>
+<figure id="live-model" class="model" aria-labelledby="model-cap">
+  <figcaption id="model-cap">Front-end Dockerfile and last build (simulated)</figcaption>
+  <pre class="filecode" id="m-file" aria-label="Dockerfile">FROM node:24-alpine
+WORKDIR /app
+COPY . .
+RUN npm ci
+RUN npm run build</pre>
+  <p class="mnote" id="m-state">Nothing built yet.</p>
+  <div class="log" id="m-out" role="status" aria-label="Last build output" hidden></div>
+</figure>
+      </div>
+      <div class="control q pep-guess" data-restore="g1">
+        <fieldset data-interaction="predict" data-pep-predict id="predict-fs" aria-describedby="guess-q" data-static-alt="Question: a front-end Dockerfile has FROM node:24-alpine, WORKDIR /app, COPY . ., RUN npm ci and RUN npm run build. You edit src/App.jsx and build again. Which steps run again? Answer: COPY . . and every step after it, including npm ci, because the changed file invalidates COPY . . and every later step is rebuilt. Not only the build step; not every step (FROM and WORKDIR stay cached); not none (a copied file changed).">
+          <legend class="pep-task-lead" id="guess-q">You edit <code>src/App.jsx</code> and build again. Which steps run again?</legend>
+          <div class="opts"><label class="opt"><input type="radio" name="predict" value="d"><span class="ot">None of them: the Dockerfile did not change</span></label><label class="opt"><input type="radio" name="predict" value="b"><span class="ot"><code>COPY . .</code> and every later step</span></label><label class="opt"><input type="radio" name="predict" value="a"><span class="ot">Only <code>RUN npm run build</code></span></label><label class="opt"><input type="radio" name="predict" value="c"><span class="ot">Every step, <code>FROM</code> included</span></label></div>
+        </fieldset>
+      </div>
+      <div class="feedback" id="fb-1" data-pep-feedback aria-live="polite"></div>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
+    </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+  </div>
+</section>
+<section class="pep-activity" id="activity-2" data-pep-activity aria-labelledby="teach-2-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-2-h" tabindex="-1">Read which build steps Docker reused</h2>
+      <div data-pep-teaching>
+        <div class="pep-table-wrap"><table class="pep-table">
+          <caption class="vh">Dockerfile instructions and whether they change files</caption>
+          <thead><tr><th scope="col">Instruction</th><th scope="col">What it does</th><th scope="col">Adds a layer?</th></tr></thead>
+          <tbody>
+            <tr><th scope="row"><code>RUN</code></th><td>Runs a command and keeps the files it changes</td><td>Yes</td></tr>
+            <tr><th scope="row"><code>COPY</code></th><td>Copies project files into the image</td><td>Yes</td></tr>
+            <tr><th scope="row"><code>ADD</code></th><td>Copies files in, like <code>COPY</code></td><td>Yes</td></tr>
+            <tr><th scope="row"><code>ENV</code>, <code>CMD</code></th><td>Set image settings</td><td>No: no files change</td></tr>
+          </tbody>
+        </table></div>
+        <p><code>docker build</code> reuses a stored layer, shown as <code>CACHED</code>, when the step and its copied files are unchanged. When one step changes, its cache is invalidated and <strong>every later step</strong> runs again.</p>
+        <p class="ex-cap">Worked example: the output line <code>=&gt; CACHED [2/5] WORKDIR /app</code> means step 2 of 5 reused its layer; <code>=&gt; [3/5] COPY . .</code> ran again.</p>
+      </div>
+    </div>
+    </div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="activity">
+      <div id="task-2" class="task" data-pep-task data-pep-may-stall>
+        <h3>Your task</h3>
+        <p class="pep-task-lead" id="task-2-lead">Build the front-end image three times and see which steps Docker reuses.</p>
+        <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="same"><span>A rebuild with nothing changed</span><span class="st"></span></li><li data-goal="src"><span>A rebuild after changing <code>src/App.jsx</code></span><span class="st"></span></li></ul></section>
+        <details class="pep-hint" data-pep-hint data-pep-hint-for="task-2" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 1 for Activity 2</span></summary><div class="pep-hint__body"><p data-pep-hint-target><strong>Where to look:</strong> The build output lines that start with <code>CACHED</code>.</p><p data-pep-hint-step><strong>Next step:</strong> Find the first step that ran after your change, then check whether any step below it stayed cached.</p></div></details>
+      </div>
+      <div data-model-slot></div>
+      <div class="control" data-restore="2"><div data-interaction="explore" data-pep-explore id="x2" role="group" aria-labelledby="task-2-lead" data-static-alt="Activity: build the front-end Dockerfile three times. First build everything runs. Rebuild with nothing changed, then change src/App.jsx and rebuild, and compare which steps say CACHED each time. Checklist: a rebuild with nothing changed; a rebuild after changing src/App.jsx.">
+        <div class="row"><button type="button" class="ghost" id="b-src" data-act="src">Change <code>src/App.jsx</code></button><button type="button" class="primary" id="b-build" data-act="build">Run docker build</button></div>
+      </div></div>
+      <div class="feedback" id="fb-2" data-pep-feedback aria-live="polite"></div>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
+    </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+  </div>
+</section>
+<section class="pep-activity" id="activity-3" data-pep-activity aria-labelledby="teach-3-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-3-h" tabindex="-1">Reorder a Dockerfile so installs stay cached</h2>
+      <div data-pep-teaching>
+        <p>Source files change often; the dependency list rarely does. So copy only the dependency files, install, then copy the source: a source-only change then leaves the slow install <code>CACHED</code>.</p>
+        <p class="ex-cap">Worked example: the back end, whose download step reads only <code>pom.xml</code> and the Maven wrapper.</p>
+        {{ex maven}}
+        <p>Here, <code>npm ci</code> (HTML, CSS and JS course) reads only <code>package.json</code> and <code>package-lock.json</code>.</p>
+      </div>
+      <section data-pep-where-fits aria-labelledby="on-the-job-3"><h2 id="on-the-job-3">On the job</h2>
+        <p data-pep-fit-decision><strong>Decision:</strong> Copy the whole project at once, or the dependency files first?</p>
+        <p data-pep-fit-good><strong>Use it when:</strong> Packages install from a lock file such as <code>package-lock.json</code>.</p>
+        <p data-pep-fit-boundary><strong>→ Choose something else when:</strong> Nothing is installed, as when nginx only serves ready-made files; one <code>COPY . .</code> is simpler.</p>
+        <p data-pep-fit-work><strong>At work:</strong> When CI builds get slow, reviewers check the Dockerfile's copy order first.</p>
+        <p data-pep-fit-interview><strong>In interviews:</strong> "Why does my build reinstall everything after a one-line change?"</p>
+      </section>
+    </div>
+    </div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="activity">
+      <div id="task-3" class="task" data-pep-task data-pep-may-stall>
+        <h3>Your task</h3>
+        <p class="pep-task-lead" id="task-3-lead">Your ticket: every source change reinstalls all packages in CI. Fix the Dockerfile order.</p>
+        <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="order"><span>After a source-only change, <code>npm ci</code> stays <code>CACHED</code></span><span class="st"></span></li></ul></section>
+        <details class="pep-hint" data-pep-hint data-pep-hint-for="task-3" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 1 for Activity 3</span></summary><div class="pep-hint__body"><p data-pep-hint-target><strong>Where to look:</strong> Which line first copies <code>src/App.jsx</code> into the image?</p><p data-pep-hint-step><strong>Next step:</strong> A changed step reruns every step after it. Ask what <code>npm ci</code> actually reads, and bring only that in before it.</p></div></details>
+      </div>
+      {{editor 3}}
+      <div class="feedback" id="fb-3" data-pep-feedback aria-live="polite"></div>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
+    </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+  </div>
+</section>
+<section class="pep-activity" id="activity-4" data-pep-activity aria-labelledby="teach-4-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-4-h" tabindex="-1">Keep secrets and old output out of the build</h2>
+      <div data-pep-teaching>
+        <p><code>docker build .</code> sends the folder, the build context, to the builder, and <code>COPY . .</code> copies all of it. A <code>.dockerignore</code> file there lists what to leave out, one name per line, like a <code>.gitignore</code> (Git foundations).</p>
+        <figure class="model">
+          <figcaption id="ctx-cap">The front-end build context</figcaption>
+          <ul class="tree" role="list" aria-labelledby="ctx-cap">
+            <li class="file"><span class="node"><span class="g" aria-hidden="true">├── </span><span class="nm">package.json</span></span></li>
+            <li class="file"><span class="node"><span class="g" aria-hidden="true">├── </span><span class="nm">package-lock.json</span></span></li>
+            <li class="dir"><span class="node"><span class="g" aria-hidden="true">├── </span><span class="nm">src/</span></span></li>
+            <li class="dir"><span class="node"><span class="g" aria-hidden="true">├── </span><span class="nm">public/</span></span></li>
+            <li class="file"><span class="node"><span class="g" aria-hidden="true">├── </span><span class="nm">index.html</span></span></li>
+            <li class="file"><span class="node"><span class="g" aria-hidden="true">├── </span><span class="nm">vite.config.js</span></span></li>
+            <li class="dir"><span class="node"><span class="g" aria-hidden="true">├── </span><span class="nm">node_modules/</span></span></li>
+            <li class="dir"><span class="node"><span class="g" aria-hidden="true">├── </span><span class="nm">dist/</span></span></li>
+            <li class="dir"><span class="node"><span class="g" aria-hidden="true">├── </span><span class="nm">.git/</span></span></li>
+            <li class="file"><span class="node"><span class="g" aria-hidden="true">└── </span><span class="nm">.env</span></span></li>
+          </ul>
+        </figure>
+        <p class="ex-cap">Worked example for the back end: <code>target</code> (build output), <code>.idea</code> (editor settings), <code>.git</code> and <code>.env</code>, each on its own line.</p>
+      </div>
+    </div>
+    </div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="activity">
+      <div id="task-4" class="task" data-pep-task data-pep-may-stall>
+        <h3>Your task</h3>
+        <p class="pep-task-lead" id="task-4-lead">A reviewer asks for a <code>.dockerignore</code> that keeps secrets and old output out of the image.</p>
+        <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="ign"><span>The context keeps what the build needs and nothing else</span><span class="st"></span></li></ul></section>
+        <details class="pep-hint" data-pep-hint data-pep-hint-for="task-4" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 1 for Activity 4</span></summary><div class="pep-hint__body"><p data-pep-hint-target><strong>Where to look:</strong> The folder listing in the reading column.</p><p data-pep-hint-step><strong>Next step:</strong> For each entry ask: does <code>npm ci</code> or <code>npm run build</code> read it? If not, or if it holds secrets, it belongs in the file.</p></div></details>
+      </div>
+      {{editor 4}}
+      <div class="feedback" id="fb-4" data-pep-feedback aria-live="polite"></div>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
+    </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+  </div>
+</section>
+<section class="pep-activity" id="activity-5" data-pep-activity aria-labelledby="teach-5-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-5-h" tabindex="-1">Fix a teammate's slow build</h2>
+      <div data-pep-teaching>
+        <p>A teammate split the copy to speed up CI. Now <code>RUN npm ci</code> fails in CI, and a change in <code>src</code> still reinstalls every package.</p>
+      </div>
+    </div>
+    <section class="recap is-pending" id="recap" data-pep-recap aria-labelledby="recap-h">
+      <h3 id="recap-h" tabindex="-1">What you can now do</h3>
+      <p id="complete-msg" class="complete pep-js-only"></p>
+      <ul>
+        <li><code>RUN</code>, <code>COPY</code> and <code>ADD</code> add layers. A changed step invalidates every later step.</li>
+        <li>Dependency files, install, then source: a source change keeps the install cached.</li>
+        <li><code>.dockerignore</code> keeps output, <code>.git</code> and secrets out of the context.</li>
+      </ul>
+    </section>
+    </div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="activity">
+      <div id="task-5" class="task" data-pep-task data-pep-may-stall>
+        <h3>Your task</h3>
+        <p class="pep-task-lead" id="task-5-lead">Fix the Dockerfile so <code>npm ci</code> runs and stays <code>CACHED</code> after a source-only change.</p>
+        <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="lock"><span><code>npm ci</code> gets every file it reads</span><span class="st"></span></li><li data-goal="cache"><span>A source-only change keeps <code>npm ci</code> <code>CACHED</code></span><span class="st"></span></li></ul></section>
+        <details class="pep-hint" data-pep-hint data-pep-hint-for="task-5" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 1 for Activity 5</span></summary><div class="pep-hint__body"><p data-pep-hint-target><strong>Where to look:</strong> The Problems tab, then the two copy lines above <code>RUN npm ci</code>.</p><p data-pep-hint-step><strong>Next step:</strong> Ask what <code>npm ci</code> reads, and which step is the first to copy <code>src</code>.</p></div></details>
+      </div>
+      {{editor 5}}
+      <div class="feedback" id="fb-5" data-pep-feedback aria-live="polite"></div>
+      <section class="pep-done q" id="done-panel" aria-labelledby="done-h" hidden>
+        <h3 id="done-h" tabindex="-1"><svg class="pep-done__icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="8.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M6 10.5l2.8 2.8L14.2 7.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Topic complete</h3>
+        <p>You read build output, ordered a Dockerfile, wrote an ignore file and fixed a slow build.</p>
+        <p><strong>Next:</strong> take the topic quiz.</p>
+      </section>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
+    </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+  </div>
+</section>
+<div class="pep-activity-actions pep-js-only" role="group" aria-label="Activity navigation" data-pep-activity-nav>
+  <button type="button" class="ghost" id="reset" data-pep-reset>Restart activity</button>
+  <button type="button" class="ghost" id="previous-activity" data-pep-previous disabled>Previous activity</button>
+  <button type="button" class="primary" id="next-activity" data-pep-next data-pep-next-mode="continue" disabled>Continue</button>
+</div>
+
+<aside class="pep-quickref" id="quickref" aria-labelledby="quickref-h" data-section-skip>
+  <div class="pep-quickref__head"><h2 id="quickref-h" tabindex="-1">Quick reference</h2><button type="button" class="ghost pep-js-only" id="quickref-close" aria-label="Close Quick reference">Close</button></div>
+  <section class="pep-quickref__part" data-pep-cheat-sheet aria-labelledby="cheat-h">
+    <h3 id="cheat-h">Cheat sheet</h3>
+    <div class="pep-table-wrap"><table class="pep-table">
+      <caption class="vh">Dockerfile and .dockerignore syntax from this topic, with generic examples</caption>
+      <thead><tr><th scope="col">Syntax or command</th><th scope="col">What it does</th><th scope="col">Example</th></tr></thead>
+      <tbody>
+        <tr><th scope="row"><code>RUN</code> <var>command</var></th><td>Runs a command during the build; changed files become a layer</td><td><code>RUN java -version</code></td></tr>
+        <tr><th scope="row"><code>COPY</code> <var>src</var> <var>dest</var></th><td>Copies files in; its layer is reused while those files are unchanged</td><td><code>COPY app.conf /etc/app/</code></td></tr>
+        <tr><th scope="row"><code>ENV</code>, <code>CMD</code></th><td>Set image settings; no files change</td><td><code>ENV MODE=prod</code></td></tr>
+        <tr><th scope="row"><code>=&gt; CACHED [n/m]</code> <var>step</var></th><td>Docker reused this step's stored layer</td><td><code>=&gt; CACHED [2/5] WORKDIR /app</code></td></tr>
+        <tr><th scope="row">A changed step</th><td>Reruns itself and every later step</td><td>Step 3 changes: steps 3 to 5 run again</td></tr>
+        <tr><th scope="row"><code>.dockerignore</code> <var>name</var></th><td>Leaves a file or folder out of the build context</td><td><code>tmp</code></td></tr>
+        <tr><th scope="row"><code>.dockerignore</code> <var>folder</var><code>/</code></th><td>Leaves a whole folder out</td><td><code>coverage/</code></td></tr>
+        <tr><th scope="row"><code>.dockerignore</code> <code>*</code> pattern</th><td>Leaves out every match</td><td><code>*.log</code></td></tr>
+        <tr><th scope="row"><code>#</code> <var>comment</var></th><td>A comment line in <code>.dockerignore</code></td><td><code># local output</code></td></tr>
+      </tbody>
+    </table></div>
+    <p class="pep-quickref__note">Versions shown: Docker Engine 29 with BuildKit and the <code>node:24-alpine</code> image. Build output is simulated and shortened: timings and some lines are left out.</p>
+  </section>
+  <section class="pep-quickref__part sources" data-pep-sources aria-labelledby="sources-h">
+    <details data-section-skip><summary id="sources-h">Sources and review date</summary>
+    <p>Re-checked against these live official sources on 1 December 2026.</p><ul><li><a href="https://docs.docker.com/get-started/docker-concepts/building-images/understanding-image-layers/" rel="noopener">Docker Docs: Understanding the image layers</a></li><li><a href="https://docs.docker.com/build/cache/" rel="noopener">Docker Docs: Docker build cache</a></li><li><a href="https://docs.docker.com/build/cache/invalidation/" rel="noopener">Docker Docs: Build cache invalidation</a></li><li><a href="https://docs.docker.com/build/cache/optimize/" rel="noopener">Docker Docs: Optimize cache usage in builds (order your layers, keep the context small)</a></li><li><a href="https://docs.docker.com/build/concepts/context/" rel="noopener">Docker Docs: Build context and .dockerignore files</a></li><li><a href="https://docs.docker.com/reference/dockerfile/" rel="noopener">Dockerfile reference: RUN, COPY, ADD</a></li><li><a href="https://docs.npmjs.com/cli/commands/npm-ci" rel="noopener">npm Docs: npm ci (needs package-lock.json)</a></li></ul>
+    </details>
+  </section>
+</aside>
+</main>
+<dialog class="pep-quickref-dialog" id="quickref-dialog" aria-labelledby="quickref-h"></dialog>

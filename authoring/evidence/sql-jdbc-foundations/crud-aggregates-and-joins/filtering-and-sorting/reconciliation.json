@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
-  "author": "c2-sql-module-author (author of the C2 re-authoring; did not decide)",
-  "decidedBy": "c2-sql-reconciler (independent non-author reconciliation subagent, read-only; round 1 on 8a7daa17, round 2 on f18bccaf, round 3 on 02be5a14; the rounds are merged into this one file with every decision and rationale unchanged; decisions marked as carried over were made in the earlier review by the decider they name); loop-6 diff-only decisions (C2L6-SME-1, C2L6-SME-2) by pep-c2-reconciler-sql-s5 (independent non-author reconciler, Claude Opus 5.5 subagent; did not author the pages, the loop-6 wording or the loop-6 critiques)",
+  "author": "c2-sql-module-author (author of the C2 re-authoring; did not decide); page author (main session)",
+  "decidedBy": "c2-sql-reconciler (independent non-author reconciliation subagent, read-only; round 1 on 8a7daa17, round 2 on f18bccaf, round 3 on 02be5a14; the rounds are merged into this one file with every decision and rationale unchanged; decisions marked as carried over were made in the earlier review by the decider they name); loop-6 diff-only decisions (C2L6-SME-1, C2L6-SME-2) by pep-c2-reconciler-sql-s5 (independent non-author reconciler, Claude Opus 5.5 subagent; did not author the pages, the loop-6 wording or the loop-6 critiques); independent reconciler subagent (fresh context, non-author), SDD round c1; decisions bound to review/c1/hashes.txt (SDD round c1)",
   "reviewedPath": "sql-jdbc-foundations/crud-aggregates-and-joins/filtering-and-sorting/artifact.html",
-  "reviewedSha256": "8e8b9f9577e502382b18016758c6a21817491a977f6c4fadee029b6f7466256b",
+  "reviewedSha256": "c775ac7339a30a0fe627f52e6f212f0b87af8494f269bc558e6f87e6dd87acb1",
   "decisions": [
     {
       "findingId": "CEDU-10",
@@ -173,6 +173,24 @@
       "findingId": "C2L6-SME-2",
       "decision": "accept",
       "rationale": "[loop-6 diff-only decision, 2026-11-30] Valid and low. The first loop-6 wording added 'and is not run', which turned an engine behaviour into a page claim. Value-dependent limits raised while evaluating carry no 'Not in this practice editor' mark and are shown as 'Stopped (line N)', while the rest of the file still runs. When the stop happens in RETURNING, the INSERT or UPDATE stays applied. I reproduced it headless on insert-update-and-delete: UPDATE students SET name = upper(name) RETURNING round(1.5, 25) AS r; then a SELECT shows 'Stopped (line 1): round() places from 0 to 20 only in this practice editor.' followed by upper-cased names. The same stop in WHERE leaves the names unchanged. The page-text part is accepted and resolved inside the diff: the clause is removed, and what remains is true for every marked statement. Marked statements give Output 'Not run: 1 item under Problems to fix first.' and use no try, and a correct statement still runs. The newest current loop-6 SME recheck marks it resolved at the current bytes (sha256 7d847960...). The engine part is in page-build/engine.js: execInsert/execUpdate/execDelete call returning() after the try/restore block. It is in the shared sql-practice@1 adapter, which a module branch must not edit, and it predates this change; engine.js and controller.js are untouched by the loop-6 diff. It is off the taught path. For a value PostgreSQL accepts, such as round(1.5, 25), a real server would also apply the change and return the row, so only the missing RETURNING output and the inconsistency with a WHERE stop are wrong. It is not a high introduced by this change, so under the user's loop-6 scope it is recorded as a follow-up with no further loop: sql-practice@2 recipe item SP2-RETURNING-ROLLBACK. A related pre-existing low is recorded with it. 'Anything else is marked Not in this practice editor' does not cover these unmarked 'Stopped' value limits. That wording predates loop 6 and goes to SP2-PARSE-KIND (give run-time stops a kind and LIMITS line of their own).",
+      "file": "sql-jdbc-foundations/crud-aggregates-and-joins/filtering-and-sorting/artifact.html"
+    },
+    {
+      "findingId": "CRE3-3",
+      "decision": "escalate",
+      "rationale": "[SDD round c1] Reproduced (scratch-reconciler/filt.cjs). With the right A4 WHERE and fee DESC NULLS LAST first, a tie-breaker of course_id DESC, of title, or of title then course_id gives MISS done={rows:true} with 'The unpriced courses are last; now put the priciest course first: add DESC after fee'. That note is false, because each statement already has DESC after fee. The reading defines a tie-breaker as 'a last column that is different on every row, usually the primary key', and course_id DESC satisfies it. Medium is confirmed: hint 2 points back to A3's named course_id tie-breaker, so ascending course_id, which passes, is the common form. Escalated rather than accepted: filtering-and-sorting.spec.md says 'This page is the reference', rebuilt from notes/design-renders/filtering-and-sorting.html, the user-approved target, 'byte for byte in content', and that render contains this same check and note. Changing it diverges the page from the approved reference, so a human must approve the change for both the page and the render. Recommended fix if approved: in TOPIC.sql[4].check, set done.sort when fee DESC NULLS LAST is the first key, the result's fee sequence matches 120, 120, 80, NULL, and the last key is course_id or title in either direction; give the 'add DESC' note only when fee is not descending. This is the same defect as CRS3-1.",
+      "file": "sql-jdbc-foundations/crud-aggregates-and-joins/filtering-and-sorting/artifact.html"
+    },
+    {
+      "findingId": "CRS3-1",
+      "decision": "escalate",
+      "rationale": "[SDD round c1] This is the same defect as CRE3-3, and the reproduction is the same: course_id DESC as the tie-breaker gives MISS done={rows:true} with the false 'add DESC after fee' note. Medium is confirmed, for the SME's reason: the form the hint points to passes. Escalated for the same reason as CRE3-3. The check and note come from the user-approved reference render (notes/design-renders/filtering-and-sorting.html), which the page copies by spec, so a change needs human approval for both. The recommended fix is the same as in CRE3-3.",
+      "file": "sql-jdbc-foundations/crud-aggregates-and-joins/filtering-and-sorting/artifact.html"
+    },
+    {
+      "findingId": "CRS3-2",
+      "decision": "escalate",
+      "rationale": "[SDD round c1] Reproduced (scratch-reconciler/filt.cjs). With the same columns in another order: A4 gives MISS done={} with 'the result has extra columns', which is false; A3 gives the 'Expect exactly the three courses' note, although the filter is right; A2 gives a generic note. Medium is confirmed: the false note is on the final, and most learners copy the listed column order. Escalated with CRE3-3 and CRS3-1, because these checks are the approved reference's (the same notes are in notes/design-renders/filtering-and-sorting.html). Recommended fix if approved, matching the module-wide remedy: compare H.pick(o.res,[named columns]) whenever the result has exactly those columns, in A2 to A4.",
       "file": "sql-jdbc-foundations/crud-aggregates-and-joins/filtering-and-sorting/artifact.html"
     }
   ]

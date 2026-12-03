@@ -8,107 +8,104 @@
 
 ## Teaching
 
-Boot is new here, so guess; the next activity explains.
+Spring Framework is the engine; Spring Boot sits on top and removes setup work.
 
-A team has a working Spring MVC application. Today they wire the web layer by hand, pick every library version themselves and copy the packaged app into a separately installed Tomcat server.
-
-They add a Spring Boot starter, inherit the Boot parent and add a `main` method that calls `SpringApplication.run`.
-
-Spring Framework is the engine: the IoC container, which creates your objects (called beans) and wires them together; and Spring MVC, which maps requests to controller methods like Javalin routes in Java Foundations.
-
-Spring Boot sits on top and removes setup work. It gives you curated dependency management through the `spring-boot-dependencies` BOM (a list of compatible versions) or the starter parent, starters that bundle sets of managed dependencies, auto-configured beans based on the libraries your build includes (the classpath), and an embedded server started from `main`.
+| Capability | Provided by | Without Boot, you would… |
+| --- | --- | --- |
+| The IoC container: creates your objects (beans) and wires them together | Spring Framework | Start and configure the container yourself |
+| Request mapping: routes a request to a controller method, like a Javalin route | Spring MVC (Spring Framework) | Register the web layer by hand |
+| Dependency management: the `spring-boot-dependencies` BOM (a list of compatible versions) or the starter parent | Spring Boot | Pick and match every library version yourself |
+| Starters: bundles of managed dependencies for one capability | Spring Boot | List each library separately |
+| Auto-configuration: beans created from the libraries your build includes (the classpath) | Spring Boot | Write the configuration for each piece |
+| An embedded server, started from `main` | Spring Boot | Install a server and deploy the app into it |
 
 A useful test: if the feature describes what your running code does, it is usually the framework. If it describes what you no longer have to set up, it is usually Boot.
 
-The Spring Boot Maven plugin repackages your build into an executable jar that contains your classes, your dependencies and the embedded server.
-
-That is why two commands both start the app without deploying anywhere: `mvn spring-boot:run` during development, and `java -jar` on the packaged file.
+A Boot application's entry point is a normal main class:
 
 ```
-mvn -q package
-java -jar target/demo-0.0.1-SNAPSHOT.jar
+@SpringBootApplication
+public class InventoryApplication {
+  public static void main(String[] args) {
+    SpringApplication.run(InventoryApplication.class, args);
+  }
+}
 ```
 
-Inside the jar, dependencies sit in `BOOT-INF/lib`, and `META-INF/MANIFEST.MF` names a launcher as `Main-Class` and your class as `Start-Class`. `jar tf` lists a jar; `unzip -p` prints one file from it.
+`SpringApplication.run` starts the container and, for a web app, the embedded server. Boot needs Java 17 or later.
 
-A colleague asks you where this belongs.
+Every Boot release comes with a tested set of library versions. A build that inherits the Boot parent, or imports the `spring-boot-dependencies` BOM, gets that set for every library Boot manages. The dependency is then declared without a `<version>`:
+
+```
+<dependency>
+  <groupId>org.springframework.boot</groupId>
+  <artifactId>spring-boot-starter-validation</artifactId>
+</dependency>
+```
+
+A starter such as this one is a bundle: one dependency that brings the libraries a capability needs, each at the managed version.
+
+The Spring Boot Maven plugin repackages your build into an executable jar that holds your classes, your dependencies and the embedded server. These commands build and inspect one:
+
+| Command | What it does |
+| --- | --- |
+| `mvn package` | Builds the executable jar in `target/`. `./mvnw package` does the same through the Maven wrapper; `-q` silences the build output. |
+| `jar tf jar` | Lists every file inside the jar. |
+| `unzip -p jar entry` | Prints one file from the jar. |
+| `java -jar jar` | Starts the app from the jar. No Maven and no installed server are needed. |
+
+For example, `unzip -p target/inventory-1.0.jar META-INF/MANIFEST.MF` prints the manifest of an inventory jar. Inside, the files sit in fixed places:
+
+| Entry | What it holds |
+| --- | --- |
+| `BOOT-INF/classes` | Your compiled classes and settings files. |
+| `BOOT-INF/lib` | Your dependencies, including the embedded server library. |
+| `META-INF/MANIFEST.MF` | `Main-Class` names Boot's launcher; `Start-Class` names your own main class. |
+
+Use `mvn spring-boot:run` while you develop and `java -jar` on the packaged file wherever the service runs. A jar is not a program, so running the file directly fails: Java has to run it.
 
 ## Recap
-
-Every activity is answered, but this topic is not complete yet: 0 of 4 activities are done. Open an activity that did not pass and use Restart activity to try it again.
 
 - Spring Framework is the engine: the container and Spring MVC.
 - Spring Boot adds managed versions, starters, auto-configuration and an embedded server.
 - An executable jar runs with `java -jar` because the server travels inside it.
 
+The Quick reference keeps this syntax handy.
+
 ## Cheat sheet
 
-A kitchen can cook anything if you buy the ovens, wire them and stock the shelves yourself. A serviced kitchen arrives with ovens installed and shelves stocked with matching supplies. You still do the cooking the same way.
+Start with the rows that mention beans or request mapping. For the server row, ask who had to install the server before Boot.
 
-The framework does the cooking; Boot delivers a kitchen that is already set up.
+The question is about who decides which version of a library your project uses. Which Boot mechanism lets you declare a dependency with no version and still get a tested one?
 
-Where to act: Start with the rows that mention beans or request mapping.
+The first table lists the commands that package, inspect and start a jar. Build the jar first, then read what is inside it. Which command starts a jar without Maven?
 
-Next step: For the server row, ask who had to install the server before Boot.
-
-Where to act: The four findings fields.
-
-Next step: Each field names the output that holds it: the jar listing for the library, the printed manifest for the two classes, your last command for the program.
-
-Printed alternative: Package with `mvn -q package`, list the jar with `jar tf`, print `META-INF/MANIFEST.MF` with `unzip -p`, try running the file directly, then run it with `java -jar`. Your findings come from that output.
-
-- Develop with `mvn spring-boot:run`.
-- Package with `mvn package`, then run with `java -jar target/<name>.jar`.
-- Boot needs Java 17 or later.
+Quick reference Close Cheat sheet Boot commands and syntax from this topic, with generic examples Command or syntaxWhat it doesExample `@SpringBootApplication`Marks the Boot main classOn `class InventoryApplication` `SpringApplication.run(Main.class, args)`Starts the container and the embedded server`SpringApplication.run(InventoryApplication.class, args)` `mvn package`Builds the executable jarWrites `target/inventory-1.0.jar` `jar tf jar`Lists the files inside a jar`jar tf target/inventory-1.0.jar` `unzip -p jar entry`Prints one file from a jar`unzip -p target/inventory-1.0.jar META-INF/MANIFEST.MF` `java -jar jar`Starts a packaged app`java -jar target/inventory-1.0.jar` `mvn spring-boot:run`Starts the app while you developFrom the project folder The practice terminal answers the demo service's commands with canned responses.
 
 ## Sources
 
-Status: Sources checked on 30 November 2026.
+Checked against these live sources on 2026-11-30.
 
-- https://spring.io/projects/spring-boot/
-- https://docs.spring.io/spring-boot/index.html
-- https://docs.spring.io/spring-boot/system-requirements.html
-- https://docs.spring.io/spring-framework/reference/core/beans/introduction.html
-- https://docs.spring.io/spring-boot/maven-plugin/index.html
-- https://docs.spring.io/spring-boot/reference/features/spring-application.html
-- https://docs.spring.io/spring-boot/specification/executable-jar/nested-jars.html
-- https://docs.spring.io/spring-boot/specification/executable-jar/launching.html
-- https://docs.spring.io/spring-boot/appendix/dependency-versions/coordinates.html
+- Spring Boot project page
+- Spring Boot reference
+- Spring Boot reference: System requirements
+- Spring Framework reference: Container overview
+- Spring Boot Maven plugin
+- Spring Boot reference: SpringApplication
+- Spring Boot reference: Nested JARs
+- Spring Boot reference: Launching executable jars
+- Spring Boot reference: Dependency versions
 
 ## Static interaction alternatives
 
 ### predict
 
-**Why each option is right or wrong**
-
-- **A. Not this one:** Boot does not replace Spring MVC. The same annotated controllers keep working; Boot configures the framework around them.
-- **B. Not this one:** Generating a skeleton is a separate tool, Spring Initializr. Boot also acts at runtime by auto-configuring beans and starting the embedded server.
-- **C. Not this one:** The opposite: the server is embedded in the application, so no separate install is required.
-- **D. Correct answer:** Right. Boot adds managed dependency versions, auto-configuration and an embedded server, while Spring Framework still does the work underneath.
-
-### drag
-
-**Answer and reason for each row**
-
-- **The IoC container that creates and injects beans: Spring Framework.** The container is core Spring Framework; Boot only starts it for you.
-- **Mapping `@GetMapping` methods to requests: Spring Framework.** Spring MVC is part of Spring Framework. Boot auto-configures it but does not implement it.
-- **A starter that pulls in a tested set of web dependencies: Spring Boot.** Starters are Boot artifacts: convenient dependency sets with versions Boot manages.
-- **One BOM that fixes compatible library versions: Spring Boot.** The `spring-boot-dependencies` BOM, which the starter parent uses, curates versions.
-- **An embedded Tomcat started from your `main` method: Spring Boot.** Boot auto-configures and starts the embedded server; plain Spring leaves server setup to you.
-
-### terminal
-
-**Printed alternative:** Package with `mvn -q package`, list the jar with `jar tf target/demo-0.0.1-SNAPSHOT.jar`, print its manifest with `unzip -p target/demo-0.0.1-SNAPSHOT.jar META-INF/MANIFEST.MF`, try `./target/demo-0.0.1-SNAPSHOT.jar`, then run `java -jar target/demo-0.0.1-SNAPSHOT.jar`. Your findings come from that output: the server library under BOOT-INF/lib, the Main-Class and Start-Class, and the program that ran the jar.
-
-### explore
-
-**Printed alternative:** Record, from your own output, the server library under BOOT-INF/lib, the Main-Class, the Start-Class and the program that ran the jar.
+Question: a team adds the Boot parent, the web MVC starter and a @SpringBootApplication main class that calls SpringApplication.run to its working Spring MVC app. What changes for them? Options: the controllers must move to a new set of Boot-only annotations; nothing at runtime changes, Boot only generates a skeleton; the app now needs a newer, separately installed Tomcat; main starts an embedded server and Boot supplies versions and setup. Answer: main starts an embedded server and Boot supplies versions and setup. Boot adds managed versions, auto-configuration and an embedded server on top of the same Spring MVC. The other options describe a replacement of Spring MVC, a skeleton generator only, or a separate server install.
 
 ### mcq
 
-**Why each option is right or wrong**
+Question: A colleague wants the JSON library's version to match Spring's. What provides that? Options: Spring MVC, because it serializes JSON at runtime.; The embedded server, because it ships the library.; Boot dependency management through the BOM or starter parent.; Auto-configuration, which downloads the newest version at startup. Answer: Boot dependency management through the BOM or starter parent. Declaring a managed dependency without a version picks up the curated, tested one.
 
-- **A. Not this one:** Spring MVC uses a JSON library at runtime, but it does not manage your build versions.
-- **B. Not this one:** The server handles HTTP. Dependency versions are a build concern that the BOM handles.
-- **C. Correct answer:** Right. Declaring a managed dependency without a version picks up the curated, tested one.
-- **D. Not this one:** Auto-configuration creates beans at startup from what is already on the classpath. It never downloads libraries.
+### terminal
+
+Practice terminal for the demo service, with canned responses. mvn -q package prints nothing and builds target/demo-0.0.1-SNAPSHOT.jar. jar tf target/demo-0.0.1-SNAPSHOT.jar lists the jar, including BOOT-INF/lib/tomcat-embed-core-11.0.27.jar. unzip -p target/demo-0.0.1-SNAPSHOT.jar META-INF/MANIFEST.MF prints Main-Class (Boot's launcher) and Start-Class (com.example.DemoApplication). java -jar target/demo-0.0.1-SNAPSHOT.jar starts the app on port 8080. Running the jar file directly answers Permission denied.

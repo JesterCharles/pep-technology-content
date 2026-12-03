@@ -1,0 +1,159 @@
+{
+  "schemaVersion": 1,
+  "role": "sme",
+  "author": "independent technology SME critic subagent (fresh context, read-only), first new-flow review of merge-vs-rebase",
+  "reviewedPath": "git-linux-ai-foundations/git-foundations/merge-vs-rebase/artifact.html",
+  "reviewedSha256": "2316362fdd4e7f2990c1726ee7b53c7bc16c22fbf5613ef685fdf235266ca524",
+  "artifactHashes": {
+    "artifact.html": "2316362fdd4e7f2990c1726ee7b53c7bc16c22fbf5613ef685fdf235266ca524",
+    "artifact.gift": "b9363197f7a8da846d4e29c721920ef7f6169cf6bbbcbb238efcef351dde03ed",
+    "video-artifact.md": "98f7755ab39e8ea29c5a1b0a9c89f345909f95be6313f26b0604be25f14350c9"
+  },
+  "findings": [
+    {
+      "id": "C2S-MR-01",
+      "severity": "high",
+      "location": {
+        "file": "git-linux-ai-foundations/git-foundations/merge-vs-rebase/artifact.html",
+        "selector": "script GITSIM G.rebase (kit/git-engine.js): names[1] is ignored; affects #cmd-3 and #cmd-5"
+      },
+      "claim": "E7 (★) and contract §5 (no invented behaviour): the documented form git rebase <upstream> <branch> ignores <branch> and rebases the branch you are on. In activity 5, on wishlist, `git rebase main sizes` prints \"Successfully rebased and updated refs/heads/wishlist.\", rewrites the shared wishlist commits, and gets the feedback \"That gave the wishlist commits new ids, but origin/wishlist shows they are already shared… Press Restart activity\". `git rebase origin/main sizes` behaves the same way. Real Git switches to sizes, rebases it and prints \"Successfully rebased and updated refs/heads/sizes.\". So a correct command for the sizes checklist item runs the wrong operation and the learner is blamed for the topic's core misconception. In activity 3, from main, `git rebase main reviews` prints \"Current branch main is up to date.\" with \"You are on main. Switch to the branch whose commits should move first.\"; real Git rebases reviews.",
+      "evidence": [
+        {
+          "url": "https://git-scm.com/docs/git-rebase",
+          "section": "SYNOPSIS: git rebase … [<upstream> [<branch>]]; DESCRIPTION: \"git rebase master topic is a shortcut for git checkout topic && git rebase master\" (page last updated in 2.54.0)",
+          "retrievedAt": "2026-12-02T09:26:35Z"
+        },
+        {
+          "url": "local://git 2.56.0 (Git Bash), throwaway repo built like activity 5",
+          "section": "On wishlist, `git rebase main sizes` prints \"Successfully rebased and updated refs/heads/sizes.\" and leaves HEAD on sizes; wishlist and origin/wishlist are unchanged. Headless probe of the page (scratch-sme/mr-out2.json): \"Successfully rebased and updated refs/heads/wishlist.\" plus the shared-commits feedback.",
+          "retrievedAt": "2026-12-02T09:26:35Z"
+        }
+      ],
+      "recommendation": "In G.rebase, when a second name is given: if it is a local branch, switch to it first without printing anything (as Git does), then rebase it onto the first name; otherwise print \"git rebase with that branch name is not available in this practice terminal.\" Then the page checks see the right branch. Add `git rebase main sizes` (activity 5, must pass sizes) and `git switch main` then `git rebase main reviews` (activity 3, must pass rebase) to e7/merge-vs-rebase.json.",
+      "reviewedSha256": "2316362fdd4e7f2990c1726ee7b53c7bc16c22fbf5613ef685fdf235266ca524"
+    },
+    {
+      "id": "C2S-MR-02",
+      "severity": "high",
+      "location": {
+        "file": "git-linux-ai-foundations/git-foundations/merge-vs-rebase/artifact.html",
+        "selector": "script TOPIC check() steps 3 to 5, and GITSIM G.rebase no-upstream branch; affects #cmd-3, #cmd-4 and #cmd-5"
+      },
+      "claim": "E1 (★): the no-argument forms get no next step, a false reason, or a garbled message. (1) Activity 3 on reviews, and activity 5 on sizes: `git rebase` prints only \"There is no tracking information for the current branch. / Please specify which branch you want to rebase against.\" and the feedback is \"Command run.\". Real Git 2.56 goes on with \"See git-rebase(1) for details.\", the example `git rebase '<branch>'` and the set-upstream-to advice, which the terminal leaves out. (2) Activity 5 on wishlist: `git rebase` uses the upstream origin/wishlist and prints the real \"Current branch wishlist is up to date.\", but the feedback says \"Naming your own branch as the base leaves nothing to replay\", and the learner named no branch. (3) Activity 5 on wishlist: `git merge` prints the real \"Already up to date.\", but the feedback reads \"wishlist already has every commit on merge.\", which takes the word merge as a branch name. (4) Activity 4: `git rebase` on filters prints \"Current branch filters is up to date.\" with \"Command run.\".",
+      "evidence": [
+        {
+          "url": "https://git-scm.com/docs/git-merge",
+          "section": "With no commit named, git merge merges the current branch's upstream (merge.defaultToUpstream, default true)",
+          "retrievedAt": "2026-12-02T09:26:35Z"
+        },
+        {
+          "url": "local://git 2.56.0 (Git Bash), throwaway repo",
+          "section": "`git rebase` on a branch without upstream prints the 2 lines above, then \"See git-rebase(1) for details.\", \"    git rebase '<branch>'\" and \"    git branch --set-upstream-to=<remote>/<branch> sizes\". Headless probe (scratch-sme/mr-out3.json) records the four feedback lines quoted.",
+          "retrievedAt": "2026-12-02T09:26:35Z"
+        }
+      ],
+      "recommendation": "In the kit, print Git's full no-tracking message for a bare `git rebase`. In check(), before the other branches, handle a bare `git rebase` or `git merge` (no non-option argument): \"With no branch named, Git uses this branch's upstream, origin/<branch>, which has nothing new. Name the branch to build on, for example `git rebase main`.\" (for a branch with no upstream: \"Name the branch to build on, for example `git rebase main`.\"). Build the up-to-date merge message from ev.merged, not the last word of the command line.",
+      "reviewedSha256": "2316362fdd4e7f2990c1726ee7b53c7bc16c22fbf5613ef685fdf235266ca524"
+    },
+    {
+      "id": "C2S-MR-03",
+      "severity": "low",
+      "location": {
+        "file": "git-linux-ai-foundations/git-foundations/merge-vs-rebase/artifact.html",
+        "selector": "script GITSIM G.log: R.resolve() of a revision range; affects every terminal"
+      },
+      "claim": "Contract §5 (no invented error): `git log --oneline main..filters` (activity 4) and `git log --oneline main..reviews` (activity 3) print \"fatal: ambiguous argument 'main..filters': unknown revision or path not in the working tree.\" Real Git accepts a range and lists the commits on filters that main lacks. The page does not teach ranges, so this is rare, but the error is invented, and the activity 3 ids item is not ticked by a correct log.",
+      "evidence": [
+        {
+          "url": "https://git-scm.com/docs/git-log",
+          "section": "<revision-range>: \"origin..HEAD specifies all the commits reachable from the current commit… but not from origin\"; DESCRIPTION: \"<commit1>..<commit2>\" is short-hand for \"^<commit1> <commit2>\" (last updated in 2.56.0)",
+          "retrievedAt": "2026-12-02T09:26:35Z"
+        }
+      ],
+      "recommendation": "In G.log, detect a word containing \"..\" and print \"Commit ranges such as main..filters are not available in this practice terminal; git log --oneline --all shows every branch.\" instead of the fatal line, or support A..B as the commits reachable from B and not from A.",
+      "reviewedSha256": "2316362fdd4e7f2990c1726ee7b53c7bc16c22fbf5613ef685fdf235266ca524"
+    },
+    {
+      "id": "C2S-MR-04",
+      "severity": "medium",
+      "location": {
+        "file": "git-linux-ai-foundations/git-foundations/merge-vs-rebase/artifact.html",
+        "selector": "#activity-4 [data-pep-teaching] p:first-of-type (\"…the last time you fetched\") and the Quick reference row origin/branch (\"Where branch was on the remote at your last fetch\")"
+      },
+      "claim": "Imprecise in a way the learner sees: the page says origin/main marks where the branch was \"the last time you fetched\". Git moves remote-tracking branches on any communication with the remote, including a push. Activity 4 says \"You pushed filters\", and the origin/filters the learner must find was set by that push, not by a fetch. A learner may conclude that origin/ names go stale after a push, or that they must fetch before an origin/ name shows their own pushed commits.",
+      "evidence": [
+        {
+          "url": "https://git-scm.com/book/en/v2/Git-Branching-Remote-Branches",
+          "section": "\"Git moves them for you whenever you do any network communication… bookmarks, to remind you where the branches in your remote repositories were the last time you connected to them.\"",
+          "retrievedAt": "2026-12-02T09:26:35Z"
+        }
+      ],
+      "recommendation": "Write \"…marks where that branch was on the shared remote, origin, the last time your Git talked to it (a fetch, pull or push)\". In the cheat sheet, write \"Where branch was on the remote the last time you fetched, pulled or pushed; commits there are shared\".",
+      "reviewedSha256": "2316362fdd4e7f2990c1726ee7b53c7bc16c22fbf5613ef685fdf235266ca524"
+    }
+  ],
+  "checklist": {
+    "A1": "n/a: education critic scope; At work / In interviews rows and topic.json career checked for technical truth: accurate",
+    "A2": "n/a: education critic scope; the On the job boundary (merge when anyone else has the commits) matches Pro Git \"The Perils of Rebasing\"",
+    "A3": "n/a: education critic scope",
+    "A4": "n/a: education critic scope",
+    "A5": "n/a: education critic scope",
+    "A6": "n/a: not a lab",
+    "B1": "n/a: education critic scope",
+    "B2": "n/a: education critic scope",
+    "B3": "n/a: education critic scope",
+    "B4": "n/a: education critic scope",
+    "B5": "n/a: education critic scope",
+    "C1": "n/a: education critic scope",
+    "C2": "n/a: education critic scope",
+    "C3": "n/a: education critic scope",
+    "C4": "n/a: education critic scope",
+    "C5": "n/a: education critic scope",
+    "C6": "n/a: education critic scope",
+    "D1": "n/a: education critic scope",
+    "D2": "n/a: education critic scope",
+    "D3": "n/a: education critic scope",
+    "D4": "pass: every terminal is labelled \"Practice terminal (simulated Git and bash on Linux)\", the commit panel is captioned as simulated, and the Sources line names Git 2.56 and bash on Linux",
+    "D5": "n/a: education critic scope",
+    "D6": "n/a: education critic scope",
+    "D7": "n/a: education critic scope",
+    "D8": "n/a: education critic scope; GIFT bank checked for factual errors: none found (the file comment that the page does not teach fast-forwards is stale but is not learner-facing)",
+    "D9": "n/a: education critic scope",
+    "D10": "n/a: education critic scope",
+    "D11": "n/a: no editor starters",
+    "D12": "n/a: education critic scope",
+    "D13": "n/a: no code editor",
+    "E1": "fail (C2S-MR-02): the no-argument forms git rebase and git merge get \"Command run.\" after a Git error, a false reason, or a garbled branch name",
+    "E2": "Pending captain decision: terminal commands do not use up attempts; refused lines print \"not run\" and change nothing",
+    "E3": "pass: a merge in activity 3 gets \"Your commits kept their old ids… rebase instead\"; a merge on sizes in activity 5 gets the specific \"a rebase is safe here\" nudge; merging from the wrong branch names the direction",
+    "E4": "Pending captain decision: practice terminals have no attempt limit",
+    "E5": "n/a: single-line terminal commands, no multi-line code location",
+    "E7": "fail (C2S-MR-01): 30 of 36 graded variants behaved as expected (11 more were informational); the 6 mismatches are 5 runs of the documented git rebase <upstream> <branch> form, which rebases the wrong branch and is given a false reason, and 1 log range (C2S-MR-03)",
+    "E8": "n/a: education critic scope (guess feedback checked for technical truth: accurate, per git-merge FAST-FORWARD MERGE)",
+    "F1": "n/a: education critic scope",
+    "F2": "n/a: education critic scope",
+    "F3": "n/a: education critic scope",
+    "F4": "n/a: education critic scope",
+    "F5": "pass: \"simulated\" labels, the \"not available in this practice terminal\" lines and the editor note agree; no message claims a real tool ran",
+    "F6": "n/a: education critic scope",
+    "F7": "n/a: no file trees",
+    "G1": "n/a: education critic scope",
+    "G2": "n/a: education critic scope",
+    "G3": "n/a: education critic scope",
+    "G4": "n/a: education critic scope",
+    "G5": "n/a: context-first page",
+    "G6": "Pending captain decision: no scenario cards on this page",
+    "G7": "n/a: education critic scope",
+    "G8": "n/a: education critic scope",
+    "G9": "n/a: education critic scope",
+    "G10": "n/a: education critic scope; Sources in the Quick reference verified: git-merge, git-rebase, git-log, Pro Git Rebasing and Git objects support the claims they back; Pro Git Remote branches does not support \"the last time you fetched\" (C2S-MR-04); the not-confirmed items are labelled",
+    "G11": "n/a: education critic scope",
+    "G12": "n/a: education critic scope"
+  },
+  "e7": "Probe: kit/probe.mjs, headless Chromium, case files scratch-sme/mr-cases.json, mr-cases2.json and mr-cases3.json, results in mr-out*.json (47 cases, 0 page errors). Real-Git comparisons were made with git 2.56.0 (Git Bash) in throwaway repositories built like activities 2 and 5 (scratchpad mvr). Activity 2 PASS (both items): merge coupon then banner; banner then coupon (other order); switch main + --no-edit both; --no-ff --no-edit coupon then banner -m \"…\" (option after name); checkout main with logs interleaved. Real output matched for the fast-forward (Updating/Fast-forward/diffstat/create mode) and \"Merge made by the 'ort' strategy.\" with diffstat. Correctly not ticked: switch coupon + merge main (direction, explained); switch banner + merge coupon (merged into banner, explained); merge coupon banner (octopus, honest not available). Honest not available: --ff-only and --squash (option line; feedback \"Command run.\"). Activity 3 PASS: rebase main + log --oneline; rebase origin/main + log --oneline -2; rebase main reviews (already on reviews) + log --all; rebase main + git log. FAIL, the bug: switch main + rebase main reviews (\"Current branch main is up to date.\", C2S-MR-01). Not ticked, invented error: rebase main + log main..reviews (C2S-MR-03). Core misconception merge main + log: correctly not ticked (\"kept their old ids… rebase instead\"). switch main + rebase reviews: correctly not ticked with an accurate explanation. rebase reviews: \"own branch as the base\". rebase -i main: honest. Bare git rebase: \"Command run.\" (C2S-MR-02). Activity 4 PASS (both items): log --oneline --all + merge main; status + merge --no-edit origin/main; branch -a + merge -m; log --oneline origin/filters + merge main. branch -vv ticks only merge (known limit, not raised). Core misconception log --all + rebase main and rebase origin/main: correctly not ticked, accurate explanation. log main..filters: invented fatal (C2S-MR-03). pull origin main: honest not in this page's set. Bare rebase: \"Command run.\". Activity 5 PASS (both items): merge main + switch sizes + rebase main; reverse order with --no-edit; checkout + origin/main forms; log --all + merge -m + rebase. FAIL, the bug: rebase main sizes and rebase origin/main sizes from wishlist (rebases wishlist, false reason, C2S-MR-01). Core misconception rebase main on wishlist: correctly not ticked. switch sizes + merge main: correctly not ticked with the straight-history nudge. switch main + merge sizes: wrong direction, explained. Bare rebase on wishlist and bare merge: false or garbled feedback (C2S-MR-02).",
+  "recheck": {
+    "of": "authoring/evidence/git-linux-ai-foundations/git-foundations/merge-vs-rebase/critic-sme.json",
+    "items": []
+  }
+}

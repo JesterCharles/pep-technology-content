@@ -1,0 +1,251 @@
+<noscript><div class="nojs"><p>This topic needs JavaScript for its practice terminal and checks. Turn JavaScript on to take part. Every activity below is still readable in order, with its task and the recap.</p></div></noscript>
+<main id="lesson" class="pep-main" data-pep-responsive data-pep-guidance-contract data-pep-anatomy="path" data-pep-flow="context-first" data-pep-complete="false" data-pep-current-activity="1" data-pep-unlocked-through="1" data-pep-required-minutes="13">
+<header class="pep-topicbar">
+  <h1>Ports, volumes and environment variables</h1>
+  <div class="pep-topicbar__progress" id="progress" data-pep-progress><span id="prog-text">5 activities · about 13 min</span><span class="pep-progress pep-js-only" aria-hidden="true"><span class="seg is-current"></span><span class="seg"></span><span class="seg"></span><span class="seg"></span><span class="seg"></span></span></div>
+  <div class="pep-topicbar__actions">
+    <details class="pep-objectives" data-pep-objectives>
+      <summary aria-controls="pep-objectives-body" aria-label="Topic objectives"><svg class="pep-objectives__icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="8.25" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10 9v5" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/><circle cx="10" cy="6.25" r="1.1" fill="currentColor"/></svg>Objectives</summary>
+      <div id="pep-objectives-body"><ul>
+        <li>Choose between <code>-p 127.0.0.1:HOST:CONTAINER</code> (this machine only) and <code>-p HOST:CONTAINER</code> (every address) and say who can reach each</li>
+        <li>Pick a named volume for data that must outlive the container and a bind mount for files you edit on your machine</li>
+        <li>Pass configuration with <code>-e</code> and <code>--env-file</code> at run time instead of baking it into the image</li>
+      </ul></div>
+    </details>
+    <button type="button" class="pep-quickref-btn pep-js-only" id="quickref-btn" aria-haspopup="dialog" aria-label="Quick reference"><svg class="pep-objectives__icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><rect x="3.75" y="2.75" width="12.5" height="14.5" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M7 7h6M7 10h6M7 13h4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>Quick ref</button>
+  </div>
+</header>
+<nav class="pep-path-home pep-noprint" aria-label="Activities" data-pep-path-home><ol class="pep-path" data-pep-path>
+  <li class="pep-path__row" data-pep-path-row="1"><a class="pep-path__link" id="step-link-1" href="#activity-1" data-pep-activity-link aria-current="step"><span class="pep-path__n" aria-hidden="true">1</span><span class="pep-path__title">Ports, storage and settings</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+  <li class="pep-path__row" data-pep-path-row="2"><a class="pep-path__link" id="step-link-2" href="#activity-2" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">2</span><span class="pep-path__title">Publish a web server for your eyes only</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+  <li class="pep-path__row" data-pep-path-row="3"><a class="pep-path__link" id="step-link-3" href="#activity-3" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">3</span><span class="pep-path__title">Choose where container data should live</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+  <li class="pep-path__row" data-pep-path-row="4"><a class="pep-path__link" id="step-link-4" href="#activity-4" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">4</span><span class="pep-path__title">Pass settings in without baking them in</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+  <li class="pep-path__row" data-pep-path-row="5"><a class="pep-path__link" id="step-link-5" href="#activity-5" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">5</span><span class="pep-path__title">Lock down an exposed preview</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+</ol></nav>
+<section class="pep-activity" id="activity-1" data-pep-activity data-pep-activity-kind="context" aria-labelledby="teach-1-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="true">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-1-h" tabindex="-1">Ports, storage and settings</h2>
+      <div class="pep-context" data-pep-context>
+        <p>A container is only useful when something can reach it, its data survives and it gets the right settings. Three <code>docker run</code> options decide that: <code>-p</code> publishes a port, <code>-v</code> attaches storage and <code>-e</code> passes a setting in. Reviewers check each one, because a careless choice exposes a service, loses data or leaks a password. You will publish a web server for your laptop only, pick storage for three kinds of data and pass settings in at run time.</p>
+      </div>
+    </div></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="activity">
+      <div class="control q pep-guess" data-restore="g1">
+        <fieldset data-interaction="predict" data-pep-predict id="predict-fs" aria-describedby="guess-q" data-static-alt="Question: at a café you run docker run -d -p 8080:80 nginx:alpine on your laptop; someone on the same Wi-Fi opens port 8080 at your laptop address, with no firewall in the way. What happens? Answer: they see the nginx page, because a port published without an address listens on every host address. Other options: nothing, because container ports never leave the laptop; they reach port 80 on their own laptop; connection refused because Docker publishes only to localhost.">
+          <legend class="pep-task-lead" id="guess-q">At a café you run <code>docker run -d -p 8080:80 nginx:alpine</code> on your laptop. Someone on the same Wi-Fi opens port 8080 at your laptop's address, with no firewall in the way. What happens?</legend>
+          <div class="opts"><label class="opt"><input type="radio" name="predict" value="d"><span class="ot">Nothing: container ports never leave the laptop</span></label><label class="opt"><input type="radio" name="predict" value="c"><span class="ot">They reach port 80 on their own laptop</span></label><label class="opt"><input type="radio" name="predict" value="a"><span class="ot">They see the nginx page: it listens on every address</span></label><label class="opt"><input type="radio" name="predict" value="b"><span class="ot">Connection refused: Docker publishes only to <code>localhost</code></span></label></div>
+        </fieldset>
+      </div>
+      <div class="feedback" id="fb-1" data-pep-feedback aria-live="polite"></div>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
+    </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+  </div>
+</section>
+<section class="pep-activity" id="activity-2" data-pep-activity aria-labelledby="teach-2-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-2-h" tabindex="-1">Publish a web server for your eyes only</h2>
+      <div data-pep-teaching>
+        <p><code>-p HOST:CONTAINER</code> forwards a port on your machine to a port inside the container, so <code>-p 8080:80</code> sends <code>localhost:8080</code> to nginx's port 80.</p>
+        <p>Without an address, Docker listens on every host address, so other machines on your network may reach it too. <code>-p 127.0.0.1:8080:80</code> listens only on loopback: this machine only, the safe choice for development. <code>docker rm -f NAME</code> stops and removes a container in one step, which frees its host port.</p>
+        <p class="ex-cap">Worked example (some columns left out):</p>
+        {{ex api}}
+      </div>
+      <section data-pep-where-fits aria-labelledby="on-the-job-2"><h2 id="on-the-job-2">On the job</h2>
+        <p data-pep-fit-decision><strong>Decision:</strong> Publish on every address, or only on this machine?</p>
+        <p data-pep-fit-good><strong>Use it when:</strong> Only you need to reach it during development: <code>-p 127.0.0.1:HOST:CONTAINER</code>.</p>
+        <p data-pep-fit-boundary><strong>→ Choose something else when:</strong> Another device must reach it, such as a phone testing the front end; publish without an address, on a trusted network.</p>
+        <p data-pep-fit-work><strong>At work:</strong> A security review flags a local database published on every address (<code>0.0.0.0</code>), and you fix the run command.</p>
+        <p data-pep-fit-interview><strong>In interviews:</strong> “What is the difference between <code>-p 8080:80</code> and <code>-p 127.0.0.1:8080:80</code>?”</p>
+      </section>
+    </div></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="activity">
+      <div id="task-2" class="task" data-pep-task data-pep-may-stall>
+        <h3>Your task</h3>
+        <p class="pep-task-lead" id="task-2-lead">Run nginx on port 8080 so only your own laptop can reach it, then check it.</p>
+        <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="lo"><span><code>docker ps</code> shows <code>127.0.0.1:8080</code> for <code>web</code></span><span class="st"></span></li><li data-goal="curl"><span>The nginx page opens on port 8080</span><span class="st"></span></li></ul></section>
+        <details class="pep-hint" data-pep-hint data-pep-hint-for="task-2" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 1 for Activity 2</span></summary><div class="pep-hint__body"><p data-pep-hint-target><strong>Where to look:</strong> The PORTS column in <code>docker ps</code>, or the error after your <code>docker run</code>.</p><p data-pep-hint-step><strong>Next step:</strong> <code>0.0.0.0</code> means every address. Remove that container with <code>docker rm -f web</code>, then put the loopback address in front of the host port.</p></div></details>
+      </div>
+      <div data-model-slot>
+<figure id="live-model" class="model" aria-labelledby="model-cap">
+  <figcaption id="model-cap">Your laptop and one container (simulated)</figcaption>
+  <div class="boxes">
+    <div class="box"><h3>Published ports</h3><ul id="m-ports"><li>None</li></ul><h3>Who can connect</h3><ul id="m-reach"><li>Nobody yet: nothing is published</li></ul></div>
+    <div class="box"><h3>Storage</h3><ul id="m-store"><li>Only the container's own writable layer</li></ul><h3>Environment</h3><ul id="m-env"><li>Image defaults only</li></ul></div>
+  </div>
+</figure>
+      </div>
+      <div class="control q" data-restore="2">
+        <div class="term" data-interaction="terminal" data-steps="2" data-static-alt="Terminal activity on a simulated laptop with Docker and the nginx:alpine image, and no containers running. The terminal runs docker run (-d, --name, -p), docker ps, curl http://localhost:8080 and docker rm -f. Task: run nginx on port 8080 so only your own laptop can reach it, then check it. Checklist: docker ps shows 127.0.0.1:8080 for web; the nginx page opens on port 8080.">
+          <p class="term-top"><span>Practice terminal (simulated, on your laptop)</span><span class="keys" id="keys-2"><kbd>Enter</kbd> runs · <kbd>↑</kbd><kbd>↓</kbd> history · <kbd>Tab</kbd> completes · <kbd>Esc</kbd> leaves</span></p>
+          <div class="log" id="log-2" role="log" tabindex="0" aria-label="Terminal output, scrollable"></div>
+          <div class="cmdline" data-term="2">
+            <label for="cmd-2"><span class="pr">laptop$</span><span class="vh"> command</span></label>
+            <input type="text" id="cmd-2" data-pep-explore spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="Type a command" aria-describedby="task-2-lead keys-2">
+            <button type="button" class="ghost runbtn">Run</button>
+          </div>
+        </div>
+        <p class="simnote">Runs <code>docker run</code> with <code>-d</code>, <code>--name</code> and <code>-p</code>, <code>docker ps</code>, <code>docker rm -f</code> and <code>curl http://localhost:8080</code>. Output is simulated and shortened.</p>
+      </div>
+      <div class="feedback" id="fb-2" data-pep-feedback aria-live="polite"></div>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
+    </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+  </div>
+</section>
+<section class="pep-activity" id="activity-3" data-pep-activity aria-labelledby="teach-3-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-3-h" tabindex="-1">Choose where container data should live</h2>
+      <div data-pep-teaching>
+        <p>Files written inside a container vanish when the container is removed, unless they live in a mount. These are the choices:</p>
+        <div class="pep-table-wrap"><table class="pep-table">
+          <caption class="vh">Storage choices, who manages them and what survives docker rm -f</caption>
+          <thead><tr><th scope="col">Storage</th><th scope="col">Example</th><th scope="col">Who manages it</th><th scope="col">After <code>docker rm -f</code></th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Named volume</th><td><code>-v ordersdata:/var/lib/postgresql</code></td><td>Docker</td><td>Kept</td></tr>
+            <tr><th scope="row">Bind mount</th><td><code>-v ./public:/usr/share/nginx/html</code></td><td>You: a folder on your machine</td><td>Kept (it is your folder)</td></tr>
+            <tr><th scope="row">Container layer (no <code>-v</code>)</th><td>Nothing to type</td><td>Docker, per container</td><td>Deleted</td></tr>
+          </tbody>
+        </table></div>
+      </div>
+    </div></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="activity">
+      <div id="task-3" class="task" data-pep-task data-pep-may-stall>
+        <h3>Your task</h3>
+        <p class="pep-task-lead" id="task-3-lead">Pick the storage each kind of data needs.</p>
+        <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="st"><span>Each kind of data has fitting storage</span><span class="st"></span></li></ul></section>
+        <details class="pep-hint" data-pep-hint data-pep-hint-for="task-3" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 1 for Activity 3</span></summary><div class="pep-hint__body"><p data-pep-hint-target><strong>Where to look:</strong> The table in the reading column: what survives <code>docker rm -f</code>, and who manages it.</p><p data-pep-hint-step><strong>Next step:</strong> For each kind of data ask two questions: must it outlive the container, and do you edit it yourself?</p></div></details>
+      </div>
+      <div class="control" data-restore="3"><div data-interaction="explore" data-pep-explore id="x3" role="group" aria-labelledby="task-3-lead" data-static-alt="Activity: choose storage for three kinds of data, one row each, from a named volume, a bind mount or no mount. The kinds are photos customers upload to the shop, SQL seed scripts you are still editing, and temporary files a build step writes and nobody reads again. The table in the reading compares the three storage choices.">
+        <fieldset class="pep-choice-row" style="margin-top:12px"><legend>Photos customers upload to the shop</legend><div class="opts"><label class="opt"><input type="radio" name="st-photos" value="named"><span class="ot">Named volume</span></label><label class="opt"><input type="radio" name="st-photos" value="bind"><span class="ot">Bind mount</span></label><label class="opt"><input type="radio" name="st-photos" value="none"><span class="ot">No mount</span></label></div></fieldset>
+        <fieldset class="pep-choice-row" style="margin-top:12px"><legend>SQL seed scripts you are still editing</legend><div class="opts"><label class="opt"><input type="radio" name="st-seed" value="named"><span class="ot">Named volume</span></label><label class="opt"><input type="radio" name="st-seed" value="bind"><span class="ot">Bind mount</span></label><label class="opt"><input type="radio" name="st-seed" value="none"><span class="ot">No mount</span></label></div></fieldset>
+        <fieldset class="pep-choice-row" style="margin-top:12px"><legend>Temporary files a build step writes and nobody reads again</legend><div class="opts"><label class="opt"><input type="radio" name="st-tmp" value="named"><span class="ot">Named volume</span></label><label class="opt"><input type="radio" name="st-tmp" value="bind"><span class="ot">Bind mount</span></label><label class="opt"><input type="radio" name="st-tmp" value="none"><span class="ot">No mount</span></label></div></fieldset>
+        <div class="row" style="margin-top:12px"><button type="button" class="primary" id="st-check" data-pep-check="choice">Check choices</button></div>
+      </div></div>
+      <div class="feedback" id="fb-3" data-pep-feedback aria-live="polite"></div>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
+    </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+  </div>
+</section>
+<section class="pep-activity" id="activity-4" data-pep-activity aria-labelledby="teach-4-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-4-h" tabindex="-1">Pass settings in without baking them in</h2>
+      <div data-pep-teaching>
+        <p><code>-e NAME=value</code> sets an environment variable in the container; <code>--env-file .env</code> reads many <code>NAME=value</code> lines from a file.</p>
+        <p>Do not write settings or passwords into the image with <code>ENV</code>: anyone with the image can read them, and changing one needs a rebuild. Keep <code>.env</code> out of Git and out of the image.</p>
+        <p>For example, <code>docker run --rm -e GREETING=hi alpine env</code> prints <code>GREETING=hi</code> among the container's variables. <code>alpine</code> is a tiny Linux image; <code>env</code> lists the environment, as in Linux foundations.</p>
+      </div>
+    </div></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="activity">
+      <div id="task-4" class="task" data-pep-task data-pep-may-stall>
+        <h3>Your task</h3>
+        <p class="pep-task-lead" id="task-4-lead">Give a container its settings at run time, first one value, then a whole file.</p>
+        <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="e"><span>The container sees a value you passed with <code>-e</code></span><span class="st"></span></li><li data-goal="file"><span>The container sees both values from <code>.env</code></span><span class="st"></span></li></ul></section>
+        <details class="pep-hint" data-pep-hint data-pep-hint-for="task-4" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 1 for Activity 4</span></summary><div class="pep-hint__body"><p data-pep-hint-target><strong>Where to look:</strong> The error line after your <code>docker run</code>.</p><p data-pep-hint-step><strong>Next step:</strong> Options go before the image name; everything after it is the command the container runs. Put <code>-e</code> or <code>--env-file</code> before <code>alpine</code>.</p></div></details>
+      </div>
+      <div data-model-slot></div>
+      <div class="control q" data-restore="4">
+        <div class="term" data-interaction="terminal" data-steps="3" data-static-alt="Terminal activity in a folder that holds a .env file with LOG_LEVEL and DB_PASSWORD lines. The terminal runs docker run --rm with -e or --env-file and the alpine image running env or printenv, plus cat .env. Task: give a container its settings at run time, first one value, then a whole file. Checklist: the container sees a value you passed with -e; the container sees both values from .env.">
+          <p class="term-top"><span>Practice terminal (simulated, in the project folder)</span><span class="keys" id="keys-4"><kbd>Enter</kbd> runs · <kbd>↑</kbd><kbd>↓</kbd> history · <kbd>Tab</kbd> completes · <kbd>Esc</kbd> leaves</span></p>
+          <div class="log" id="log-4" role="log" tabindex="0" aria-label="Terminal output, scrollable"></div>
+          <div class="cmdline" data-term="4">
+            <label for="cmd-4"><span class="pr">laptop$</span><span class="vh"> command</span></label>
+            <input type="text" id="cmd-4" data-pep-explore spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="Type a command" aria-describedby="task-4-lead keys-4">
+            <button type="button" class="ghost runbtn">Run</button>
+          </div>
+        </div>
+        <p class="simnote">Runs <code>docker run --rm</code> with <code>-e</code> or <code>--env-file</code> and <code>alpine env</code>, and <code>cat .env</code>. Output is simulated and shortened.</p>
+      </div>
+      <div class="feedback" id="fb-4" data-pep-feedback aria-live="polite"></div>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
+    </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+  </div>
+</section>
+<section class="pep-activity" id="activity-5" data-pep-activity aria-labelledby="teach-5-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-5-h" tabindex="-1">Lock down an exposed preview</h2>
+      <div data-pep-teaching>
+        <p>A security review flagged the front-end preview on your laptop: a teammate started it as <code>preview</code>, published on port 8080 on every address. Everyone's bookmarks still point to <code>localhost:8080</code>.</p>
+      </div>
+    </div>
+    <section class="recap is-pending" id="recap" data-pep-recap aria-labelledby="recap-h">
+      <h3 id="recap-h" tabindex="-1">What you can now do</h3>
+      <p id="complete-msg" class="complete pep-js-only"></p>
+      <ul>
+        <li><code>-p 8080:80</code> listens on every host address; <code>-p 127.0.0.1:8080:80</code> on this machine only, the safe choice for development.</li>
+        <li>Named volume for database data, bind mount for files you edit. Both survive removing the container.</li>
+        <li>Pass configuration with <code>-e</code> or <code>--env-file</code>, never baked into the image.</li>
+      </ul>
+    </section></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="activity">
+      <div id="task-5" class="task" data-pep-task data-pep-may-stall>
+        <h3>Your task</h3>
+        <p class="pep-task-lead" id="task-5-lead">Make <code>preview</code> reachable from your laptop only, still on port 8080, and check that the page opens.</p>
+        <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="gone"><span>The exposed container is removed</span><span class="st"></span></li><li data-goal="lo"><span>A listing shows port 8080 published on <code>127.0.0.1</code> only</span><span class="st"></span></li><li data-goal="curl"><span>The page opens on port 8080</span><span class="st"></span></li></ul></section>
+        <details class="pep-hint" data-pep-hint data-pep-hint-for="task-5" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 1 for Activity 5</span></summary><div class="pep-hint__body"><p data-pep-hint-target><strong>Where to look:</strong> The PORTS column, and any error after your <code>docker run</code>.</p><p data-pep-hint-step><strong>Next step:</strong> Only one container can hold a host port, so deal with the old one before you publish again.</p></div></details>
+      </div>
+      <div data-model-slot></div>
+      <div class="control q" data-restore="5">
+        <div class="term" data-interaction="terminal" data-steps="3" data-static-alt="Terminal activity on a simulated laptop: a container named preview from nginx:alpine is running and published on port 8080 on every host address. The terminal runs docker run (-d, --name, -p), docker ps, docker stop, docker rm, docker rm -f and curl http://localhost:8080. Task: make preview reachable from your laptop only, still on port 8080, and check that the page opens. Checklist: the exposed container is removed; a listing shows port 8080 published on 127.0.0.1 only; the page opens on port 8080.">
+          <p class="term-top"><span>Practice terminal (simulated, on your laptop)</span><span class="keys" id="keys-5"><kbd>Enter</kbd> runs · <kbd>↑</kbd><kbd>↓</kbd> history · <kbd>Tab</kbd> completes · <kbd>Esc</kbd> leaves</span></p>
+          <div class="log" id="log-5" role="log" tabindex="0" aria-label="Terminal output, scrollable"></div>
+          <div class="cmdline" data-term="5">
+            <label for="cmd-5"><span class="pr">laptop$</span><span class="vh"> command</span></label>
+            <input type="text" id="cmd-5" data-pep-explore spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="Type a command" aria-describedby="task-5-lead keys-5">
+            <button type="button" class="ghost runbtn">Run</button>
+          </div>
+        </div>
+        <p class="simnote">Runs <code>docker run</code>, <code>docker ps</code>, <code>docker stop</code>, <code>docker rm</code> (<code>-f</code>) and <code>curl http://localhost:8080</code>. Output is simulated and shortened.</p>
+      </div>
+      <div class="feedback" id="fb-5" data-pep-feedback aria-live="polite"></div>
+      <section class="pep-done q" id="done-panel" aria-labelledby="done-h" hidden>
+        <h3 id="done-h" tabindex="-1"><svg class="pep-done__icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="8.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M6 10.5l2.8 2.8L14.2 7.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Topic complete</h3>
+        <p>You published a port for your laptop only, chose storage per kind of data and passed settings in at run time.</p>
+        <p><strong>Next:</strong> take the topic quiz.</p>
+      </section>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
+    </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+  </div>
+</section>
+<div class="pep-activity-actions pep-js-only" role="group" aria-label="Activity navigation" data-pep-activity-nav>
+  <button type="button" class="ghost" id="reset" data-pep-reset>Restart activity</button>
+  <button type="button" class="ghost" id="previous-activity" data-pep-previous disabled>Previous activity</button>
+  <button type="button" class="primary" id="next-activity" data-pep-next data-pep-next-mode="continue" disabled>Continue</button>
+</div>
+
+<aside class="pep-quickref" id="quickref" aria-labelledby="quickref-h" data-section-skip>
+  <div class="pep-quickref__head"><h2 id="quickref-h" tabindex="-1">Quick reference</h2><button type="button" class="ghost pep-js-only" id="quickref-close" aria-label="Close Quick reference">Close</button></div>
+  <section class="pep-quickref__part" data-pep-cheat-sheet aria-labelledby="cheat-h">
+    <h3 id="cheat-h">Cheat sheet</h3>
+        <div class="pep-table-wrap"><table class="pep-table">
+          <caption class="vh">Run options from this topic, with placeholders</caption>
+          <thead><tr><th scope="col">Command or option</th><th scope="col">What it does</th></tr></thead>
+          <tbody>
+            <tr><th scope="row"><code>-p 127.0.0.1:HOST:CONTAINER</code></th><td>Publishes a container port on this machine only</td></tr>
+            <tr><th scope="row"><code>-p HOST:CONTAINER</code></th><td>Publishes it on every host address</td></tr>
+            <tr><th scope="row"><code>-v NAME:/path</code></th><td>Mounts a named volume Docker manages</td></tr>
+            <tr><th scope="row"><code>-v ./folder:/path</code></th><td>Bind-mounts a folder from your machine</td></tr>
+            <tr><th scope="row"><code>-e NAME=value</code></th><td>Sets one environment variable</td></tr>
+            <tr><th scope="row"><code>--env-file .env</code></th><td>Sets the variables listed in a file kept out of Git</td></tr>
+            <tr><th scope="row"><code>docker rm -f NAME</code></th><td>Stops and removes a container, freeing its host port</td></tr>
+            <tr><th scope="row"><code>docker volume ls</code></th><td>Lists volumes</td></tr>
+          </tbody>
+        </table></div>
+    <p class="pep-quickref__note">Options go before the image name. Whether another machine can really connect also depends on its network and the host firewall.</p>
+  </section>
+  <section class="pep-quickref__part sources" data-pep-sources aria-labelledby="sources-h">
+    <details data-section-skip><summary id="sources-h">Sources and review date</summary>
+    <p>Re-checked against these live official sources on 1 December 2026. Versions shown: Docker Engine 29 with nginx:alpine and alpine images. Output is simulated and shortened where marked. Whether another machine can really connect also depends on its network and the host firewall.</p><ul><li><a href="https://docs.docker.com/engine/network/port-publishing/" rel="noopener">Docker Docs: Port publishing and mapping (publishing is insecure by default; 127.0.0.1)</a></li><li><a href="https://docs.docker.com/engine/storage/volumes/" rel="noopener">Docker Docs: Volumes (a volume outlives its container)</a></li><li><a href="https://docs.docker.com/engine/storage/bind-mounts/" rel="noopener">Docker Docs: Bind mounts</a></li><li><a href="https://docs.docker.com/reference/cli/docker/container/run/" rel="noopener">Docker CLI reference: docker container run (-p, -v, -e, --env-file)</a></li></ul>
+    </details>
+  </section>
+</aside>
+</main>
+<dialog class="pep-quickref-dialog" id="quickref-dialog" aria-labelledby="quickref-h"></dialog>

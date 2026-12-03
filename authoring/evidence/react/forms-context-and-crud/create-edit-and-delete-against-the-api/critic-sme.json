@@ -1,83 +1,13 @@
 {
   "schemaVersion": 1,
   "role": "sme",
-  "author": "c2-react-fcc-sme-critic (independent sme critic subagent, fresh context, read-only)",
+  "author": "react new-flow T25 sme conformance critic (independent subagent)",
   "reviewedPath": "react/forms-context-and-crud/create-edit-and-delete-against-the-api/artifact.html",
-  "reviewedSha256": "89b9b07266a47969ad5af9ffcfac39896b90b7b5a5206218e8c70a8c66dc3115",
+  "reviewedSha256": "936be00aa411da0eb705e97df09c06cfba05c2efde936159c637fe06b7b115db",
   "artifactHashes": {
-    "artifact.html": "89b9b07266a47969ad5af9ffcfac39896b90b7b5a5206218e8c70a8c66dc3115",
+    "artifact.html": "936be00aa411da0eb705e97df09c06cfba05c2efde936159c637fe06b7b115db",
     "artifact.gift": "abbf612fc064606dd2c38a76c85fd1d669972356b19e774e3bcb76a7e45ad533",
     "video-artifact.md": "2fd7645abeeaaee5edd1637116fb92f651aa80c6241bff0ac46d651fcc005025"
   },
-  "findings": [
-    {
-      "id": "C2S-FCC-crud-01",
-      "severity": "high",
-      "location": {
-        "file": "react/forms-context-and-crud/create-edit-and-delete-against-the-api/artifact.html",
-        "selector": "#editor-task-3"
-      },
-      "claim": "E7 (contract §5 rule 1): the items.js check gives correct requests a failure verdict with a false reason. (a) A header object spelled with a lower-case t (one-line shape: headers: { 'Content-type': 'application/json' }) fails with 'addItem is missing the Content-Type header', because the check reads only the keys 'Content-Type' and 'content-type'; HTTP field names are case-insensitive and this spelling is common in tutorials and existing code. (b) Headers passed as a Headers object (new Headers({...})), which RequestInit documents, fails the same way. (c) A lower-case method name ('post' in addItem or 'delete' in removeItem), which fetch upper-cases, fails with 'addItem should POST to /api/items' or 'removeItem should DELETE /api/items/ plus the id'. Three other correct variants passed (spread plus filter; concat with a template URL and a .then chain; arrow functions with a slice copy), and all four core misconceptions failed (raw object body, push mutation, no ok check, parsing JSON from the 204). Cases in create-edit-and-delete-against-the-api.sme-cases.json.",
-      "evidence": [
-        {
-          "url": "https://www.rfc-editor.org/rfc/rfc9110.html",
-          "section": "5.1 Field Names (field names are case-insensitive)",
-          "retrievedAt": "2026-11-30T19:37:02Z",
-          "textSha256": "f5dd1aca7e2047112e8022bb00793ab24e227f18fef08f14c5bc798d154f6f80"
-        },
-        {
-          "url": "https://developer.mozilla.org/en-US/docs/Web/API/RequestInit",
-          "section": "Instance properties: headers (a Headers object or an object literal)",
-          "retrievedAt": "2026-11-30T19:37:02Z",
-          "textSha256": "f6bce3b7fe695f2bee8f39c9ce1ef3852fc3eff792d08464363ae83e4c986e0d"
-        },
-        {
-          "url": "https://fetch.spec.whatwg.org/",
-          "section": "Methods: to normalize a method (DELETE, GET, HEAD, OPTIONS, POST, PUT are byte-uppercased)",
-          "retrievedAt": "2026-11-30T19:37:02Z",
-          "textSha256": "2cce0bd1a722439da2e719bb7370b2e82c0e2b00d2f9bd0d0cc5f08a21e874a6"
-        }
-      ],
-      "recommendation": "In evaluate, read the header with new Headers(c.init.headers).get('content-type') (handles object literals in any case and Headers instances) and compare String(c.init.method).toUpperCase() against 'POST' and 'DELETE'. Re-run the variant set before and after.",
-      "reviewedSha256": "89b9b07266a47969ad5af9ffcfac39896b90b7b5a5206218e8c70a8c66dc3115"
-    },
-    {
-      "id": "C2S-FCC-crud-02",
-      "severity": "high",
-      "location": {
-        "file": "react/forms-context-and-crud/create-edit-and-delete-against-the-api/artifact.html",
-        "selector": "#editor-task-3"
-      },
-      "claim": "E7 (contract §5 rule 1): Activity 3's teaching offers two correct ways to update the screen, applying the response or 'Reload: fetch the list again'. An addItem that POSTs correctly, checks ok, then fetches the list again and returns it fails with 'addItem should return a new list that includes the item from the response'. The fake fetch answers every call, including the GET of /api/items, with the single created item, so the reload returns an object instead of the server's list. Real servers answer GET on the collection with the list, which would include the new item.",
-      "evidence": [
-        {
-          "url": "https://www.rfc-editor.org/rfc/rfc9110.html",
-          "section": "9.3.1 GET (transfer of a current representation of the target resource)",
-          "retrievedAt": "2026-11-30T19:37:02Z",
-          "textSha256": "bd94d5c74a05d8f50a43cb654e51f26c07ab8ef08c8595e43e115bb85a63c5bf"
-        }
-      ],
-      "recommendation": "Route the addItem fake fetch by method: answer GET /api/items with the server list (Lamp plus the created item carrying serverStamp) and POST with the created item; keep the frozen-input check and accept any returned array of length 2 containing the stamped item. Alternatively, say in task step 1 that this editor checks the apply-the-response option, but routing is the smaller, truer fix.",
-      "reviewedSha256": "89b9b07266a47969ad5af9ffcfac39896b90b7b5a5206218e8c70a8c66dc3115"
-    },
-    {
-      "id": "C2S-FCC-crud-03",
-      "severity": "low",
-      "location": {
-        "file": "react/forms-context-and-crud/create-edit-and-delete-against-the-api/artifact.html",
-        "selector": "#activity-2 [data-pep-teaching]"
-      },
-      "claim": "Sources: Activity 2 teaches 'PATCH changes part of it' and the On the job card builds its decision on PUT versus PATCH. The claim is correct, but the frozen source list cites only RFC 9110 §9.3, which does not define PATCH; PATCH is defined in RFC 5789.",
-      "evidence": [
-        {
-          "url": "https://www.rfc-editor.org/rfc/rfc5789.html",
-          "section": "2. The PATCH Method",
-          "retrievedAt": "2026-11-30T19:37:02Z",
-          "textSha256": "dd300eb02dae6146fb7b1ca6914105955c301c921d3a08ddf7eff4b5027d633b"
-        }
-      ],
-      "recommendation": "Add RFC 5789 §2 to sources.json and the page's Sources list, mapped to the PATCH sentence and the On the job decision.",
-      "reviewedSha256": "89b9b07266a47969ad5af9ffcfac39896b90b7b5a5206218e8c70a8c66dc3115"
-    }
-  ]
+  "findings": []
 }
