@@ -75,32 +75,24 @@ test("Activity 2 keeps its address and expected output", { skip }, () => {
 });
 
 // Real page behavior, in one browser page per case.
-// Activity 1 is either an MCQ answered with #a1-check (the earlier flow) or a context step with an optional guess
-// (the context-first flow), left by Continue (#next-activity). Neither found fails loudly.
+// Activity 1 is a context step with an optional guess, left by Continue (#next-activity); anything else fails loudly.
 async function leaveActivity1(page) {
-  if (await page.locator("#a1-check").count()) {
-    await page.locator("#a1-opt-1").check();
-    await page.locator("#a1-check").click();
-    await page.locator("#next-activity").click();
-    return "mcq";
-  }
   if (await page.locator("#activity-1 [data-pep-context]").count() && await page.locator("#next-activity").count()) {
     await page.locator("#next-activity").click();
-    return "context";
+    return;
   }
-  throw new Error("Activity 1 has neither #a1-check (MCQ flow) nor a context step with #next-activity (context-first flow)");
+  throw new Error("Activity 1 is not a context step with #next-activity (context-first flow)");
 }
 
 async function activity2State(browser, drive) {
   const page = await browser.newPage();
   try {
     await page.goto(pathToFileURL(path.join(topicRoot, "artifact.html")).href);
-    const flow = await leaveActivity1(page);
+    await leaveActivity1(page);
     await drive(page);
-    return await page.evaluate((flow) => {
+    return await page.evaluate(() => {
       const activity = document.querySelector("#activity-2");
       return {
-        flow,
         attempts: activity.dataset.pepAttempts,
         settled: activity.dataset.pepSettled,
         completed: activity.dataset.pepCompleted,
@@ -108,7 +100,7 @@ async function activity2State(browser, drive) {
         grade: activity.dataset.pepGrade,
         complete: document.querySelector("#lesson").dataset.pepComplete,
       };
-    }, flow);
+    });
   } finally {
     await page.close();
   }
@@ -126,19 +118,17 @@ async function runEditors(page, env, api) {
 
 test("Activity 2's public failed attempts stay incomplete and uncredited", { skip, timeout: 120000 }, async () => {
   const qa = JSON.parse(readFileSync(qaFile, "utf8"));
-  const edge = qa.simulatorEdges.find((item) => /second settles with no completion or credit|second leaves it open with no completion or credit/u.test(item.name));
+  const edge = qa.simulatorEdges.find((item) => /second leaves it open with no completion or credit/u.test(item.name));
   const failing = edge.actions.find((action) => action.do === "fill" && action.selector.includes("api.js")).value;
   const facts = publicFacts();
   const browser = await launchChromium();
   try {
-    const { flow, ...state } = await activity2State(browser, async (page) => {
+    const state = await activity2State(browser, async (page) => {
       await runEditors(page, facts.starter, failing);
       await runEditors(page, facts.starter, failing);
     });
-    // The MCQ flow settles a hands-on task after two misses; the context-first flow's approved hands-on rule keeps
-    // it open (never settles). Either way the task stays incomplete and uncredited.
-    const settled = flow === "mcq" ? "true" : "false";
-    assert.deepEqual(state, { attempts: "2", settled, completed: "false", credit: "0", grade: "0", complete: "false" });
+    // The approved hands-on rule keeps the task open after two misses (never settles): incomplete and uncredited.
+    assert.deepEqual(state, { attempts: "2", settled: "false", completed: "false", credit: "0", grade: "0", complete: "false" });
   } finally {
     await browser.close();
   }
