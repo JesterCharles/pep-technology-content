@@ -7,11 +7,13 @@
 //   // [tag:foundational] [tag:practice] [tag:sql-jdbc-foundations] [tag:prepared-statements-and-sql-injection]
 //   ::o1 - ...::Stem{ ... }
 //
-// Every question carries `foundational`, exactly one of `graded` (the banks under
-// <course>/assessments/) or `practice` (topic artifact.gift quizzes), at least one
-// course id and at least one catalog topic id (never a `*-project` milestone topic).
-// A topic quiz tags exactly its own course and topic. A graded bank tags the topics
-// each question tests, and its course tags are exactly the courses of those topics.
+// Every question carries `foundational`, exactly one of `graded` (assessment banks)
+// or `practice` (topic artifact.gift quizzes), and the course, module and topic ids
+// it belongs to (never a `*-project` milestone topic). A topic quiz tags exactly its
+// own course, module and topic. A graded question tags the topics it tests, and its
+// course and module tags are exactly those topics' courses and modules. A tag is
+// read as a module or topic only within the question's own course tags, because a
+// few ids are both (java's exceptions-and-logging module is also a python topic).
 // The importer reads the tags from comments and never shows them to learners.
 import { readFile, writeFile } from "node:fs/promises";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
@@ -69,9 +71,12 @@ export function stripTagLines(text) {
     .join("\n");
 }
 
-// Catalog topic id -> course id, without `*-project` milestone topics.
+// Catalog ids: courses, module id -> course, topic id -> { course, module }
+// (without `*-project` milestone topics). Module and topic ids are each unique
+// across courses.
 export function catalogIndex(root = repoRoot) {
   const topics = new Map();
+  const modules = new Map();
   const catalog = path.join(root, "authoring/catalog");
   const read = (file) => JSON.parse(readFileSync(file, "utf8"));
   const courses = readdirSync(catalog, { withFileTypes: true })
@@ -80,18 +85,30 @@ export function catalogIndex(root = repoRoot) {
     .sort();
   for (const course of courses) {
     for (const moduleId of read(path.join(catalog, course, "course.json")).moduleOrder ?? []) {
+      modules.set(moduleId, course);
       for (const topicId of read(path.join(catalog, course, moduleId, "module.json")).topicOrder ?? []) {
-        if (!topicId.endsWith("-project")) topics.set(topicId, course);
+        if (!topicId.endsWith("-project")) topics.set(topicId, { course, module: moduleId });
       }
     }
   }
-  return { courses: new Set(courses), topics };
+  return { courses: new Set(courses), modules, topics };
 }
 
+// A question's tags split by role. Module and topic roles count only inside the
+// question's own course tags.
+export function tagRoles(tags, index) {
+  const courses = tags.filter((tag) => index.courses.has(tag));
+  const topics = tags.filter((tag) => courses.includes(index.topics.get(tag)?.course));
+  const modules = tags.filter((tag) => courses.includes(index.modules.get(tag)));
+  return { courses, modules, topics };
+}
+
+const sameSet = (list, set) => list.length === set.size && list.every((item) => set.has(item));
+
 // Problems with a bank's tags. options: kind ("practice" | "graded"), index
-// (catalogIndex()), and for practice the bank's course and topic, for graded the
-// course ids its topics may come from (allowedCourses).
-export function tagProblems(text, { kind, index, course, topic, allowedCourses = [course] }) {
+// (catalogIndex()), and for practice the bank's course, module and topic, for
+// graded the course ids its topics may come from (allowedCourses).
+export function tagProblems(text, { kind, index, course, module, topic, allowedCourses = [course] }) {
   const problems = [];
   const other = KINDS.find((name) => name !== kind);
   let counted = 0;
@@ -115,41 +132,51 @@ export function tagProblems(text, { kind, index, course, topic, allowedCourses =
     if (!tags.includes(FOUNDATIONAL)) fail(`is missing [tag:${FOUNDATIONAL}]`);
     if (!tags.includes(kind)) fail(`is missing [tag:${kind}]`);
     if (tags.includes(other)) fail(`must not carry [tag:${other}] in a ${kind} bank`);
-    const courseTags = tags.filter((tag) => index.courses.has(tag));
-    const topicTags = tags.filter((tag) => index.topics.has(tag));
+    const roles = tagRoles(tags, index);
     for (const tag of tags) {
-      if (FIXED.has(tag) || index.courses.has(tag) || index.topics.has(tag) || !TAG_NAME.test(tag)) continue;
+      if (FIXED.has(tag) || roles.courses.includes(tag) || roles.modules.includes(tag) || roles.topics.includes(tag)) continue;
+      if (!TAG_NAME.test(tag)) continue;
+      const owner = index.topics.get(tag)?.course ?? index.modules.get(tag);
       fail(
         tag.endsWith("-project")
           ? `[tag:${tag}] is a project milestone, not a topic`
-          : `[tag:${tag}] is not ${FOUNDATIONAL}, graded, practice, a course id or a catalog topic id`,
+          : owner
+            ? `[tag:${tag}] belongs to ${owner}, which is not one of its course tags`
+            : `[tag:${tag}] is not ${FOUNDATIONAL}, graded, practice, or a catalog course, module or topic id`,
       );
     }
-    if (!courseTags.length) fail("needs a course tag");
-    if (!topicTags.length) fail("needs at least one topic tag");
+    if (!roles.courses.length) fail("needs a course tag");
+    if (!roles.topics.length) fail("needs at least one topic tag");
+    for (const tag of roles.courses) {
+      if (!allowedCourses.includes(tag)) fail(`[tag:${tag}] is outside ${allowedCourses.join(", ")}`);
+    }
     if (kind === "practice") {
-      if (courseTags.join() !== course) fail(`course tag must be exactly [tag:${course}]`);
-      if (topicTags.join() !== topic) fail(`topic tag must be exactly [tag:${topic}]`);
+      if (roles.courses.join() !== course) fail(`course tag must be exactly [tag:${course}]`);
+      if (roles.modules.join() !== module) fail(`module tag must be exactly [tag:${module}]`);
+      if (roles.topics.join() !== topic) fail(`topic tag must be exactly [tag:${topic}]`);
       continue;
     }
-    const topicCourses = new Set(topicTags.map((tag) => index.topics.get(tag)));
-    for (const tag of topicTags) {
-      if (!allowedCourses.includes(index.topics.get(tag)))
-        fail(`[tag:${tag}] belongs to ${index.topics.get(tag)}, outside ${allowedCourses.join(", ")}`);
-    }
-    const sameCourses =
-      courseTags.length === topicCourses.size && courseTags.every((tag) => topicCourses.has(tag));
-    if (!sameCourses) fail(`course tags must be exactly the courses of its topic tags (${[...topicCourses].join(", ")})`);
+    const owners = roles.topics.map((tag) => index.topics.get(tag));
+    const courses = new Set(owners.map((owner) => owner.course));
+    const modules = new Set(owners.map((owner) => owner.module));
+    if (!sameSet(roles.courses, courses))
+      fail(`course tags must be exactly the courses of its topic tags (${[...courses].join(", ")})`);
+    if (!sameSet(roles.modules, modules))
+      fail(`module tags must be exactly the modules of its topic tags (${[...modules].join(", ")})`);
   }
   const all = (text.match(TAG_TOKEN) ?? []).length;
   if (all !== counted && !problems.length) problems.push("a [tag:] appears outside a question's tag comment");
   return problems;
 }
 
-// The canonical tag line: foundational, kind, course tags, then topic tags in the
-// given order (primary topic first).
-export function tagLine({ kind, courses, topics }) {
-  return `// ${[FOUNDATIONAL, kind, ...courses, ...topics].map((tag) => `[tag:${tag}]`).join(" ")}`;
+// The canonical tag line for the given topics (primary first): foundational, kind,
+// their courses, their modules, then the topics. An id that is both a module and a
+// topic (java's classes-and-objects) is written once.
+export function tagLine({ kind, topics, index }) {
+  const owners = topics.map((topic) => index.topics.get(topic));
+  if (owners.some((owner) => !owner)) throw new Error(`unknown topic in ${topics.join(", ")}`);
+  const tags = [FOUNDATIONAL, kind, ...owners.map((owner) => owner.course), ...owners.map((owner) => owner.module), ...topics];
+  return `// ${[...new Set(tags)].map((tag) => `[tag:${tag}]`).join(" ")}`;
 }
 
 // Put `lineFor(title, existingTags)` directly above every question, replacing an
@@ -168,14 +195,23 @@ export function writeTags(text, lineFor) {
   return out.join("\n");
 }
 
-// Tracked GIFT banks of one course: topic quizzes and graded assessment banks.
+// The cumulative Standard/Fast final checkpoint is its own graded unit: it samples
+// five courses, so it is tagged and enforced apart from containers-cicd, where it
+// is stored.
+export const CHECKPOINT_BANK = "containers-cicd/assessments/standard-fast-final-checkpoint/checkpoint-mcq.gift";
+export const CHECKPOINT_COURSES = ["spring-boot", "python", "html-css-js", "react", "containers-cicd"];
+export const CHECKPOINT_UNIT = "standard-fast-final-checkpoint";
+
+// Tracked GIFT banks of one course (topic quizzes and graded assessment banks,
+// without the checkpoint), or of the checkpoint unit.
 export function courseBanks(course, root = repoRoot) {
+  if (course === CHECKPOINT_UNIT) return { practice: [], graded: [CHECKPOINT_BANK] };
   const files = execFileSync("git", ["ls-files", "--", `${course}/*.gift`], { cwd: root, encoding: "utf8" })
     .split("\n")
     .filter(Boolean);
   return {
     practice: files.filter((file) => file.endsWith("/artifact.gift") && !file.includes("/assessments/")),
-    graded: files.filter((file) => /^[^/]+\/assessments\/[^/]+\/[^/]+\.gift$/.test(file)),
+    graded: files.filter((file) => /^[^/]+\/assessments\/[^/]+\/[^/]+\.gift$/.test(file) && file !== CHECKPOINT_BANK),
   };
 }
 
@@ -188,9 +224,7 @@ export function courseEnforced(course, root = repoRoot) {
 }
 
 // The courses a graded bank may draw topics from: its own course, or for the
-// cumulative Standard/Fast checkpoint, every course it samples.
-export const CHECKPOINT_BANK = "containers-cicd/assessments/standard-fast-final-checkpoint/checkpoint-mcq.gift";
-export const CHECKPOINT_COURSES = ["spring-boot", "python", "html-css-js", "react", "containers-cicd"];
+// checkpoint, every course it samples.
 export const allowedCoursesFor = (file) => (file === CHECKPOINT_BANK ? CHECKPOINT_COURSES : [file.split("/")[0]]);
 
 export function bankProblems(file, text, index) {
@@ -198,7 +232,8 @@ export function bankProblems(file, text, index) {
   if (file.includes("/assessments/")) {
     return tagProblems(text, { kind: "graded", index, course, allowedCourses: allowedCoursesFor(file) });
   }
-  return tagProblems(text, { kind: "practice", index, course, topic: file.split("/").at(-2) });
+  const [, module, topic] = file.split("/");
+  return tagProblems(text, { kind: "practice", index, course, module, topic });
 }
 
 async function main() {
@@ -207,9 +242,9 @@ async function main() {
   const courses = args.filter((arg) => !arg.startsWith("--"));
   if (!courses.length || args.includes("--help")) {
     console.log(
-      "Usage: node authoring/tools/gift/tags.mjs [--write] <course>...\n" +
+      `Usage: node authoring/tools/gift/tags.mjs [--write] <course|${CHECKPOINT_UNIT}>...\n` +
         "  Checks every GIFT bank of each course against the tag format.\n" +
-        "  --write  tags topic quizzes ([tag:foundational] [tag:practice] [tag:<course>] [tag:<topic>]) and\n" +
+        "  --write  tags topic quizzes ([tag:foundational] [tag:practice] [tag:<course>] [tag:<module>] [tag:<topic>]) and\n" +
         "           rewrites graded banks' existing tag lines into canonical order (their topic tags are kept;\n" +
         "           a graded question with no topic tag is reported, not invented).",
     );
@@ -225,10 +260,9 @@ async function main() {
       if (write) {
         const kind = graded.includes(file) ? "graded" : "practice";
         const next = writeTags(text, (title, existing) => {
-          if (kind === "practice") return tagLine({ kind, courses: [course], topics: [file.split("/").at(-2)] });
-          const topics = existing.filter((tag) => index.topics.has(tag));
-          const topicCourses = [...new Set(topics.map((tag) => index.topics.get(tag)))];
-          return topics.length ? tagLine({ kind, courses: topicCourses, topics }) : `// [tag:${FOUNDATIONAL}] [tag:graded]`;
+          if (kind === "practice") return tagLine({ kind, topics: [file.split("/").at(-2)], index });
+          const { topics } = tagRoles(existing, index);
+          return topics.length ? tagLine({ kind, topics, index }) : `// [tag:${FOUNDATIONAL}] [tag:graded]`;
         });
         if (next !== text) await writeFile(full, next, "ascii");
         text = next;

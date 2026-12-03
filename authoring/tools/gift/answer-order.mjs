@@ -351,18 +351,21 @@ export function historicalBlob(repoRoot, artifactPath, sha256) {
   return historyCache.get(key).get(sha256) ?? null;
 }
 
-// T25 narrow exception: a stale binding to a topic artifact.gift counts as
-// current when its exact recorded blob is in Git history and the current bank
-// is only an answer-order permutation of it, only a tag-line change (identical
-// once every tag-only `// [tag:...]` comment line is removed; see ./tags.mjs),
-// or both. Every other binding is unchanged.
+// T25 narrow exceptions, each needing the exact recorded blob in Git history:
+// - a stale binding to any GIFT bank (topic quiz or graded assessment bank)
+//   counts as current when the bank differs from that blob only in tag-only
+//   `// [tag:...]` comment lines (see ./tags.mjs);
+// - a stale binding to a topic artifact.gift also counts as current when the
+//   bank is an answer-order permutation of that blob, with tag lines removed
+//   from both.
+// Every other binding is unchanged.
 export async function acceptAnswerOrderPermutations(repoRoot, bindings) {
   const output = [];
   for (const binding of bindings) {
     if (
       binding.current ||
       binding.historical ||
-      path.basename(binding.artifactPath) !== "artifact.gift"
+      !binding.artifactPath.endsWith(".gift")
     ) {
       output.push(binding);
       continue;
@@ -378,7 +381,8 @@ export async function acceptAnswerOrderPermutations(repoRoot, bindings) {
     const before = ascii ? stripTagLines(old.toString("ascii")) : null;
     const after = ascii ? stripTagLines(current.toString("ascii")) : null;
     const tagOnly = ascii && before === after;
-    const permutation = ascii && !tagOnly && isAnswerOrderPermutation(before, after);
+    const topicQuiz = path.basename(binding.artifactPath) === "artifact.gift";
+    const permutation = ascii && !tagOnly && topicQuiz && isAnswerOrderPermutation(before, after);
     if (tagOnly) output.push({ ...binding, current: true, tagLinesOnly: true });
     else if (permutation) output.push({ ...binding, current: true, answerOrderPermutation: true });
     else output.push(binding);

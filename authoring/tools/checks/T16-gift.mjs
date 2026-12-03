@@ -39,7 +39,7 @@ export async function run(ctx) {
         try {
           const bytes = await readFile(gift);
           questions = validateGift(bytes, `${course.manifest.id}/${module.id}/${topic.id}`);
-          banks.push({ gift, topicId, text: bytes.toString("ascii") });
+          banks.push({ gift, moduleId: module.id, topicId, text: bytes.toString("ascii") });
         } catch (issue) {
           out.push(error(id, ctx.display(gift), issue.message));
           continue;
@@ -64,7 +64,7 @@ export async function run(ctx) {
     if (REQUIRE_TAGS || banks.some((bank) => hasTags(bank.text))) {
       const index = catalogIndex(course.repoRoot);
       for (const bank of banks) {
-        const options = { kind: "practice", index, course: course.manifest.id, topic: bank.topicId };
+        const options = { kind: "practice", index, course: course.manifest.id, module: bank.moduleId, topic: bank.topicId };
         for (const problem of tagProblems(bank.text, options)) out.push(error(id, ctx.display(bank.gift), problem));
       }
     }
