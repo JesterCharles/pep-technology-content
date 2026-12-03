@@ -6,7 +6,11 @@
    miss reveals the answer sets x.settled; settle(n) then marks the activity settled, completed and missed (credit 0,
    grade 0, Continue open; its checklist line stays To do) and recomputes the page's completion, so the topic can still
    reach Topic complete. Restart reopens it, and a right answer after Restart completes it with credit. finish() takes the
-   page state from before the click (was), so a settle that completes the topic still moves focus to Topic complete. */
+   page state from before the click (was), so a settle that completes the topic still moves focus to Topic complete.
+   Final-activity Continue (FINAL-CONTINUE, from review HE-HMS-03): the last activity shows no Continue, and after 2 failed
+   checks there finish() says it is the last activity and how to go on ("change your code", or "change your answer" for a
+   JSON, sort or multiple-choice final). makeEditor sets app.cls from the editor's file name, so MJ.send can run the
+   learner's own static helper methods referenced as <cls>::<name> (review r1 HS-LAM-02). */
 (function(){
 'use strict';
 var d=document,main=d.getElementById('lesson');
@@ -42,9 +46,9 @@ function progress(){var done=0,segs=qa('#progress .seg');
   A.forEach(function(s,i){if(s.completed){done++;}
     segs[i].className='seg'+(s.completed?(s.missed?' is-settled':' is-done'):(i+1===S.step?' is-current':''));});
   $('prog-text').textContent=(pageDone?'Topic complete':'Activity '+S.step+' of '+N)+' · '+done+' of '+N+' done · about '+MIN+' min';
-  /* The final step, once the topic is complete, ends with the Topic complete panel instead of Continue. */
+  /* Nothing follows the final step, so it shows no Continue; once the topic is complete it ends with the Topic complete panel. */
   var dp=$('done-panel');if(dp){dp.hidden=!(pageDone&&S.step===N);}
-  nextBtn.hidden=pageDone&&S.step===N;}
+  nextBtn.hidden=S.step===N;}
 function render(){
   acts.forEach(function(sec,i){sec.hidden=(i+1!==S.step);});
   links.forEach(function(a,i){var n=i+1;
@@ -139,6 +143,8 @@ function transcript(E,lines){var box=$('out-'+E.n);box.textContent='';var pre=d.
   lines.forEach(function(x){var s=d.createElement('div');s.className=x[0];s.textContent=x[1];pre.appendChild(s);});box.appendChild(pre);}
 function outLines(out){var t=(out||'').replace(/\n$/,'');return t===''?[]:t.split('\n');}
 function makeEditor(n){var cfg=TOPIC.code[n],ta=$('ed-'+n);if(!ta){return makeOther(n,cfg);}
+  /* The editor's class (its file name) names the learner's own helper methods, as in HelloApp::hello. */
+  if(cfg.app&&!cfg.app.cls&&cfg.file){cfg.app.cls=cfg.file.replace(/\.java$/,'');}
   var E={n:n,cfg:cfg,ta:ta,starter:ta.defaultValue,g:{},fs:{files:{},classes:{}},hist:{l:[],i:0}};
   E.gutter=function(){var c=ta.value.split('\n').length,g=[];for(var k=1;k<=c;k++){g.push(k);}$('gut-'+n).textContent=g.join('\n');ta.rows=Math.max(6,c);};
   E.reset=function(){ta.value=E.starter;E.g={};E.fs={files:{},classes:{}};E.hist={l:[],i:0};E.gutter();
@@ -160,6 +166,8 @@ function finish(E,msg,was){var done=!left(E).length,wasDone=was===undefined?page
   /* After 2 failed checks Continue unlocks; the task stays open and can still be completed later. */
   if(!done&&!s.completed&&!s.canContinue&&s.attempts>=2&&E.n<N){s.canContinue=true;unlocked=Math.max(unlocked,E.n+1);
     freed='<p>You can go on with Continue now and come back to this task later. It stays open until it passes.</p>';}
+  /* The last activity has no Continue: after 2 failed checks it says so, and how to go on. */
+  if(!done&&!s.completed&&s.attempts>=2&&E.n===N){freed='<p>This is the last activity, so the topic is complete when this task passes. Read the feedback, '+(E.cfg.app?'change your code':'change your answer')+' and check again, or use Restart activity to start from the '+(E.cfg.app?'starter code':E.cfg.json?'starter JSON':'beginning')+'.</p>';}
   say('<p>'+msg+'</p>'+freed+(done&&E.n!==N?'<p><strong>All done.</strong></p>':''),E.n);
   if(done&&!A[E.n-1].completed){complete(E.n,1);}else{render();}
   /* The topic just finished: focus moves to the completion panel, whose heading announces it once. */
