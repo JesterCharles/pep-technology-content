@@ -142,7 +142,7 @@ The line directly above each `::title::` is one comment line that holds only tha
 `[tag:...]` bracket, and the brackets are separated by single spaces. The importer reads these tags from the comment, and learners never see them.
 
 ```
-// [tag:foundational] [tag:practice] [tag:sql-jdbc-foundations] [tag:prepared-statements-and-sql-injection]
+// [tag:foundational] [tag:practice] [tag:sql-jdbc-foundations] [tag:jdbc-data-access] [tag:prepared-statements-and-sql-injection]
 ::o1 - ...::Stem{ ... }
 ```
 
@@ -150,10 +150,11 @@ The line directly above each `::title::` is one comment line that holds only tha
 - It carries exactly one of `graded` or `practice`:
   - `graded` on the banks under `<course>/assessments/`;
   - `practice` on the topic quizzes (`artifact.gift`).
-- It carries at least one course id and at least one catalog topic id. Topic ids are unique across courses, and `*-project` milestone topics are never tags.
-- A topic quiz tags exactly its own course and topic.
-- A graded question tags the topics it tests, primary first. Its course tags must be exactly the courses of those topics.
-- The cumulative Standard/Fast checkpoint draws topics from the five courses it samples.
+- It carries its course, module and topic ids, at least one of each. Module ids and topic ids are each unique across courses, and `*-project` milestone topics are never tags.
+- Two ids are both a module and a topic (java's `classes-and-objects` module holds a topic of the same name, and java's `exceptions-and-logging` module shares its id with a python topic). A tag is read as a module or topic only within the question's own course tags, and an id that is both module and topic of the same question is written once.
+- A topic quiz tags exactly its own course, module and topic.
+- A graded question tags the topics it tests, primary first. Its course and module tags must be exactly the courses and modules of those topics.
+- The cumulative Standard/Fast final checkpoint (`containers-cicd/assessments/standard-fast-final-checkpoint/checkpoint-mcq.gift`) is its own graded unit, `standard-fast-final-checkpoint`. It draws topics from the five courses it samples and is tagged and enforced apart from containers-cicd.
 - Tags are lowercase hyphenated names. A `[tag:]` anywhere else in the bank fails.
 
 Enforcement:
