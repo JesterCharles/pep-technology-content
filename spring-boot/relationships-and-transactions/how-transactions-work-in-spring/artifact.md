@@ -8,97 +8,90 @@
 
 ## Teaching
 
-You met transactions in the SQL course (Transactions and ACID); how Spring applies them is new here, so guess, and the next activity explains. An unchecked exception is one that extends `RuntimeException`.
+Spring applies `@Transactional` through a proxy around your bean. A call from another bean goes through the proxy:
 
-A service method moves a seat between two workshops:
+1. The caller invokes the proxy.
+2. The proxy starts a transaction and calls your method.
+3. The proxy commits, or rolls back when an exception left your method.
+
+Which exceptions roll back is a rule you can change:
+
+| Exception | Outcome by default |
+| --- | --- |
+| Unchecked (extends `RuntimeException`), or an `Error` | Rolls back |
+| Checked, such as `IOException` | Commits what was written |
+| Checked, with `rollbackFor = Exception.class` on the annotation | Rolls back |
+
+The proxy only sees calls that come from outside the bean. A call from inside the same class, such as `this.sendOne()`, goes straight to the method, so the annotation on that method has no effect. Moving the called method to another bean makes the call go through the proxy.
 
 ```
-@Transactional
-public void move(long from, long to) {
-  repository.decrease(from);
-  repository.increase(to);
+@Service
+class NoticeService {
+  public void sendAll() {
+    this.sendOne();   // a call through this skips the proxy
+  }
+
+  @Transactional
+  public void sendOne() { /* ... */ }
 }
 ```
 
-The `increase` call throws an unchecked exception.
+Put `@Transactional` on the service method that represents one business operation, so its repository calls commit or roll back together. On a read path, state that nothing is written: it lets Hibernate skip work such as dirty checking (comparing each loaded entity with its original state at commit), and some databases can optimize for it.
 
-Put `@Transactional` on the service method that represents one business operation, so that its repository calls commit or roll back together.
+| Annotation | Put it on |
+| --- | --- |
+| `@Transactional` | A method that writes: its repository calls commit or roll back together |
+| `@Transactional(readOnly = true)` | A read path, a method that only reads |
+| `@Transactional(rollbackFor = Exception.class)` | A method where a checked exception should also roll back |
 
-Use `@Transactional(readOnly = true)` on read paths. It states intent and lets Hibernate skip work such as dirty checking (comparing each loaded entity with its original state at commit), and some databases can optimize for it.
+A read path in a service:
 
 ```
 @Transactional(readOnly = true)
 public List<Workshop> open() { return repo.findByOpenTrue(); }
 ```
 
-Spring applies `@Transactional` through a proxy around your bean: the call goes through the proxy, which begins a transaction, calls your method, and then commits or rolls back.
-
-A call enters through the transactional proxyA caller invokes the proxy, which starts the transaction and calls the real bean. A this-call inside the bean does not pass through the proxy. Caller Proxy starts transaction Your service method Proxy commits or rolls back
-
-A this-call inside the bean skips the proxy.
-
-Two surprises follow. By default, rollback happens for unchecked exceptions and errors, not for checked exceptions. And a self-invocation through `this` skips the proxy, so its annotation has no effect. Setting `rollbackFor = Exception.class` makes checked exceptions roll back too.
-
-A class has `public void a() { this.b(); }` and `@Transactional public void b() { repo.save(seat); throw new IllegalStateException(); }`. A controller calls `a()`.
-
 ## Recap
 
-Every activity is answered, but this topic is not complete yet: 0 of 4 activities are done. Open an activity that did not pass and use Restart activity to try it again.
-
-- `@Transactional` on a service method groups writes into one commit or rollback.
+- `@Transactional` on a service method groups its writes into one commit or one rollback.
 - A proxy applies it, so a self-invocation through `this` skips it.
-- By default, unchecked exceptions roll back and checked exceptions commit.
+- By default, unchecked exceptions roll back and checked exceptions commit; `rollbackFor` changes that, and `readOnly = true` marks read paths.
+
+The Quick reference keeps this syntax handy.
 
 ## Cheat sheet
 
-Where to act: Add one annotation above each method.
+Read the last column of the table. Two things can stop this rollback: the call must go through the proxy, and the rule must include the exception. Which option changes the rule?
 
-Next step: One method writes twice; the other only reads. Which attribute expresses the second case?
+Look at how b() is called. Does that call pass through the proxy that starts the transaction?
 
-Printed alternative: Make move a single transaction and countOpen a read-only transaction. Starter file: `SeatService.java`.
+Add one annotation above each method; the TODOs show where. One method writes twice; the other only reads. Which attribute expresses the second case?
 
-Where to act: Change one control at a time and read the result line.
-
-Next step: Two separate things can stop this rollback. Which change starts a transaction at all, and which one changes the commit rule for checked exceptions?
-
-Printed alternative: Through the proxy, unchecked: rollback. Through the proxy, checked: commit, unless rollbackFor is set. Self-invocation: no transaction.
-
-- `@Transactional(rollbackFor = Exception.class)` includes checked exceptions.
-- Use `readOnly = true` on read paths.
+Quick reference Close Cheat sheet Transactional annotations and rollback rules from this topic, with generic examples Command or syntaxWhat it doesExample `@Transactional`Runs the method's repository calls as one transactionOn `placeOrder` in an `OrderService` `@Transactional(readOnly = true)`States that the method only readsOn a method that returns a list `@Transactional(rollbackFor = Type.class)`Also rolls back for that exception type, such as a checked one`rollbackFor = Exception.class` Default rollback ruleUnchecked exceptions and errors roll back; checked exceptions commit`RuntimeException` rolls back, `IOException` commits `this.method()`A call inside the same bean skips the proxy, so the annotation has no effectMove the method to another bean The practice editor on this page checks code against the task's checklist; it does not compile or run it.
 
 ## Sources
 
-Status: Sources checked on 30 November 2026.
+Checked against these live sources on 2026-11-30.
 
-- https://docs.spring.io/spring-framework/reference/data-access/transaction/declarative/annotations.html
-- https://docs.spring.io/spring-framework/reference/data-access/transaction/declarative/tx-propagation.html
-- https://docs.spring.io/spring-framework/reference/data-access/transaction/declarative/tx-decl-explained.html
-- https://docs.spring.io/spring-data/jpa/reference/jpa/transactions.html
+- Spring Framework reference: Using @Transactional
+- Spring Framework reference: Transaction propagation
+- Spring Framework reference: Understanding the declarative transaction implementation
+- Spring Data JPA reference: Transactionality
 
 ## Static interaction alternatives
 
 ### predict
 
-**Why each option is right or wrong**
-
-- **A. Correct answer:** Right. All writes in the transaction commit or roll back together.
-- **B. Not this one:** It ran inside a transaction that has not committed yet.
-- **C. Not this one:** Inside the service method transaction, they share one transaction.
-- **D. Not this one:** An unchecked exception triggers a rollback by default.
-
-### terminal
-
-**Printed alternative:** Make move a single transaction and countOpen a read-only transaction. Starter file: `SeatService.java`.
-
-### explore
-
-**Printed alternative:** Through the proxy, unchecked: rollback. Through the proxy, checked: commit, unless rollbackFor is set. Self-invocation: no transaction.
+Question: a @Transactional transfer(long fromRoom, long toRoom) method calls rooms.decrease(fromRoom) and then rooms.increase(toRoom), and the increase call throws an unchecked exception, one that extends RuntimeException. What happens to the decrease? Options: rolled back, because an unchecked exception left the transaction; it stays, because that statement already ran; it stays, because each repository call has its own commit; the exception is ignored and both are committed. Answer: rolled back. All writes in the transaction commit or roll back together, and an unchecked exception triggers a rollback by default.
 
 ### mcq
 
-**Why each option is right or wrong**
+Question: a @Transactional register(Seat seat) method saves the seat with repository.save and then throws the checked exception IOException. Another bean calls it through the proxy. Which change makes the save roll back? Options: add readOnly = true; add rollbackFor = Exception.class; nothing, because a checked exception already rolls the save back; call it as this.register(seat) from inside the class. Answer: add rollbackFor = Exception.class. By default only unchecked exceptions and errors roll back, readOnly does not change that rule, and a call through this skips the proxy, so no transaction starts.
 
-- **A. Not this one:** The annotation only works through the proxy, and <code>this.b()</code> never reaches it.
-- **B. Not this one:** <code>rollbackFor</code> changes which exceptions roll back, not whether the proxy is involved.
-- **C. Not this one:** It compiles normally, which is why this is easy to miss.
-- **D. Correct answer:** Right. With no transaction around `b()`, the repository's save runs in its own transaction and has already committed. Move `b()` to another bean so the call goes through the proxy.
+### mcq
+
+Question: a class has public void a() { this.b(); } and @Transactional public void b() { repo.save(seat); throw new IllegalStateException(); }. A controller calls a(). Is the save rolled back? Options: yes, b() is @Transactional and an unchecked exception rolls it back; yes, but only if b() also sets rollbackFor = Exception.class; it fails to compile; no, this.b() skips the proxy so no transaction wraps the save. Answer: no. With no transaction around b(), the repository's save runs in its own transaction and has already committed. Move b() to another bean so the call goes through the proxy.
+
+### explore
+
+Practice editor. Starter, SeatService.java: a @Service class with two methods. move(long from, long to) calls repository.decrease(from) and then repository.increase(to), with a TODO above it asking for the two writes to succeed or fail together. countOpen() returns repository.countByOpenTrue(), with a TODO above it asking to state that it only reads. Run checks the code against the two checklist items; it does not compile or run it.

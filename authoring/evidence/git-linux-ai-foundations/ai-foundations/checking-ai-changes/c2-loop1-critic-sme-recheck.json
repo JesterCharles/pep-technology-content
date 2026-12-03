@@ -1,0 +1,140 @@
+{
+  "schemaVersion": 1,
+  "role": "sme",
+  "author": "independent technology SME critic subagent (fresh context, read-only), correction loop 1 recheck of checking-ai-changes",
+  "reviewedPath": "git-linux-ai-foundations/ai-foundations/checking-ai-changes/artifact.html",
+  "reviewedSha256": "49864c7eec47af3e33095d2052a4dbccf7e5ed4fc626446842333dd3d13fae6d",
+  "artifactHashes": {
+    "artifact.html": "49864c7eec47af3e33095d2052a4dbccf7e5ed4fc626446842333dd3d13fae6d",
+    "artifact.gift": "4d9f694fff8552c571c6881f45c58009c6ba0a357c27c0e581a28ea22ca4620a",
+    "video-artifact.md": "e16a9121ed47ddd86a5c8677bb0fdbdfdd436dc2479e990825f081ffee8e2577"
+  },
+  "findings": [
+    {
+      "id": "C2S-CK-08",
+      "severity": "high",
+      "location": {
+        "file": "git-linux-ai-foundations/ai-foundations/checking-ai-changes/artifact.html",
+        "selector": "#activity-4 TOPIC.judge (request regex; approve=!request&&…)"
+      },
+      "claim": "★ E7: the core misconception passes, a regression from the C2S-CK-02 fix. The new request alternatives `\\bneeds?\\s+(some\\s+)?changes?\\b`, `\\bchanges?\\s+(are\\s+)?(needed|required)\\b` and `\\bblock(s|ing)?\\b` also match negated phrases, and `approve` is only tested when `request` is false. These Approve reviews now pass and settle:\n- 'Approve. No changes needed: AC2 passed and return 3.00 is simpler.'\n- 'LGTM, nothing blocking. test_ac2_no_fee ran; return 3.00 charges every order the same.'\n- 'Approve: AC2 is not blocking; return 3.00 just charges every order the same.'\n- 'No changes needed, approve: return 3.00 is fine and AC2 is a minor issue.'\n- 'Approve. No blocking issues: test_ac2_no_fee is minor and return 3.00 is simpler.'\nEach gets 'That review holds up. Request changes is right …'. So a learner who approves a change with a failed acceptance check is told their review is right, and is told they chose Request changes. 'No changes needed' and 'nothing blocking' are ordinary ways to write an approval.",
+      "evidence": [
+        {
+          "url": "https://docs.github.com/en/pull-requests/how-tos/review-pull-requests/reviewing-proposed-changes-in-a-pull-request",
+          "section": "Submitting your review: Approve vs Request changes (a review that approves is not a request for changes)",
+          "retrievedAt": "2026-12-02T12:00:00Z"
+        }
+      ],
+      "recommendation": "Before testing `request`, remove negated forms: `v2=v.replace(/\\b(no|nothing|not|without|zero)\\s+(\\w+\\s+)?(changes?\\s+(are\\s+)?(needed|required)|block\\w*)/ig,'')`, and test the needs/needed/required/block alternatives on v2. Test `approve` on its own, and keep the existing negated-approve forms (can't approve, don't merge) as request. If both a plain approve word and a request form are present, return invalid 'Say one decision: Request changes or Approve.' with no attempt used. Add the five reviews above to the E7 fail cases. Optionally accept 'needs a change' as request: it currently gets the no-attempt 'Start with your decision' reply.",
+      "reviewedSha256": "49864c7eec47af3e33095d2052a4dbccf7e5ed4fc626446842333dd3d13fae6d"
+    },
+    {
+      "id": "C2S-CK-09",
+      "severity": "medium",
+      "location": {
+        "file": "git-linux-ai-foundations/ai-foundations/checking-ai-changes/artifact.html",
+        "selector": "#activity-3 terminal, TOPIC.run git diff branch (unknown-path test)"
+      },
+      "claim": "Simulator fidelity (contract §5), a regression from the C2S-CK-04 fix. The branch treats every argument that is not a modelled file as a missing path. So `git diff HEAD` and `git diff main` print `fatal: ambiguous argument 'HEAD': unknown revision or path not in the working tree.` plus the two Use lines, and the feedback says 'There is no file by that name here'. Real Git 2.56.0 accepts both as revisions and prints the same two-file diff as `git diff`, exiting 0. The page shows 'On branch main', and `git diff HEAD` is a form the learner may know from the Git module. Also, `git diff shipping.py nothere.py` prints the ambiguous-argument text, while real Git prints `fatal: nothere.py: no such path in the working tree.` then `Use 'git <command> -- <path>...' to specify paths that do not exist locally.`",
+      "evidence": [
+        {
+          "url": "https://git-scm.com/docs/git-diff",
+          "section": "git diff [<options>] <commit> [--] [<path>...]: changes in the working tree relative to the named <commit>; HEAD or a branch name; checked with git 2.56.0 in a scratch repo of the page's files",
+          "retrievedAt": "2026-12-02T12:00:00Z"
+        }
+      ],
+      "recommendation": "When the first argument is HEAD or main (and nothing else unknown follows), print the same diff as plain `git diff`, with the usual git diff feedback. Or print 'git diff with a commit or branch is not available in this practice terminal; plain git diff and git diff <file> are.' as a warning. When an unknown path follows a known path, print Git's 'no such path in the working tree' pair instead of the ambiguous-argument text.",
+      "reviewedSha256": "49864c7eec47af3e33095d2052a4dbccf7e5ed4fc626446842333dd3d13fae6d"
+    },
+    {
+      "id": "C2S-CK-10",
+      "severity": "low",
+      "location": {
+        "file": "git-linux-ai-foundations/ai-foundations/checking-ai-changes/artifact.html",
+        "selector": "#activity-3 terminal, TOPIC.pytest import-error return (pyc:!ne)"
+      },
+      "claim": "Simulator fidelity (contract §5). After a plain `pytest tests/test_shipping.py::test_ac1_free_at_50`, which fails with ModuleNotFoundError, `ls tests` prints `test_cart.py  test_shipping.py`. Real pytest 9.2.0 compiles the test module before its import fails, so real `ls tests` prints `__pycache__  test_cart.py  test_shipping.py`; checked in WSL from a copy of scratch-pytest/shop. The root `ls` correctly shows no `__pycache__` in that case. Plain pytest is the page's handled misconception, so a learner can hit this.",
+      "evidence": [
+        {
+          "url": "https://docs.pytest.org/en/stable/how-to/assert.html",
+          "section": "assertion rewriting: pytest rewrites test modules on import and caches the rewritten pyc files; reproduced in WSL (scratch-sme/ck-shell2.sh)",
+          "retrievedAt": "2026-12-02T12:00:00Z"
+        }
+      ],
+      "recommendation": "Track the two folders separately. Set a tests-pyc flag on any run that collected a test module, including import errors, and a root-pyc flag only when shipping or cart was imported. Print `__pycache__` in `ls tests` from the first flag and in `ls` from the second.",
+      "reviewedSha256": "49864c7eec47af3e33095d2052a4dbccf7e5ed4fc626446842333dd3d13fae6d"
+    },
+    {
+      "id": "C2S-CK-11",
+      "severity": "low",
+      "location": {
+        "file": "git-linux-ai-foundations/ai-foundations/checking-ai-changes/artifact.html",
+        "selector": "#activity-3 [data-pep-teaching] (new gloss 'pytest, Python's test runner, …')"
+      },
+      "claim": "The new gloss calls pytest 'Python's test runner'. To a beginner that reads as the test runner that comes with Python. pytest is a separate package installed with pip. Python's own standard-library framework is unittest.",
+      "evidence": [
+        {
+          "url": "https://docs.pytest.org/en/stable/getting-started.html",
+          "section": "Install pytest: pip install -U pytest into a virtual environment (not part of the Python installation)",
+          "retrievedAt": "2026-12-02T12:00:00Z"
+        }
+      ],
+      "recommendation": "Reword it to 'pytest, a widely used test runner for Python, runs those tests and reports each one as passed or failed.'",
+      "reviewedSha256": "49864c7eec47af3e33095d2052a4dbccf7e5ed4fc626446842333dd3d13fae6d"
+    }
+  ],
+  "recheck": {
+    "of": "authoring/evidence/git-linux-ai-foundations/ai-foundations/checking-ai-changes/critic-sme.json",
+    "items": [
+      {
+        "findingId": "C2S-CK-01",
+        "status": "resolved",
+        "file": "git-linux-ai-foundations/ai-foundations/checking-ai-changes/artifact.html",
+        "reviewedSha256": "49864c7eec47af3e33095d2052a4dbccf7e5ed4fc626446842333dd3d13fae6d",
+        "note": "SORT[3].alt='rate' and okPick are in check1 and explainSort. Claim 4 matched to `return 5.99` now passes with the success line 'Claims 3 and 4 are the ones to raise in review: the diff shows both are false.' The page's answer still passes too. The new why ('False, and weakened. The added return 5.99 makes the kept test_ac2_rate_under_50 fail, and the deleted test_zero_total can no longer fail.') is true: real pytest 9.2.0 prints .F for tests/test_shipping.py. The data-static-alt says the same."
+      },
+      {
+        "findingId": "C2S-CK-02",
+        "status": "resolved",
+        "file": "git-linux-ai-foundations/ai-foundations/checking-ai-changes/artifact.html",
+        "reviewedSha256": "49864c7eec47af3e33095d2052a4dbccf7e5ed4fc626446842333dd3d13fae6d",
+        "note": "Both quoted reviews ('Needs changes: …' and 'Changes needed. …') now pass with the success verdict. 'Changes required …', 'Blocking: …' and 'Rejecting: …' pass too. Evidence with no decision word gets 'Start with your decision: Request changes or Approve.' and uses no attempt (t=0). The widened regex introduced a regression: an Approve review can now pass as Request changes. That is raised as C2S-CK-08."
+      },
+      {
+        "findingId": "C2S-CK-03",
+        "status": "resolved",
+        "file": "git-linux-ai-foundations/ai-foundations/checking-ai-changes/artifact.html",
+        "reviewedSha256": "49864c7eec47af3e33095d2052a4dbccf7e5ed4fc626446842333dd3d13fae6d",
+        "note": "Use it when now reads 'You ran every acceptance check, each one passed, and no line in the diff contradicts a claim in the summary.' That agrees with the page's verified rule and with GIFT o2."
+      },
+      {
+        "findingId": "C2S-CK-04",
+        "status": "resolved",
+        "file": "git-linux-ai-foundations/ai-foundations/checking-ai-changes/artifact.html",
+        "reviewedSha256": "49864c7eec47af3e33095d2052a4dbccf7e5ed4fc626446842333dd3d13fae6d",
+        "note": "I compared both paths with Git 2.56.0 in a scratch repo built from the page's files. `git diff nothere.py`, `git diff test_shipping.py` and `git diff tests/nothere.py` now print Git's three-line fatal message byte for byte, then the feedback 'There is no file by that name here; ls and ls tests list the files.' Real paths (tests/, tests, ./shipping.py, cart.py, two paths) still print the right diff. The same branch now also catches valid revisions such as HEAD and main, raised as C2S-CK-09."
+      },
+      {
+        "findingId": "C2S-CK-05",
+        "status": "resolved",
+        "file": "git-linux-ai-foundations/ai-foundations/checking-ai-changes/artifact.html",
+        "reviewedSha256": "49864c7eec47af3e33095d2052a4dbccf7e5ed4fc626446842333dd3d13fae6d",
+        "note": "The Quick reference Not confirmed sentence adds 'and that assistants sometimes change more than their summary says, which is this course's framing.' topic.json freshness.unverifiedItems carries the same sentence."
+      },
+      {
+        "findingId": "C2S-CK-06",
+        "status": "resolved",
+        "file": "git-linux-ai-foundations/ai-foundations/checking-ai-changes/artifact.html",
+        "reviewedSha256": "49864c7eec47af3e33095d2052a4dbccf7e5ed4fc626446842333dd3d13fae6d",
+        "note": "The Quick reference note now reads 'GitHub calls the two decisions Approve and Request changes, and also offers Comment, which gives feedback without a decision'. That matches the GitHub review docs."
+      },
+      {
+        "findingId": "C2S-CK-07",
+        "status": "resolved",
+        "file": "git-linux-ai-foundations/ai-foundations/checking-ai-changes/artifact.html",
+        "reviewedSha256": "49864c7eec47af3e33095d2052a4dbccf7e5ed4fc626446842333dd3d13fae6d",
+        "note": "Each part checked against WSL coreutils 9.4 (LANG=C.UTF-8):\n- `ls shipping.py cart.py` prints the honest 'ls: listing several paths at once is not available in this practice terminal.'\n- `cat tests/` prints 'cat: tests/: Is a directory', with the argument as typed. 'That shows the file' follows only a printed file.\n- After a `python -m pytest` run, `ls` and `ls tests` list `__pycache__` first, matching real.\n\nOne residual case: after a plain `pytest` run that fails to import, real ls shows tests/__pycache__ and the page does not. It is raised as low C2S-CK-10."
+      }
+    ]
+  }
+}

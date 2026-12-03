@@ -1,0 +1,221 @@
+<noscript><div class="nojs"><p>This topic needs JavaScript for its practice editor, terminal and checks. Turn JavaScript on to take part. Every activity below is still readable in order, with its task and the recap.</p></div></noscript>
+<main id="lesson" class="pep-main" data-pep-responsive data-pep-guidance-contract data-pep-anatomy="path" data-pep-flow="context-first" data-pep-complete="false" data-pep-current-activity="1" data-pep-unlocked-through="1" data-pep-required-minutes="15">
+<header class="pep-topicbar">
+  <h1>Compose: the Spring Boot service and its database</h1>
+  <div class="pep-topicbar__progress" id="progress" data-pep-progress><span id="prog-text">4 activities · about 15 min</span><span class="pep-progress pep-js-only" aria-hidden="true"><span class="seg is-current"></span><span class="seg"></span><span class="seg"></span><span class="seg"></span></span></div>
+  <div class="pep-topicbar__actions">
+    <details class="pep-objectives" data-pep-objectives>
+      <summary aria-controls="pep-objectives-body" aria-label="Topic objectives"><svg class="pep-objectives__icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="8.25" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10 9v5" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/><circle cx="10" cy="6.25" r="1.1" fill="currentColor"/></svg>Objectives</summary>
+      <div id="pep-objectives-body"><ul>
+        <li>Write a <code>compose.yaml</code> with a Spring Boot service built from its Dockerfile and a PostgreSQL service whose data lives in a named volume</li>
+        <li>Give the service its datasource URL, username and password through environment variables, with the password kept out of the file</li>
+        <li>Start, inspect and stop the stack with <code>docker compose up -d</code>, <code>ps</code> and <code>down</code>, and say what <code>down -v</code> also removes</li>
+      </ul></div>
+    </details>
+    <button type="button" class="pep-quickref-btn pep-js-only" id="quickref-btn" aria-haspopup="dialog" aria-label="Quick reference"><svg class="pep-objectives__icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><rect x="3.75" y="2.75" width="12.5" height="14.5" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M7 7h6M7 10h6M7 13h4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>Quick ref</button>
+  </div>
+</header>
+<nav class="pep-path-home pep-noprint" aria-label="Activities" data-pep-path-home><ol class="pep-path" data-pep-path>
+  <li class="pep-path__row" data-pep-path-row="1"><a class="pep-path__link" id="step-link-1" href="#activity-1" data-pep-activity-link aria-current="step"><span class="pep-path__n" aria-hidden="true">1</span><span class="pep-path__title">Several containers from one file</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+  <li class="pep-path__row" data-pep-path-row="2"><a class="pep-path__link" id="step-link-2" href="#activity-2" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">2</span><span class="pep-path__title">Write the Compose file for the API and database</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+  <li class="pep-path__row" data-pep-path-row="3"><a class="pep-path__link" id="step-link-3" href="#activity-3" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">3</span><span class="pep-path__title">Start, stop and reset the stack</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+  <li class="pep-path__row" data-pep-path-row="4"><a class="pep-path__link" id="step-link-4" href="#activity-4" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">4</span><span class="pep-path__title">Give a teammate an empty database</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+</ol></nav>
+
+<section class="pep-activity" id="activity-1" data-pep-activity data-pep-activity-kind="context" aria-labelledby="teach-1-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="true">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-1-h" tabindex="-1">Several containers from one file</h2>
+      <div class="pep-context" data-pep-context>
+        <p>Your API never runs alone: it needs PostgreSQL, and starting each container by hand gets old fast. Docker Compose describes the whole stack in one file, <code>compose.yaml</code>, so anyone on the team starts it with one command. The database keeps its rows in a named volume, and whether they survive depends on how you take the stack down. You will write the file for the API and its database, then see which take-down keeps the data and which wipes it.</p>
+      </div>
+    </div></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="activity">
+      <div class="control q pep-guess" data-restore="g1">
+        <fieldset data-interaction="predict" data-pep-predict id="predict-fs" aria-describedby="guess-q" data-static-alt="Question: a stack with an API and PostgreSQL storing data in a named volume; you run docker compose down, then docker compose up -d. Are the database rows still there? Answer: yes: named volumes outlive down, and PostgreSQL finds its rows again. down -v would delete them; the data lives in the database volume, not the API container; rebuilding images does not matter.">
+          <legend class="pep-task-lead" id="guess-q">You run <code>docker compose down</code>, then <code>docker compose up -d</code>. Are the database rows still there?</legend>
+          <div class="opts"><label class="opt"><input type="radio" name="predict" value="b"><span class="ot">No: <code>down</code> deletes everything</span></label><label class="opt"><input type="radio" name="predict" value="a"><span class="ot">Yes: the rows are still there</span></label><label class="opt"><input type="radio" name="predict" value="c"><span class="ot">No: the rows lived in the API container</span></label><label class="opt"><input type="radio" name="predict" value="d"><span class="ot">Only if the API image is rebuilt</span></label></div>
+        </fieldset>
+      </div>
+      <div class="feedback" id="fb-1" data-pep-feedback aria-live="polite"></div>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
+    </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+  </div>
+</section>
+
+<section class="pep-activity" id="activity-2" data-pep-activity aria-labelledby="teach-2-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-2-h" tabindex="-1">Write the Compose file for the API and database</h2>
+      <div data-pep-teaching>
+        <p>Each entry under <code>services</code> becomes a container. Inside a container, <code>localhost</code> is that container itself, so the API reaches the database by its <strong>service name</strong> and container port.</p>
+        <p><code>SPRING_DATASOURCE_URL</code> sets <code>spring.datasource.url</code>, as in the Spring Boot configuration topic. <code>${STORE_PASSWORD}</code> is filled from an untracked <code>.env</code> file beside <code>compose.yaml</code>.</p>
+        <p class="ex-cap">Worked example: another stack, whose database service is <code>store</code>.</p>
+        {{ex store}}
+      </div>
+      <section data-pep-where-fits aria-labelledby="on-the-job-2"><h2 id="on-the-job-2">On the job</h2>
+        <p data-pep-fit-decision><strong>Decision:</strong> Does this value belong in <code>compose.yaml</code> or in <code>.env</code>?</p>
+        <p data-pep-fit-good><strong>Use it when:</strong> It is a password or differs per machine: write <code>${NAME}</code> and keep the value in the untracked <code>.env</code>.</p>
+        <p data-pep-fit-boundary><strong>→ Choose something else when:</strong> It is shared and not secret, such as the URL; write it into <code>compose.yaml</code> so the team reviews it.</p>
+        <p data-pep-fit-work><strong>At work:</strong> A reviewer of your Compose pull request flags a password typed into <code>compose.yaml</code>.</p>
+        <p data-pep-fit-interview><strong>In interviews:</strong> You may be asked how you keep database credentials out of the repository when using Compose.</p>
+      </section>
+    </div></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="activity">
+      <div id="task-2" class="task" data-pep-task data-pep-may-stall>
+        <h3>Your task</h3>
+        <p class="pep-task-lead" id="task-2-lead">Connect the API to PostgreSQL in <code>compose.yaml</code>; <code>.env</code> already sets <code>DB_PASSWORD</code>.</p>
+        <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="env"><span><code>api</code> gets the datasource URL, username and the password from <code>.env</code></span><span class="st"></span></li><li data-goal="dbpw"><span><code>db</code> gets the same password from <code>.env</code></span><span class="st"></span></li><li data-goal="mount"><span><code>db</code> keeps its data in a named volume</span><span class="st"></span></li><li data-goal="decl"><span>That volume is declared at the top level</span><span class="st"></span></li></ul></section>
+        <details class="pep-hint" data-pep-hint data-pep-hint-for="task-2" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 2 for Activity 2</span></summary><div class="pep-hint__body"><p data-pep-hint-target><strong>Where to look:</strong> the example's URL: it names the database service <code>store</code> and the database <code>stock</code> that its <code>POSTGRES_DB</code> creates.</p><p data-pep-hint-step><strong>Next step:</strong> Your database service is <code>db</code>; read its <code>POSTGRES_DB</code> and <code>POSTGRES_USER</code> lines for the database name and user to reuse.</p><details class="pep-hint" data-pep-hint data-pep-hint-for="task-2" data-pep-hint-order="2" data-section-skip><summary><span>Another hint</span><span class="pep-hint__ordinal">Hint 2 of 2 for Activity 2</span></summary><div class="pep-hint__body"><p data-pep-hint-target><strong>Where to look:</strong> the Problems tab; each Problem names the line to change.</p><p data-pep-hint-step><strong>Next step:</strong> Fix the first Problem only, run the checks again and repeat. A Problem about the volume usually means the top-level <code>volumes:</code> key is still missing.</p></div></details></div></details>
+      </div>
+      {{editor 2}}
+      <div class="feedback" id="fb-2" data-pep-feedback aria-live="polite"></div>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
+    </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+  </div>
+</section>
+
+<section class="pep-activity" id="activity-3" data-pep-activity aria-labelledby="teach-3-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-3-h" tabindex="-1">Start, stop and reset the stack</h2>
+      <div data-pep-teaching>
+        <p>Run these from the folder that holds <code>compose.yaml</code>. They differ in what happens to the named volume.</p>
+        <div class="pep-table-wrap"><table class="pep-table">
+          <caption class="vh">Compose commands and what each does to the named volume</caption>
+          <thead><tr><th scope="col">Command</th><th scope="col">What it does</th><th scope="col">Named volume</th></tr></thead>
+          <tbody>
+            <tr><th scope="row"><code>docker compose up -d</code></th><td>Builds missing images, creates the network, volume and containers, and starts them in the background</td><td>Created, or reused</td></tr>
+            <tr><th scope="row"><code>docker compose ps</code></th><td>Shows each container's state</td><td>Unchanged</td></tr>
+            <tr><th scope="row"><code>docker compose down</code></th><td>Takes the stack's containers and network away</td><td>Kept, with its data</td></tr>
+            <tr><th scope="row"><code>docker compose down -v</code></th><td>Same, and wipes named volumes</td><td>Deleted: the data is gone</td></tr>
+            <tr><th scope="row"><code>docker volume ls</code></th><td>Lists the volumes that still exist</td><td>Unchanged</td></tr>
+          </tbody>
+        </table></div>
+      </div>
+    </div></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="activity">
+      <div id="task-3" class="task" data-pep-task data-pep-may-stall>
+        <h3>Your task</h3>
+        <p class="pep-task-lead" id="task-3-lead">Before you reset a shared dev database, see which take-down keeps its data and which deletes it.</p>
+        <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="up"><span>The stack is up and listed with <code>ps</code></span><span class="st"></span></li><li data-goal="keep"><span>After <code>down</code>, the volume is still listed</span><span class="st"></span></li><li data-goal="gone"><span>After <code>down -v</code>, the volume is gone</span><span class="st"></span></li></ul></section>
+        <details class="pep-hint" data-pep-hint data-pep-hint-for="task-3" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 1 for Activity 3</span></summary><div class="pep-hint__body"><p data-pep-hint-target><strong>Where to look:</strong> the output of your last <code>docker volume ls</code>: is <code>shop_pgdata</code> listed? Compose prefixes names with the project folder, <code>shop</code>, so your <code>pgdata</code> is listed as <code>shop_pgdata</code>.</p><p data-pep-hint-step><strong>Next step:</strong> Each check reads the volume list right after a take-down. Run that take-down command, then <code>docker volume ls</code> straight after it.</p></div></details>
+      </div>
+      <div data-model-slot>
+<figure id="live-model" class="model" aria-labelledby="model-cap">
+  <figcaption id="model-cap">Project shop: what Compose has created (simulated)</figcaption>
+  <div class="boxes">
+    <div class="box"><h3>Containers</h3><ul id="m-ctr"><li>None yet</li></ul></div>
+    <div class="box"><h3>Network and volume</h3><ul id="m-res"><li>None yet</li></ul></div>
+  </div>
+  <p class="mnote" id="m-note" aria-live="polite">Nothing created yet.</p>
+</figure>
+      </div>
+      <div class="control q" data-restore="3">
+        <div class="term" data-interaction="terminal" data-steps="3" data-static-alt="Terminal activity in the shop folder, with the compose.yaml from Activity 2 and nothing created yet. The terminal runs docker compose up -d, ps, down, down -v and docker volume ls. Task: before you reset a shared dev database, see which take-down keeps its data and which deletes it. Checklist: the stack is up and listed with ps; after down, the volume is still listed; after down -v, the volume is gone.">
+          <p class="term-top"><span>Practice terminal (simulated, in the <code>shop</code> folder)</span><span class="keys" id="keys-3"><kbd>Enter</kbd> runs · <kbd>↑</kbd><kbd>↓</kbd> history · <kbd>Tab</kbd> completes · <kbd>Esc</kbd> leaves</span></p>
+          <div class="log" id="log-3" role="log" tabindex="0" aria-label="Terminal output, scrollable"></div>
+          <div class="cmdline" data-term="3">
+            <label for="cmd-3"><span class="pr">shop$</span><span class="vh"> command</span></label>
+            <input type="text" id="cmd-3" data-pep-explore spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="Type a command" aria-describedby="task-3-lead keys-3">
+            <button type="button" class="ghost runbtn">Run</button>
+          </div>
+        </div>
+        <p class="simnote">Runs <code>docker compose up -d</code>, <code>ps</code>, <code>down</code>, <code>down -v</code> and <code>docker volume ls</code>. Output is simulated and shortened.</p>
+      </div>
+      <div class="feedback" id="fb-3" data-pep-feedback aria-live="polite"></div>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
+    </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+  </div>
+</section>
+
+<section class="pep-activity" id="activity-4" data-pep-activity aria-labelledby="teach-4-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-4-h" tabindex="-1">Give a teammate an empty database</h2>
+      <div data-pep-teaching>
+        <p>A Flyway migration failed halfway, so a teammate needs an empty local database to rerun it from scratch. Your stack is running, and its rows live in the named volume <code>pgdata</code>.</p>
+      </div>
+    </div>
+    <section class="recap is-pending" id="recap" data-pep-recap aria-labelledby="recap-h">
+      <h3 id="recap-h" tabindex="-1">What you can now do</h3>
+      <p id="complete-msg" class="complete pep-js-only"></p>
+      <ul>
+        <li>The API reaches PostgreSQL by service name and container port: <code>db:5432</code>.</li>
+        <li>The password comes from the untracked <code>.env</code>; the data lives in a declared named volume.</li>
+        <li>Data survives <code>down</code>; <code>down -v</code> wipes it, and the next <code>up</code> starts empty.</li>
+      </ul>
+    </section></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="activity">
+      <div id="task-4" class="task" data-pep-task data-pep-may-stall>
+        <h3>Your task</h3>
+        <p class="pep-task-lead" id="task-4-lead">Reset the stack so PostgreSQL starts with no rows, then bring it back up for your teammate.</p>
+        <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="wipe"><span>The stack and its data volume are removed</span><span class="st"></span></li><li data-goal="fresh"><span>The stack starts on a new, empty volume</span><span class="st"></span></li><li data-goal="check"><span>Both services are listed as Up</span><span class="st"></span></li></ul></section>
+        <details class="pep-hint" data-pep-hint data-pep-hint-for="task-4" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 1 for Activity 4</span></summary><div class="pep-hint__body"><p data-pep-hint-target><strong>Where to look:</strong> the Named volume column in the reading of Activity 3.</p><p data-pep-hint-step><strong>Next step:</strong> Pick the take-down that removes named volumes too. After the next <code>up -d</code>, the Volume line says <code>Created</code> for an empty database and <code>Found</code> when the old rows are back.</p></div></details>
+      </div>
+      <div data-model-slot></div>
+      <div class="control q" data-restore="4">
+        <div class="term" data-interaction="terminal" data-steps="3" data-static-alt="Terminal activity in the shop folder: the stack is running, and its rows live in volume shop_pgdata. The terminal runs docker compose up -d, ps, down, down -v and docker volume ls. Task: reset the stack so PostgreSQL starts with no rows, then bring it back up for your teammate. Checklist: the stack and its data volume are removed; the stack starts on a new, empty volume; both services are listed as Up.">
+          <p class="term-top"><span>Practice terminal (simulated, in the <code>shop</code> folder)</span><span class="keys" id="keys-4"><kbd>Enter</kbd> runs · <kbd>↑</kbd><kbd>↓</kbd> history · <kbd>Tab</kbd> completes · <kbd>Esc</kbd> leaves</span></p>
+          <div class="log" id="log-4" role="log" tabindex="0" aria-label="Terminal output, scrollable"></div>
+          <div class="cmdline" data-term="4">
+            <label for="cmd-4"><span class="pr">shop$</span><span class="vh"> command</span></label>
+            <input type="text" id="cmd-4" data-pep-explore spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="Type a command" aria-describedby="task-4-lead keys-4">
+            <button type="button" class="ghost runbtn">Run</button>
+          </div>
+        </div>
+        <p class="simnote">Runs <code>docker compose up -d</code>, <code>ps</code>, <code>down</code>, <code>down -v</code> and <code>docker volume ls</code>. Output is simulated and shortened.</p>
+      </div>
+      <div class="feedback" id="fb-4" data-pep-feedback aria-live="polite"></div>
+      <section class="pep-done q" id="done-panel" aria-labelledby="done-h" hidden>
+        <h3 id="done-h" tabindex="-1"><svg class="pep-done__icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="8.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M6 10.5l2.8 2.8L14.2 7.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Topic complete</h3>
+        <p>You wrote a Compose file for the API and its database, and you know which take-down keeps the data and which deletes it.</p>
+        <p><strong>Next:</strong> take the topic quiz.</p>
+      </section>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
+    </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+  </div>
+</section>
+<div class="pep-activity-actions pep-js-only" role="group" aria-label="Activity navigation" data-pep-activity-nav>
+  <button type="button" class="ghost" id="reset" data-pep-reset>Restart activity</button>
+  <button type="button" class="ghost" id="previous-activity" data-pep-previous disabled>Previous activity</button>
+  <button type="button" class="primary" id="next-activity" data-pep-next data-pep-next-mode="continue" disabled>Continue</button>
+</div>
+
+<aside class="pep-quickref" id="quickref" aria-labelledby="quickref-h" data-section-skip>
+  <div class="pep-quickref__head"><h2 id="quickref-h" tabindex="-1">Quick reference</h2><button type="button" class="ghost pep-js-only" id="quickref-close" aria-label="Close Quick reference">Close</button></div>
+  <section class="pep-quickref__part" data-pep-cheat-sheet aria-labelledby="cheat-h">
+    <h3 id="cheat-h">Cheat sheet</h3>
+    <div class="pep-table-wrap"><table class="pep-table">
+      <caption class="vh">Compose file syntax and commands from this topic, with generic examples</caption>
+      <thead><tr><th scope="col">Syntax or command</th><th scope="col">What it does</th><th scope="col">Example</th></tr></thead>
+      <tbody>
+        <tr><th scope="row"><var>name</var><code>:</code> under <code>services:</code></th><td>Each entry becomes a container; its name is also its host name</td><td><code>web:</code></td></tr>
+        <tr><th scope="row"><code>build:</code> <var>folder</var></th><td>Builds the service from the Dockerfile in that folder</td><td><code>build: ./web</code></td></tr>
+        <tr><th scope="row"><code>image:</code> <var>name</var><code>:</code><var>tag</var></th><td>Uses a ready-made image</td><td><code>image: redis:8</code></td></tr>
+        <tr><th scope="row"><code>ports:</code> <code>- "127.0.0.1:</code><var>host</var><code>:</code><var>container</var><code>"</code></th><td>Publishes a port on this machine only</td><td><code>- "127.0.0.1:3000:3000"</code></td></tr>
+        <tr><th scope="row"><code>environment:</code> <var>KEY</var><code>:</code> <var>value</var></th><td>Sets environment variables in the container</td><td><code>LOG_LEVEL: debug</code></td></tr>
+        <tr><th scope="row"><code>${</code><var>NAME</var><code>}</code></th><td>Filled from <code>.env</code> when Compose reads the file</td><td><code>API_KEY: ${API_KEY}</code></td></tr>
+        <tr><th scope="row"><code>volumes:</code> <code>- </code><var>name</var><code>:</code><var>path</var></th><td>Mounts a named volume at a path in the container</td><td><code>- cache:/data</code></td></tr>
+        <tr><th scope="row">Top-level <code>volumes:</code> <var>name</var><code>:</code></th><td>Declares a named volume</td><td><code>cache:</code></td></tr>
+        <tr><th scope="row"><code>docker compose up -d</code></th><td>Creates and starts the stack in the background</td><td><code>docker compose up -d</code></td></tr>
+        <tr><th scope="row"><code>docker compose ps</code></th><td>Shows each container's state</td><td><code>docker compose ps</code></td></tr>
+        <tr><th scope="row"><code>docker compose down</code></th><td>Containers and network go; volumes stay</td><td><code>docker compose down</code></td></tr>
+        <tr><th scope="row"><code>docker compose down -v</code></th><td>Also removes named volumes and their data</td><td><code>docker compose down -v</code></td></tr>
+        <tr><th scope="row"><code>docker volume ls</code></th><td>Lists volumes, prefixed with the project folder</td><td><code>docker volume ls</code></td></tr>
+      </tbody>
+    </table></div>
+    <p class="pep-quickref__note">Indent with spaces, never tabs. The practice <code>.env</code> (in <code>.gitignore</code>) sets <code>DB_PASSWORD=dev-only-1</code>, a disposable local value. Versions shown: Docker Compose 5.6 (the <code>docker compose</code> plugin), Docker Engine 29, PostgreSQL 18, Spring Boot 4.1.</p>
+  </section>
+  <section class="pep-quickref__part sources" data-pep-sources aria-labelledby="sources-h">
+    <details data-section-skip><summary id="sources-h">Sources and review date</summary>
+    <p>Re-checked against these live official sources on 1 December 2026. The project folder is called shop, so names start with shop. Output is simulated and shortened.</p><ul><li><a href="https://docs.docker.com/compose/" rel="noopener">Docker Docs: Docker Compose overview</a></li><li><a href="https://docs.docker.com/reference/compose-file/services/" rel="noopener">Compose file reference: services (build, image, ports, environment, volumes)</a></li><li><a href="https://docs.docker.com/reference/compose-file/volumes/" rel="noopener">Compose file reference: top-level volumes</a></li><li><a href="https://docs.docker.com/compose/how-tos/environment-variables/set-environment-variables/" rel="noopener">Docker Docs: Set environment variables in containers (interpolation, .env)</a></li><li><a href="https://docs.docker.com/reference/cli/docker/compose/up/" rel="noopener">Docker CLI reference: docker compose up</a></li><li><a href="https://docs.docker.com/reference/cli/docker/compose/down/" rel="noopener">Docker CLI reference: docker compose down (-v)</a></li><li><a href="https://docs.docker.com/compose/how-tos/use-secrets/" rel="noopener">Docker Docs: Manage secrets securely in Docker Compose</a></li><li><a href="https://github.com/compose-spec/compose-spec/blob/main/spec.md" rel="noopener">Compose Specification</a></li><li><a href="https://docs.spring.io/spring-boot/reference/features/external-config.html" rel="noopener">Spring Boot reference: Externalized configuration (environment variables)</a></li><li><a href="https://hub.docker.com/_/postgres" rel="noopener">Docker Hub: postgres official image (POSTGRES_PASSWORD, POSTGRES_USER, POSTGRES_DB)</a></li></ul>
+    </details>
+  </section>
+</aside>
+</main>
+<dialog class="pep-quickref-dialog" id="quickref-dialog" aria-labelledby="quickref-h"></dialog>

@@ -1,0 +1,235 @@
+<main id="lesson" class="pep-main" data-pep-responsive data-pep-guidance-contract data-pep-anatomy="path" data-pep-flow="context-first" data-pep-complete="false" data-pep-current-activity="1" data-pep-unlocked-through="1" data-pep-required-minutes="{{MINUTES}}">
+<header class="pep-topicbar">
+  <h1>How transactions work in Spring</h1>
+  <div class="pep-topicbar__progress" id="progress" data-pep-progress><span id="prog-text">4 activities · about {{MINUTES}} min</span><span class="pep-progress pep-js-only" aria-hidden="true"><span class="seg is-current"></span><span class="seg"></span><span class="seg"></span><span class="seg"></span></span></div>
+  <div class="pep-topicbar__actions">
+    <details class="pep-objectives" data-pep-objectives>
+      <summary aria-controls="pep-objectives-body" aria-label="Topic objectives"><svg class="pep-objectives__icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="8.25" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10 9v5" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/><circle cx="10" cy="6.25" r="1.1" fill="currentColor"/></svg>Objectives</summary>
+      <div id="pep-objectives-body"><ul>
+        <li>Mark a service method <code>@Transactional</code> so that several repository writes commit or roll back together</li>
+        <li>Predict whether a transaction rolls back for an unchecked exception, a checked exception and a self-invocation through <code>this</code></li>
+        <li>Use <code>@Transactional(readOnly = true)</code> for read paths and explain the proxy that applies transactional behavior</li>
+      </ul></div>
+    </details>
+    <a class="pep-quickref-trigger pep-noprint" id="quickref-btn" href="#pep-quickref" aria-haspopup="dialog" aria-label="Quick reference" data-pep-quickref-open><svg class="pep-objectives__icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><rect x="3.75" y="2.75" width="12.5" height="14.5" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M7 7h6M7 10h6M7 13h4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>Quick ref</a>
+  </div>
+</header>
+<nav class="pep-path-home pep-noprint" aria-label="Activities" data-pep-path-home><ol class="pep-path" data-pep-path>
+  <li class="pep-path__row" data-pep-path-row="1"><a class="pep-path__link" id="step-link-1" href="#activity-1" data-pep-activity-link aria-current="step"><span class="pep-path__n" aria-hidden="true">1</span><span class="pep-path__title">Why a service method needs a transaction</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+  <li class="pep-path__row" data-pep-path-row="2"><a class="pep-path__link" id="step-link-2" href="#activity-2" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">2</span><span class="pep-path__title">Find when a rollback happens</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+  <li class="pep-path__row" data-pep-path-row="3"><a class="pep-path__link" id="step-link-3" href="#activity-3" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">3</span><span class="pep-path__title">Review a call through this</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+  <li class="pep-path__row" data-pep-path-row="4"><a class="pep-path__link" id="step-link-4" href="#activity-4" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">4</span><span class="pep-path__title">Make two writes one unit of work</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+</ol></nav>
+
+<section class="pep-activity" id="activity-1" data-pep-activity data-pep-activity-kind="context" aria-labelledby="teach-1-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="true">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-1-h" tabindex="-1">Why a service method needs a transaction</h2>
+      <div class="pep-context" data-pep-context>
+        <p>A service method that writes twice, such as moving a seat from one room to another, must never leave only one write behind. You met transactions in the SQL course (Transactions and ACID); Spring applies them with an annotation on the method. Most services you write will have a few of these, and a rollback that does not happen is a common production bug. Here you see what a failed transfer leaves, learn when a rollback happens, and mark a service's methods yourself.</p>
+      </div>
+    </div></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="activity">
+      <div class="control q pep-guess" data-restore="1">
+        <fieldset data-interaction="predict" data-pep-predict id="predict-fs" aria-describedby="guess-q" data-static-alt="Question: a @Transactional transfer(long fromRoom, long toRoom) method calls rooms.decrease(fromRoom) and then rooms.increase(toRoom), and the increase call throws an unchecked exception, one that extends RuntimeException. What happens to the decrease? Options: rolled back, because an unchecked exception left the transaction; it stays, because that statement already ran; it stays, because each repository call has its own commit; the exception is ignored and both are committed. Answer: rolled back. All writes in the transaction commit or roll back together, and an unchecked exception triggers a rollback by default.">
+          <legend class="pep-task-lead" id="guess-q">The <code>increase</code> call throws an unchecked exception, one that extends <code>RuntimeException</code>. What happens to the <code>decrease</code>?</legend>
+          <pre class="ex" aria-label="A transfer that fails halfway"><code>@Transactional
+public void transfer(long fromRoom, long toRoom) {
+  rooms.decrease(fromRoom);
+  rooms.increase(toRoom);   // throws an unchecked exception
+}</code></pre>
+          <div class="opts"><label class="opt"><input type="radio" name="predict" value="rolled"><span class="ot">Rolled back: an unchecked exception left the transaction</span></label><label class="opt"><input type="radio" name="predict" value="ran"><span class="ot">It stays, because that statement already ran</span></label><label class="opt"><input type="radio" name="predict" value="own"><span class="ot">It stays, because each repository call has its own commit</span></label><label class="opt"><input type="radio" name="predict" value="ignored"><span class="ot">The exception is ignored, and both are committed</span></label></div>
+        </fieldset>
+      </div>
+      <div class="feedback" id="fb-1" data-pep-feedback aria-live="polite"></div>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
+    </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+  </div>
+</section>
+
+<section class="pep-activity" id="activity-2" data-pep-activity aria-labelledby="teach-2-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-2-h" tabindex="-1">Find when a rollback happens</h2>
+      <div data-pep-teaching>
+        <p>Spring applies <code>@Transactional</code> through a proxy around your bean. A call from another bean goes through the proxy:</p>
+        <ol>
+          <li>The caller invokes the proxy.</li>
+          <li>The proxy starts a transaction and calls your method.</li>
+          <li>The proxy commits, or rolls back when an exception left your method.</li>
+        </ol>
+        <p>Which exceptions roll back is a rule you can change:</p>
+        <div class="pep-table-wrap"><table class="pep-table">
+          <caption class="vh">What happens when each kind of exception leaves a transactional method</caption>
+          <thead><tr><th scope="col">Exception</th><th scope="col">Outcome by default</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Unchecked (extends <code>RuntimeException</code>), or an <code>Error</code></th><td>Rolls back</td></tr>
+            <tr><th scope="row">Checked, such as <code>IOException</code></th><td>Commits what was written</td></tr>
+            <tr><th scope="row">Checked, with <code>rollbackFor = Exception.class</code> on the annotation</th><td>Rolls back</td></tr>
+          </tbody>
+        </table></div>
+      </div>
+    </div></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="activity">
+      <div id="task-2" class="task" data-pep-task data-pep-may-stall>
+        <h3>Your task</h3>
+        <p class="pep-task-lead" id="task-2-lead">Pick the change that makes a checked exception roll back the save.</p>
+        <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="answer"><span>Choose the right answer</span><span class="st"></span></li></ul></section>
+        <details class="pep-hint" data-pep-hint data-pep-hint-for="task-2" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 1 for Activity 2</span></summary><div class="pep-hint__body"><span data-pep-hint-target>Read the last column of the table.</span> <span data-pep-hint-step>Two things can stop this rollback: the call must go through the proxy, and the rule must include the exception. Which option changes the rule?</span></div></details>
+      </div>
+      <div class="pep-js-only control" data-restore="2">
+        <fieldset data-interaction="mcq" id="cf-2" data-static-alt="Question: a @Transactional register(Seat seat) method saves the seat with repository.save and then throws the checked exception IOException. Another bean calls it through the proxy. Which change makes the save roll back? Options: add readOnly = true; add rollbackFor = Exception.class; nothing, because a checked exception already rolls the save back; call it as this.register(seat) from inside the class. Answer: add rollbackFor = Exception.class. By default only unchecked exceptions and errors roll back, readOnly does not change that rule, and a call through this skips the proxy, so no transaction starts.">
+          <legend class="pep-task-lead">Another bean calls <code>register</code> through the proxy, and the checked <code>IOException</code> leaves it. Which change makes the save roll back?</legend>
+          <pre class="ex" aria-label="A transactional method that throws a checked exception"><code>@Transactional
+public void register(Seat seat) throws IOException {
+  repository.save(seat);
+  throw new IOException("mail server down");
+}</code></pre>
+          <div class="opts"><label class="opt"><input type="radio" name="choice-2" value="readonly"><span class="ot">Add <code>readOnly = true</code></span></label><label class="opt"><input type="radio" name="choice-2" value="rollbackfor"><span class="ot">Add <code>rollbackFor = Exception.class</code></span></label><label class="opt"><input type="radio" name="choice-2" value="nothing"><span class="ot">Nothing: a checked exception already rolls the save back</span></label><label class="opt"><input type="radio" name="choice-2" value="self"><span class="ot">Call it as <code>this.register(seat)</code> from inside the class</span></label></div>
+          <button type="button" class="primary" id="check-2">Check</button>
+        </fieldset>
+      </div>
+      <div class="feedback" id="fb-2" data-pep-feedback aria-live="polite"></div>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
+    </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+  </div>
+</section>
+
+<section class="pep-activity" id="activity-3" data-pep-activity aria-labelledby="teach-3-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-3-h" tabindex="-1">Review a call through this</h2>
+      <div data-pep-teaching>
+        <p>The proxy only sees calls that come from outside the bean. A call from inside the same class, such as <code>this.sendOne()</code>, goes straight to the method, so the annotation on that method has no effect. Moving the called method to another bean makes the call go through the proxy.</p>
+        <pre class="ex"><code>@Service
+class NoticeService {
+  public void sendAll() {
+    this.sendOne();   // a call through this skips the proxy
+  }
+
+  @Transactional
+  public void sendOne() { /* ... */ }
+}</code></pre>
+      </div>
+    </div></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="activity">
+      <div id="task-3" class="task" data-pep-task data-pep-may-stall>
+        <h3>Your task</h3>
+        <p class="pep-task-lead" id="task-3-lead">Decide whether a method reached through this gets a rollback.</p>
+        <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="answer"><span>Choose the right answer</span><span class="st"></span></li></ul></section>
+        <details class="pep-hint" data-pep-hint data-pep-hint-for="task-3" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 1 for Activity 3</span></summary><div class="pep-hint__body"><span data-pep-hint-target>Look at how b() is called.</span> <span data-pep-hint-step>Does that call pass through the proxy that starts the transaction?</span></div></details>
+      </div>
+      <div class="pep-js-only control" data-restore="3">
+        <fieldset data-interaction="mcq" id="cf-3" data-static-alt="Question: a class has public void a() { this.b(); } and @Transactional public void b() { repo.save(seat); throw new IllegalStateException(); }. A controller calls a(). Is the save rolled back? Options: yes, b() is @Transactional and an unchecked exception rolls it back; yes, but only if b() also sets rollbackFor = Exception.class; it fails to compile; no, this.b() skips the proxy so no transaction wraps the save. Answer: no. With no transaction around b(), the repository's save runs in its own transaction and has already committed. Move b() to another bean so the call goes through the proxy.">
+          <legend class="pep-task-lead">A controller calls <code>a()</code>. Does the <code>@Transactional</code> on <code>b()</code> roll the save back?</legend>
+          <pre class="ex" aria-label="A method that calls another through this"><code>public void a() { this.b(); }
+
+@Transactional
+public void b() {
+  repo.save(seat);
+  throw new IllegalStateException();
+}</code></pre>
+          <div class="opts"><label class="opt"><input type="radio" name="choice-3" value="yes"><span class="ot">Yes. <code>b()</code> is <code>@Transactional</code>, and an unchecked exception rolls it back</span></label><label class="opt"><input type="radio" name="choice-3" value="yesrf"><span class="ot">Yes, but only if <code>b()</code> also sets <code>rollbackFor = Exception.class</code></span></label><label class="opt"><input type="radio" name="choice-3" value="compile"><span class="ot">It fails to compile</span></label><label class="opt"><input type="radio" name="choice-3" value="no"><span class="ot">No. <code>this.b()</code> skips the proxy, so no transaction wraps the save</span></label></div>
+          <button type="button" class="primary" id="check-3">Check</button>
+        </fieldset>
+      </div>
+      <div class="feedback" id="fb-3" data-pep-feedback aria-live="polite"></div>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
+    </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+  </div>
+</section>
+
+<section class="pep-activity" id="activity-4" data-pep-activity aria-labelledby="teach-4-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-4-h" tabindex="-1">Make two writes one unit of work</h2>
+      <div data-pep-teaching>
+        <p>Put <code>@Transactional</code> on the service method that represents one business operation, so its repository calls commit or roll back together. On a read path, state that nothing is written: it lets Hibernate skip work such as dirty checking (comparing each loaded entity with its original state at commit), and some databases can optimize for it.</p>
+        <div class="pep-table-wrap"><table class="pep-table">
+          <caption class="vh">The transactional annotations and where each goes</caption>
+          <thead><tr><th scope="col">Annotation</th><th scope="col">Put it on</th></tr></thead>
+          <tbody>
+            <tr><th scope="row"><code>@Transactional</code></th><td>A method that writes: its repository calls commit or roll back together</td></tr>
+            <tr><th scope="row"><code>@Transactional(readOnly = true)</code></th><td>A read path, a method that only reads</td></tr>
+            <tr><th scope="row"><code>@Transactional(rollbackFor = Exception.class)</code></th><td>A method where a checked exception should also roll back</td></tr>
+          </tbody>
+        </table></div>
+        <p>A read path in a service:</p>
+        <pre class="ex"><code>@Transactional(readOnly = true)
+public List&lt;Workshop&gt; open() { return repo.findByOpenTrue(); }</code></pre>
+      </div>
+      <section data-pep-where-fits aria-labelledby="on-the-job-4"><h2 id="on-the-job-4">On the job</h2>
+        <p data-pep-fit-decision><strong>Decision:</strong> Where should the transaction boundary sit?</p>
+        <p data-pep-fit-good><strong>Use it when:</strong> A service method that is one business operation, with all its writes.</p>
+        <p data-pep-fit-boundary><strong>→ Choose something else when:</strong> A long operation that calls a remote service; holding a database transaction during the remote call ties up a connection, so make the remote call first, outside any transaction, then call a <code>@Transactional</code> method on another bean that does only the database writes.</p>
+        <p data-pep-fit-work><strong>At work:</strong> Reviewers check where <code>@Transactional</code> sits, and ask what happens to half-done writes when a call fails.</p>
+        <p data-pep-fit-interview><strong>In interviews:</strong> Expect “why did my <code>@Transactional</code> method not roll back?”; Activities 2 and 3 practise it.</p>
+      </section>
+    </div>
+    <section class="recap is-pending" id="recap" data-pep-recap aria-labelledby="recap-h">
+      <h3 id="recap-h" tabindex="-1">What you can now do</h3>
+      <ul>
+        <li><code>@Transactional</code> on a service method groups its writes into one commit or one rollback.</li>
+        <li>A proxy applies it, so a self-invocation through <code>this</code> skips it.</li>
+        <li>By default, unchecked exceptions roll back and checked exceptions commit; <code>rollbackFor</code> changes that, and <code>readOnly = true</code> marks read paths.</li>
+      </ul>
+      <p>The Quick reference keeps this syntax handy.</p>
+    </section></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="code">
+      <div id="task-4" class="task" data-pep-task data-pep-may-stall>
+        <h3>Your task</h3>
+        <p class="pep-task-lead" id="task-4-lead">Your ticket: a seat move must never leave one workshop changed and the other not.</p>
+        <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="move"><span><code>move</code> runs both of its writes in one transaction</span><span class="st"></span></li><li data-goal="read"><span><code>countOpen</code> states that it only reads</span><span class="st"></span></li></ul></section>
+        <details class="pep-hint" data-pep-hint data-pep-hint-for="task-4" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 1 for Activity 4</span></summary><div class="pep-hint__body"><span data-pep-hint-target>Add one annotation above each method; the TODOs show where.</span> <span data-pep-hint-step>One method writes twice; the other only reads. Which attribute expresses the second case?</span></div></details>
+      </div>
+      <div class="pep-js-only control" data-restore="4">
+        <fieldset class="pep-coder" data-interaction="explore" id="cf-4" aria-labelledby="task-4-lead" data-pep-answer-sensitive="java" data-pep-answer-targets="Transactional countOpen" data-static-alt="Practice editor. Starter, SeatService.java: a @Service class with two methods. move(long from, long to) calls repository.decrease(from) and then repository.increase(to), with a TODO above it asking for the two writes to succeed or fail together. countOpen() returns repository.countByOpenTrue(), with a TODO above it asking to state that it only reads. Run checks the code against the two checklist items; it does not compile or run it.">
+          <legend class="vh">Mark the methods in SeatService.java</legend>
+          {{EDITOR:4:SeatService}}
+        </fieldset>
+      </div>
+      <noscript data-pep-no-js data-section-skip><div class="pep-expected"><p><strong>Practice editor, reading version.</strong> JavaScript is off, so nothing is checked here. Work in your own editor, or on paper.</p><p><strong>Task:</strong> mark <code>move</code> so both writes commit or roll back together, and mark <code>countOpen</code> as a read-only transaction.</p><p><strong>Starter, SeatService.java:</strong></p><pre><code>{{STARTER:4}}</code></pre><p><strong>How to compare:</strong> check each TODO against the table of annotations: one annotation goes above each method.</p></div></noscript>
+      <div class="feedback" id="fb-4" data-pep-feedback aria-live="polite"></div>
+      <section class="pep-callout pep-done q" id="done-panel" aria-labelledby="done-h" hidden>
+        <h3 id="done-h" tabindex="-1"><svg class="pep-done__icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="8.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M6 10.5l2.8 2.8L14.2 7.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Topic complete</h3>
+        <p>You predicted a rollback, found when one does not happen and marked a service's methods as one unit of work or as read-only.</p>
+        <p><strong>Next:</strong> take the topic quiz.</p>
+      </section>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
+    </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+  </div>
+</section>
+
+<div class="pep-activity-actions pep-js-only" role="group" aria-label="Activity navigation" data-pep-activity-nav>
+  <button type="button" class="ghost" id="reset" data-pep-reset>Restart activity</button>
+  <button type="button" class="ghost" id="previous-activity" data-pep-previous disabled>Previous activity</button>
+  <button type="button" class="primary" id="next-activity" data-pep-next data-pep-next-mode="continue" disabled>Continue</button>
+</div>
+
+<dialog id="pep-quickref" class="pep-quickref" data-pep-quickref data-section-skip aria-labelledby="pep-quickref-title">
+  <div class="pep-quickref__head"><h2 id="pep-quickref-title">Quick reference</h2><button type="button" class="ghost" data-pep-quickref-close>Close</button></div>
+  <section class="pep-quickref__part" data-pep-cheat-sheet aria-labelledby="cheat-h">
+    <h3 id="cheat-h">Cheat sheet</h3>
+    <div class="pep-table-wrap"><table class="pep-table">
+      <caption class="vh">Transactional annotations and rollback rules from this topic, with generic examples</caption>
+      <thead><tr><th scope="col">Command or syntax</th><th scope="col">What it does</th><th scope="col">Example</th></tr></thead>
+      <tbody>
+        <tr><th scope="row"><code>@Transactional</code></th><td>Runs the method's repository calls as one transaction</td><td>On <code>placeOrder</code> in an <code>OrderService</code></td></tr>
+        <tr><th scope="row"><code>@Transactional(readOnly = true)</code></th><td>States that the method only reads</td><td>On a method that returns a list</td></tr>
+        <tr><th scope="row"><code>@Transactional(rollbackFor = <var>Type</var>.class)</code></th><td>Also rolls back for that exception type, such as a checked one</td><td><code>rollbackFor = Exception.class</code></td></tr>
+        <tr><th scope="row">Default rollback rule</th><td>Unchecked exceptions and errors roll back; checked exceptions commit</td><td><code>RuntimeException</code> rolls back, <code>IOException</code> commits</td></tr>
+        <tr><th scope="row"><code>this.method()</code></th><td>A call inside the same bean skips the proxy, so the annotation has no effect</td><td>Move the method to another bean</td></tr>
+      </tbody>
+    </table></div>
+    <p class="pep-quickref__note">The practice editor on this page checks code against the task's checklist; it does not compile or run it.</p>
+  </section>
+  <section class="pep-quickref__part sources" data-pep-sources aria-labelledby="sources-h">
+    <h3 id="sources-h">Sources and review date</h3>
+    <p>Checked against these live sources on 2026-11-30.</p><ul>{{SOURCES}}</ul>
+  </section>
+</dialog>
+</main>

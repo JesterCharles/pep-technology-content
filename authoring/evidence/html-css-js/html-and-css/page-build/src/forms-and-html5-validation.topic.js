@@ -29,22 +29,27 @@ var CH=[{n:'The email field is filled in',k:'both',ok:'the browser stops honest 
  {n:'The price comes from the shop\'s product list, not from the request',k:'server',ok:'a request can carry any price, so only the server can enforce the real one.',w:{browser:'anything the browser sends can be changed, so the browser cannot enforce the real price.',both:'a price check in the browser protects nothing, because the request can carry any price; this is the server\'s job.'}}];
 var LANEN={browser:'Browser only',server:'Server only',both:'Both'};
 return {
-steps:6,acts:['predict','labels','rules','where','apply'],
+acts:['context','labels','rules','where','apply'],
 init:function(){return {applied:null,q:{},p:{},ci:0,sorted:[]};},
 predict:{correct:'a',why:{
  a:'the browser check runs on the user\'s own computer. With required removed, the browser sends the empty value, and only the server can stop it.',
  b:'the server receives only the submitted values, never the page\'s attributes, so it cannot read required.',
  c:'the browser checks the page as it is now; there is no hidden copy of the original rules.',
- d:'HTTP carries whatever values are sent, including empty ones.'},
- after:'<p>That is why this topic ends with the server: browser checks help honest users, and the server protects the data.</p>'},
-apply:{A:{fs:'apply-a',correct:'a',okNote:'<p>The number type makes <code>min</code> and <code>max</code> apply, and <code>required</code> blocks the empty value.</p>',
-  why:{a:'number type, required, min 1 and max 8: every part of the rule is enforced.',b:'min and max do nothing on a text field, so 0 or 99 would pass.',c:'without required, an empty value passes.',d:'pattern does not apply to a number field, so 9 would pass, and nothing sets a maximum.'},
-  miss:{b:'On a text field, <code>min</code> and <code>max</code> are ignored, so the browser would accept 0 or 99.',c:'Nothing blocks the empty value: add <code>required</code>.',d:'<code>pattern</code> applies only to text-like fields such as text, email and tel, not to number.'},
+ d:'HTTP carries whatever values are sent, including empty ones.'}},
+mcq:{act:'apply',
+ A:{name:'apply-a',button:'apply-check',correct:'a',
+  why:{a:'The number type makes <code>min</code> and <code>max</code> apply, and <code>required</code> blocks the empty value, so every part of the rule is enforced.',
+   b:'On a text field, <code>min</code> and <code>max</code> are ignored, so the browser would accept 0 or 99.',
+   c:'Nothing blocks the empty value: without <code>required</code> it passes.',
+   d:'<code>pattern</code> applies only to text-like fields such as text, email and tel, not to number, so 9 would pass and nothing sets a maximum.'},
   hint:'Check each part of the rule: must be filled in, must be a number, at least 1, at most 8.'},
- B:{fs:'apply-b',correct:'a',reveal:'Use <code>&lt;input type="number" required min="1" max="8"&gt;</code>.',
-  why:{a:'every part of the rule.',b:'an empty value passes without required.',c:'min and max are ignored on a text field.',d:'a placeholder is a hint, not a rule; nothing is checked.'}}},
+ B:{name:'apply-b',button:'apply-check-b',task:'task-apply-b',correct:'a',reveal:'Use <code>&lt;input type="number" required min="1" max="8"&gt;</code>.',
+  why:{a:'The number type, <code>required</code>, <code>min</code> 1 and <code>max</code> 8 together cover every part of the rule.',
+   b:'Without <code>required</code>, an empty value passes.',
+   c:'<code>min</code> and <code>max</code> are ignored on a text field.',
+   d:'A placeholder is a hint, not a rule; nothing is checked.'}}},
 render:function(S,api){var t=S.t,st=S.step;
- api.$('live-model').hidden=(st===1&&!S.done.predict);api.qa('.ly').forEach(function(n){n.classList.toggle('hl',st===4||st===1);});
+ api.$('live-model').hidden=!(st>=2&&st<=4);api.qa('.ly').forEach(function(n){n.classList.toggle('hl',st===4);});
  var pv=api.$('lab-preview');pv.hidden=(st!==2);pv.innerHTML='';
  if(st===2){var fx=t.applied||{name:'ok',email:'ok',sub:'ok',search:'ok'};var rs=names(fx);pv.appendChild(el('p','ph',t.applied?'Preview after your fixes: linked labels read from this browser':'Preview before fixes: linked labels read from this browser'));
   var ul=el('ul');rs.forEach(function(r){var li=el('li');li.appendChild(el('strong',null,r.c+': '));li.appendChild(document.createTextNode('linked labels '+r.labels+'; name '+(r.name?'"'+r.name+'"':(r.ph?'"'+r.ph+'" from the placeholder only, which vanishes once someone types and is not a label':'none'))));ul.appendChild(li);});pv.appendChild(ul);}
@@ -56,6 +61,10 @@ render:function(S,api){var t=S.t,st=S.step;
  var cn=api.$('chk-name');if(cn){cn.textContent=t.ci<CH.length?CH[t.ci].n:'all five sorted';}
  var cc=api.$('chk-count');if(cc){cc.textContent=t.sorted.length+' of 5 sorted';}
  var so=api.$('sorted');if(so){so.innerHTML='';t.sorted.forEach(function(i){so.appendChild(el('li',null,CH[i].n+' → '+LANEN[CH[i].k]));});}
+ var ap=t.applied||{};api.goals(2,{name:ap.name===FIX.name,email:ap.email===FIX.email,sub:ap.sub===FIX.sub,search:ap.search===FIX.search});
+ var g3={};if(st===3){var rq=runField(qAttrs(t),QV),rp=runField(pAttrs(t),PV);g3.tix=rq.every(function(r,i){return (r.ok?1:0)===QE[i];});g3.pc=rp.every(function(r,i){return (r.ok?1:0)===PE[i];});}api.goals(3,g3);
+ var g4={};t.sorted.forEach(function(i){g4['c'+i]=true;});api.goals(4,g4);
+ var okf=api.qa('#fb-5 .verdict.ok').length>0;api.goals(5,{need:okf,num:okf,rng:okf});
 },
 act:function(a,b,S,api){var t=S.t,p=a.split(':');
  if(p[0]==='fix'){var fx={},miss=[];['name','email','sub','search'].forEach(function(k){var c=api.qa('input[name="fx-'+k+'"]:checked')[0];fx[k]=c?c.value:null;if(!c){miss.push(k);}});

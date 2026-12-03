@@ -8,110 +8,81 @@
 
 ## Teaching
 
-Request binding is new here, so guess; the next activity explains.
+Each annotation reads a different part of the request.
 
-This handler exists:
+| Annotation | What it reads |
+| --- | --- |
+| `@PathVariable` | A named `{segment}` of the path. |
+| `@RequestParam` | A query parameter. It is required unless it has `required = false` or a `defaultValue`; a missing one gets a 400 before your method runs. |
+| `@RequestBody` | The JSON body, converted to the parameter's type. |
 
-```
-@GetMapping("/workshops/{id}")
-Workshop one(@PathVariable long id) { return service.get(id); }
-```
-
-A client sends `GET /workshops/abc`.
-
-Each annotation reads a different part of the request:
-
-- `@PathVariable` reads a named `{segment}` from the path.
-- `@RequestParam` reads a query parameter. It is required by default: if it is missing, Spring answers 400 before your method runs, and `required = false` or `defaultValue` relaxes that.
-- `@RequestBody` converts the JSON body to a Java type.
+Two requests, a GET and a POST:
 
 ```
-GET /workshops/7/seats?min=2&sort=name
-POST /workshops  {"title":"Intro"}
+GET /rooms/12/bookings?limit=20
+POST /rooms {"row":"C","number":4}
 ```
 
-A handler that uses all three kinds of value for a different resource:
+A handler that uses all three kinds of value:
 
 ```
 @GetMapping("/rooms/{roomId}/bookings")
-List<Booking> bookings(@PathVariable long roomId,
-    @RequestParam int from,
-    @RequestParam(required = false) String guest) { ... }
+List<Booking> bookings(
+    @PathVariable long roomId,
+    @RequestParam int limit,
+    @RequestParam(required = false)
+        String guest) { ... }
 ```
 
-Use the path to identify a resource, the query string to filter, sort or page what you get back, and the body for structured data the client sends to create or change something.
+| Part of the request | Use it for | Example |
+| --- | --- | --- |
+| Path | Identifying which resource | `/rooms/12` |
+| Query string | Filtering, sorting or paging what comes back | `?year=2026` |
+| Body | Structured data the client creates or changes | `{"name":"Lab 2"}` |
 
-A GET normally carries no meaningful body, so put its inputs in the path and query. Secrets do not belong in URLs at all, because URLs reach logs and browser history.
+A GET normally carries no meaningful body, so its inputs go in the path and the query string. Secrets never go in a URL, because URLs reach logs and browser history.
 
-A handler declares `@RequestParam int min`. A client calls `GET /workshops/7/seats` with no query string.
+A `defaultValue` makes a query parameter optional: a request that leaves it out gets that value, and the parameter keeps its non-null type.
 
 ## Recap
 
-Every activity is answered, but this topic is not complete yet: 0 of 4 activities are done. Open an activity that did not pass and use Restart activity to try it again.
+- `@PathVariable`, `@RequestParam` and `@RequestBody` each read one part of the request.
+- A query parameter is required unless it has `required = false` or a `defaultValue`.
+- A value that is missing or will not convert gets a 400 before your method runs.
+- The path identifies, the query string refines, and the body carries what the client creates or changes.
+- Secrets never go in a URL.
 
-- `@PathVariable`, `@RequestParam` and `@RequestBody` each read a different part of the request.
-- A failed conversion or a missing required parameter returns 400.
-- Path for identity, query for refinement, body for structured data.
+The Quick reference keeps this syntax handy.
 
 ## Cheat sheet
 
-Where to act: Start with the `___` in the first signature.
+Start with the first `___`. Each placeholder is one whole annotated parameter. Compare `min` and `sort`: one of them must not fail when it is absent.
 
-Next step: Each placeholder is one whole annotated parameter. Look at the example request to see where each value lives.
+Read each row and ask what the value does. Ask whether the request would still point at the same thing if you removed this value.
 
-Another hint Hint 2 of 2 for Activity 2
+Each TODO says what the parameter is, not which annotation to use. Ask where each value lives in the request, and what should happen when the app leaves `page` out.
 
-Where to act: Compare `min` and `sort` in the task.
-
-Next step: One of them must not fail when absent, so it needs a different attribute.
-
-Printed alternative: Replace each placeholder with an annotated parameter: `id` from the path, `min` and optional `sort` from the query string, and `seat` from the body. Starter file: `SeatController.java`.
-
-Where to act: Read each row and ask what the value does.
-
-Next step: Ask whether the request would still point at the same thing if you removed this value.
-
-- Optional: `@RequestParam(required = false)` or `@RequestParam(defaultValue = "1")`.
-- Never put secrets in URLs.
+Quick reference Close Cheat sheet Request binding annotations from this topic, with generic examples Command or syntaxWhat it doesExample `@PathVariable long id`Reads `{id}` from the path`GET /rooms/{id}` `@RequestParam int limit`A required query parameter`?limit=20` `@RequestParam(required = false) String q`Optional; `null` when absent`?q=java` `@RequestParam(defaultValue = "20") int size`Optional; absent means 20`?size=50` `@RequestBody NewRoom room`Reads the JSON body into the type`{"name":"Lab 2"}` The practice editors on this page check code against each task's checklist; they do not compile or run it.
 
 ## Sources
 
-Status: Sources checked on 30 November 2026.
+Checked against these live sources on 2026-11-30.
 
-- https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-controller/ann-requestmapping.html
-- https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-controller/ann-methods/requestparam.html
-- https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-controller/ann-methods/requestbody.html
-- https://www.rfc-editor.org/rfc/rfc9110.html
+- Spring Framework reference: Mapping requests
+- Spring Framework reference: @RequestParam
+- Spring Framework reference: @RequestBody
+- RFC 9110: HTTP Semantics
 
 ## Static interaction alternatives
 
 ### predict
 
-**Why each option is right or wrong**
+Question: a handler maps GET /rooms/{roomId}/bookings with a @PathVariable long roomId and a required @RequestParam int limit. A client sends GET /rooms/12/bookings?limit=ten. What does it get back? Options: a 400, because ten cannot become an int; a 200 with limit set to 0; a 200 with every booking, ignoring limit; a 500, because the handler throws. Answer: a 400. Spring converts the value before the handler runs, and a value that cannot be converted is a client error.
 
-- **A. Correct answer:** Right. A failed type conversion on a path variable is a client error.
-- **B. Not this one:** Spring does not substitute a default for a value it cannot convert.
-- **C. Not this one:** The path pattern matches any segment. Conversion happens after matching.
-- **D. Not this one:** The handler never runs. Spring treats this as a bad request.
+### explore
 
-### terminal
+Practice editor. Starter, SeatController.java: a @RestController with a GET /workshops/{id}/seats method seats(___, ___, ___) that returns service.seats(id, min, sort), and a POST create method that takes @PathVariable long id and a ___ for the seat. Each ___ sits under a TODO that says what the parameter is: id, the path segment, as a long; min, a required query parameter, as an int; sort, an optional String query parameter; seat, the NewSeat sent as JSON. Run checks the code against the four checklist items; it does not compile or run it.
 
-**Printed alternative:** Replace each placeholder with an annotated parameter: `id` from the path, `min` and optional `sort` from the query string, and `seat` from the body. Starter file: `SeatController.java`.
+### explore
 
-### drag
-
-**Answer and reason for each row**
-
-- **The id of the workshop being fetched: Path.** The id identifies one resource.
-- **Show the second screen of results: Query string.** It refines what the listing returns.
-- **Title and capacity for a new workshop: Body.** It is structured data the client sends to create something.
-- **Only workshops that still have free seats: Query string.** Optional filters belong in the query string.
-
-### mcq
-
-**Why each option is right or wrong**
-
-- **A. Not this one:** An `int` cannot be left absent, and Spring does not pick 0. Use `defaultValue` if a default is what you want.
-- **B. Not this one:** The mapping matched. Query parameter binding fails after matching.
-- **C. Not this one:** Status 204 means success with no body. This request failed.
-- **D. Correct answer:** Right. `@RequestParam` is required by default.
+Practice editor. Starter, EventController.java: a @RestController with an EventService field set by its constructor, a GET /venues/{id}/events method events(___, ___) that returns service.events(id, page), and a POST add method that takes @PathVariable long id and a ___ for the event. Each ___ sits under a TODO: the venue whose events are listed; which page, with page 1 when left out; the new event the app sends. Run checks the code against the three checklist items; it does not compile or run it.

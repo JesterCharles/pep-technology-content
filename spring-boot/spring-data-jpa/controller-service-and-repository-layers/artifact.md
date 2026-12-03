@@ -8,19 +8,19 @@
 
 ## Teaching
 
-Layering is new here, so guess; the next activity explains.
+Each layer owns one kind of work and calls only the layer below it:
 
-A rule says: a workshop cannot be booked when it is full. A team writes this check in the controller, and then adds a second endpoint and a scheduled job that also book workshops.
+| Layer | Owns | Calls |
+| --- | --- | --- |
+| Controller | HTTP mapping, status codes, turning requests and responses into method calls | The service |
+| Service | Business rules and transaction boundaries | Repositories |
+| Repository | Reading and writing data | The database |
 
-A request travels down through three layersThe controller handles HTTP, the service owns business rules, and the repository handles persistence, each calling only the layer below it. Controller: HTTP mapping and status Service: business rules Repository: persistence
+A useful test: would this code still be needed if a scheduled job called the same operation? If so, it does not belong in the controller.
 
-Dependencies point down, never up.
+Dependencies point down: the controller calls the service, and the service calls the repository, never the reverse. A service that imports HTTP types such as `HttpSession` can only run inside a web request. A plain value passed down keeps it callable from anywhere.
 
-A controller translates HTTP to method calls and back. A service owns business rules and transaction boundaries. A repository reads and writes data.
-
-A useful test: would this code still be needed if the same operation were called from a scheduled job? If so, it does not belong in the controller.
-
-A controller that calls a repository directly usually grows rules over time. The refactor is mechanical: move the rule into a service method, and make the controller call only that method.
+A controller that calls a repository directly tends to collect rules over time. The refactor is mechanical: move the rule into a service method, and make the controller call only that method.
 
 ```
 @Service
@@ -34,73 +34,43 @@ class BookingService {
 
 The service throws its own exception, such as `WorkshopFull`, when the rule fails; a later module shows how the web layer turns it into an HTTP status.
 
-A service class imports `HttpServletRequest` and reads a header to decide a discount.
-
 ## Recap
 
-Every activity is answered, but this topic is not complete yet: 0 of 4 activities are done. Open an activity that did not pass and use Restart activity to try it again.
+- The controller handles HTTP, the service holds rules and transactions, and the repository handles data.
+- Dependencies point down: controller to service to repository, never the reverse.
+- A rule lives where every caller shares it: in the service.
+- To move a rule, the controller keeps one service field and calls one service method.
 
-- Controller for HTTP, service for rules and transactions, repository for data.
-- Dependencies point down: controller to service to repository.
-- Rules live where every caller shares them, in the service.
+The Quick reference keeps this syntax handy.
 
 ## Cheat sheet
 
-Where to act: Read each row against the three labels in the diagram.
+Read each job against the table in the reading. Ask whether it is about HTTP, a rule of the business, or storage.
 
-Next step: Ask: is it about HTTP, a rule of the business, or storage? For a row about several writes, ask which layer knows that they belong to one business operation.
+Look at what `HttpServletRequest` belongs to, and who else might call the service. If a scheduled job called this service, would it have a request to read?
 
-Where to act: Start with the two field lines.
+Work through the TODOs from the top; the service in the reading already holds the rule. A thin controller needs one collaborator. What should the method body shrink to?
 
-Next step: Which single collaborator does a thin controller need?
-
-Another hint Hint 2 of 2 for Activity 3
-
-Where to act: Then rewrite the method body.
-
-Next step: The rule has moved, so the body becomes one line.
-
-Printed alternative: Inject BookingService instead of the repositories, and make the method call service.book with the id and email. Starter file: `BookingController.java`.
-
-- If a scheduled job would need it, it does not belong in the controller.
+Quick reference Close Cheat sheet Layer annotations and dependency rules from this topic, with generic examples Command or syntaxWhat it doesExample `@RestController` classController layer: HTTP mapping and the response`class TeamController` `@Service` classService layer: business rules and transaction boundaries`class TeamService` Repository interfacePersistence layer: reads and writes data`interface TeamRepository extends JpaRepository<Team, Long>` Constructor injectionEach layer receives the layer below it`TeamController(TeamService service)` Dependency directionCalls go down onlyController, then service, then repository Scheduled-job testAsks who else will call this codeA job calls the service, never a controller The practice editor on this page checks code against the task's checklist; it does not compile or run it.
 
 ## Sources
 
-Status: Sources checked on 30 November 2026.
+Checked against these live sources on 2026-11-30.
 
-- https://spring.io/guides/gs/rest-service/
-- https://docs.spring.io/spring-boot/reference/using/structuring-your-code.html
-- https://docs.spring.io/spring-framework/reference/core/beans/classpath-scanning.html
+- Spring guide: Building a RESTful Web Service
+- Spring Boot reference: Structuring your code
+- Spring Framework reference: Classpath scanning and managed components
 
 ## Static interaction alternatives
 
 ### predict
 
-**Why each option is right or wrong**
-
-- **A. Not this one:** A scheduled job never goes through a controller.
-- **B. Correct answer:** Right. A business rule belongs below the web layer, so every caller shares it.
-- **C. Not this one:** A database only knows the rules you put in it.
-- **D. Not this one:** Spring never relocates your code.
-
-### drag
-
-**Answer and reason for each row**
-
-- **Map `POST /bookings` and pick status 201: Controller.** Paths and status codes are HTTP concerns.
-- **Refuse a booking when the workshop is full: Service.** This is a business rule that every caller must share.
-- **Find all bookings for a workshop id: Repository.** This is a data access query.
-- **Commit two writes together: Service.** A business operation sets the transaction boundary.
-
-### terminal
-
-**Printed alternative:** Inject BookingService instead of the repositories, and make the method call service.book with the id and email. Starter file: `BookingController.java`.
+Question: a team checks whether a workshop is full inside a controller, then adds a scheduled job that also books workshops. What goes wrong? Options: nothing, because controllers run first for everything; the rule gets copied or skipped in the new paths, because it lives in the HTTP layer; the database rejects the booking itself, because it already knows the full-workshop rule; Spring moves the check to the service automatically. Answer: the rule gets copied or skipped in the new paths. A scheduled job never goes through a controller, a database only knows the rules you put in it, and Spring never relocates your code.
 
 ### mcq
 
-**Why each option is right or wrong**
+Question: a service class imports HttpServletRequest and reads a header to decide a discount. Which review comment fits? Options: read the header in the controller and pass a plain value down, because controller code runs faster; keep it in the service, because a service may use anything on the classpath; read the header in the controller and pass a plain value down, so a job or plain test can call the service; move it to the repository, because the lowest layer should see every request. Answer: the third. Dependencies point down, so the service stays callable without HTTP.
 
-- **A. Not this one:** The change is right but the reason is not: speed is not the point. Pointing dependencies down keeps the service free of HTTP.
-- **B. Not this one:** It can compile, but a job or test now needs a fake HTTP request.
-- **C. Correct answer:** Right. Dependencies point down, so the service stays callable without HTTP.
-- **D. Not this one:** That spreads the HTTP dependency even lower; repositories read data, not headers.
+### explore
+
+Practice editor. Starter, BookingController.java: a @RestController with BookingRepository and WorkshopRepository fields set by its constructor, and a POST /workshops/{id}/bookings method that looks the workshop up, throws WorkshopFull when it is full, and saves a new booking. Four TODOs sit above the fields, the constructor, the lookup and rule lines, and the return line. Run checks the code against the four checklist items; it does not compile or run it.

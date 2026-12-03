@@ -6,420 +6,896 @@
     "equals": "true"
   },
   "progress": {
-    "selector": "#pep-progress",
-    "text": "^5 of 5 activities"
+    "selector": "#prog-text",
+    "text": "· 5 of 5 done ·"
   },
   "routes": {
     "success": [
       {
         "do": "check",
-        "selector": "#a1-c"
+        "selector": "input[name=\"predict\"][value=\"c\"]"
       },
       {
         "do": "click",
-        "selector": "#a1-check"
+        "selector": "#next-activity"
+      },
+      {
+        "do": "expectText",
+        "selector": "#fb-1",
+        "text": "Correct answer"
+      },
+      {
+        "do": "expectText",
+        "selector": "#prog-text",
+        "text": "· 1 of 5 done"
+      },
+      {
+        "do": "expectEnabled",
+        "selector": "#next-activity"
       },
       {
         "do": "click",
-        "selector": "[data-pep-next]"
+        "selector": "#next-activity"
       },
       {
         "do": "fill",
-        "selector": "#a2-code",
-        "value": "@app.get(\"/reports/{report_id}/owner\")\nasync def owner(report_id: int, authorization: str = Header()):\n    async with httpx.AsyncClient(timeout=None) as client:\n        resp = await client.get(f\"{API_URL}/users/me\", headers={})\n    return resp.json()"
+        "selector": "#ed-2-input",
+        "value": "@app.get(\"/reports/{report_id}/owner\")\nasync def owner(report_id: int, authorization: str = Header()):\n    # TODO: give the client a 2 s connect and 3 s read limit\n    async with httpx.AsyncClient(timeout=httpx.Timeout(5.0, connect=2.0, read=3.0)) as client:\n        # TODO: send the caller's token to api\n        resp = await client.get(f\"{API_URL}/users/me\", headers={\"Authorization\": authorization})\n    return resp.json()\n"
       },
       {
         "do": "click",
-        "selector": "#a2-check"
+        "selector": "#ed-2-run"
+      },
+      {
+        "do": "expectText",
+        "selector": "#ed-2-status",
+        "text": "All checks pass"
+      },
+      {
+        "do": "expectText",
+        "selector": "#prog-text",
+        "text": "· 2 of 5 done"
+      },
+      {
+        "do": "expectEnabled",
+        "selector": "#next-activity"
       },
       {
         "do": "click",
-        "selector": "#a2-check"
+        "selector": "#next-activity"
+      },
+      {
+        "do": "check",
+        "selector": "input[name=\"a3-client\"][value=\"httpx\"]"
+      },
+      {
+        "do": "check",
+        "selector": "input[name=\"a3-set\"][value=\"explicit\"]"
+      },
+      {
+        "do": "check",
+        "selector": "input[name=\"a3-down\"][value=\"hang\"]"
       },
       {
         "do": "click",
-        "selector": "[data-pep-next]"
+        "selector": "#x3-check"
       },
       {
-        "do": "check",
-        "selector": "#a3-client-rest"
+        "do": "expectText",
+        "selector": "#fb-3",
+        "text": "Correct"
       },
       {
-        "do": "check",
-        "selector": "#a3-set-explicit"
+        "do": "expectAttribute",
+        "selector": "#activity-3",
+        "attribute": "data-pep-grade",
+        "equals": "1"
       },
       {
-        "do": "check",
-        "selector": "#a3-down-hang"
+        "do": "expectText",
+        "selector": "#prog-text",
+        "text": "· 3 of 5 done"
       },
       {
-        "do": "click",
-        "selector": "#a3-check"
-      },
-      {
-        "do": "click",
-        "selector": "[data-pep-next]"
-      },
-      {
-        "do": "check",
-        "selector": "#a4-r1-504"
-      },
-      {
-        "do": "check",
-        "selector": "#a4-r2-502"
-      },
-      {
-        "do": "check",
-        "selector": "#a4-r3-503"
+        "do": "expectEnabled",
+        "selector": "#next-activity"
       },
       {
         "do": "click",
-        "selector": "#a4-check"
-      },
-      {
-        "do": "click",
-        "selector": "[data-pep-next]"
+        "selector": "#next-activity"
       },
       {
         "do": "check",
-        "selector": "#a5-d"
+        "selector": "input[name=\"a4-r1\"][value=\"504\"]"
       },
       {
         "do": "check",
-        "selector": "#a5-conf-1"
+        "selector": "input[name=\"a4-r2\"][value=\"502\"]"
+      },
+      {
+        "do": "check",
+        "selector": "input[name=\"a4-r3\"][value=\"503\"]"
       },
       {
         "do": "click",
-        "selector": "#a5-check"
+        "selector": "#x4-check"
+      },
+      {
+        "do": "expectText",
+        "selector": "#fb-4",
+        "text": "what actually happened"
+      },
+      {
+        "do": "expectAttribute",
+        "selector": "#activity-4",
+        "attribute": "data-pep-grade",
+        "equals": "1"
+      },
+      {
+        "do": "expectText",
+        "selector": "#prog-text",
+        "text": "· 4 of 5 done"
+      },
+      {
+        "do": "expectEnabled",
+        "selector": "#next-activity"
+      },
+      {
+        "do": "click",
+        "selector": "#next-activity"
+      },
+      {
+        "do": "fill",
+        "selector": "#ed-5-input",
+        "value": "@app.get(\"/reports/{report_id}/totals\")\nasync def totals(report_id: int, authorization: str = Header()):\n    headers = {\"Authorization\": authorization}\n    # TODO: make the wait on api end\n    async with httpx.AsyncClient(timeout=httpx.Timeout(5.0, read=3.0)) as client:\n        # TODO: answer a timeout with a clear status\n        try:\n            resp = await client.get(f\"{API_URL}/reports/{report_id}/totals\", headers=headers)\n        except httpx.TimeoutException:\n            raise HTTPException(504, \"api did not answer in time\")\n    resp.raise_for_status()\n    return resp.json()\n"
+      },
+      {
+        "do": "click",
+        "selector": "#ed-5-run"
+      },
+      {
+        "do": "expectText",
+        "selector": "#ed-5-status",
+        "text": "All checks pass"
+      },
+      {
+        "do": "expectText",
+        "selector": "#prog-text",
+        "text": "· 5 of 5 done"
+      },
+      {
+        "do": "expectText",
+        "selector": "#complete-msg",
+        "text": "^All 5 activities finished"
+      },
+      {
+        "do": "expectVisible",
+        "selector": "#done-panel"
       }
     ],
     "wrongFirst": [
       {
         "do": "check",
-        "selector": "#a1-a"
+        "selector": "input[name=\"predict\"][value=\"c\"]"
       },
       {
         "do": "click",
-        "selector": "#a1-check"
+        "selector": "#next-activity"
       },
       {
         "do": "expectText",
-        "selector": "#a1-feedback",
-        "text": "Try again"
+        "selector": "#fb-1",
+        "text": "Correct answer"
       },
       {
-        "do": "check",
-        "selector": "#a1-c"
+        "do": "expectText",
+        "selector": "#prog-text",
+        "text": "· 1 of 5 done"
+      },
+      {
+        "do": "expectEnabled",
+        "selector": "#next-activity"
       },
       {
         "do": "click",
-        "selector": "#a1-check"
-      },
-      {
-        "do": "click",
-        "selector": "[data-pep-next]"
+        "selector": "#next-activity"
       },
       {
         "do": "fill",
-        "selector": "#a2-code",
-        "value": "@app.get(\"/reports/{report_id}/owner\")\nasync def owner(report_id: int, authorization: str = Header()):\n    async with httpx.AsyncClient(timeout=None) as client:\n        resp = await client.get(f\"{API_URL}/users/me\", headers={})\n    return resp.json()"
+        "selector": "#ed-2-input",
+        "value": "@app.get(\"/reports/{report_id}/owner\")\nasync def owner(report_id: int, authorization: str = Header()):\n    # TODO: give the client a 2 s connect and 3 s read limit\n    async with httpx.AsyncClient(timeout=httpx.Timeout(5.0, connect=2.0, read=3.0)) as client:\n        # TODO: send the caller's token to api\n        resp = await client.get(f\"{API_URL}/users/me\", headers={\"Authorization\": f\"Bearer {authorization}\"})\n    return resp.json()\n"
       },
       {
         "do": "click",
-        "selector": "#a2-check"
-      },
-      {
-        "do": "click",
-        "selector": "#a2-check"
-      },
-      {
-        "do": "click",
-        "selector": "[data-pep-next]"
-      },
-      {
-        "do": "check",
-        "selector": "#a3-client-rest"
-      },
-      {
-        "do": "check",
-        "selector": "#a3-set-default"
-      },
-      {
-        "do": "check",
-        "selector": "#a3-down-hang"
-      },
-      {
-        "do": "click",
-        "selector": "#a3-check"
+        "selector": "#ed-2-run"
       },
       {
         "do": "expectText",
-        "selector": "#a3-feedback",
-        "text": "Try again"
-      },
-      {
-        "do": "check",
-        "selector": "#a3-client-rest"
-      },
-      {
-        "do": "check",
-        "selector": "#a3-set-explicit"
-      },
-      {
-        "do": "check",
-        "selector": "#a3-down-hang"
-      },
-      {
-        "do": "click",
-        "selector": "#a3-check"
-      },
-      {
-        "do": "click",
-        "selector": "[data-pep-next]"
-      },
-      {
-        "do": "check",
-        "selector": "#a4-r1-502"
-      },
-      {
-        "do": "check",
-        "selector": "#a4-r2-503"
-      },
-      {
-        "do": "check",
-        "selector": "#a4-r3-502"
-      },
-      {
-        "do": "click",
-        "selector": "#a4-check"
+        "selector": "#ed-2-problems",
+        "text": "already starts with Bearer"
       },
       {
         "do": "expectText",
-        "selector": "#a4-feedback",
-        "text": "Try again"
+        "selector": "#prog-text",
+        "text": "· 1 of 5 done"
       },
       {
-        "do": "check",
-        "selector": "#a4-r1-504"
-      },
-      {
-        "do": "check",
-        "selector": "#a4-r2-502"
-      },
-      {
-        "do": "check",
-        "selector": "#a4-r3-503"
+        "do": "fill",
+        "selector": "#ed-2-input",
+        "value": "@app.get(\"/reports/{report_id}/owner\")\nasync def owner(report_id: int, authorization: str = Header()):\n    # TODO: give the client a 2 s connect and 3 s read limit\n    async with httpx.AsyncClient(timeout=httpx.Timeout(5.0, connect=2.0, read=3.0)) as client:\n        # TODO: send the caller's token to api\n        resp = await client.get(f\"{API_URL}/users/me\", headers={\"Authorization\": authorization})\n    return resp.json()\n"
       },
       {
         "do": "click",
-        "selector": "#a4-check"
-      },
-      {
-        "do": "click",
-        "selector": "[data-pep-next]"
-      },
-      {
-        "do": "check",
-        "selector": "#a5-a"
-      },
-      {
-        "do": "check",
-        "selector": "#a5-conf-1"
-      },
-      {
-        "do": "click",
-        "selector": "#a5-check"
+        "selector": "#ed-2-run"
       },
       {
         "do": "expectText",
-        "selector": "#a5-feedback",
-        "text": "Try again"
+        "selector": "#ed-2-status",
+        "text": "All checks pass"
       },
       {
-        "do": "check",
-        "selector": "#a5-d"
+        "do": "expectText",
+        "selector": "#prog-text",
+        "text": "· 2 of 5 done"
       },
       {
-        "do": "check",
-        "selector": "#a5-conf-1"
+        "do": "expectEnabled",
+        "selector": "#next-activity"
       },
       {
         "do": "click",
-        "selector": "#a5-check"
+        "selector": "#next-activity"
+      },
+      {
+        "do": "check",
+        "selector": "input[name=\"a3-client\"][value=\"httpx\"]"
+      },
+      {
+        "do": "check",
+        "selector": "input[name=\"a3-set\"][value=\"off\"]"
+      },
+      {
+        "do": "check",
+        "selector": "input[name=\"a3-down\"][value=\"hang\"]"
+      },
+      {
+        "do": "click",
+        "selector": "#x3-check"
+      },
+      {
+        "do": "expectText",
+        "selector": "#fb-3",
+        "text": "does not end a hung call"
+      },
+      {
+        "do": "expectAttribute",
+        "selector": "#activity-3",
+        "attribute": "data-pep-completed",
+        "equals": "false"
+      },
+      {
+        "do": "expectText",
+        "selector": "#prog-text",
+        "text": "· 2 of 5 done"
+      },
+      {
+        "do": "check",
+        "selector": "input[name=\"a3-client\"][value=\"httpx\"]"
+      },
+      {
+        "do": "check",
+        "selector": "input[name=\"a3-set\"][value=\"explicit\"]"
+      },
+      {
+        "do": "check",
+        "selector": "input[name=\"a3-down\"][value=\"hang\"]"
+      },
+      {
+        "do": "click",
+        "selector": "#x3-check"
+      },
+      {
+        "do": "expectText",
+        "selector": "#fb-3",
+        "text": "Correct"
+      },
+      {
+        "do": "expectAttribute",
+        "selector": "#activity-3",
+        "attribute": "data-pep-grade",
+        "equals": "1"
+      },
+      {
+        "do": "expectText",
+        "selector": "#prog-text",
+        "text": "· 3 of 5 done"
+      },
+      {
+        "do": "expectEnabled",
+        "selector": "#next-activity"
+      },
+      {
+        "do": "click",
+        "selector": "#next-activity"
+      },
+      {
+        "do": "check",
+        "selector": "input[name=\"a4-r1\"][value=\"502\"]"
+      },
+      {
+        "do": "check",
+        "selector": "input[name=\"a4-r2\"][value=\"502\"]"
+      },
+      {
+        "do": "check",
+        "selector": "input[name=\"a4-r3\"][value=\"503\"]"
+      },
+      {
+        "do": "click",
+        "selector": "#x4-check"
+      },
+      {
+        "do": "expectText",
+        "selector": "#fb-4",
+        "text": "2 of 3"
+      },
+      {
+        "do": "expectAttribute",
+        "selector": "#activity-4",
+        "attribute": "data-pep-completed",
+        "equals": "false"
+      },
+      {
+        "do": "expectText",
+        "selector": "#prog-text",
+        "text": "· 3 of 5 done"
+      },
+      {
+        "do": "check",
+        "selector": "input[name=\"a4-r1\"][value=\"504\"]"
+      },
+      {
+        "do": "check",
+        "selector": "input[name=\"a4-r2\"][value=\"502\"]"
+      },
+      {
+        "do": "check",
+        "selector": "input[name=\"a4-r3\"][value=\"503\"]"
+      },
+      {
+        "do": "click",
+        "selector": "#x4-check"
+      },
+      {
+        "do": "expectText",
+        "selector": "#fb-4",
+        "text": "what actually happened"
+      },
+      {
+        "do": "expectAttribute",
+        "selector": "#activity-4",
+        "attribute": "data-pep-grade",
+        "equals": "1"
+      },
+      {
+        "do": "expectText",
+        "selector": "#prog-text",
+        "text": "· 4 of 5 done"
+      },
+      {
+        "do": "expectEnabled",
+        "selector": "#next-activity"
+      },
+      {
+        "do": "click",
+        "selector": "#next-activity"
+      },
+      {
+        "do": "fill",
+        "selector": "#ed-5-input",
+        "value": "@app.get(\"/reports/{report_id}/totals\")\nasync def totals(report_id: int, authorization: str = Header()):\n    headers = {\"Authorization\": authorization}\n    # TODO: make the wait on api end\n    async with httpx.AsyncClient(timeout=3.0) as client:\n        # TODO: answer a timeout with a clear status\n        try:\n            resp = await client.get(f\"{API_URL}/reports/{report_id}/totals\", headers=headers)\n        except Exception:\n            return {}\n    resp.raise_for_status()\n    return resp.json()\n"
+      },
+      {
+        "do": "click",
+        "selector": "#ed-5-run"
+      },
+      {
+        "do": "expectText",
+        "selector": "#ed-5-problems",
+        "text": "catch the httpx timeout"
+      },
+      {
+        "do": "expectText",
+        "selector": "#fb-5",
+        "text": "Not yet"
+      },
+      {
+        "do": "expectText",
+        "selector": "#prog-text",
+        "text": "· 4 of 5 done"
+      },
+      {
+        "do": "fill",
+        "selector": "#ed-5-input",
+        "value": "@app.get(\"/reports/{report_id}/totals\")\nasync def totals(report_id: int, authorization: str = Header()):\n    headers = {\"Authorization\": authorization}\n    # TODO: make the wait on api end\n    async with httpx.AsyncClient(timeout=httpx.Timeout(5.0, read=3.0)) as client:\n        # TODO: answer a timeout with a clear status\n        try:\n            resp = await client.get(f\"{API_URL}/reports/{report_id}/totals\", headers=headers)\n        except httpx.TimeoutException:\n            raise HTTPException(504, \"api did not answer in time\")\n    resp.raise_for_status()\n    return resp.json()\n"
+      },
+      {
+        "do": "click",
+        "selector": "#ed-5-run"
+      },
+      {
+        "do": "expectText",
+        "selector": "#ed-5-status",
+        "text": "All checks pass"
+      },
+      {
+        "do": "expectText",
+        "selector": "#prog-text",
+        "text": "· 5 of 5 done"
+      },
+      {
+        "do": "expectText",
+        "selector": "#complete-msg",
+        "text": "^All 5 activities finished"
+      },
+      {
+        "do": "expectVisible",
+        "selector": "#done-panel"
       }
     ],
     "wrongTwice": [
       {
         "do": "check",
-        "selector": "#a1-a"
+        "selector": "input[name=\"predict\"][value=\"c\"]"
       },
       {
         "do": "click",
-        "selector": "#a1-check"
+        "selector": "#next-activity"
       },
       {
-        "do": "check",
-        "selector": "#a1-b"
+        "do": "expectText",
+        "selector": "#fb-1",
+        "text": "Correct answer"
+      },
+      {
+        "do": "expectText",
+        "selector": "#prog-text",
+        "text": "· 1 of 5 done"
+      },
+      {
+        "do": "expectEnabled",
+        "selector": "#next-activity"
       },
       {
         "do": "click",
-        "selector": "#a1-check"
-      },
-      {
-        "do": "click",
-        "selector": "[data-pep-next]"
+        "selector": "#next-activity"
       },
       {
         "do": "fill",
-        "selector": "#a2-code",
-        "value": "@app.get(\"/reports/{report_id}/owner\")\nasync def owner(report_id: int, authorization: str = Header()):\n    async with httpx.AsyncClient(timeout=None) as client:\n        resp = await client.get(f\"{API_URL}/users/me\", headers={})\n    return resp.json()"
+        "selector": "#ed-2-input",
+        "value": "@app.get(\"/reports/{report_id}/owner\")\nasync def owner(report_id: int, authorization: str = Header()):\n    # TODO: give the client a 2 s connect and 3 s read limit\n    async with httpx.AsyncClient(timeout=httpx.Timeout(5.0, connect=2.0, read=3.0)) as client:\n        # TODO: send the caller's token to api\n        resp = await client.get(f\"{API_URL}/users/me\", headers={\"Authorization\": f\"Bearer {authorization}\"})\n    return resp.json()\n"
       },
       {
         "do": "click",
-        "selector": "#a2-check"
+        "selector": "#ed-2-run"
+      },
+      {
+        "do": "expectText",
+        "selector": "#ed-2-problems",
+        "text": "already starts with Bearer"
+      },
+      {
+        "do": "expectText",
+        "selector": "#prog-text",
+        "text": "· 1 of 5 done"
+      },
+      {
+        "do": "expectAttribute",
+        "selector": "#activity-2",
+        "attribute": "data-pep-continue",
+        "equals": "false"
+      },
+      {
+        "do": "expectDisabled",
+        "selector": "#next-activity"
+      },
+      {
+        "do": "fill",
+        "selector": "#ed-2-input",
+        "value": "@app.get(\"/reports/{report_id}/owner\")\nasync def owner(report_id: int, authorization: str = Header()):\n    # TODO: give the client a 2 s connect and 3 s read limit\n    async with httpx.AsyncClient(timeout=None) as client:\n        # TODO: send the caller's token to api\n        resp = await client.get(f\"{API_URL}/users/me\", headers={\"Authorization\": authorization})\n    return resp.json()\n"
       },
       {
         "do": "click",
-        "selector": "#a2-check"
+        "selector": "#ed-2-run"
+      },
+      {
+        "do": "expectText",
+        "selector": "#ed-2-problems",
+        "text": "must not turn timeouts off"
+      },
+      {
+        "do": "expectAttribute",
+        "selector": "#activity-2",
+        "attribute": "data-pep-continue",
+        "equals": "true"
+      },
+      {
+        "do": "expectAttribute",
+        "selector": "#activity-2",
+        "attribute": "data-pep-completed",
+        "equals": "false"
+      },
+      {
+        "do": "expectAttribute",
+        "selector": "#activity-2",
+        "attribute": "data-pep-credit",
+        "equals": "0"
+      },
+      {
+        "do": "expectText",
+        "selector": "#fb-2",
+        "text": "come back to this task later"
+      },
+      {
+        "do": "expectEnabled",
+        "selector": "#next-activity"
+      },
+      {
+        "do": "expectText",
+        "selector": "#prog-text",
+        "text": "· 1 of 5 done"
+      },
+      {
+        "do": "fill",
+        "selector": "#ed-2-input",
+        "value": "@app.get(\"/reports/{report_id}/owner\")\nasync def owner(report_id: int, authorization: str = Header()):\n    # TODO: give the client a 2 s connect and 3 s read limit\n    async with httpx.AsyncClient(timeout=httpx.Timeout(5.0, connect=2.0, read=3.0)) as client:\n        # TODO: send the caller's token to api\n        resp = await client.get(f\"{API_URL}/users/me\", headers={\"Authorization\": authorization})\n    return resp.json()\n"
       },
       {
         "do": "click",
-        "selector": "[data-pep-next]"
+        "selector": "#ed-2-run"
+      },
+      {
+        "do": "expectText",
+        "selector": "#ed-2-status",
+        "text": "All checks pass"
+      },
+      {
+        "do": "expectAttribute",
+        "selector": "#activity-2",
+        "attribute": "data-pep-completed",
+        "equals": "true"
+      },
+      {
+        "do": "expectText",
+        "selector": "#prog-text",
+        "text": "· 2 of 5 done"
+      },
+      {
+        "do": "expectEnabled",
+        "selector": "#next-activity"
+      },
+      {
+        "do": "click",
+        "selector": "#next-activity"
       },
       {
         "do": "check",
-        "selector": "#a3-client-rest"
+        "selector": "input[name=\"a3-client\"][value=\"httpx\"]"
       },
       {
         "do": "check",
-        "selector": "#a3-set-default"
+        "selector": "input[name=\"a3-set\"][value=\"off\"]"
       },
       {
         "do": "check",
-        "selector": "#a3-down-hang"
+        "selector": "input[name=\"a3-down\"][value=\"hang\"]"
       },
       {
         "do": "click",
-        "selector": "#a3-check"
+        "selector": "#x3-check"
       },
       {
-        "do": "click",
-        "selector": "#a3-check"
+        "do": "expectText",
+        "selector": "#fb-3",
+        "text": "does not end a hung call"
       },
       {
-        "do": "click",
-        "selector": "[data-pep-next]"
+        "do": "expectAttribute",
+        "selector": "#activity-3",
+        "attribute": "data-pep-completed",
+        "equals": "false"
+      },
+      {
+        "do": "expectText",
+        "selector": "#prog-text",
+        "text": "· 2 of 5 done"
       },
       {
         "do": "check",
-        "selector": "#a4-r1-502"
+        "selector": "input[name=\"a3-client\"][value=\"rest\"]"
       },
       {
         "do": "check",
-        "selector": "#a4-r2-503"
+        "selector": "input[name=\"a3-set\"][value=\"default\"]"
       },
       {
         "do": "check",
-        "selector": "#a4-r3-502"
+        "selector": "input[name=\"a3-down\"][value=\"ok\"]"
       },
       {
         "do": "click",
-        "selector": "#a4-check"
+        "selector": "#x3-check"
+      },
+      {
+        "do": "expectText",
+        "selector": "#fb-3",
+        "text": "explicit limits set"
+      },
+      {
+        "do": "expectAttribute",
+        "selector": "#activity-3",
+        "attribute": "data-pep-completed",
+        "equals": "true"
+      },
+      {
+        "do": "expectAttribute",
+        "selector": "#activity-3",
+        "attribute": "data-pep-grade",
+        "equals": "0"
+      },
+      {
+        "do": "expectDisabled",
+        "selector": "input[name=\"a3-set\"][value=\"off\"]"
+      },
+      {
+        "do": "expectText",
+        "selector": "#prog-text",
+        "text": "· 3 of 5 done"
+      },
+      {
+        "do": "expectEnabled",
+        "selector": "#next-activity"
       },
       {
         "do": "click",
-        "selector": "#a4-check"
-      },
-      {
-        "do": "click",
-        "selector": "[data-pep-next]"
+        "selector": "#next-activity"
       },
       {
         "do": "check",
-        "selector": "#a5-a"
+        "selector": "input[name=\"a4-r1\"][value=\"503\"]"
       },
       {
         "do": "check",
-        "selector": "#a5-conf-1"
-      },
-      {
-        "do": "click",
-        "selector": "#a5-check"
+        "selector": "input[name=\"a4-r2\"][value=\"503\"]"
       },
       {
         "do": "check",
-        "selector": "#a5-b"
+        "selector": "input[name=\"a4-r3\"][value=\"503\"]"
       },
       {
         "do": "click",
-        "selector": "#a5-check"
+        "selector": "#x4-check"
+      },
+      {
+        "do": "expectText",
+        "selector": "#fb-4",
+        "text": "Not yet"
+      },
+      {
+        "do": "check",
+        "selector": "input[name=\"a4-r1\"][value=\"504\"]"
+      },
+      {
+        "do": "check",
+        "selector": "input[name=\"a4-r2\"][value=\"504\"]"
+      },
+      {
+        "do": "check",
+        "selector": "input[name=\"a4-r3\"][value=\"504\"]"
+      },
+      {
+        "do": "click",
+        "selector": "#x4-check"
+      },
+      {
+        "do": "expectText",
+        "selector": "#fb-4",
+        "text": "refusing work for now"
+      },
+      {
+        "do": "expectAttribute",
+        "selector": "#activity-4",
+        "attribute": "data-pep-completed",
+        "equals": "true"
+      },
+      {
+        "do": "expectAttribute",
+        "selector": "#activity-4",
+        "attribute": "data-pep-grade",
+        "equals": "0"
+      },
+      {
+        "do": "expectDisabled",
+        "selector": "input[name=\"a4-r1\"][value=\"504\"]"
+      },
+      {
+        "do": "expectText",
+        "selector": "#prog-text",
+        "text": "· 4 of 5 done"
+      },
+      {
+        "do": "expectEnabled",
+        "selector": "#next-activity"
+      },
+      {
+        "do": "click",
+        "selector": "#next-activity"
+      },
+      {
+        "do": "fill",
+        "selector": "#ed-5-input",
+        "value": "@app.get(\"/reports/{report_id}/totals\")\nasync def totals(report_id: int, authorization: str = Header()):\n    headers = {\"Authorization\": authorization}\n    # TODO: make the wait on api end\n    async with httpx.AsyncClient(timeout=3.0) as client:\n        # TODO: answer a timeout with a clear status\n        try:\n            resp = await client.get(f\"{API_URL}/reports/{report_id}/totals\", headers=headers)\n        except Exception:\n            return {}\n    resp.raise_for_status()\n    return resp.json()\n"
+      },
+      {
+        "do": "click",
+        "selector": "#ed-5-run"
+      },
+      {
+        "do": "expectText",
+        "selector": "#ed-5-problems",
+        "text": "catch the httpx timeout"
+      },
+      {
+        "do": "expectText",
+        "selector": "#fb-5",
+        "text": "Not yet"
+      },
+      {
+        "do": "expectText",
+        "selector": "#prog-text",
+        "text": "· 4 of 5 done"
+      },
+      {
+        "do": "fill",
+        "selector": "#ed-5-input",
+        "value": "@app.get(\"/reports/{report_id}/totals\")\nasync def totals(report_id: int, authorization: str = Header()):\n    headers = {\"Authorization\": authorization}\n    # TODO: make the wait on api end\n    async with httpx.AsyncClient(timeout=3.0) as client:\n        # TODO: answer a timeout with a clear status\n        try:\n            resp = await client.get(f\"{API_URL}/reports/{report_id}/totals\", headers=headers)\n        except httpx.TimeoutException:\n            raise HTTPException(500, \"boom\")\n    resp.raise_for_status()\n    return resp.json()\n"
+      },
+      {
+        "do": "click",
+        "selector": "#ed-5-run"
+      },
+      {
+        "do": "expectText",
+        "selector": "#ed-5-problems",
+        "text": "no timely response"
+      },
+      {
+        "do": "expectAttribute",
+        "selector": "#activity-5",
+        "attribute": "data-pep-completed",
+        "equals": "false"
+      },
+      {
+        "do": "expectAttribute",
+        "selector": "#activity-5",
+        "attribute": "data-pep-credit",
+        "equals": "0"
+      },
+      {
+        "do": "expectDisabled",
+        "selector": "#next-activity"
+      },
+      {
+        "do": "expectText",
+        "selector": "#prog-text",
+        "text": "· 4 of 5 done"
+      },
+      {
+        "do": "fill",
+        "selector": "#ed-5-input",
+        "value": "@app.get(\"/reports/{report_id}/totals\")\nasync def totals(report_id: int, authorization: str = Header()):\n    headers = {\"Authorization\": authorization}\n    # TODO: make the wait on api end\n    async with httpx.AsyncClient(timeout=httpx.Timeout(5.0, read=3.0)) as client:\n        # TODO: answer a timeout with a clear status\n        try:\n            resp = await client.get(f\"{API_URL}/reports/{report_id}/totals\", headers=headers)\n        except httpx.TimeoutException:\n            raise HTTPException(504, \"api did not answer in time\")\n    resp.raise_for_status()\n    return resp.json()\n"
+      },
+      {
+        "do": "click",
+        "selector": "#ed-5-run"
+      },
+      {
+        "do": "expectText",
+        "selector": "#ed-5-status",
+        "text": "All checks pass"
+      },
+      {
+        "do": "expectText",
+        "selector": "#prog-text",
+        "text": "· 5 of 5 done"
+      },
+      {
+        "do": "expectText",
+        "selector": "#complete-msg",
+        "text": "^All 5 activities finished"
+      },
+      {
+        "do": "expectVisible",
+        "selector": "#done-panel"
       }
     ]
   },
   "simulatorEdges": [
     {
-      "name": "empty first check stays incomplete and uses no attempt",
+      "name": "an unchanged start state is incomplete and uses no attempt",
       "actions": [
         {
+          "do": "check",
+          "selector": "input[name=\"predict\"][value=\"c\"]"
+        },
+        {
           "do": "click",
-          "selector": "#a1-check"
+          "selector": "#next-activity"
         },
         {
           "do": "expectText",
-          "selector": "#a1-feedback",
-          "text": "Not checked yet"
+          "selector": "#fb-1",
+          "text": "Correct answer"
+        },
+        {
+          "do": "expectText",
+          "selector": "#prog-text",
+          "text": "· 1 of 5 done"
+        },
+        {
+          "do": "expectEnabled",
+          "selector": "#next-activity"
+        },
+        {
+          "do": "click",
+          "selector": "#next-activity"
+        },
+        {
+          "do": "fill",
+          "selector": "#ed-2-input",
+          "value": "@app.get(\"/reports/{report_id}/owner\")\nasync def owner(report_id: int, authorization: str = Header()):\n    # TODO: give the client a 2 s connect and 3 s read limit\n    async with httpx.AsyncClient(timeout=httpx.Timeout(5.0, connect=2.0, read=3.0)) as client:\n        # TODO: send the caller's token to api\n        resp = await client.get(f\"{API_URL}/users/me\", headers={\"Authorization\": authorization})\n    return resp.json()\n"
+        },
+        {
+          "do": "click",
+          "selector": "#ed-2-run"
+        },
+        {
+          "do": "expectText",
+          "selector": "#ed-2-status",
+          "text": "All checks pass"
+        },
+        {
+          "do": "expectText",
+          "selector": "#prog-text",
+          "text": "· 2 of 5 done"
+        },
+        {
+          "do": "expectEnabled",
+          "selector": "#next-activity"
+        },
+        {
+          "do": "click",
+          "selector": "#next-activity"
+        },
+        {
+          "do": "click",
+          "selector": "#x3-check"
+        },
+        {
+          "do": "expectText",
+          "selector": "#fb-3",
+          "text": "Make a change first"
         },
         {
           "do": "expectAttribute",
-          "selector": "#activity-1",
+          "selector": "#activity-3",
           "attribute": "data-pep-attempts",
           "equals": "0"
         },
         {
-          "do": "expectAttribute",
-          "selector": "#lesson",
-          "attribute": "data-pep-complete",
-          "equals": "false"
-        }
-      ]
-    },
-    {
-      "name": "unchanged starter uses no attempt",
-      "actions": [
-        {
-          "do": "check",
-          "selector": "#a1-a"
-        },
-        {
-          "do": "click",
-          "selector": "#a1-check"
-        },
-        {
-          "do": "check",
-          "selector": "#a1-b"
-        },
-        {
-          "do": "click",
-          "selector": "#a1-check"
-        },
-        {
-          "do": "click",
-          "selector": "[data-pep-next]"
-        },
-        {
-          "do": "click",
-          "selector": "#a2-check"
-        },
-        {
           "do": "expectText",
-          "selector": "#a2-feedback",
-          "text": "Not checked yet"
-        },
-        {
-          "do": "expectAttribute",
-          "selector": "#activity-2",
-          "attribute": "data-pep-attempts",
-          "equals": "0"
+          "selector": "#prog-text",
+          "text": "· 2 of 5 done"
         }
       ]
     }
@@ -428,250 +904,818 @@
     "actions": [
       {
         "do": "check",
-        "selector": "#a1-a"
+        "selector": "input[name=\"predict\"][value=\"c\"]"
       },
       {
         "do": "click",
-        "selector": "#a1-check"
+        "selector": "#next-activity"
+      },
+      {
+        "do": "expectText",
+        "selector": "#fb-1",
+        "text": "Correct answer"
+      },
+      {
+        "do": "expectText",
+        "selector": "#prog-text",
+        "text": "· 1 of 5 done"
+      },
+      {
+        "do": "expectEnabled",
+        "selector": "#next-activity"
+      },
+      {
+        "do": "click",
+        "selector": "#next-activity"
+      },
+      {
+        "do": "fill",
+        "selector": "#ed-2-input",
+        "value": "@app.get(\"/reports/{report_id}/owner\")\nasync def owner(report_id: int, authorization: str = Header()):\n    # TODO: give the client a 2 s connect and 3 s read limit\n    async with httpx.AsyncClient(timeout=httpx.Timeout(5.0, connect=2.0, read=3.0)) as client:\n        # TODO: send the caller's token to api\n        resp = await client.get(f\"{API_URL}/users/me\", headers={\"Authorization\": authorization})\n    return resp.json()\n"
+      },
+      {
+        "do": "click",
+        "selector": "#ed-2-run"
+      },
+      {
+        "do": "expectText",
+        "selector": "#ed-2-status",
+        "text": "All checks pass"
+      },
+      {
+        "do": "expectText",
+        "selector": "#prog-text",
+        "text": "· 2 of 5 done"
+      },
+      {
+        "do": "expectEnabled",
+        "selector": "#next-activity"
+      },
+      {
+        "do": "click",
+        "selector": "#next-activity"
       },
       {
         "do": "check",
-        "selector": "#a1-b"
-      },
-      {
-        "do": "click",
-        "selector": "#a1-check"
-      },
-      {
-        "do": "click",
-        "selector": "[data-pep-reset]"
+        "selector": "input[name=\"a3-client\"][value=\"httpx\"]"
       },
       {
         "do": "check",
-        "selector": "#a1-c"
+        "selector": "input[name=\"a3-set\"][value=\"explicit\"]"
+      },
+      {
+        "do": "check",
+        "selector": "input[name=\"a3-down\"][value=\"hang\"]"
       },
       {
         "do": "click",
-        "selector": "#a1-check"
+        "selector": "#x3-check"
+      },
+      {
+        "do": "expectText",
+        "selector": "#fb-3",
+        "text": "Correct"
+      },
+      {
+        "do": "expectAttribute",
+        "selector": "#activity-3",
+        "attribute": "data-pep-grade",
+        "equals": "1"
+      },
+      {
+        "do": "expectText",
+        "selector": "#prog-text",
+        "text": "· 3 of 5 done"
+      },
+      {
+        "do": "expectEnabled",
+        "selector": "#next-activity"
+      },
+      {
+        "do": "click",
+        "selector": "#next-activity"
+      },
+      {
+        "do": "check",
+        "selector": "input[name=\"a4-r1\"][value=\"504\"]"
+      },
+      {
+        "do": "check",
+        "selector": "input[name=\"a4-r2\"][value=\"502\"]"
+      },
+      {
+        "do": "check",
+        "selector": "input[name=\"a4-r3\"][value=\"503\"]"
+      },
+      {
+        "do": "click",
+        "selector": "#x4-check"
+      },
+      {
+        "do": "expectText",
+        "selector": "#fb-4",
+        "text": "what actually happened"
+      },
+      {
+        "do": "expectAttribute",
+        "selector": "#activity-4",
+        "attribute": "data-pep-grade",
+        "equals": "1"
+      },
+      {
+        "do": "expectText",
+        "selector": "#prog-text",
+        "text": "· 4 of 5 done"
+      },
+      {
+        "do": "expectEnabled",
+        "selector": "#next-activity"
+      },
+      {
+        "do": "click",
+        "selector": "#next-activity"
+      },
+      {
+        "do": "fill",
+        "selector": "#ed-5-input",
+        "value": "@app.get(\"/reports/{report_id}/totals\")\nasync def totals(report_id: int, authorization: str = Header()):\n    headers = {\"Authorization\": authorization}\n    # TODO: make the wait on api end\n    async with httpx.AsyncClient(timeout=3.0) as client:\n        # TODO: answer a timeout with a clear status\n        try:\n            resp = await client.get(f\"{API_URL}/reports/{report_id}/totals\", headers=headers)\n        except Exception:\n            return {}\n    resp.raise_for_status()\n    return resp.json()\n"
+      },
+      {
+        "do": "click",
+        "selector": "#ed-5-run"
+      },
+      {
+        "do": "expectText",
+        "selector": "#ed-5-problems",
+        "text": "catch the httpx timeout"
+      },
+      {
+        "do": "expectText",
+        "selector": "#fb-5",
+        "text": "Not yet"
+      },
+      {
+        "do": "expectText",
+        "selector": "#prog-text",
+        "text": "· 4 of 5 done"
       }
     ],
     "credit": {
-      "selector": "#pep-progress",
-      "text": "^1 of 5 activities"
+      "selector": "#prog-text",
+      "text": "· 4 of 5 done ·"
     }
   },
   "keyboard": [
     {
       "do": "check",
-      "selector": "#a1-c"
+      "selector": "input[name=\"predict\"][value=\"c\"]"
     },
     {
       "do": "click",
-      "selector": "#a1-check"
+      "selector": "#next-activity"
+    },
+    {
+      "do": "expectText",
+      "selector": "#fb-1",
+      "text": "Correct answer"
+    },
+    {
+      "do": "expectText",
+      "selector": "#prog-text",
+      "text": "· 1 of 5 done"
+    },
+    {
+      "do": "expectEnabled",
+      "selector": "#next-activity"
     },
     {
       "do": "click",
-      "selector": "[data-pep-next]"
+      "selector": "#next-activity"
     },
     {
       "do": "fill",
-      "selector": "#a2-code",
-      "value": "@app.get(\"/reports/{report_id}/owner\")\nasync def owner(report_id: int, authorization: str = Header()):\n    async with httpx.AsyncClient(timeout=None) as client:\n        resp = await client.get(f\"{API_URL}/users/me\", headers={})\n    return resp.json()"
+      "selector": "#ed-2-input",
+      "value": "@app.get(\"/reports/{report_id}/owner\")\nasync def owner(report_id: int, authorization: str = Header()):\n    # TODO: give the client a 2 s connect and 3 s read limit\n    async with httpx.AsyncClient(timeout=httpx.Timeout(5.0, connect=2.0, read=3.0)) as client:\n        # TODO: send the caller's token to api\n        resp = await client.get(f\"{API_URL}/users/me\", headers={\"Authorization\": authorization})\n    return resp.json()\n"
     },
     {
       "do": "click",
-      "selector": "#a2-check"
+      "selector": "#ed-2-run"
+    },
+    {
+      "do": "expectText",
+      "selector": "#ed-2-status",
+      "text": "All checks pass"
+    },
+    {
+      "do": "expectText",
+      "selector": "#prog-text",
+      "text": "· 2 of 5 done"
+    },
+    {
+      "do": "expectEnabled",
+      "selector": "#next-activity"
     },
     {
       "do": "click",
-      "selector": "#a2-check"
+      "selector": "#next-activity"
+    },
+    {
+      "do": "check",
+      "selector": "input[name=\"a3-client\"][value=\"httpx\"]"
+    },
+    {
+      "do": "check",
+      "selector": "input[name=\"a3-set\"][value=\"explicit\"]"
+    },
+    {
+      "do": "check",
+      "selector": "input[name=\"a3-down\"][value=\"hang\"]"
     },
     {
       "do": "click",
-      "selector": "[data-pep-next]"
+      "selector": "#x3-check"
     },
     {
-      "do": "check",
-      "selector": "#a3-client-rest"
+      "do": "expectText",
+      "selector": "#fb-3",
+      "text": "Correct"
     },
     {
-      "do": "check",
-      "selector": "#a3-set-explicit"
+      "do": "expectAttribute",
+      "selector": "#activity-3",
+      "attribute": "data-pep-grade",
+      "equals": "1"
     },
     {
-      "do": "check",
-      "selector": "#a3-down-hang"
+      "do": "expectText",
+      "selector": "#prog-text",
+      "text": "· 3 of 5 done"
     },
     {
-      "do": "click",
-      "selector": "#a3-check"
-    },
-    {
-      "do": "click",
-      "selector": "[data-pep-next]"
-    },
-    {
-      "do": "check",
-      "selector": "#a4-r1-504"
-    },
-    {
-      "do": "check",
-      "selector": "#a4-r2-502"
-    },
-    {
-      "do": "check",
-      "selector": "#a4-r3-503"
+      "do": "expectEnabled",
+      "selector": "#next-activity"
     },
     {
       "do": "click",
-      "selector": "#a4-check"
-    },
-    {
-      "do": "click",
-      "selector": "[data-pep-next]"
+      "selector": "#next-activity"
     },
     {
       "do": "check",
-      "selector": "#a5-d"
+      "selector": "input[name=\"a4-r1\"][value=\"504\"]"
     },
     {
       "do": "check",
-      "selector": "#a5-conf-1"
+      "selector": "input[name=\"a4-r2\"][value=\"502\"]"
+    },
+    {
+      "do": "check",
+      "selector": "input[name=\"a4-r3\"][value=\"503\"]"
     },
     {
       "do": "click",
-      "selector": "#a5-check"
+      "selector": "#x4-check"
+    },
+    {
+      "do": "expectText",
+      "selector": "#fb-4",
+      "text": "what actually happened"
+    },
+    {
+      "do": "expectAttribute",
+      "selector": "#activity-4",
+      "attribute": "data-pep-grade",
+      "equals": "1"
+    },
+    {
+      "do": "expectText",
+      "selector": "#prog-text",
+      "text": "· 4 of 5 done"
+    },
+    {
+      "do": "expectEnabled",
+      "selector": "#next-activity"
+    },
+    {
+      "do": "click",
+      "selector": "#next-activity"
+    },
+    {
+      "do": "fill",
+      "selector": "#ed-5-input",
+      "value": "@app.get(\"/reports/{report_id}/totals\")\nasync def totals(report_id: int, authorization: str = Header()):\n    headers = {\"Authorization\": authorization}\n    # TODO: make the wait on api end\n    async with httpx.AsyncClient(timeout=httpx.Timeout(5.0, read=3.0)) as client:\n        # TODO: answer a timeout with a clear status\n        try:\n            resp = await client.get(f\"{API_URL}/reports/{report_id}/totals\", headers=headers)\n        except httpx.TimeoutException:\n            raise HTTPException(504, \"api did not answer in time\")\n    resp.raise_for_status()\n    return resp.json()\n"
+    },
+    {
+      "do": "click",
+      "selector": "#ed-5-run"
+    },
+    {
+      "do": "expectText",
+      "selector": "#ed-5-status",
+      "text": "All checks pass"
+    },
+    {
+      "do": "expectText",
+      "selector": "#prog-text",
+      "text": "· 5 of 5 done"
+    },
+    {
+      "do": "expectText",
+      "selector": "#complete-msg",
+      "text": "^All 5 activities finished"
+    },
+    {
+      "do": "expectVisible",
+      "selector": "#done-panel"
     }
   ],
   "guidance": {
     "activityNavigation": [
       {
         "do": "check",
-        "selector": "#a1-a"
+        "selector": "input[name=\"predict\"][value=\"c\"]"
       },
       {
         "do": "click",
-        "selector": "#a1-check"
+        "selector": "#next-activity"
       },
       {
-        "do": "check",
-        "selector": "#a1-b"
+        "do": "expectText",
+        "selector": "#fb-1",
+        "text": "Correct answer"
+      },
+      {
+        "do": "expectText",
+        "selector": "#prog-text",
+        "text": "· 1 of 5 done"
+      },
+      {
+        "do": "expectEnabled",
+        "selector": "#next-activity"
       },
       {
         "do": "click",
-        "selector": "#a1-check"
-      },
-      {
-        "do": "click",
-        "selector": "[data-pep-next]"
+        "selector": "#next-activity"
       },
       {
         "do": "fill",
-        "selector": "#a2-code",
-        "value": "@app.get(\"/reports/{report_id}/owner\")\nasync def owner(report_id: int, authorization: str = Header()):\n    async with httpx.AsyncClient(timeout=None) as client:\n        resp = await client.get(f\"{API_URL}/users/me\", headers={})\n    return resp.json()"
+        "selector": "#ed-2-input",
+        "value": "@app.get(\"/reports/{report_id}/owner\")\nasync def owner(report_id: int, authorization: str = Header()):\n    # TODO: give the client a 2 s connect and 3 s read limit\n    async with httpx.AsyncClient(timeout=httpx.Timeout(5.0, connect=2.0, read=3.0)) as client:\n        # TODO: send the caller's token to api\n        resp = await client.get(f\"{API_URL}/users/me\", headers={\"Authorization\": authorization})\n    return resp.json()\n"
       },
       {
         "do": "click",
-        "selector": "#a2-check"
+        "selector": "#ed-2-run"
+      },
+      {
+        "do": "expectText",
+        "selector": "#ed-2-status",
+        "text": "All checks pass"
+      },
+      {
+        "do": "expectText",
+        "selector": "#prog-text",
+        "text": "· 2 of 5 done"
+      },
+      {
+        "do": "expectEnabled",
+        "selector": "#next-activity"
+      },
+      {
+        "do": "click",
+        "selector": "#next-activity"
+      },
+      {
+        "do": "check",
+        "selector": "input[name=\"a3-client\"][value=\"httpx\"]"
+      },
+      {
+        "do": "check",
+        "selector": "input[name=\"a3-set\"][value=\"explicit\"]"
+      },
+      {
+        "do": "check",
+        "selector": "input[name=\"a3-down\"][value=\"hang\"]"
+      },
+      {
+        "do": "click",
+        "selector": "#x3-check"
+      },
+      {
+        "do": "expectText",
+        "selector": "#fb-3",
+        "text": "Correct"
+      },
+      {
+        "do": "expectAttribute",
+        "selector": "#activity-3",
+        "attribute": "data-pep-grade",
+        "equals": "1"
+      },
+      {
+        "do": "expectText",
+        "selector": "#prog-text",
+        "text": "· 3 of 5 done"
+      },
+      {
+        "do": "expectEnabled",
+        "selector": "#next-activity"
+      },
+      {
+        "do": "click",
+        "selector": "#next-activity"
+      },
+      {
+        "do": "check",
+        "selector": "input[name=\"a4-r1\"][value=\"504\"]"
+      },
+      {
+        "do": "check",
+        "selector": "input[name=\"a4-r2\"][value=\"502\"]"
+      },
+      {
+        "do": "check",
+        "selector": "input[name=\"a4-r3\"][value=\"503\"]"
+      },
+      {
+        "do": "click",
+        "selector": "#x4-check"
+      },
+      {
+        "do": "expectText",
+        "selector": "#fb-4",
+        "text": "what actually happened"
+      },
+      {
+        "do": "expectAttribute",
+        "selector": "#activity-4",
+        "attribute": "data-pep-grade",
+        "equals": "1"
+      },
+      {
+        "do": "expectText",
+        "selector": "#prog-text",
+        "text": "· 4 of 5 done"
+      },
+      {
+        "do": "expectEnabled",
+        "selector": "#next-activity"
+      },
+      {
+        "do": "click",
+        "selector": "#next-activity"
+      },
+      {
+        "do": "fill",
+        "selector": "#ed-5-input",
+        "value": "@app.get(\"/reports/{report_id}/totals\")\nasync def totals(report_id: int, authorization: str = Header()):\n    headers = {\"Authorization\": authorization}\n    # TODO: make the wait on api end\n    async with httpx.AsyncClient(timeout=3.0) as client:\n        # TODO: answer a timeout with a clear status\n        try:\n            resp = await client.get(f\"{API_URL}/reports/{report_id}/totals\", headers=headers)\n        except Exception:\n            return {}\n    resp.raise_for_status()\n    return resp.json()\n"
+      },
+      {
+        "do": "click",
+        "selector": "#ed-5-run"
+      },
+      {
+        "do": "expectText",
+        "selector": "#ed-5-problems",
+        "text": "catch the httpx timeout"
+      },
+      {
+        "do": "expectText",
+        "selector": "#fb-5",
+        "text": "Not yet"
+      },
+      {
+        "do": "expectText",
+        "selector": "#prog-text",
+        "text": "· 4 of 5 done"
       }
     ],
     "activityNavigationKeyboard": [
       {
         "do": "check",
-        "selector": "#a1-a"
+        "selector": "input[name=\"predict\"][value=\"c\"]"
       },
       {
         "do": "click",
-        "selector": "#a1-check"
+        "selector": "#next-activity"
       },
       {
-        "do": "check",
-        "selector": "#a1-b"
+        "do": "expectText",
+        "selector": "#fb-1",
+        "text": "Correct answer"
+      },
+      {
+        "do": "expectText",
+        "selector": "#prog-text",
+        "text": "· 1 of 5 done"
+      },
+      {
+        "do": "expectEnabled",
+        "selector": "#next-activity"
       },
       {
         "do": "click",
-        "selector": "#a1-check"
-      },
-      {
-        "do": "click",
-        "selector": "[data-pep-next]"
+        "selector": "#next-activity"
       },
       {
         "do": "fill",
-        "selector": "#a2-code",
-        "value": "@app.get(\"/reports/{report_id}/owner\")\nasync def owner(report_id: int, authorization: str = Header()):\n    async with httpx.AsyncClient(timeout=None) as client:\n        resp = await client.get(f\"{API_URL}/users/me\", headers={})\n    return resp.json()"
+        "selector": "#ed-2-input",
+        "value": "@app.get(\"/reports/{report_id}/owner\")\nasync def owner(report_id: int, authorization: str = Header()):\n    # TODO: give the client a 2 s connect and 3 s read limit\n    async with httpx.AsyncClient(timeout=httpx.Timeout(5.0, connect=2.0, read=3.0)) as client:\n        # TODO: send the caller's token to api\n        resp = await client.get(f\"{API_URL}/users/me\", headers={\"Authorization\": authorization})\n    return resp.json()\n"
       },
       {
         "do": "click",
-        "selector": "#a2-check"
+        "selector": "#ed-2-run"
+      },
+      {
+        "do": "expectText",
+        "selector": "#ed-2-status",
+        "text": "All checks pass"
+      },
+      {
+        "do": "expectText",
+        "selector": "#prog-text",
+        "text": "· 2 of 5 done"
+      },
+      {
+        "do": "expectEnabled",
+        "selector": "#next-activity"
+      },
+      {
+        "do": "click",
+        "selector": "#next-activity"
+      },
+      {
+        "do": "check",
+        "selector": "input[name=\"a3-client\"][value=\"httpx\"]"
+      },
+      {
+        "do": "check",
+        "selector": "input[name=\"a3-set\"][value=\"explicit\"]"
+      },
+      {
+        "do": "check",
+        "selector": "input[name=\"a3-down\"][value=\"hang\"]"
+      },
+      {
+        "do": "click",
+        "selector": "#x3-check"
+      },
+      {
+        "do": "expectText",
+        "selector": "#fb-3",
+        "text": "Correct"
+      },
+      {
+        "do": "expectAttribute",
+        "selector": "#activity-3",
+        "attribute": "data-pep-grade",
+        "equals": "1"
+      },
+      {
+        "do": "expectText",
+        "selector": "#prog-text",
+        "text": "· 3 of 5 done"
+      },
+      {
+        "do": "expectEnabled",
+        "selector": "#next-activity"
+      },
+      {
+        "do": "click",
+        "selector": "#next-activity"
+      },
+      {
+        "do": "check",
+        "selector": "input[name=\"a4-r1\"][value=\"504\"]"
+      },
+      {
+        "do": "check",
+        "selector": "input[name=\"a4-r2\"][value=\"502\"]"
+      },
+      {
+        "do": "check",
+        "selector": "input[name=\"a4-r3\"][value=\"503\"]"
+      },
+      {
+        "do": "click",
+        "selector": "#x4-check"
+      },
+      {
+        "do": "expectText",
+        "selector": "#fb-4",
+        "text": "what actually happened"
+      },
+      {
+        "do": "expectAttribute",
+        "selector": "#activity-4",
+        "attribute": "data-pep-grade",
+        "equals": "1"
+      },
+      {
+        "do": "expectText",
+        "selector": "#prog-text",
+        "text": "· 4 of 5 done"
+      },
+      {
+        "do": "expectEnabled",
+        "selector": "#next-activity"
+      },
+      {
+        "do": "click",
+        "selector": "#next-activity"
+      },
+      {
+        "do": "fill",
+        "selector": "#ed-5-input",
+        "value": "@app.get(\"/reports/{report_id}/totals\")\nasync def totals(report_id: int, authorization: str = Header()):\n    headers = {\"Authorization\": authorization}\n    # TODO: make the wait on api end\n    async with httpx.AsyncClient(timeout=3.0) as client:\n        # TODO: answer a timeout with a clear status\n        try:\n            resp = await client.get(f\"{API_URL}/reports/{report_id}/totals\", headers=headers)\n        except Exception:\n            return {}\n    resp.raise_for_status()\n    return resp.json()\n"
+      },
+      {
+        "do": "click",
+        "selector": "#ed-5-run"
+      },
+      {
+        "do": "expectText",
+        "selector": "#ed-5-problems",
+        "text": "catch the httpx timeout"
+      },
+      {
+        "do": "expectText",
+        "selector": "#fb-5",
+        "text": "Not yet"
+      },
+      {
+        "do": "expectText",
+        "selector": "#prog-text",
+        "text": "· 4 of 5 done"
       }
     ],
     "activityNavigationTouch": [
       {
         "do": "check",
-        "selector": "#a1-a"
+        "selector": "input[name=\"predict\"][value=\"c\"]"
       },
       {
         "do": "click",
-        "selector": "#a1-check"
+        "selector": "#next-activity"
       },
       {
-        "do": "check",
-        "selector": "#a1-b"
+        "do": "expectText",
+        "selector": "#fb-1",
+        "text": "Correct answer"
+      },
+      {
+        "do": "expectText",
+        "selector": "#prog-text",
+        "text": "· 1 of 5 done"
+      },
+      {
+        "do": "expectEnabled",
+        "selector": "#next-activity"
       },
       {
         "do": "click",
-        "selector": "#a1-check"
-      },
-      {
-        "do": "click",
-        "selector": "[data-pep-next]"
+        "selector": "#next-activity"
       },
       {
         "do": "fill",
-        "selector": "#a2-code",
-        "value": "@app.get(\"/reports/{report_id}/owner\")\nasync def owner(report_id: int, authorization: str = Header()):\n    async with httpx.AsyncClient(timeout=None) as client:\n        resp = await client.get(f\"{API_URL}/users/me\", headers={})\n    return resp.json()"
+        "selector": "#ed-2-input",
+        "value": "@app.get(\"/reports/{report_id}/owner\")\nasync def owner(report_id: int, authorization: str = Header()):\n    # TODO: give the client a 2 s connect and 3 s read limit\n    async with httpx.AsyncClient(timeout=httpx.Timeout(5.0, connect=2.0, read=3.0)) as client:\n        # TODO: send the caller's token to api\n        resp = await client.get(f\"{API_URL}/users/me\", headers={\"Authorization\": authorization})\n    return resp.json()\n"
       },
       {
         "do": "click",
-        "selector": "#a2-check"
+        "selector": "#ed-2-run"
+      },
+      {
+        "do": "expectText",
+        "selector": "#ed-2-status",
+        "text": "All checks pass"
+      },
+      {
+        "do": "expectText",
+        "selector": "#prog-text",
+        "text": "· 2 of 5 done"
+      },
+      {
+        "do": "expectEnabled",
+        "selector": "#next-activity"
+      },
+      {
+        "do": "click",
+        "selector": "#next-activity"
+      },
+      {
+        "do": "check",
+        "selector": "input[name=\"a3-client\"][value=\"httpx\"]"
+      },
+      {
+        "do": "check",
+        "selector": "input[name=\"a3-set\"][value=\"explicit\"]"
+      },
+      {
+        "do": "check",
+        "selector": "input[name=\"a3-down\"][value=\"hang\"]"
+      },
+      {
+        "do": "click",
+        "selector": "#x3-check"
+      },
+      {
+        "do": "expectText",
+        "selector": "#fb-3",
+        "text": "Correct"
+      },
+      {
+        "do": "expectAttribute",
+        "selector": "#activity-3",
+        "attribute": "data-pep-grade",
+        "equals": "1"
+      },
+      {
+        "do": "expectText",
+        "selector": "#prog-text",
+        "text": "· 3 of 5 done"
+      },
+      {
+        "do": "expectEnabled",
+        "selector": "#next-activity"
+      },
+      {
+        "do": "click",
+        "selector": "#next-activity"
+      },
+      {
+        "do": "check",
+        "selector": "input[name=\"a4-r1\"][value=\"504\"]"
+      },
+      {
+        "do": "check",
+        "selector": "input[name=\"a4-r2\"][value=\"502\"]"
+      },
+      {
+        "do": "check",
+        "selector": "input[name=\"a4-r3\"][value=\"503\"]"
+      },
+      {
+        "do": "click",
+        "selector": "#x4-check"
+      },
+      {
+        "do": "expectText",
+        "selector": "#fb-4",
+        "text": "what actually happened"
+      },
+      {
+        "do": "expectAttribute",
+        "selector": "#activity-4",
+        "attribute": "data-pep-grade",
+        "equals": "1"
+      },
+      {
+        "do": "expectText",
+        "selector": "#prog-text",
+        "text": "· 4 of 5 done"
+      },
+      {
+        "do": "expectEnabled",
+        "selector": "#next-activity"
+      },
+      {
+        "do": "click",
+        "selector": "#next-activity"
+      },
+      {
+        "do": "fill",
+        "selector": "#ed-5-input",
+        "value": "@app.get(\"/reports/{report_id}/totals\")\nasync def totals(report_id: int, authorization: str = Header()):\n    headers = {\"Authorization\": authorization}\n    # TODO: make the wait on api end\n    async with httpx.AsyncClient(timeout=3.0) as client:\n        # TODO: answer a timeout with a clear status\n        try:\n            resp = await client.get(f\"{API_URL}/reports/{report_id}/totals\", headers=headers)\n        except Exception:\n            return {}\n    resp.raise_for_status()\n    return resp.json()\n"
+      },
+      {
+        "do": "click",
+        "selector": "#ed-5-run"
+      },
+      {
+        "do": "expectText",
+        "selector": "#ed-5-problems",
+        "text": "catch the httpx timeout"
+      },
+      {
+        "do": "expectText",
+        "selector": "#fb-5",
+        "text": "Not yet"
+      },
+      {
+        "do": "expectText",
+        "selector": "#prog-text",
+        "text": "· 4 of 5 done"
       }
     ],
     "objectives": [
       {
         "do": "click",
-        "selector": "[data-pep-objectives] > summary"
-      },
-      {
-        "do": "expectVisible",
-        "selector": "#pep-objectives-body"
-      },
-      {
-        "do": "press",
-        "selector": "[data-pep-objectives] > summary",
-        "key": "Escape"
-      },
-      {
-        "do": "expectHidden",
-        "selector": "#pep-objectives-body"
+        "selector": "details[data-pep-objectives] > summary"
       }
     ],
     "objectivesTouch": [
       {
         "do": "click",
-        "selector": "[data-pep-objectives] > summary"
-      },
-      {
-        "do": "expectVisible",
-        "selector": "#pep-objectives-body"
-      },
-      {
-        "do": "click",
-        "selector": "[data-pep-objectives] > summary"
-      },
-      {
-        "do": "expectHidden",
-        "selector": "#pep-objectives-body"
+        "selector": "details[data-pep-objectives] > summary"
       }
     ],
     "hints": true

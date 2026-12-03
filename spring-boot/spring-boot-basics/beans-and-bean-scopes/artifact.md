@@ -8,98 +8,68 @@
 
 ## Teaching
 
-Bean scopes are new here, so guess; the next activities explain.
+Spring gives you three tools for registering beans, and you choose by whether you can annotate the class.
 
-`ClockService` is a Spring bean with no scope settings. Two different controllers each receive it in their constructors, and each logs `System.identityHashCode(clockService)`.
-
-`identityHashCode` is equal only for the same object.
-
-Stereotype plus scanning: add `@Component`, `@Service`, `@Repository` or `@RestController` to a class you own. Component scanning finds it.
-
-`@Bean` method: inside a `@Configuration` class, a method returns the object. Use this for classes you do not own, or when construction needs logic.
+| Route | Use it for | How it works |
+| --- | --- | --- |
+| Stereotype on the class | A class you own | `@Component`, `@Service`, `@Repository` or `@RestController` on the class; component scanning finds it. |
+| `@Configuration` class | Holding bean methods | Marks a class whose `@Bean` methods Spring reads. |
+| `@Bean` method | A class you do not own, or one that needs setup code | Returns the object; the method name is the bean name and the return type is what other beans can inject. |
 
 ```
 @Configuration
 class TokenConfig {
   @Bean
-  SecureRandom secureRandom() { return new SecureRandom(); }
+  SecureRandom tokens() {
+    return new SecureRandom();
+  }
 }
 ```
 
-The method name becomes the default bean name, and the return type is what other beans can inject.
+Singleton is the default scope: one instance per container, shared by every injection and every concurrent request. Prototype gives a new instance each time the bean is requested from the container, but a prototype injected into a singleton is created only once, when that singleton is built.
 
-Singleton is the default: one instance per container, shared by every injection and every concurrent request. Prototype gives a new instance each time the bean is requested from the container.
+Because a singleton is shared, its instance fields act as shared memory. Two requests running at once can overwrite each other, so per-request data belongs in local variables and parameters.
 
-Because singletons are shared, instance fields act as shared memory. Two requests running at once can overwrite each other, so keep per-request data in local variables or parameters.
-
-Two requests reach `CartService` in the editor at once: A starts with alice, B with bob, and A's greeting then says Hello bob.
+A code review found that when two requests overlap, one is greeted with the other's user.
 
 ## Recap
 
-Every activity is answered, but this topic is not complete yet: 0 of 4 activities are done. Open an activity that did not pass and use Restart activity to try it again.
+- Annotate classes you own so scanning finds them; use a `@Bean` method in a `@Configuration` class for classes you cannot annotate.
+- Singleton is the default: one shared instance per container.
+- Prototype gives a new instance per lookup, but one injected into a singleton is made once.
+- Keep singletons stateless: per-request data lives in parameters and locals.
 
-- Stereotypes register your classes; `@Bean` methods register objects you cannot annotate.
-- Singleton is the default, with one shared instance per container.
-- Keep shared singletons stateless: per-request data goes in locals and parameters.
+The Quick reference keeps this syntax handy.
 
 ## Cheat sheet
 
-Where to act: Replace the placeholder comment inside the class.
+Work through the TODOs from the top, with the table beside you. You cannot put a stereotype on `Clock`, because you do not own that class. Which route is left for it, and which fits `PriceFormatter`?
 
-Next step: You cannot put `@Service` on `Clock`, because you do not own that class. So which registration style is left?
+The second line of the result: which user each request reads. Look at what happens to the username when the data is held in an instance field.
 
-Printed alternative: Register a `Clock` bean with a method in a configuration class, because `Clock` is a class you do not own. Register `PriceFormatter`, a class you own, with a stereotype annotation so component scanning finds it. Starter file: `TimeConfig.java`.
+The start and greeting methods are where the shared state lives. If `greeting` receives the user, nothing needs to remember it between calls.
 
-Where to act: The second output line, about which user each request reads.
-
-Next step: Look at what happens to the username when the data is held in an instance field.
-
-Printed alternative: Singleton with a field: one instance, and both requests can see the last username written. Singleton with a local variable: one instance, each request keeps its own. Prototype: two instances from two injections, but a prototype held in a field is still overwritten.
-
-Where to act: The `start` and `greeting` methods.
-
-Next step: If `greeting` receives the user, nothing needs to remember it between calls.
-
-- `@Scope("prototype")` asks for a new instance per container lookup.
-- A prototype injected into a singleton is created only once.
+Quick reference Close Cheat sheet Bean registration and scope syntax from this topic, with generic examples Command or syntaxWhat it doesExample `@Component`, `@Service`Registers a class you own through scanning`@Service class TaxRules` `@Configuration`Marks a class whose `@Bean` methods register beans`@Configuration class HttpConfig` `@Bean` methodRegisters the returned object under the method's name`@Bean SecureRandom random()` `@Scope("prototype")`A new instance per lookup instead of the shared singleton`@Scope("prototype") @Component class Draft` Instance field on a singletonShared by every request, so keep request data out of itA field that holds the last caller's data The practice editors on this page check code against each task's checklist; they do not compile or run it.
 
 ## Sources
 
-Status: Sources checked on 30 November 2026.
+Checked against these live sources on 2026-11-30.
 
-- https://docs.spring.io/spring-framework/reference/core/beans/factory-scopes.html
-- https://docs.spring.io/spring-framework/reference/core/beans/classpath-scanning.html
-- https://docs.spring.io/spring-framework/reference/core/beans/java/bean-annotation.html
-- https://docs.spring.io/spring-framework/reference/core/beans/basics.html
+- Spring Framework reference: Bean scopes
+- Spring Framework reference: Classpath scanning and managed components
+- Spring Framework reference: Using the @Bean annotation
+- Spring Framework reference: Bean overview
 
 ## Static interaction alternatives
 
 ### predict
 
-**Why each option is right or wrong**
-
-- **A. Not this one:** That describes prototype scope, which you must ask for.
-- **B. Correct answer:** Right. Singleton is the default scope: one shared instance per container.
-- **C. Not this one:** That is closer to request scope, which you must also ask for.
-- **D. Not this one:** A bean is an ordinary object with an identity.
-
-### terminal
-
-**Printed alternative:** Register a `Clock` bean with a method in a configuration class, because `Clock` is a class you do not own, and register `PriceFormatter`, a class you own, with a stereotype annotation so component scanning finds it. Starter file: `TimeConfig.java`.
+Question: ClockService is marked @Component and @Scope("prototype"). Two controllers each receive it and log System.identityHashCode(clockService). Do the two logs show the same number? Options: the same number, because both controllers share one instance; different numbers, because each injection gets its own new instance; a different number on every request; zero, because beans have no identity. Answer: different numbers. A prototype bean is made for each injection point, so each controller holds its own instance.
 
 ### explore
 
-**Printed alternative:** Singleton with a field: one instance, and both requests can see the last username written. Singleton with a local variable: one instance, each request keeps its own. Prototype: two instances from two injections, but a prototype held in a field is still overwritten.
+Practice editor. Starter, TimeConfig.java: an import of java.time.Clock; a TODO above class TimeConfig to mark it as a configuration class, with a TODO inside it for a bean method that returns the system UTC clock; and a TODO above class PriceFormatter, a class you own with a format(long cents) method, to register it the way that fits. Run checks the code against the three checklist items; it does not compile or run it.
 
-### terminal
+### explore
 
-**Printed alternative:** Rewrite CartService so it stores no user between calls and greeting receives the user as a parameter, keeping it a @Service singleton. The starter is shown in the editor; this reading does not include a finished answer.
-
-### mcq
-
-**Why each option is right or wrong**
-
-- **A. Correct answer:** Right. A singleton field is shared memory across all concurrent requests.
-- **B. Not this one:** They can. Parameters are the correct place for per-request data.
-- **C. Not this one:** Static would make the sharing worse, not better.
-- **D. Not this one:** That is not the default. Singleton is shared.
+Practice editor. Starter, CartService.java: a @Service class CartService with a private String currentUser field, a start(String user) method that sets it, and a greeting() method that returns "Hello " plus the field. A TODO above the field says to drop the stored user and the code that sets it, and a TODO above greeting says it should take the user as a parameter. Run checks the code against the two checklist items; it does not compile or run it.
