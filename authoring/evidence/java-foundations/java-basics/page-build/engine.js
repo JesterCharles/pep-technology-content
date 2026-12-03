@@ -1,3 +1,4 @@
+/* Final-activity Continue (FINAL-CONTINUE): the last activity shows no Continue, and after 2 failed checks finish() shows the last-activity line instead of a dead button. */
 (function(){
 'use strict';
 var d=document,main=d.getElementById('lesson');
@@ -33,9 +34,9 @@ function progress(){var done=0,segs=qa('#progress .seg');
   A.forEach(function(s,i){if(s.completed){done++;}
     segs[i].className='seg'+(s.completed?(s.missed?' is-settled':' is-done'):(i+1===S.step?' is-current':''));});
   $('prog-text').textContent=(pageDone?'Topic complete':'Activity '+S.step+' of '+N)+' · '+done+' of '+N+' done · about '+MIN+' min';
-  /* The final step, once the topic is complete, ends with the Topic complete panel instead of Continue. */
+  /* The final step has no Continue; once the topic is complete it ends with the Topic complete panel. */
   var dp=$('done-panel');if(dp){dp.hidden=!(pageDone&&S.step===N);}
-  nextBtn.hidden=pageDone&&S.step===N;}
+  nextBtn.hidden=S.step===N;}
 function render(){
   acts.forEach(function(sec,i){sec.hidden=(i+1!==S.step);});
   links.forEach(function(a,i){var n=i+1;
@@ -151,6 +152,8 @@ function finish(E,msg){var done=!left(E).length,wasDone=pageDone,s=A[E.n-1],free
   /* After 2 failed checks Continue unlocks; the task stays open and can still be completed later. */
   if(!done&&!s.completed&&!s.canContinue&&s.attempts>=2&&E.n<N){s.canContinue=true;unlocked=Math.max(unlocked,E.n+1);
     freed='<p>You can go on with Continue now and come back to this task later. It stays open until it passes.</p>';}
+  /* The last activity has no Continue: after 2 failed checks it says so, and how to go on (an editor final names its code, a simulated-terminal final its answer). */
+  if(!done&&!s.completed&&s.attempts>=2&&E.n===N){var ed=!!$('ed-'+E.n);freed='<p>This is the last activity, so the topic is complete when this task passes. Read the feedback, '+(ed?'change your code':'change your answer')+' and check again, or use Restart activity to '+(ed?'start from the starter code':'start again')+'.</p>';}
   say('<p>'+msg+'</p>'+freed+(done&&E.n!==N?'<p><strong>All done.</strong></p>':''),E.n);
   if(done&&!A[E.n-1].completed){complete(E.n,1);}else{render();}
   /* The topic just finished: focus moves to the completion panel, whose heading announces it once. */
