@@ -10,7 +10,7 @@
 
 `@MockitoBean` is a Spring Framework test annotation that defines a Mockito mock as a bean in the `ApplicationContext`, replacing any existing bean of that type. A plain Mockito mock, made with `@Mock` or `mock(...)`, is created by Mockito inside the test.
 
-A `@WebMvcTest`, from the previous topic, starts only the web layer, so the controller's service has to come from somewhere.
+A `@WebMvcTest` starts only the web layer, so the controller's service has to come from somewhere.
 
 Pick the smallest style that can prove the behavior; slices and plain tests run much faster than a full context.
 
