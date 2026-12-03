@@ -3,7 +3,8 @@
  reader models inside the arguments (toString, substring, trim, e.getMessage(), String.format, String.valueOf), and
  SLF4J 2's fluent form log.atError().setCause(e).log(...), which the page's SLF4J 2.0.17 declares. Other Logger
  methods (isErrorEnabled, makeLoggingEventBuilder, markers) are "not supported here", never "cannot find symbol"
- (lib.x = ExcExpr in exc-shell.js). exc-shell.js runs it for javac Checkout.java and shows what the lines write. */
+ (lib.x = ExcExpr in exc-shell.js). Stage RC: a call to a method the editor cannot see (it shows only main's body) is a
+ limit, not "cannot find symbol" ($hidden). exc-shell.js runs it for javac Checkout.java and shows what the lines write. */
 var LG_CHECK = (function () {
 'use strict';
 /* Bounded checker for one logging statement: SLF4J placeholder and throwable rules, a simple backend at INFO */
@@ -20,7 +21,7 @@ function check(src,lib){var Tk=lib.lex(src),i=0,X=lib.x;
   function F(kind,msg,l){var e=new Error(msg);e.pr={kind:kind,msg:msg,line:l||ln()};throw e;}
   function eat(v){if(pk()===v){i++;return;}F('error',"error: '"+v+"' expected");}
   var P=X.cursor(Tk,function(){return i;},function(v){i=v;},ln,F);
-  var env={vars:Object.create(null),$F:F,$methods:{},$fq:function(t){return t;},$sig:'main(String[])'};
+  var env={vars:Object.create(null),$F:F,$methods:{},$hidden:true,$fq:function(t){return t;},$sig:'main(String[])'};
   env.vars.orderId={t:'String',v:VALS.orderId};env.vars.cardNumber={t:'String',v:VALS.cardNumber};env.vars.e={t:'exc:PaymentException',v:EXC};
   /* One argument: {k:'str', s, t} or {k:'exc'} for the exception itself. */
   function arg(){var l=ln();

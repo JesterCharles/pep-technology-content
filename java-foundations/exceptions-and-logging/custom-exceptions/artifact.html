@@ -12,7 +12,7 @@
 <meta name="jx-engine" content="base.css sha256:cd8358864f35dd39b70f4223c41d3d84baa3a44496281c62a4f2495a6a623804">
 <meta name="jx-engine" content="editor.css sha256:702569b497ed7210c1840c65665aa2204d0a696ac538833cdb850a38a967ee0c">
 <meta name="jx-engine" content="exc-runner.js sha256:ffe88406a4d6486d95b86d22055ccff2e55fb34d68a0b5e5ed4a145171dc1b0b">
-<meta name="jx-engine" content="exc-shell.js sha256:1a2c2a7974b5c0ac3abb539564e8e689807e5376287da9a210195ce303c81dcf">
+<meta name="jx-engine" content="exc-shell.js sha256:f9601d7d63a38c856690e02eac77b2b700370fc01133292d7f3d34438019cbd3">
 <meta name="jx-engine" content="engine.js sha256:d118982c33cedd2507c29736e081aa88370c5082f6002284474ef64d10aab798">
 <title>Custom exceptions · Exceptions and Logging</title>
 <script>document.documentElement.classList.add('pep-js');</script>
@@ -803,7 +803,7 @@ static int parseQuantity(String text)
     //   least 1" when n is less than 1
     return n;
 }
-</code></pre><p><strong>What the practice editor reads:</strong> the class with constructors whose bodies are one <code>super(...)</code> call, and this method with its <code>try</code> and <code>catch</code>, an optional <code>if</code> on <code>n</code> before <code>return n;</code>, and <code>throw new QuantityException(...)</code> with a string message built from literals, <code>text</code> and <code>n</code>, and an optional cause.</p></div></noscript>
+</code></pre><p><strong>What the practice editor reads:</strong> the class with constructors that call <code>super(...)</code> or <code>this(...)</code>, optionally followed by <code>initCause(...)</code>, and this method with its <code>try</code> and <code>catch</code>, an optional <code>if</code> on <code>n</code> before <code>return n;</code>, and <code>throw new QuantityException(...)</code> with a <code>String</code> message built from literals, <code>text</code>, <code>n</code>, <code>e.getMessage()</code>, <code>String</code> locals, <code>static final</code> constants or a static helper method, and an optional cause.</p></div></noscript>
       </div>
       <div class="feedback" id="fb-4" data-pep-feedback aria-live="polite"></div>
       <section class="pep-callout pep-done q" id="done-panel" aria-labelledby="done-h" hidden>
@@ -978,11 +978,12 @@ var ExcExpr = (function () {
   function sv(x, env) { if (x.v === undefined) return undefined; if (x.t === 'null' || x.v === null) return 'null'; if (/^exc:/.test(x.t)) return excStr(x.v, env); return String(x.v); }
   function callHelper(n, env, depth) {
     var F = env.$F, h = env.$methods && has(env.$methods, n.m) ? env.$methods[n.m] : null;
-    if (!h) F('error', 'error: cannot find symbol: method ' + n.m, n.l);
+    /* An editor that shows only statements (logging: the body of main) cannot see the class's other methods: a limit. */
+    if (!h) { if (env.$hidden) F('limit', LIM + 'a call to ' + n.m + '(...), a method this editor cannot see; it reads statements inside main only', n.l); F('error', 'error: cannot find symbol: method ' + n.m, n.l); }
     if ((depth || 0) > 20) F('limit', LIM + 'deep recursion', n.l);
     var as = n.args.map(function (x) { return ev(x, env, depth); });
     if (as.length !== h.params.length) F('error', 'error: method ' + n.m + ' cannot be applied to given types', n.l);
-    var inner = { vars: {}, $F: F, $methods: env.$methods, $isA: env.$isA, $fq: env.$fq };
+    var inner = { vars: {}, $F: F, $methods: env.$methods, $isA: env.$isA, $fq: env.$fq, $hidden: env.$hidden };
     h.params.forEach(function (p, k) { if (!assignable(as[k].t, p.t, env)) F('error', 'error: incompatible types: ' + show(as[k].t) + ' cannot be converted to ' + show(p.t), n.l); inner.vars[p.n] = { t: p.t, v: as[k].v }; });
     return runBody(h, inner, (depth || 0) + 1);
   }
@@ -1044,13 +1045,90 @@ var MJ = (function () {
     var x = /\bjava\s*\.\s*([a-z]\w*)\s*\.\s*([A-Za-z_$][\w$]*)/.exec(code);
     return x ? { line: lineCol(src, x.index).line, msg: 'A fully qualified name such as java.' + x[1] + '.' + x[2] + ' is not supported in this practice editor' } : null;
   }
+  /* Class-level fields (stage RC fix: XS-RC-CHK-01, XE-RC-CHK-01, XS-RC-CUS-01, XS-RC-TCF-01). A topic that registers
+     fields: true has every field written outside a method (above or below it) read here, before its checker parses:
+     - a static constant whose value works out to one String or int literal (a final field, or a static field the file
+       never assigns again; its value is literals, earlier constants and +) is resolved: the declaration is blanked, lines
+       kept, and each use of its simple name is replaced by that literal, so the checker reads the value the name has;
+     - any other field (an instance field, another type, no value, a value built some other way, a name used through a
+       class or shadowed by a local or parameter, a static field the code changes) is a limit, never a javac-style error.
+     Only what javac itself rejects is an error: var on a field, a value of the wrong type, assigning a final field. */
+  var FMODS = /^(?:public|private|protected|static|final|transient|volatile)$/, PRIMS = /^(?:int|long|short|byte|char|boolean|double|float)$/;
+  function fieldProblem(kind, line, msg) { return { problem: { kind: kind, line: line, msg: (kind === 'limit' ? 'not supported in this practice editor: ' : 'error: ') + msg } }; }
+  function javaText(s) { return '"' + s.replace(/[\\"]/g, '\\$&').replace(/\n/g, '\\n').replace(/\r/g, '\\r').replace(/\t/g, '\\t').replace(/[\u0000-\u001f]/g, function (c) { return '\\' + c.charCodeAt(0).toString(8); }) + '"'; }
+  function fields(src) {
+    var Tk = ExcRunner.lex(src), n = Tk.length, consts = {}, decls = [], depth = 0, start = 0, k;
+    function lineAt(q) { return ExcRunner.lineOf(src, Tk[q] ? Tk[q].p : src.length); }
+    function val(a, b, L) {
+      var q = a, bad = null, LV = 'this constant value; a constant here is a String or int literal, or earlier constants and literals joined with +';
+      function stop() { bad = bad || fieldProblem('limit', L, LV); return null; }
+      function term() {
+        var w = q < b ? Tk[q].v : '';
+        if (/^"/.test(w)) { var d = ExcExpr.decode(w); if (d.unsupported || d.error) { return stop(); } q++; return { t: 'String', v: d.value }; }
+        if (/^\d+$/.test(w)) { if (/^0\d/.test(w) || Number(w) > 2147483647) { return stop(); } q++; return { t: 'int', v: Number(w) }; }
+        if (w === '(') { q++; var r = sum(); if (!r || q >= b || Tk[q].v !== ')') { return stop(); } q++; return r; }
+        if (ExcExpr.isIdent(w) && consts[w]) { q++; return { t: consts[w].t, v: consts[w].v }; }
+        return stop();
+      }
+      function sum() { var r = term(); while (r && q < b && Tk[q].v === '+') { q++; var s = term(); if (!s) { return null; } r = r.t === 'String' || s.t === 'String' ? { t: 'String', v: String(r.v) + String(s.v) } : { t: 'int', v: r.v + s.v }; if (r.t === 'int' && r.v > 2147483647) { return stop(); } } return r; }
+      var r = sum(); if (!r || q !== b) { return bad || fieldProblem('limit', L, LV); } return r;
+    }
+    function fieldAt(k0) {
+      var q = k0, mods = {};
+      while (q < n && FMODS.test(Tk[q].v)) { mods[Tk[q].v] = 1; q++; }
+      var t = q < n ? Tk[q].v : '';
+      if (!(ExcExpr.isIdent(t) || PRIMS.test(t))) { return null; }
+      var q1 = q + 1, complex = false;
+      if (q1 < n && Tk[q1].v === '<') { var dg = 0; for (; q1 < n; q1++) { if (Tk[q1].v === '<') { dg++; } else if (Tk[q1].v === '>') { dg--; if (!dg) { q1++; break; } } } complex = true; }
+      while (q1 + 1 < n && (Tk[q1].v === '.' || Tk[q1].v === '[')) { complex = true; q1 += 2; }
+      var nm = q1 < n ? Tk[q1].v : '', nx = q1 + 1 < n ? Tk[q1 + 1].v : '';
+      if (!ExcExpr.isIdent(nm) || ['=', ';', ',', '['].indexOf(nx) < 0) { return null; }
+      var e = q1 + 1, d2 = 0, L = lineAt(k0);
+      for (; e < n; e++) { var w = Tk[e].v; if (w === '(' || w === '{' || w === '[') { d2++; } else if (w === ')' || w === '}' || w === ']') { if (!d2) { break; } d2--; } else if (!d2 && (w === ';' || w === ',')) { break; } }
+      if (e >= n || (Tk[e].v !== ';' && Tk[e].v !== ',')) { return fieldProblem('error', lineAt(Math.min(e, n - 1)), "';' expected"); }
+      if (Tk[e].v === ',') { return fieldProblem('limit', L, 'several fields in one declaration; declare one constant per line'); }
+      if (t === 'var') { return fieldProblem('error', L, "'var' is not allowed here"); }
+      if (!mods['static']) { return fieldProblem('limit', L, 'an instance field; this practice editor reads static String or int constants'); }
+      if (complex || (t !== 'String' && t !== 'int')) { return fieldProblem('limit', L, 'a field of type ' + t + '; this practice editor reads static String or int constants'); }
+      if (nx !== '=') { return fieldProblem('limit', L, 'a field without a value; give the constant a String or int literal'); }
+      var v = val(q1 + 2, e, L); if (v.problem) { return v; }
+      if (v.t !== t) { return fieldProblem('error', L, 'incompatible types: ' + v.t + ' cannot be converted to ' + t); }
+      if (consts[nm]) { return fieldProblem('error', L, 'variable ' + nm + ' is already defined in this class'); }
+      var f = { name: nm, t: t, v: v.v, fin: !!mods['final'], from: Tk[k0].p, to: Tk[e].p + 1, at: q1, end: e };
+      consts[nm] = f; return f;
+    }
+    for (k = 0; k < n; k++) {
+      if (depth === 0 && k === start) { var f = fieldAt(k); if (f && f.problem) { return f; } if (f) { decls.push(f); k = f.end; start = k + 1; continue; } }
+      var v = Tk[k].v;
+      if (v === '{' || v === '(' || v === '[') { depth++; } else if (v === '}' || v === ')' || v === ']') { depth--; if (depth === 0 && v === '}') { start = k + 1; } } else if (v === ';' && depth === 0) { start = k + 1; }
+    }
+    if (!decls.length) { return { src: src }; }
+    var edits = decls.map(function (d) { return { from: d.from, to: d.to, text: blankOut(src.slice(d.from, d.to)) }; });
+    function inDecl(p) { return decls.some(function (d) { return p >= d.from && p < d.to; }); }
+    function adj(a, b) { return Tk[a] && Tk[b] && Tk[b].p === Tk[a].p + Tk[a].v.length; }
+    for (k = 0; k < n; k++) {
+      var w = Tk[k].v, c = ExcExpr.has(consts, w) ? consts[w] : null;
+      if (!c || inDecl(Tk[k].p)) { continue; }
+      var pv = k ? Tk[k - 1].v : '', nv = k + 1 < n ? Tk[k + 1].v : '', L = lineAt(k);
+      if (nv === '(') { continue; }
+      if (pv === '.') { return fieldProblem('limit', L, 'the constant ' + w + ' named through a class or an object; use its simple name'); }
+      if (ExcExpr.isIdent(pv) || PRIMS.test(pv) || pv === ']') { return fieldProblem('limit', L, 'a local or parameter with the same name as the constant ' + w); }
+      var assigned = nv === '=' || (/^[-+*\/%&|^]$/.test(nv) && k + 2 < n && Tk[k + 2].v === '=' && adj(k + 1, k + 2)) || ((nv === '+' || nv === '-') && k + 2 < n && Tk[k + 2].v === nv && adj(k + 1, k + 2)) || ((pv === '+' || pv === '-') && k > 1 && Tk[k - 2].v === pv && adj(k - 2, k - 1));
+      if (assigned) { return c.fin ? fieldProblem('error', L, 'cannot assign a value to final variable ' + w) : fieldProblem('limit', L, 'a static field that the code changes; this practice editor reads constants'); }
+      edits.push({ from: Tk[k].p, to: Tk[k].p + w.length, text: c.t === 'String' ? javaText(c.v) : String(c.v) });
+    }
+    edits.sort(function (a, b) { return b.from - a.from; });
+    var out = src; edits.forEach(function (ed) { out = out.slice(0, ed.from) + ed.text + out.slice(ed.to); });
+    return { src: out };
+  }
   function javac(file, fs) {
     var src = fs.files[file], spec = SPEC[file], lines = [];
     if (src == null) { return { missing: true, compiled: false, lines: [['e', 'error: file not found: ' + file]], compile: { ok: false, diags: [] } }; }
     if (!spec || !spec.check) { var m0 = 'this file is outside the practice checker'; lines.push(['w', file + ':1: not supported in this practice editor: ' + m0]); return { compiled: false, limit: { pos: 0, msg: m0 }, lines: lines, compile: { ok: false, diags: [], limit: { pos: 0, msg: m0 } } }; }
     var fqn = qualified(src);
     if (fqn) { var fp = posOfLine(src, fqn.line); lines.push(['w', file + ':' + fqn.line + ': ' + fqn.msg]); return { compiled: false, limit: { pos: fp, msg: fqn.msg }, lines: lines, compile: { ok: false, diags: [], limit: { pos: fp, msg: fqn.msg } } }; }
-    var r = spec.check(src, { lex: ExcRunner.lex, lineOf: ExcRunner.lineOf, x: ExcExpr }), cls = file.replace(/\.java$/, '');
+    var fr = spec.fields ? fields(src) : { src: src };
+    var r = fr.problem ? { problem: fr.problem } : spec.check(fr.src, { lex: ExcRunner.lex, lineOf: ExcRunner.lineOf, x: ExcExpr }), cls = file.replace(/\.java$/, '');
     if (r.problem) {
       var pr = r.problem, ln = pr.line || 1, pos = posOfLine(src, ln);
       if (pr.kind === 'limit') {
@@ -1091,7 +1169,9 @@ var MJ = (function () {
     if (ExcRunner.sameTokens(src, starter)) { return { stage: 'starter', message: 'The starter has only comments inside the method so far. Compose the statement, then press Check.' }; }
     var fqn = qualified(src);
     if (fqn) { return { stage: 'limit', message: fqn.msg + '.' }; }
-    var r = spec.construct(src);
+    var fr = spec.fields ? fields(src) : { src: src };
+    if (fr.problem) { var fm = String(fr.problem.msg), lim = fr.problem.kind === 'limit'; fm = fm.replace(LIMIT, '').replace(/^error:\s*/, ''); return lim ? { stage: 'limit', message: fm.charAt(0).toUpperCase() + fm.slice(1) + '.' } : { stage: 'invalid', message: 'Compile error: ' + fm + '.' }; }
+    var r = spec.construct(fr.src);
     if (r.ok) { return { stage: 'ok', message: 'The construction passes the bounded checks.' }; }
     return { stage: r.kind === 'unsupported' ? 'limit' : 'invalid', message: String(r.message).replace(/^Not supported in this practice editor:\s*/, ''), raw: r };
   }
@@ -1148,7 +1228,9 @@ var MJ = (function () {
  a serialVersionUID field, constructors that delegate with this(...) or set the cause with initCause(...), a null
  cause, a renamed parameter or local, int n = 0, Integer.valueOf, a guard that returns n before the throw, a message
  built with + (literals, numbers, the text, e.getMessage()), a String message local and a static helper method that
- returns a String (lib.x = ExcExpr in exc-shell.js). exc-shell.js runs it for javac Quantity.java and the five inputs. */
+ returns a String (lib.x = ExcExpr in exc-shell.js). Stage RC: registered with fields: true, so a static String or int
+ constant outside the class and the method is read (exc-shell.js fields()). exc-shell.js runs it for javac Quantity.java
+ and the five inputs. */
 var CE_CHECK = (function () {
 'use strict';
 /* Bounded checker for one exception class and one parseQuantity method */
@@ -1301,7 +1383,7 @@ function check(src,lib){var Tk=lib.lex(src),i=0,X=lib.x;
   }}
 return check;
 })();
-MJ.use('Quantity.java', { check: CE_CHECK });
+MJ.use('Quantity.java', { check: CE_CHECK, fields: true });
 var CE_NFE = 'java.lang.NumberFormatException: For input string: "ten"';
 var CE_LANES = {
  name: 'ln',

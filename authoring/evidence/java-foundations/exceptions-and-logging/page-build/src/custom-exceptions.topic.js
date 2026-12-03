@@ -3,7 +3,9 @@
  a serialVersionUID field, constructors that delegate with this(...) or set the cause with initCause(...), a null
  cause, a renamed parameter or local, int n = 0, Integer.valueOf, a guard that returns n before the throw, a message
  built with + (literals, numbers, the text, e.getMessage()), a String message local and a static helper method that
- returns a String (lib.x = ExcExpr in exc-shell.js). exc-shell.js runs it for javac Quantity.java and the five inputs. */
+ returns a String (lib.x = ExcExpr in exc-shell.js). Stage RC: registered with fields: true, so a static String or int
+ constant outside the class and the method is read (exc-shell.js fields()). exc-shell.js runs it for javac Quantity.java
+ and the five inputs. */
 var CE_CHECK = (function () {
 'use strict';
 /* Bounded checker for one exception class and one parseQuantity method */
@@ -156,7 +158,7 @@ function check(src,lib){var Tk=lib.lex(src),i=0,X=lib.x;
   }}
 return check;
 })();
-MJ.use('Quantity.java', { check: CE_CHECK });
+MJ.use('Quantity.java', { check: CE_CHECK, fields: true });
 var CE_NFE = 'java.lang.NumberFormatException: For input string: "ten"';
 var CE_LANES = {
  name: 'ln',

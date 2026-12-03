@@ -3,7 +3,8 @@
  access modifier or final, a renamed parameter or local, var, a handler message built with + (the file, e,
  e.getMessage()), String locals, println and e.printStackTrace() before the return or throw, multi-catch, a final catch
  parameter, IllegalStateException/IllegalArgumentException wrappers and a static helper method that returns a String
- (lib.x = ExcExpr in exc-shell.js). exc-shell.js runs it for javac Notes.java and the two cases. */
+ (lib.x = ExcExpr in exc-shell.js). Stage RC: registered with fields: true, so a static String or int constant above or
+ below the method is read (exc-shell.js fields()). exc-shell.js runs it for javac Notes.java and the two cases. */
 var CVU_CHECK = (function () {
 'use strict';
 /* Bounded checker for one firstLine method: the compiler's checked-exception rules for a small set of types */
@@ -120,7 +121,7 @@ function check(src,lib){var Tk=lib.lex(src),i=0,X=lib.x;
   }}
 return check;
 })();
-MJ.use('Notes.java', { check: CVU_CHECK });
+MJ.use('Notes.java', { check: CVU_CHECK, fields: true });
 var CVU_LANES = {
  name: 'ln',
  lanes: [{ id: 'chk', label: 'Checked' }, { id: 'rt', label: 'Unchecked: under RuntimeException' }, { id: 'err', label: 'Unchecked: under Error' }],
