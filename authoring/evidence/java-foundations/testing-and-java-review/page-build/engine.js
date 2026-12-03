@@ -1,4 +1,5 @@
-/* jt-engine change (testing-and-java-review, 2026-12-02). This module's runner is PepTest, main's practice JUnit runner,
+/* FINAL-CONTINUE (2026-12-02): Continue is hidden on the last activity; after 2 failed final checks finish() says how the topic completes.
+   jt-engine change (testing-and-java-review, 2026-12-02). This module's runner is PepTest, main's practice JUnit runner,
    not javac/java, so an editor's Run button is "Run tests": it compiles the editor file with the activity's read-only
    production files (<pre data-pep-prelude="n" data-file="X.java">) and runs every @Test method. Output lists each test
    green (PASS) or red (FAIL, ERROR); Problems lists compile errors, JUnit-rule problems and practice-runner limits.
@@ -45,9 +46,9 @@ function progress(){var done=0,segs=qa('#progress .seg');
   A.forEach(function(s,i){if(s.completed){done++;}
     segs[i].className='seg'+(s.completed?(s.missed?' is-settled':' is-done'):(i+1===S.step?' is-current':''));});
   $('prog-text').textContent=(pageDone?'Topic complete':'Activity '+S.step+' of '+N)+' · '+done+' of '+N+' done · about '+MIN+' min';
-  /* The final step, once the topic is complete, ends with the Topic complete panel instead of Continue. */
+  /* The final step has nothing after it, so Continue is not shown there (Topic complete shows the done panel). */
   var dp=$('done-panel');if(dp){dp.hidden=!(pageDone&&S.step===N);}
-  nextBtn.hidden=pageDone&&S.step===N;}
+  nextBtn.hidden=S.step===N;}
 function render(){
   acts.forEach(function(sec,i){sec.hidden=(i+1!==S.step);});
   links.forEach(function(a,i){var n=i+1;
@@ -167,6 +168,7 @@ function finish(E,msg,settled){var done=!left(E).length,wasDone=pageDone,s=A[E.n
   /* After 2 failed checks Continue unlocks; the task stays open and can still be completed later. */
   if(!done&&!s.completed&&!s.canContinue&&s.attempts>=2&&E.n<N){s.canContinue=true;unlocked=Math.max(unlocked,E.n+1);
     freed='<p>You can go on with Continue now and come back to this task later. It stays open until it passes.</p>';}
+  if(!done&&!s.completed&&s.attempts>=2&&E.n===N){freed='<p>This is the last activity, so the topic is complete when this task passes. Read the feedback, change your code and run the tests again, or use Restart activity to start from the starter code.</p>';}
   say((/^<(p|ul|div)[ >]/.test(msg)?msg:'<p>'+msg+'</p>')+freed+(done&&E.n!==N?'<p><strong>All done.</strong></p>':''),E.n);
   if(done&&!A[E.n-1].completed){complete(E.n,1);}else{render();}
   /* The topic just finished: focus moves to the completion panel, whose heading announces it once. */
