@@ -46,7 +46,7 @@ byTwo(); // 4
 
 Loops create callbacks that run later, so which `i` do they remember? With `let`, each pass of a `for` loop gets a new binding (a fresh variable) of `i`, and each callback closes over its own. With `var`, there is one function-wide `i`, so all the callbacks share it and see its final value.
 
-A typical ticket: two score widgets, `home` and `away`, share one total and overwrite each other. Where the total is declared decides whether they share it: a variable at the top of the file is one variable for every function that reads it, while a variable declared inside a function is created fresh on each call and lives on in any function that uses it.
+A typical ticket: two score widgets, `home` and `away`, share one total and overwrite each other. Where the total is declared decides whether they share it: a variable at the top of the file is one variable for every function that reads it.
 
 ## Recap
 
@@ -101,7 +101,7 @@ The total must survive between calls of the arrow, so it cannot be declared insi
 
 // TODO: Give each scorer its own score. let score = 0; function makeScorer() { // TODO: Keep each total between // calls. return (points) => { score += points; return score; }; } const home = makeScorer(); const away = makeScorer(); // TODO: Run it: Output shows 3 2. console.log(home(3), away(2));
 
-Each makeScorer call needs its own score variable, declared inside makeScorer but outside the returned arrow function, so the total lives on between calls without being shared. The output is 3 2.
+Each scorer must keep its own total between calls, never shared with the other scorer. The output is 3 2.
 
 Quick reference Close Cheat sheet JavaScript scope and closure syntax from this topic, with generic examples SyntaxWhat it doesExample Block scope`let` and `const` are visible only inside their `{ }``if (ok) { const note = 1; }` Outward lookupA line reads names from its blocks, its function, then the module, never from inside another block`function f(a) { return a + outer; }` `ReferenceError`Thrown when a line reads a name it cannot see`console.log(note);` `for (let i = 0; ...)`A fresh `i` each pass, so callbacks keep their own value`for (let i = 0; i < 3; i += 1) { ... }`
 
@@ -136,4 +136,4 @@ With let, each pass has its own i, so the callbacks print 0 1 2. With var, there
 
 ### terminal
 
-Each makeScorer call needs its own score variable, declared inside makeScorer but outside the returned arrow function, so the total lives on between calls without being shared. The output is 3 2.
+Each scorer must keep its own total between calls, never shared with the other scorer. The output is 3 2.

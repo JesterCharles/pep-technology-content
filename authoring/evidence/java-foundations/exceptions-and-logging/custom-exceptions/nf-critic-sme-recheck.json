@@ -1,0 +1,66 @@
+{
+  "schemaVersion": 1,
+  "role": "sme",
+  "author": "independent technology SME critic subagent (fresh context, read-only), first new-flow conformance review of the context-first re-authoring, reviewed commit 1f38775a407c7b7b81f31ed51c5dee267725ba7c",
+  "reviewedPath": "java-foundations/exceptions-and-logging/custom-exceptions/artifact.html",
+  "reviewedSha256": "75eebf0200507bb454c76d4f0aa8f4ff184ac6bf2ded7157c9f873e842e956c6",
+  "artifactHashes": {
+    "artifact.html": "75eebf0200507bb454c76d4f0aa8f4ff184ac6bf2ded7157c9f873e842e956c6",
+    "artifact.gift": "a1398bd6afae7c56539b74554b98f6400c373a819d259cd07f444dcac0636943",
+    "video-artifact.md": "b571e3d37fa36887e2bb59da1187292130b770efb9e9568a71486222bc162383"
+  },
+  "findings": [
+    {
+      "id": "XS-CUS-01",
+      "severity": "high",
+      "location": {
+        "file": "java-foundations/exceptions-and-logging/custom-exceptions/artifact.html",
+        "selector": "#activity-3 (MJ.mcq reveal) / #lesson[data-pep-complete]"
+      },
+      "claim": "MCQ settle rule broken. Driven in a browser: miss the A3 MCQ twice (first form, then retry form) and the answer is revealed and locked, but section data-pep-settled stays false, data-pep-completed false, credit 0; Continue opens. The goal stays To do (correct) but the activity is never counted as settled, so page completion is not recomputed: with A2 solved and A4 passed, #lesson data-pep-complete stays \"false\" and the \"Topic complete\" panel stays hidden (display none). The learner can finish the topic only by pressing Restart activity and answering correctly. The course rule is: second miss reveals, locks, settles as done with no credit, Continue opens, checklist line stays To do, page completion recomputed. (Lane sort and editor stay open until passed, which is correct for widget/editor tasks.) Learner impact: a double miss on the MCQ makes the topic impossible to complete without restarting. Evidence: comp3.mjs run: A3 attempts=2 settled=false completed=false credit=0 continue=true; A4 completed=true; main data-pep-complete=false; #done-panel display none; The reveal text says \"This check stays open: Restart activity to try it again.\"; STATUS.md line 114 and course STATUS flag the cross-module settle rule for review",
+      "evidence": [],
+      "recommendation": "In MJ.mcq (exc-shell.js), on the second miss call the engine settle-without-credit path (settled=true, completed=true, credit=0, canContinue=true, missed so the segment shows is-settled), keep the checklist goal To do, recompute pageDone, and drop the \"stays open: Restart\" sentence. Rebuild all five topics.",
+      "reviewedSha256": "75eebf0200507bb454c76d4f0aa8f4ff184ac6bf2ded7157c9f873e842e956c6"
+    },
+    {
+      "id": "XS-CUS-02",
+      "severity": "medium",
+      "location": {
+        "file": "java-foundations/exceptions-and-logging/custom-exceptions/artifact.html",
+        "selector": "#activity-4 Quantity.java (checker)"
+      },
+      "claim": "Valid Java is sometimes reported as the learner's compile error instead of \"not supported here\": a constructor that calls super(message); initCause(cause); (classic, compiles on JDK 25) gives \"It did not compile. Line 7: '}' expected.\"; passing a null cause, new QuantityException(\"quantity must be at least 1\", null), gives \"cannot find symbol: variable null\". Official source: JLS ch.11 https://docs.oracle.com/javase/specs/jls/se25/html/jls-11.html (retrieval 2026-12-02; behaviour confirmed by compiling the form on OpenJDK 25.0.5 in WSL). Evidence: cus.mjs \"cause as Throwable via this(message) chain\"; p-cus2.mjs \"chaining ctor\"; javac of QE with initCause compiles in WSL",
+      "evidence": [],
+      "recommendation": "Treat unknown statements in a constructor body and null literals as limit problems.",
+      "reviewedSha256": "75eebf0200507bb454c76d4f0aa8f4ff184ac6bf2ded7157c9f873e842e956c6"
+    },
+    {
+      "id": "XS-CUS-03",
+      "severity": "medium",
+      "location": {
+        "file": "java-foundations/exceptions-and-logging/custom-exceptions/artifact.html",
+        "selector": "#activity-4 Quantity.java (rule and parse limits)"
+      },
+      "claim": "Equivalent common forms are rejected as limits: int n = 0; initial value, guard-return if (n >= 1) { return n; } throw new ...;, Integer.valueOf(text), Integer.parseInt(text.trim()), a serialVersionUID field, a message local String msg = ...; throw new QuantityException(msg), and \"...\" + 1 messages. The limit wording is correct and non-blaming, but a learner whose code compiles and meets all three goals cannot finish. Evidence: cus.mjs: serialVersionUID, valueOf, trim, int n = 0, guard form all -> \"cannot read part of this code ... its limit\"",
+      "evidence": [],
+      "recommendation": "State \"keep int n; and the try/catch as shown; test n with if before return n;\" in the task and list the accepted shapes in the reading; optionally accept int n = 0 and serialVersionUID.",
+      "reviewedSha256": "75eebf0200507bb454c76d4f0aa8f4ff184ac6bf2ded7157c9f873e842e956c6"
+    },
+    {
+      "id": "XS-CUS-04",
+      "severity": "low",
+      "location": {
+        "file": "java-foundations/exceptions-and-logging/custom-exceptions/artifact.html",
+        "selector": "#activity-3 #mcq-3-1 code block"
+      },
+      "claim": "The A3 question snippet shows catch (IOException e) { throw new InventoryException(\"cannot load stock\", e); }, which is the same wrap-with-cause shape the final editor asks for (throw new QuantityException(\"not a number: \" + text, e);). It is main's content and a different class, not the answer body, but it narrows the A4 discovery. Also, the scope line says \"as javac Quantity.java would\" for a bare method (see XS-CHK-04). Evidence: page text A3",
+      "evidence": [],
+      "recommendation": "Accept, or alter the A3 snippet shape if the T06 reviewer wants more distance.",
+      "reviewedSha256": "75eebf0200507bb454c76d4f0aa8f4ff184ac6bf2ded7157c9f873e842e956c6"
+    }
+  ],
+  "recheck": {
+    "of": "authoring/evidence/java-foundations/exceptions-and-logging/custom-exceptions/critic-sme.json",
+    "items": []
+  }
+}

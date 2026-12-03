@@ -8,20 +8,7 @@
 
 ## Teaching
 
-`NumberFormatException` is a subclass of `RuntimeException`. Predict before any explanation: what does this print?
-
-```
-try {
-    int n = Integer.parseInt("12a");
-    System.out.println("parsed " + n);
-} catch (NumberFormatException e) {
-    System.out.println("not a number");
-} catch (RuntimeException e) {
-    System.out.println("something else");
-} finally {
-    System.out.println("done");
-}
-```
+When the `try` block throws, Java walks down the `catch` blocks and runs only the first one whose type matches. A `finally` block, if present, runs as the `try` statement ends.
 
 A `catch` block for a type also matches every subclass of that type. So order the blocks from most specific to least specific:
 
@@ -44,14 +31,11 @@ When the block ends, normally or by an exception, Java calls `close()` on every 
 In a different case, one header might declare an `InputStream source` and then an `OutputStream sink`. A semicolon separates those declarations, both resources stay open for the body, and `sink` closes before `source`.
 
 ```
-try (BufferedReader in = Files.newBufferedReader(path)) {
+try (BufferedReader in =
+        Files.newBufferedReader(path)) {
     return in.readLine();
-}   // in.close() has run here
+} // in.close() has run here
 ```
-
-## Model
-
-The model: when the `try` block throws, Java walks down the `catch` blocks and runs only the first one whose type matches. A `finally` block, if present, runs as the `try` statement ends.
 
 ## Recap
 
@@ -60,74 +44,64 @@ The model: when the `try` block throws, Java walks down the `catch` blocks and r
 - `finally` runs however the `try` statement ends, including a `return` or an uncaught exception; only stopping the JVM skips it.
 - try-with-resources closes every resource automatically, in reverse order, before any `catch` or `finally` block runs.
 
-Next topic: Custom exceptions
+The Quick reference keeps this syntax handy.
 
 ## Cheat sheet
 
-Where to act: The two `catch` blocks after the `try` block, starting at the line the compiler names in Problems.
+The two `catch` blocks after the `try` block, starting at the line the compiler names in Problems. Ask which of the two caught types is the more specific one, using the family line in the reading.
 
-Next step: Ask which of the two caught types is the more specific one, using the family line in the teaching.
+Another hint Hint 2 of 2 for Activity 2
 
-Another hint Another hint, 2 of 2 for Activity 2
-
-Where to act: The whole `catch` block for the more specific type, from `catch` to its closing brace.
-
-Next step: Java checks the blocks from the top, so the block that should win for `"12a"` must come before the block that matches everything.
+The whole `catch` block for the more specific type, from `catch` to its closing brace. Java checks the blocks from the top, so the block that should win for `"12a"` must come before the block that matches everything.
 
 A hotel asks every guest to hand back the key card at the front desk on the way out. Whether you leave after a calm stay, after the staff sorted out a broken shower, or in a hurry because your plans changed, you pass the desk and return the card. Only when the whole building is evacuated does nobody stop at the desk.
 
 The desk stop is the finally block: it happens on every way out, unless the whole program stops.
 
-Where to act: The situation shown after Situation:, above the three buttons.
-
-Next step: First ask whether the JVM keeps running. If it does, `finally` runs; then ask whether the statement ended in a handled, normal way or by leaving the method with a `return` or an exception.
-
-Where to act: Inside the empty `useBoth` method body.
-
-Next step: Start the resource-management statement whose header owns every resource that must close automatically.
-
-Another hint Another hint, 2 of 2 for Activity 4
-
-Where to act: In that statement's resource header, then its body.
-
-Next step: Declare the two resources in opening order, separate their declarations correctly, then put the one print call in the body.
+Each situation below, one at a time. First ask whether the JVM keeps running. If it does, `finally` runs; then ask whether the statement ended in a handled, normal way or by leaving the method with a `return` or an exception.
 
 Optional time: about 5 minutes, in addition to this topic's time.
 
-Take the `Res` class above. On paper or in any Java 25 setup you already use, write one `try` statement that opens a single `Res` named `log`, prints `working`, catches `IllegalStateException` to print `caught`, and has a `finally` block that prints `finished`. Then predict its output twice: once as written, and once after adding a line that throws `IllegalStateException` after `working`.
+Take the `Res` class from the task. On paper or in any Java 25 setup you already use, write one `try` statement that opens a single `Res` named `log`, prints `working`, catches `IllegalStateException` to print `caught`, and has a `finally` block that prints `finished`. Then predict its output twice: once as written, and once after adding a line that throws `IllegalStateException` after `working`.
 
 Success criteria: your statement compiles, and both predictions match a real run: in each, `close log` appears before any `catch` or `finally` line, and `finished` is always last.
 
-|  |  |
-| --- | --- |
-| Specific first | `catch (NumberFormatException e) { ... } catch (Exception e) { ... }` |
-| Several types, one block | `catch (NumberFormatException \| ArithmeticException e)`, for unrelated types only |
-| Always runs | `finally { ... }` |
-| Auto-close | `try (BufferedReader in = Files.newBufferedReader(path)) { ... }` |
+Inside the empty `useBoth` method body. Start the resource-management statement whose header owns every resource that must close automatically.
+
+Another hint Hint 2 of 2 for Activity 4
+
+In that statement's resource header, then its body. Declare the two resources in opening order, separate their declarations correctly, then put the one print call in the body.
+
+Quick reference Close Cheat sheet try, catch, finally and try-with-resources syntax from this topic, with generic examples Command or syntaxWhat it doesExample Specific firstThe first matching `catch` runs; put subclasses above their parents`catch (NumberFormatException e) { ... } catch (Exception e) { ... }` Several types, one blockOne block for unrelated types only`catch (NumberFormatException | ArithmeticException e)` `finally { ... }`Always runs as the `try` statement ends`finally { ... }` `try (resource) { ... }`Auto-close, in reverse order of opening`try (BufferedReader in = Files.newBufferedReader(path)) { ... }` The practice editors on this page read one method each: the first checks the order of its `catch` blocks and calls it on three inputs; the second reads how the resource statement is built. Neither runs real Java.
 
 ## Sources
 
-Claims on this page were checked against the live official pages below on 16 October 2026 (UTC), for Java SE 25. Compiler messages and program output were confirmed on OpenJDK 25.0.4.1 (Temurin). Links open outside this lesson.
+Claims on this page were checked against these live official pages on 16 October 2026 (UTC), for Java SE 25. Compiler messages and program output were confirmed on OpenJDK 25.0.4.1 (Temurin).
 
-- Java Language Specification, chapter 14: 14.20 the try statement; 14.20.2 try-finally; 14.20.3 try-with-resources.
-- Dev.java: Catching and Handling Exceptions: catch, finally and try-with-resources.
-- AutoCloseable (Java SE 25 API): close is called automatically when exiting a try-with-resources block.
-- Runtime (Java SE 25 API): exit never returns normally.
+- Java Language Specification, chapter 3: Lexical Structure
+- Java Language Specification, chapter 14: Blocks, Statements, and Patterns
+- Dev.java: Catching and Handling Exceptions
+- Java SE 25 API: AutoCloseable
+- Java SE 25 API: Runtime
 
 ## Static interaction alternatives
 
 ### predict
 
-Prediction (practice, not scored): parseInt of 12a inside try, with catch NumberFormatException, then catch RuntimeException, then finally. Options: not a number, then done (correct); not a number, something else, done (wrong: only the first matching catch runs); parsed 12, done (wrong: parseInt throws for 12a); something else, done (wrong: the more specific catch comes first and matches).
+Question: NumberFormatException is a subclass of RuntimeException. A try block parses 12a and prints parsed n; a catch for NumberFormatException prints not a number; a catch for RuntimeException prints something else; finally prints done. What does it print? Options: not a number, something else, done; parsed 12, done; not a number, done; something else, done. Answer: not a number, then done. Only the first matching catch block runs, then finally.
 
 ### explore
 
-Java editor on one method, ratio(String input), whose try block parses the input and divides 100 by it. The starter catches Exception first and NumberFormatException second, so it fails to compile: exception NumberFormatException has already been caught. Run calls ratio with 4, 12a and 0; the targets are 100 / 4 = 25, Enter digits only, and Something went wrong (0 makes 100 / n throw ArithmeticException). If 12a gives Something went wrong, the broad block still wins. If 0 stops the program with ArithmeticException: / by zero, no block catches it. Joining related types with | fails: alternatives in a multi-catch statement cannot be related by subclassing.
+Practice editor on one method in Ratio.java, ratio(String input). Its try block parses input and returns 100 divided by it; a catch for Exception returns Something went wrong, then a catch for NumberFormatException returns Enter digits only. As given it does not compile: exception NumberFormatException has already been caught. Two TODOs: order the catch blocks so every block can be reached, and make 12a get the digits message. Run checks the catch blocks, then calls ratio with 4, 12a and 0.
 
 ### drag
 
-Sorting activity: the try block finishes without an exception: finally runs, then the code after the statement. A matching catch handles the exception and finishes: finally runs, then the code after the statement. No catch matches the exception: finally runs, then the method is left as the exception travels on. The try block executes return: finally runs, then the method returns. A catch block throws a new exception: finally runs, then the method is left. The try block calls System.exit(0): finally does not run, because the JVM stops.
+Six situations to sort into three lanes, Runs then the code after it, Runs then the method is left, and Does not run: the try block finishes; a matching catch handles a NumberFormatException; an ArithmeticException that no catch matches; return total; a catch throws a new IllegalStateException; System.exit(0). Each situation gets one retry; after a second miss its lane is shown and the activity stays open until Restart activity.
+
+### explore
+
+Practice editor on one method in UseBoth.java, static void useBoth(), whose body holds two TODOs: open Res a, then Res b, in one try-with-resources header, and print use once while both are open. Check reads how the method is built; it does not compile or run it. After the construction passes, a question asks which lines print and in what order.
 
 ### mcq
 
-Expected output after a valid construction: open a, open b, use, close b, close a. Both resources are open for the body, then Java closes them in reverse declaration order. On retry, reason about an exception caught only after resources close.
+Question, shown after the construction passes: for the method you composed, which lines print and in what order? Options: open a, open b, use, close a, close b; open a, open b, use; open a, open b, use, close b, close a; open a, use, close a, open b, use, close b. A wrong first answer shows a retry: resources left then right, the body throws IllegalStateException stopped, and a matching catch prints handled stopped.

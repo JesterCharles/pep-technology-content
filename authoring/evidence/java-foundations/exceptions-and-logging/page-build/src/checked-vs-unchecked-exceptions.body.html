@@ -1,0 +1,244 @@
+<main id="lesson" class="pep-main" data-pep-responsive data-pep-guidance-contract data-pep-anatomy="path" data-pep-flow="context-first" data-pep-complete="false" data-pep-current-activity="1" data-pep-unlocked-through="1" data-pep-required-minutes="{{MINUTES}}">
+<header class="pep-topicbar">
+  <h1>Checked vs unchecked exceptions</h1>
+  <div class="pep-topicbar__progress" id="progress" data-pep-progress><span id="prog-text">4 activities · about {{MINUTES}} min</span><span class="pep-progress pep-js-only" aria-hidden="true"><span class="seg is-current"></span><span class="seg"></span><span class="seg"></span><span class="seg"></span></span></div>
+  <div class="pep-topicbar__actions">
+    <details class="pep-objectives" data-pep-objectives>
+      <summary aria-controls="pep-objectives-body" aria-label="Topic objectives"><svg class="pep-objectives__icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="8.25" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10 9v5" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/><circle cx="10" cy="6.25" r="1.1" fill="currentColor"/></svg>Objectives</summary>
+      <div id="pep-objectives-body"><ul>
+        <li>Tell checked exceptions from unchecked exceptions in the <code>Throwable</code> hierarchy</li>
+        <li>Declare a checked exception with <code>throws</code> or handle it, as the compiler requires</li>
+        <li>Decide whether a failure should be signalled with a checked or an unchecked exception</li>
+      </ul></div>
+    </details>
+    <a class="pep-quickref-trigger pep-noprint" id="quickref-btn" href="#pep-quickref" aria-haspopup="dialog" aria-label="Quick reference" data-pep-quickref-open><svg class="pep-objectives__icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><rect x="3.75" y="2.75" width="12.5" height="14.5" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M7 7h6M7 10h6M7 13h4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>Quick ref</a>
+  </div>
+</header>
+<nav class="pep-path-home pep-noprint" aria-label="Activities" data-pep-path-home><ol class="pep-path" data-pep-path>
+  <li class="pep-path__row" data-pep-path-row="1"><a class="pep-path__link" id="step-link-1" href="#activity-1" data-pep-activity-link aria-current="step"><span class="pep-path__n" aria-hidden="true">1</span><span class="pep-path__title">When the compiler makes you plan for failure</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+  <li class="pep-path__row" data-pep-path-row="2"><a class="pep-path__link" id="step-link-2" href="#activity-2" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">2</span><span class="pep-path__title">The exception family tree</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+  <li class="pep-path__row" data-pep-path-row="3"><a class="pep-path__link" id="step-link-3" href="#activity-3" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">3</span><span class="pep-path__title">Checked or unchecked for your own failure</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+  <li class="pep-path__row" data-pep-path-row="4"><a class="pep-path__link" id="step-link-4" href="#activity-4" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">4</span><span class="pep-path__title">Declare it or handle it</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+</ol></nav>
+
+<section class="pep-activity" id="activity-1" data-pep-activity data-pep-activity-kind="context" aria-labelledby="teach-1-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="true">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-1-h" tabindex="-1">When the compiler makes you plan for failure</h2>
+      <div class="pep-context" data-pep-context>
+        <p>Plenty of the code you call can fail for reasons outside your program: a file that was deleted, a connection that dropped. Java sorts every exception into one of two kinds, and the kind decides whether the compiler makes you plan for that failure. A checked exception must be caught or declared before your code compiles; an unchecked one carries no such rule. Here you sort exception classes by kind, pick the kind for a failure of your own, and make a method that reads a file compile.</p>
+      </div>
+    </div></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="activity">
+      <div class="control q pep-guess" data-restore="1">
+        <fieldset data-interaction="predict" data-pep-predict id="predict-fs" aria-describedby="guess-q" data-static-alt="Question: Files.readString(Path) is declared throws IOException. What happens when javac compiles a firstNote(Path file) method that calls it with no try/catch and no throws clause? Options: it compiles and a missing file returns an empty string; javac stops with unreported exception IOException, must be caught or declared to be thrown; it compiles, then crashes with NoSuchFileException when the file is missing; it compiles with a warning. Answer: javac stops, because IOException is checked and the method neither catches nor declares it.">
+          <legend class="pep-task-lead" id="guess-q"><code>Files.readString(Path)</code> reads a whole file into a <code>String</code>. What happens when you compile this method?</legend>
+          <pre class="ex pep-guess__code"><code>// Files.readString(Path) is declared:
+//   throws IOException
+static String firstNote(Path file) {
+    String text = Files.readString(file);
+    return text.lines().findFirst()
+            .orElse("");
+}</code></pre>
+          <div class="opts one"><label class="opt"><input type="radio" name="predict" value="empty"><span class="ot">It compiles; a missing file just returns an empty string</span></label><label class="opt"><input type="radio" name="predict" value="error"><span class="ot"><code>javac</code> stops: <code>unreported exception IOException; must be caught or declared to be thrown</code></span></label><label class="opt"><input type="radio" name="predict" value="crash"><span class="ot">It compiles, then crashes with <code>NoSuchFileException</code> when the file is missing</span></label><label class="opt"><input type="radio" name="predict" value="warn"><span class="ot">It compiles with a warning you can ignore</span></label></div>
+        </fieldset>
+      </div>
+      <div class="feedback" id="fb-1" data-pep-feedback aria-live="polite"></div>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
+    </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+  </div>
+</section>
+
+<section class="pep-activity" id="activity-2" data-pep-activity aria-labelledby="teach-2-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-2-h" tabindex="-1">The exception family tree</h2>
+      <div data-pep-teaching>
+        <p>Every exception is an object whose class extends <code>Throwable</code>. Where a class sits in that family tree decides whether the compiler checks it.</p>
+        <ul class="pep-tree" aria-label="The Throwable family tree">
+          <li><code>Throwable</code>
+            <ul>
+              <li><code>Error</code>, such as <code>OutOfMemoryError</code>: serious JVM problems. <strong>Unchecked.</strong></li>
+              <li><code>Exception</code>
+                <ul>
+                  <li><code>RuntimeException</code> and every class below it, such as <code>NullPointerException</code>. <strong>Unchecked.</strong></li>
+                  <li>Every other subclass, such as <code>IOException</code>. <strong>Checked.</strong></li>
+                </ul>
+              </li>
+            </ul>
+          </li>
+        </ul>
+        <p>For a <strong>checked</strong> exception, the compiler requires every method that can throw it to catch it or declare it with <code>throws</code>. <strong>Unchecked</strong> exceptions carry no such rule. A subclass keeps its parent's kind.</p>
+        <div class="pep-table-wrap"><table class="pep-table">
+          <caption class="vh">The direct parent of each class in the task</caption>
+          <thead><tr><th scope="col">Class</th><th scope="col">Extends</th></tr></thead>
+          <tbody>
+            <tr><th scope="row"><code>FileNotFoundException</code></th><td><code>IOException</code></td></tr>
+            <tr><th scope="row"><code>NumberFormatException</code></th><td><code>IllegalArgumentException</code></td></tr>
+            <tr><th scope="row"><code>IllegalArgumentException</code>, <code>NullPointerException</code>, <code>ArithmeticException</code></th><td><code>RuntimeException</code></td></tr>
+            <tr><th scope="row"><code>OutOfMemoryError</code></th><td><code>VirtualMachineError</code>, which extends <code>Error</code></td></tr>
+            <tr><th scope="row"><code>InterruptedException</code></th><td><code>Exception</code>, directly</td></tr>
+          </tbody>
+        </table></div>
+      </div>
+    </div></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="activity">
+      <div id="task-2" class="task" data-pep-task data-pep-may-stall>
+        <h3>Your task</h3>
+        <p class="pep-task-lead" id="task-2-lead">Put each class in the branch of the family tree where it belongs, then press <strong>Check</strong>.</p>
+        <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="chk"><span>Every checked class is under <strong>Checked</strong></span><span class="st"></span></li><li data-goal="rt"><span>Every class below <code>RuntimeException</code> is under its lane</span><span class="st"></span></li><li data-goal="err"><span>Every class below <code>Error</code> is under its lane</span><span class="st"></span></li></ul></section>
+        <details class="pep-hint" data-pep-hint data-pep-hint-for="task-2" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 1 for Activity 2</span></summary><div class="pep-hint__body"><span data-pep-hint-target>Each class below, one at a time.</span> <span data-pep-hint-step>Walk up its parent classes toward <code>Throwable</code>. Meeting <code>RuntimeException</code> or <code>Error</code> on the way makes it unchecked; reaching <code>Exception</code> without meeting <code>RuntimeException</code> makes it checked. A name ending in <code>Error</code> is a strong clue for the third lane.</span></div></details>
+      </div>
+      <div class="control" data-interaction="drag" data-static-alt="Seven classes to sort into three lanes, Checked, Unchecked under RuntimeException, and Unchecked under Error: IOException, NumberFormatException, FileNotFoundException, NullPointerException, OutOfMemoryError, InterruptedException, ArithmeticException. Each class gets one retry; after a second miss its lane is shown and the activity stays open until Restart activity.">
+        <fieldset class="pep-lane" id="ln-row-0"><legend><code>IOException</code></legend><div class="opts"><label class="opt"><input type="radio" name="ln-0" value="chk"><span class="ot">Checked</span></label><label class="opt"><input type="radio" name="ln-0" value="rt"><span class="ot">Unchecked: under <code>RuntimeException</code></span></label><label class="opt"><input type="radio" name="ln-0" value="err"><span class="ot">Unchecked: under <code>Error</code></span></label></div></fieldset>
+        <fieldset class="pep-lane" id="ln-row-1"><legend><code>NumberFormatException</code></legend><div class="opts"><label class="opt"><input type="radio" name="ln-1" value="chk"><span class="ot">Checked</span></label><label class="opt"><input type="radio" name="ln-1" value="rt"><span class="ot">Unchecked: under <code>RuntimeException</code></span></label><label class="opt"><input type="radio" name="ln-1" value="err"><span class="ot">Unchecked: under <code>Error</code></span></label></div></fieldset>
+        <fieldset class="pep-lane" id="ln-row-2"><legend><code>FileNotFoundException</code></legend><div class="opts"><label class="opt"><input type="radio" name="ln-2" value="chk"><span class="ot">Checked</span></label><label class="opt"><input type="radio" name="ln-2" value="rt"><span class="ot">Unchecked: under <code>RuntimeException</code></span></label><label class="opt"><input type="radio" name="ln-2" value="err"><span class="ot">Unchecked: under <code>Error</code></span></label></div></fieldset>
+        <fieldset class="pep-lane" id="ln-row-3"><legend><code>NullPointerException</code></legend><div class="opts"><label class="opt"><input type="radio" name="ln-3" value="chk"><span class="ot">Checked</span></label><label class="opt"><input type="radio" name="ln-3" value="rt"><span class="ot">Unchecked: under <code>RuntimeException</code></span></label><label class="opt"><input type="radio" name="ln-3" value="err"><span class="ot">Unchecked: under <code>Error</code></span></label></div></fieldset>
+        <fieldset class="pep-lane" id="ln-row-4"><legend><code>OutOfMemoryError</code></legend><div class="opts"><label class="opt"><input type="radio" name="ln-4" value="chk"><span class="ot">Checked</span></label><label class="opt"><input type="radio" name="ln-4" value="rt"><span class="ot">Unchecked: under <code>RuntimeException</code></span></label><label class="opt"><input type="radio" name="ln-4" value="err"><span class="ot">Unchecked: under <code>Error</code></span></label></div></fieldset>
+        <fieldset class="pep-lane" id="ln-row-5"><legend><code>InterruptedException</code></legend><div class="opts"><label class="opt"><input type="radio" name="ln-5" value="chk"><span class="ot">Checked</span></label><label class="opt"><input type="radio" name="ln-5" value="rt"><span class="ot">Unchecked: under <code>RuntimeException</code></span></label><label class="opt"><input type="radio" name="ln-5" value="err"><span class="ot">Unchecked: under <code>Error</code></span></label></div></fieldset>
+        <fieldset class="pep-lane" id="ln-row-6"><legend><code>ArithmeticException</code></legend><div class="opts"><label class="opt"><input type="radio" name="ln-6" value="chk"><span class="ot">Checked</span></label><label class="opt"><input type="radio" name="ln-6" value="rt"><span class="ot">Unchecked: under <code>RuntimeException</code></span></label><label class="opt"><input type="radio" name="ln-6" value="err"><span class="ot">Unchecked: under <code>Error</code></span></label></div></fieldset>
+        <div class="pep-check-actions"><button type="button" class="primary" id="apply-2">Check</button></div>
+      </div>
+      <noscript data-pep-no-js data-section-skip><div class="pep-expected"><p><strong>Expected results and why.</strong> Checked: <code>IOException</code>, <code>FileNotFoundException</code> (it extends <code>IOException</code>) and <code>InterruptedException</code> (it extends <code>Exception</code> directly). Unchecked under <code>RuntimeException</code>: <code>NumberFormatException</code>, <code>NullPointerException</code> and <code>ArithmeticException</code>. Unchecked under <code>Error</code>: <code>OutOfMemoryError</code>.</p></div></noscript>
+      <div class="feedback" id="fb-2" data-pep-feedback aria-live="polite"></div>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
+    </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+  </div>
+</section>
+
+<section class="pep-activity" id="activity-3" data-pep-activity aria-labelledby="teach-3-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-3-h" tabindex="-1">Checked or unchecked for your own failure</h2>
+      <div data-pep-teaching>
+        <p>When your own method must signal a failure, Dev.java gives one guideline: if a caller can reasonably be expected to recover, make it a <strong>checked</strong> exception; if a caller cannot do anything to recover, make it <strong>unchecked</strong>.</p>
+        <p>A missing file or a dropped connection is outside the program's control, and a caller can choose another file or try again, so the JDK uses the checked <code>IOException</code>. A bad argument from a bug in the calling code is different: the fix is to correct that code, so methods signal it with an unchecked exception such as <code>IllegalArgumentException</code>.</p>
+        <details class="pep-optional pep-optional--anecdote" data-pep-optional="anecdote" data-section-skip><summary><span>Another way to think about it</span> <span class="pep-optional__cue">Optional example</span></summary><div class="pep-optional__body">
+          <p data-pep-anecdote-story>A courier's booking form asks what to do if nobody is home: leave the parcel with a neighbour, or bring it back tomorrow. You must tick one box before the booking is accepted, because an empty house is a normal risk you can plan for. The form has no box for writing the wrong street yourself; that mistake is fixed by correcting the address.</p>
+          <p data-pep-anecdote-map>Checked exceptions are the risks you must plan for before the code is accepted; unchecked ones are mistakes you fix in the code.</p>
+        </div></details>
+      </div>
+    </div></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="activity">
+      <div id="task-3" class="task" data-pep-task data-pep-may-stall>
+        <h3>Your task</h3>
+        <p class="pep-task-lead" id="task-3-lead">Choose how the method below should signal its failure, then press <strong>Check answer</strong>.</p>
+        <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="choice"><span>The failure is signalled with the kind of exception that fits it</span><span class="st"></span></li></ul></section>
+        <details class="pep-hint" data-pep-hint data-pep-hint-for="task-3" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 1 for Activity 3</span></summary><div class="pep-hint__body"><span data-pep-hint-target>The sentence that says what the method reads and why that read might fail.</span> <span data-pep-hint-step>Ask who can act when that failure happens: a caller who can recover, or the author of the calling code. Then match your answer to the guideline above.</span></div></details>
+      </div>
+      <div class="control" data-interaction="mcq" data-static-alt="Question: an importOrders(Path file) method reads an orders file that the user picked in a dialog a minute ago; the file may have been deleted since. How should it signal that it cannot read the file? Options: an unchecked IllegalArgumentException; a checked exception such as IOException, declared with throws; an Error; return null and throw nothing. A wrong first answer shows a retry about setDiscount(int percent), which accepts 0 to 100 and gets 150 from a typo in the caller's code.">
+        <div id="mcq-3-1"><fieldset aria-labelledby="q3-1"><p class="pep-task-q" id="q3-1">An <code>importOrders(Path file)</code> method reads an orders file that the user picked in a dialog a minute ago. The file may have been deleted since. How should the method signal that it cannot read the file?</p>
+          <div class="opts one"><label class="opt"><input type="radio" name="a1" value="iae"><span class="ot">An unchecked <code>IllegalArgumentException</code></span></label><label class="opt"><input type="radio" name="a1" value="right"><span class="ot">A checked exception such as <code>IOException</code>, declared with <code>throws</code></span></label><label class="opt"><input type="radio" name="a1" value="err"><span class="ot">An <code>Error</code>, because the program cannot go on</span></label><label class="opt"><input type="radio" name="a1" value="null"><span class="ot">Return <code>null</code> and throw nothing</span></label></div></fieldset></div>
+        <div id="mcq-3-2" hidden><fieldset aria-labelledby="q3-2"><p class="pep-task-q" id="q3-2">Retry: a <code>setDiscount(int percent)</code> method accepts 0 to 100. A caller passes 150 because of a typo in the caller's own code. How should <code>setDiscount</code> signal it?</p>
+          <div class="opts one"><label class="opt"><input type="radio" name="a2" value="chk"><span class="ot">A checked exception, so every caller must catch it</span></label><label class="opt"><input type="radio" name="a2" value="err"><span class="ot">An <code>Error</code></span></label><label class="opt"><input type="radio" name="a2" value="clamp"><span class="ot">Quietly use 100 instead and throw nothing</span></label><label class="opt"><input type="radio" name="a2" value="right"><span class="ot">An unchecked <code>IllegalArgumentException</code></span></label></div></fieldset></div>
+        <div class="pep-check-actions"><button type="button" class="primary" id="apply-3">Check answer</button></div>
+      </div>
+      <div class="feedback" id="fb-3" data-pep-feedback aria-live="polite"></div>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
+    </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+  </div>
+</section>
+
+<section class="pep-activity" id="activity-4" data-pep-activity aria-labelledby="teach-4-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-4-h" tabindex="-1">Declare it or handle it</h2>
+      <div data-pep-teaching>
+        <p>When a method calls code that can throw a checked exception, the compiler accepts one of two choices:</p>
+        <ul>
+          <li><strong>Declare</strong> it: write <code>throws</code> and the exception type after the parameter list. The duty passes to every caller.</li>
+          <li><strong>Handle</strong> it: put the call inside <code>try { ... }</code> followed by <code>catch (TheType e) { ... }</code>, and decide there what the method does instead.</li>
+        </ul>
+        <pre class="ex"><code>// Thread.sleep is declared:
+//   throws InterruptedException
+static void pause()
+        throws InterruptedException {
+    Thread.sleep(500);
+}</code></pre>
+        <p>The declared or caught type must cover what can be thrown. A broader parent such as <code>Exception</code> also compiles, but then every caller must deal with <code>Exception</code>.</p>
+      </div>
+      <section data-pep-where-fits aria-labelledby="on-the-job-4"><h2 id="on-the-job-4">On the job</h2>
+        <p data-pep-fit-decision><strong>Decision:</strong> Signal a failure with a checked or an unchecked exception?</p>
+        <p data-pep-fit-good><strong>Use it when:</strong> Checked fits an expected outside condition the caller can act on, such as an import tool meeting a file that was deleted.</p>
+        <p data-pep-fit-boundary><strong>→ Choose something else when:</strong> The failure means the calling code is wrong, such as an out-of-range argument: throw an unchecked exception instead of forcing every caller to write a <code>catch</code> it cannot use.</p>
+        <p data-pep-fit-work><strong>At work:</strong> A reviewer asks why a method has <code>throws</code> in its header, or why a caller must wrap one call in <code>try</code>. Knowing which kind an exception is explains both.</p>
+        <p data-pep-fit-interview><strong>In interviews:</strong> Expect "what is the difference between checked and unchecked exceptions?" Activities 2 and 3 practise it.</p>
+      </section>
+    </div>
+    <section class="recap is-pending" id="recap" data-pep-recap aria-labelledby="recap-h">
+      <h3 id="recap-h" tabindex="-1">What you can now do</h3>
+      <ul>
+        <li><code>RuntimeException</code> and its subclasses, and <code>Error</code> and its subclasses, are unchecked; every other <code>Exception</code> is checked.</li>
+        <li>For a checked exception, the compiler requires each method that can throw it to catch it or declare it with <code>throws</code>.</li>
+        <li>Declaring a broader type passes the duty to callers in that broader form.</li>
+        <li>Use checked exceptions for outside conditions a caller can recover from, and unchecked ones for bugs in the calling code.</li>
+      </ul>
+      <p>The Quick reference keeps this syntax handy.</p>
+    </section></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="code">
+      <div id="task-4" class="task" data-pep-task data-pep-may-stall data-pep-answer-sensitive="java" data-pep-answer-targets="firstLine" data-pep-answer-starter="firstLine">
+        <h3>Your task</h3>
+        <p class="pep-task-lead" id="task-4-lead">Make <code>firstLine</code> in <code>Notes.java</code> compile, keeping the two lines that read the file; <strong>Run</strong> calls it from a <code>main</code> declared <code>throws IOException</code>, with these cases:</p>
+        <div class="pep-table-wrap"><table class="pep-table pep-expected-out">
+          <caption class="vh">The two cases Run calls and the target for each</caption>
+          <thead><tr><th scope="col">Call</th><th scope="col">Target</th></tr></thead>
+          <tbody>
+            <tr><th scope="row"><code>firstLine(Path.of("notes.txt"))</code></th><td>prints <code>hello</code></td></tr>
+            <tr><th scope="row"><code>firstLine(Path.of("missing.txt"))</code></th><td>the exception travels on, an unchecked wrapper is thrown, or a non-empty fallback message is returned</td></tr>
+          </tbody>
+        </table></div>
+        <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="compiles"><span><code>firstLine</code> compiles: the checked exception is declared or handled</span><span class="st"></span></li><li data-goal="missing"><span>A missing file does not end in <code>null</code> or an empty string</span><span class="st"></span></li></ul></section>
+        <details class="pep-hint" data-pep-hint data-pep-hint-for="task-4" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 2 for Activity 4</span></summary><div class="pep-hint__body"><span data-pep-hint-target>The method header, <code>static String firstLine(Path file)</code>, or around the two lines inside the method.</span> <span data-pep-hint-step>Pick one of the two choices from the reading: tell callers that the method can fail, or deal with the failure inside the method.</span>
+          <details class="pep-hint" data-pep-hint data-pep-hint-for="task-4" data-pep-hint-order="2" data-section-skip><summary><span>Another hint</span><span class="pep-hint__ordinal">Hint 2 of 2 for Activity 4</span></summary><div class="pep-hint__body"><span data-pep-hint-target>To declare, between the closing parenthesis of the parameter list and the opening brace; to handle, around both lines that read the file.</span> <span data-pep-hint-step>Use the exact checked type named in the comment on line 1. A broader type also passes this method, but then <code>main</code>, which declares only that exact type, stops compiling.</span></div></details>
+        </div></details>
+        <div class="pep-js-only control" data-restore="4">
+          <fieldset class="pep-coder" data-interaction="explore" id="cf-4" aria-labelledby="task-4-lead" data-static-alt="Practice editor on one method in Notes.java, firstLine(Path file), which calls Files.readString (declared throws IOException); main is declared throws IOException. The starter does not compile: unreported exception IOException; must be caught or declared to be thrown. Two TODOs: declare the checked exception on the header or handle it around the two lines, and, if you handle it, give a missing file a non-empty message or an unchecked wrapper. Run checks the method with the compiler's checked-exception rules, then calls it with notes.txt, which prints hello, and with missing.txt.">
+            <legend class="vh">Make Notes.java compile and run it</legend>
+            {{EDITOR:4:Notes}}
+          </fieldset>
+        </div>
+        <noscript data-pep-no-js data-section-skip><div class="pep-expected"><p><strong>Practice editor, reading version.</strong> JavaScript is off, so nothing runs here. Work on paper or in any Java 25 setup you already use.</p><p><strong>Task:</strong> make <code>firstLine</code> compile by declaring the checked exception that <code>Files.readString</code> can throw or by handling it, keeping the two lines that read the file. A handler returns a non-empty fallback message or throws an unchecked wrapper, never <code>null</code> or an empty string.</p><p><strong>Starter, Notes.java:</strong></p><pre><code>{{STARTER:4}}</code></pre><p><strong>What the practice editor reads:</strong> this one method, with an optional <code>throws</code> clause, and either the two starter lines alone or the two lines inside one <code>try</code> block followed by one or more <code>catch</code> blocks; a <code>catch</code> block may hold <code>String</code> locals, <code>println</code> or <code>printStackTrace</code>, then ends with one <code>return</code> of a <code>String</code> (literals, <code>+</code>, <code>e.getMessage()</code>, a <code>static final</code> constant or a static helper method) or one <code>throw new</code> of <code>RuntimeException</code>, <code>UncheckedIOException</code>, <code>IllegalStateException</code>, <code>IllegalArgumentException</code> or <code>IOException</code>, with a message, the caught exception as its cause, or both.</p></div></noscript>
+      </div>
+      <div class="feedback" id="fb-4" data-pep-feedback aria-live="polite"></div>
+      <section class="pep-callout pep-done q" id="done-panel" aria-labelledby="done-h" hidden>
+        <h3 id="done-h" tabindex="-1"><svg class="pep-done__icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="8.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M6 10.5l2.8 2.8L14.2 7.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Topic complete</h3>
+        <p>You sorted exceptions by kind, chose the kind for a failure of your own, and made a method that reads a file compile.</p>
+        <p><strong>Next:</strong> take the topic quiz.</p>
+      </section>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
+    </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+  </div>
+</section>
+
+<div class="pep-activity-actions pep-js-only" role="group" aria-label="Activity navigation" data-pep-activity-nav>
+  <button type="button" class="ghost" id="reset" data-pep-reset>Restart activity</button>
+  <button type="button" class="ghost" id="previous-activity" data-pep-previous disabled>Previous activity</button>
+  <button type="button" class="primary" id="next-activity" data-pep-next data-pep-next-mode="continue" disabled>Continue</button>
+</div>
+
+<dialog id="pep-quickref" class="pep-quickref" data-pep-quickref data-section-skip aria-labelledby="pep-quickref-title">
+  <div class="pep-quickref__head"><h2 id="pep-quickref-title">Quick reference</h2><button type="button" class="ghost" data-pep-quickref-close>Close</button></div>
+  <section class="pep-quickref__part" data-pep-cheat-sheet aria-labelledby="cheat-h">
+    <h3 id="cheat-h">Cheat sheet</h3>
+    <div class="pep-table-wrap"><table class="pep-table">
+      <caption class="vh">Checked and unchecked exceptions, and the two ways to satisfy the compiler</caption>
+      <thead><tr><th scope="col">Kind or syntax</th><th scope="col">What it means</th><th scope="col">Example</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Checked</th><td>Must be caught or declared</td><td><code>IOException</code>, <code>FileNotFoundException</code>, <code>InterruptedException</code></td></tr>
+        <tr><th scope="row">Unchecked</th><td>No compiler rule</td><td><code>NullPointerException</code>, <code>IllegalArgumentException</code>, <code>ArithmeticException</code>, any <code>Error</code></td></tr>
+        <tr><th scope="row"><code>throws <var>Type</var></code></th><td>Declare: the duty passes to every caller</td><td><code>static void pause() throws InterruptedException { ... }</code></td></tr>
+        <tr><th scope="row"><code>try { ... } catch (<var>Type</var> e) { ... }</code></th><td>Handle: decide here what happens instead</td><td><code>try { ... } catch (InterruptedException e) { ... }</code></td></tr>
+      </tbody>
+    </table></div>
+    <p class="pep-quickref__note">The practice editor on this page checks one method against the compiler's checked-exception rules for the exception types used here, then calls it on two cases. It does not run real Java.</p>
+  </section>
+  <section class="pep-quickref__part sources" data-pep-sources aria-labelledby="sources-h">
+    <h3 id="sources-h">Sources and review date</h3>
+    <p>Claims on this page were checked against these live official pages on 16 October 2026 (UTC), for Java SE 25. Compiler messages and program output were confirmed on OpenJDK 25.0.4.1 (Temurin).</p><ul>{{SOURCES}}</ul>
+  </section>
+</dialog>
+</main>

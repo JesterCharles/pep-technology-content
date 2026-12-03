@@ -8,8 +8,6 @@
 
 ## Teaching
 
-Your page runs at `http://localhost:5173`, and calls `http://localhost:8080/api/books` with a plain GET. Spring has no CORS configuration. The console shows a CORS error. CORS, Cross-Origin Resource Sharing, has not been explained yet, so make a guess.
-
 An origin is scheme, host and port. Cross-origin JavaScript cannot read a response unless the server allows it with `Access-Control-Allow-Origin`.
 
 Requests outside the CORS-safelisted conditions (roughly, a plain GET or a form-style POST), such as JSON bodies or an `Authorization` header, first send an `OPTIONS` preflight. If that fails, the real request is never sent.
@@ -34,116 +32,82 @@ server: {
 
 Your browser code then calls `fetch("/api/books")` with no host. Keep the production address in an environment setting, which is the next topic after calling your API.
 
-A POST with a JSON body fails in the browser. `curl` works fine. The Network panel shows an `OPTIONS` preflight with status 401, and the server logs show no POST at all.
-
-```
-Access to fetch at 'http://localhost:8080/api/records' from origin
-'http://localhost:5173' has been blocked by CORS policy: Response to
-preflight request doesn't pass access control check: It does not have
-HTTP ok status.
-```
+A JSON POST from the page to `http://localhost:8080` fails in the console with a preflight error, and the server logs show no POST at all. The browser sent an `OPTIONS` preflight first because the origin differs, and Spring Security answered it with 401 before any CORS handling ran. For production the fix is `http.cors(...)` in Spring. Adding `mode: "no-cors"` does not help, because it makes the response opaque and your code cannot read it.
 
 ## Recap
 
-CORS is a browser rule: cross-origin JavaScript cannot read a response unless the server allows that origin. Non-safelisted requests send a preflight first, and if it fails, the real request is never sent. Use a Spring Security CORS config for real cross-origin traffic, and the Vite proxy for development. Diagnose using the console text and the Network rows together.
+- CORS is a browser rule: cross-origin JavaScript cannot read a response unless the server allows that origin, and a failed preflight stops the real request.
+- Use a Spring Security CORS config for real cross-origin traffic, and the Vite proxy so development looks same-origin.
+- Diagnose with the console text and the Network rows together, and never use `no-cors` to hide the error.
+
+The Quick reference keeps this syntax handy.
 
 ## Cheat sheet
 
-What actually happened?
+The Network panel box.
 
-- The server rejected the request as unsafe: not correct. The server did nothing unusual. Nothing in the server was blocking anything.
-- The request never left the browser: not correct. That can happen for a preflighted request, but a simple GET is sent.
-- The server answered, but the browser hid the response from your code: correct. CORS is enforced by the browser, for your page. This simple GET reached the server, and the missing response header is why the browser hid the result.
-- It failed because both run on localhost, and localhost cannot call itself: not correct. They are different origins because the ports differ. Localhost itself is fine.
-
-Where to act: The Network panel box.
-
-Next step: Compare the rows for a GET and for the POST, and find the one that says it never reached the server.
+Compare the rows for a GET and for the POST, and find the one that says it never reached the server.
 
 Without CORS configuration, a simple GET reaches the server but the browser blocks reading it. A JSON POST or Authorization header sends an OPTIONS preflight first; if that fails, the POST is never sent. Allowing the page origin on the server, together with the methods and request headers it uses, or using the Vite proxy so everything is same-origin, makes it work.
 
-Where to act: Each row's description.
+Each row's description.
 
-Next step: Ask first whether this runs in production or only on a developer machine, then whether the origins differ.
+Ask first whether this runs in production or only on a developer machine, then whether the origins differ.
 
-- Production page at `app.example.com` calls `api.example.com`: Spring Security CORS config. These are two real origins in production, so the API must allow the page origin.
-- Local dev only: you want browser code to use relative `/api` paths: Vite dev proxy. The proxy makes dev look same-origin, and it adds nothing to the server.
-- A production preflight gets 401 from Spring Security: Spring Security CORS config. Security rejected the unauthenticated `OPTIONS`. Enabling `http.cors` handles it first.
-- Production: one domain, where a reverse proxy routes `/` and `/api`: No CORS needed. The browser sees one origin, so no cross-origin rules apply.
+- Production page at app.example.com calls api.example.com: Spring Security CORS config. These are two real origins in production, so the API must allow the page origin.
+- Local dev only: you want browser code to use relative /api paths: Vite dev proxy. The proxy makes dev look same-origin, and it adds nothing to the server.
+- A production preflight gets 401 from Spring Security: Spring Security CORS config. Security rejected the unauthenticated OPTIONS. Enabling http.cors handles it first.
+- Production: one domain, where a reverse proxy routes / and /api: No CORS needed. The browser sees one origin, so no cross-origin rules apply.
 
-Where to act: Inside the `proxy` object.
+Inside the `proxy` object.
 
-Next step: Follow the example on this page: one quoted key for the prefix, a colon, then the quoted backend address.
+Follow the example on this page: one quoted key for the prefix, a colon, then the quoted backend address.
 
-export default { server: { proxy: { ___ }, }, };
+export default { server: { proxy: { // TODO: Map "/api" to the Spring // server on port 8080. ___ }, }, };
 
-Add one property to the proxy object. Its key is the /api prefix, and its value is the backend address http://localhost:8080.
+Inside server.proxy, add one key "/api" whose value is "http://localhost:8080". The browser then calls fetch("/api/books") with no host, and Vite forwards it.
 
-What is the most likely cause, and fix?
+The line under the first TODO.
 
-- The JSON body is malformed, so the server answered 401: not correct. The body was never sent, as the server logs show no POST. The failure is in the `OPTIONS` step.
-- Spring Security rejects the preflight: enable `http.cors(...)` for this origin: correct. Preflights carry no credentials, so security returned 401 before any CORS handling. `curl` sends no preflight, and enforces no CORS at all.
-- Add `mode: "no-cors"` to the fetch: not correct. That gives an opaque response your code cannot read, and it drops the JSON content type. It only hides the problem.
-- Ask users to turn off CORS in their browser settings, because the server is fine: not correct. You cannot change your users' browsers, and CORS is not the actual bug.
+The URL starts with the API's host. The proxy already forwards `/api` paths, so ask which part of the URL the browser needs.
 
-| Clue | Meaning |
-| --- | --- |
-| No `Access-Control-Allow-Origin` | Origin not allowed by the server |
-| `OPTIONS` fails, POST marked CORS error | Preflight failed, so the POST never reached the server |
-| `OPTIONS` returns 401 | Security runs before CORS handling |
-| Works in `curl` only | `curl` does not enforce CORS |
+const API = "http://localhost:8080"; const json = "application/json"; async function saveRecord(title) { // TODO: Make the POST reach Spring // without a preflight. const url = API + "/api/records"; const res = await fetch(url, { method: "POST", headers: { "Content-Type": json }, body: JSON.stringify({ title }), }); const rec = await res.json(); console.log(res.status, rec.title); } // TODO: Run it so Output shows 201 New. saveRecord("New");
+
+Send the POST to "/api/records" instead of API + "/api/records", so the request stays on the page origin and the dev proxy forwards it to Spring. The output is 201 New. In production, enable http.cors in Spring Security instead.
+
+Quick reference Close Cheat sheet CORS clues from this topic, with generic examples SyntaxWhat it doesExample No `Access-Control-Allow-Origin`The server did not allow this origin`blocked by CORS policy` `OPTIONS` fails, POST marked CORS errorThe preflight failed, so the POST never reached the server`OPTIONS /api/records 401` Works in `curl` onlyOnly browsers enforce CORS`curl -X POST /api/records` `server.proxy`Dev requests go to one origin`"/api": "http://localhost:8080"`
 
 ## Sources
 
-- MDN: Cross-Origin Resource Sharing, retrieved 2026-11-04
-- Spring Framework: CORS, retrieved 2026-11-04
-- Spring Security: CORS, retrieved 2026-11-04
-- WHATWG Fetch standard, retrieved 2026-11-04
-- Vite: Server options, retrieved 2026-11-04
+Retrieved from these live sources on 2026-11-04 and re-checked on 2026-11-30.
 
-Sources checked on 2026-11-04 and re-checked on 2026-11-30.
+- MDN: Cross-Origin Resource Sharing
+- Spring Framework: CORS
+- Spring Security: CORS
+- WHATWG Fetch standard
+- Vite: Server options
 
 ## Static interaction alternatives
 
 ### predict
 
-### Static alternative
-
-What actually happened?
-
-- The server rejected the request as unsafe: not correct. The server did nothing unusual. Nothing in the server was blocking anything.
-- The request never left the browser: not correct. That can happen for a preflighted request, but a simple GET is sent.
-- The server answered, but the browser hid the response from your code: correct. CORS is enforced by the browser, for your page. This simple GET reached the server, and the missing response header is why the browser hid the result.
-- It failed because both run on localhost, and localhost cannot call itself: not correct. They are different origins because the ports differ. Localhost itself is fine.
+Question: a page at http://localhost:5173 calls http://localhost:8080/api/books with a plain GET, Spring has no CORS configuration, and the console shows a CORS error. What really happened? Options: the server rejected the request as unsafe; the request never left the browser; the server answered but the browser hid the response from your code; localhost cannot call itself. Answer: the server answered, but the browser hid the response. CORS is enforced by the browser, and the response lacked an allowing header.
 
 ### explore
-
-### Static alternative
 
 Without CORS configuration, a simple GET reaches the server but the browser blocks reading it. A JSON POST or Authorization header sends an OPTIONS preflight first; if that fails, the POST is never sent. Allowing the page origin on the server, together with the methods and request headers it uses, or using the Vite proxy so everything is same-origin, makes it work.
 
 ### explore
 
-### Static alternative
-
-- Production page at `app.example.com` calls `api.example.com`: Spring Security CORS config. These are two real origins in production, so the API must allow the page origin.
-- Local dev only: you want browser code to use relative `/api` paths: Vite dev proxy. The proxy makes dev look same-origin, and it adds nothing to the server.
-- A production preflight gets 401 from Spring Security: Spring Security CORS config. Security rejected the unauthenticated `OPTIONS`. Enabling `http.cors` handles it first.
-- Production: one domain, where a reverse proxy routes `/` and `/api`: No CORS needed. The browser sees one origin, so no cross-origin rules apply.
+- Production page at app.example.com calls api.example.com: Spring Security CORS config. These are two real origins in production, so the API must allow the page origin.
+- Local dev only: you want browser code to use relative /api paths: Vite dev proxy. The proxy makes dev look same-origin, and it adds nothing to the server.
+- A production preflight gets 401 from Spring Security: Spring Security CORS config. Security rejected the unauthenticated OPTIONS. Enabling http.cors handles it first.
+- Production: one domain, where a reverse proxy routes / and /api: No CORS needed. The browser sees one origin, so no cross-origin rules apply.
 
 ### terminal
 
-### Static alternative
+Inside server.proxy, add one key "/api" whose value is "http://localhost:8080". The browser then calls fetch("/api/books") with no host, and Vite forwards it.
 
-Add one property to the proxy object. Its key is the /api prefix, and its value is the backend address http://localhost:8080.
+### terminal
 
-### mcq
-
-### Static alternative
-
-What is the most likely cause, and fix?
-
-- The JSON body is malformed, so the server answered 401: not correct. The body was never sent, as the server logs show no POST. The failure is in the `OPTIONS` step.
-- Spring Security rejects the preflight: enable `http.cors(...)` for this origin: correct. Preflights carry no credentials, so security returned 401 before any CORS handling. `curl` sends no preflight, and enforces no CORS at all.
-- Add `mode: "no-cors"` to the fetch: not correct. That gives an opaque response your code cannot read, and it drops the JSON content type. It only hides the problem.
-- Ask users to turn off CORS in their browser settings, because the server is fine: not correct. You cannot change your users' browsers, and CORS is not the actual bug.
+Send the POST to "/api/records" instead of API + "/api/records", so the request stays on the page origin and the dev proxy forwards it to Spring. The output is 201 New. In production, enable http.cors in Spring Security instead.

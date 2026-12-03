@@ -38,7 +38,7 @@ A form field always gives text, and an empty field gives the empty string, `""`.
 if (input == 0) { return "Out of stock"; }
 ```
 
-`==` converts `""` to the number `0`, and so does `Number("")`. So test for the empty string first with `=== ""`, then convert the rest with `Number(input)` and compare with `===`.
+`==` converts `""` to the number `0`, and so does `Number("")`, so a blank field and `"0"` look the same to that check.
 
 "Why prefer `===`?" is one of the most common review comments and interview questions on JavaScript.
 
@@ -72,7 +72,7 @@ Return early when `input` is exactly the empty string; only then turn the text i
 
 // input is the text from the quantity field function stockMessage(input) { // TODO: Return "Enter a quantity" for a blank field. // TODO: Use const for names that are never reassigned, // and compare only with ===. let count = input; // TODO: Keep "0" as "Out of stock" and "12" as "In stock". if (count == 0) { return "Out of stock"; } return "In stock"; } console.log(stockMessage("0")); // a real zero console.log(stockMessage("")); // a blank field console.log(stockMessage("12"));
 
-A blank field must return Enter a quantity, "0" must return Out of stock and "12" In stock. Check input === "" first, then convert with Number(input) and compare with === 0.
+A blank field must return Enter a quantity, "0" must return Out of stock and "12" In stock.
 
 Quick reference Close Cheat sheet JavaScript declaration and comparison syntax from this topic, with generic examples SyntaxWhat it doesExample `const` name `=` valueDeclares a name that cannot be reassigned`const rate = 0.1;` `let` name `=` valueDeclares a name you can reassign later`let total = 0;` name `=` valueReassigns a `let` name; throws a `TypeError` for a `const` one`total = total + 5;` obj`.`prop `=` valueChanges a property, which a `const` object allows`cart.open = false;` a `===` bStrict equality: different types are never equal`size === 3` a `==` bLoose equality: converts types first; avoid it`size == "3"` `Number(`text`)`Converts text to a number`Number("42")` `Number.isNaN(`x`)`Tests for `NaN``Number.isNaN(price)` `Object.freeze(`obj`)`Blocks changes to an object's own properties, one level deep`Object.freeze(config)`
 
@@ -101,4 +101,4 @@ Examples: 0 == "0" and "" == 0 and false == 0 and null == undefined are all true
 
 ### terminal
 
-A blank field must return Enter a quantity, "0" must return Out of stock and "12" In stock. Check input === "" first, then convert with Number(input) and compare with === 0.
+A blank field must return Enter a quantity, "0" must return Out of stock and "12" In stock.
