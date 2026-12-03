@@ -26,7 +26,11 @@ code:{
    else if(ev.kind==='return'&&open.length){var c2=open.pop();try{c2.ret=JSON.parse(ev.ret);}catch(e){c2.ret=String(ev.ret);}}});
   if(!calls.length){return C('main')+' does not call '+C('letterGrade')+' yet: call it with a score and print the result.';}
   if(!got.length){return 'The calls run, but nothing is printed: print each result so you can compare it with what you expected.';}
-  var shown=function(c){return c.ret!==null&&got.some(function(l){return l.indexOf(c.ret)>=0;});};
+  /* SME-007: a result counts as shown only when the returned value itself reaches Output, not a hand-typed literal next to a
+     discarded call. A tagged copy (each of letterGrade's returned strings prefixed with a marker) shows which lines carry it. */
+  var TAG='§',mut=x.src.replace(/return(\s*)"(invalid|A|B|C or below)"/g,'return$1"'+TAG+'$2"'),mr=x.pj.run(mut,{maxDepth:1000}),
+   mgot=mr&&mr.compiled&&!mr.exception&&!mr.stopped?String(mr.out||'').split('\n'):null;
+  var shown=function(c){if(c.ret===null){return false;}if(mgot){return mgot.some(function(l){return l.indexOf(TAG+c.ret)>=0;});}return got.some(function(l){return l.indexOf(c.ret)>=0;});};
   calls.forEach(function(c){if(shown(c)){g[kind(c.s)]=1;}});
   var hidden=calls.filter(function(c){return !shown(c);})[0];
   if(hidden){return C('letterGrade('+hidden.s+')')+' returns '+C(hidden.ret)+', but no Output line shows it: print each call\'s result.';}
