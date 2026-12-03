@@ -346,7 +346,7 @@ var PepTest = (function () {
     if (x === null || x === undefined) return 'null';
     if (typeof x === 'string') return x;
     if (typeof x === 'boolean') return String(x);
-    if (isNum(x)) { if (x.k === 'char') return String.fromCharCode(x.v); if (x.k === 'double') return showDouble(x.v); return String(x.v); }
+    if (isNum(x)) { if (x.k === 'char') return String.fromCodePoint(x.v); if (x.k === 'double') return showDouble(x.v); return String(x.v); }
     if (x.jt === 'list') return '[' + x.items.map(show).join(', ') + ']';
     if (x.jt === 'map' && x.keys.length > 1) throw new Stop('printing a Map with more than one entry is outside this practice editor, because it does not model HashMap order; check each key with get instead');
     if (x.jt === 'map') return '{' + x.keys.map(function (k, i) { return show(k) + '=' + show(x.vals[i]); }).join(', ') + '}';
