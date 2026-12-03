@@ -1,96 +1,30 @@
 {
   "schemaVersion": 1,
   "role": "sme",
-  "author": "Shrike (independent sme critic subagent, fresh context, read-only)",
+  "author": "Claude Sonnet conformance checker (subagent, fresh context, read-only; new-flow conformance round 1)",
+  "reviewedAt": "2026-12-02",
+  "reviewedHead": "b1b3ba575a5ff165ec8da9d461a40e841b55c256",
   "reviewedPath": "html-css-js/dom-tooling-and-async/events-and-event-bubbling/artifact.html",
-  "reviewedSha256": "d3369c4763676db2127d5fa8a418da8536f2a876751d0adafbe902d7c217e3c0",
+  "reviewedSha256": "2c6f8235925ec6d878ace60e43f2b4ed91788dbda02c4a9adc4a7304bd2feb1b",
   "artifactHashes": {
-    "artifact.html": "d3369c4763676db2127d5fa8a418da8536f2a876751d0adafbe902d7c217e3c0",
+    "artifact.html": "2c6f8235925ec6d878ace60e43f2b4ed91788dbda02c4a9adc4a7304bd2feb1b",
     "artifact.gift": "0e29381152e78a66d668e12e9f6c0af8dc059c557d9eef8b6577fc8cb00b5401",
     "video-artifact.md": "8c51492356837b429b0e4aedbdfa210c87ed45108fcb497ddea3c10d34fd16e3"
   },
+  "scope": "Conformance of the page to the context-first flow contract (hc-engine@2) and technical correctness of keys, explanations and cheat-sheet rows. Every final check was read against its common-correct and core-misconception sets, and the probe results in STATUS.md were taken as run results (not re-executed by the checker). This is a conformance review, not a full re-run of the original topic critics.",
+  "verdict": "conforms",
+  "sourceNote": "Summarises conformance-sme-r1.md (0 HIGH). Original ids M8. The checker read artifact.html sha256 dcfb3cf526cef2085930aa49ae11ce8ef6b63bd4a73f3a013f3687aa3b101cf3 at b1b3ba57. Commits after that review: 052cca3e (fix loop 1, answer-safety text edits) did not change this page, and e7f94971 changed only markup structure (reused labs keep their actions and static alternative inside the lab) and did touch this page. The hashes and the binding here are the current bytes at e7f94971. Open MEDIUM/LOW items are recorded, not fixed in this landing.",
   "findings": [
     {
-      "id": "C2-SME-events-01",
-      "severity": "medium",
+      "id": "C3-M8-evt",
+      "severity": "low",
       "location": {
-        "file": "html-css-js/dom-tooling-and-async/events-and-event-bubbling/artifact.html",
-        "selector": "#activity-4 [data-pep-task]"
+        "file": "html-css-js/dom-tooling-and-async/events-and-event-bubbling/artifact.html"
       },
-      "claim": "E7 / false reason: PEP_FN.a4 judges preventDefault through `const guard = (e) => { prevented = e.defaultPrevented; e.preventDefault(); };`, registered on the stage, which is an ancestor of #todos. Correct delegation code that also calls event.stopPropagation() after event.preventDefault() (the page teaches stopPropagation in Activity 2) stops the guard from running. prevented then stays false, and the learner is told \"Not yet: The item went, but the link still navigated. Cancel the default action.\" The code did cancel the default action, so the reason is false. MDN: stopPropagation \"prevents further propagation ... It does not, however, prevent any default behaviors\". dispatchEvent returns \"false if event is cancelable, and at least one of the event handlers which received event called Event.preventDefault()\". Variant run (sme-cases/events-and-event-bubbling.results.txt): three forms pass: closest plus closest('li').remove(), matches plus parentElement.remove(), and classList.contains plus removeChild(parentNode). Per-link listeners and a missing preventDefault fail, as they should. closest plus preventDefault plus stopPropagation fails with this false reason.",
-      "evidence": [
-        {
-          "url": "https://developer.mozilla.org/en-US/docs/Web/API/Event/stopPropagation",
-          "section": "Event: stopPropagation() method, description",
-          "retrievedAt": "2026-11-30T19:48:03Z",
-          "textSha256": "eb8e2ce2c4b1721fb55c48590df1e11524c8fd19f0c6275351908ff867857920"
-        },
-        {
-          "url": "https://developer.mozilla.org/en-US/docs/Web/API/EventTarget/dispatchEvent",
-          "section": "EventTarget: dispatchEvent() method, Return value",
-          "retrievedAt": "2026-11-30T19:48:03Z",
-          "textSha256": "48cd76abccd6f05655bdfba55a0b2ac69f1647fc6070ac32e3dce02eba2520f2"
-        }
-      ],
-      "recommendation": "In `fire`, keep the event object: `const ev = new MouseEvent('click', { bubbles: true, cancelable: true }); el.dispatchEvent(ev);`. When the stage guard did not run, set `prevented` from `ev.defaultPrevented`. Alternatively, keep the stage guard only to stop navigation and take `prevented` from the event object. No learner text changes.",
-      "reviewedSha256": "d3369c4763676db2127d5fa8a418da8536f2a876751d0adafbe902d7c217e3c0"
-    },
-    {
-      "id": "C2-SME-events-02",
-      "severity": "medium",
-      "location": {
-        "file": "html-css-js/dom-tooling-and-async/events-and-event-bubbling/artifact.html",
-        "selector": "#activity-4 [data-pep-task]"
-      },
-      "claim": "E7 (author-flagged check) / text rule with a false reason: after every behaviour probe passes, PEP_FN.a4 runs `if (!/closest|parentElement|parentNode/.test(code)) return { ok: false, msg: 'It works, but find the item by walking up from the target, so it still works if the link is nested deeper.' }`. Under the good-enough rule this is not a stated requirement: the numbered task only says \"remove the li that contains the clicked link\", and walking up appears only in hint 2. The rule also does not test the reason it gives. event.target.parentElement.remove() passes the regex but breaks if the link is nested deeper. A correct, less common form that finds the item with Node.contains does work at any depth, yet gets \"Not yet\" with the false reason. (MDN: contains() returns whether a node is a descendant, \"one of the children's direct children, and so on\".) The added-item behaviour probe already catches the core misconception (one listener per link), so this line catches no extra misconception. Variant run: `for (const li of list.querySelectorAll(\"li\")) if (li.contains(event.target)) li.remove();` fails with this message.",
-      "evidence": [
-        {
-          "url": "https://developer.mozilla.org/en-US/docs/Web/API/Node/contains",
-          "section": "Node: contains() method, description",
-          "retrievedAt": "2026-11-30T19:48:03Z",
-          "textSha256": "de45c78b88e495829108e27d3165df5ce7f935422c343a87fe0369cb4f05982b"
-        }
-      ],
-      "recommendation": "Delete the regex line in PEP_FN.a4. The probe that adds a new item and clicks its link already catches the core misconception. To keep the depth point, move it into the success message as wording, not a failing rule. For example, append: \"closest('li') keeps working even if the link is wrapped in another element.\"",
-      "reviewedSha256": "d3369c4763676db2127d5fa8a418da8536f2a876751d0adafbe902d7c217e3c0"
-    },
-    {
-      "id": "C2-SME-events-03",
-      "severity": "medium",
-      "location": {
-        "file": "html-css-js/dom-tooling-and-async/events-and-event-bubbling/artifact.html",
-        "selector": "#activity-3 [data-pep-task]"
-      },
-      "claim": "E3 (author-flagged check): the task legitimately requires the form. The step says \"use addEventListener to attach a click listener to the #save button\", and the objective is \"Attach event listeners with addEventListener\". MDN agrees: \"The addEventListener() method is the recommended way to register an event listener ... It allows adding more than one handler for an event.\" So rejecting a working `save.onclick = ...` is correct for the stated task, and the message names the one detail to change. But it arrives as a failure verdict: \"Not yet: This task practises addEventListener: register your function with it rather than an onclick property, then run again.\" The code is right in substance and differs in one named detail. Practice feedback policy 1.1 calls that a near-miss, led by \"Almost\". The code-activity runner already supports it (`verdict.near ? 'Almost' : undefined`), but no check in this module uses it. The tries it uses up fall under E4, which is pending, and are not part of this finding.",
-      "evidence": [
-        {
-          "url": "https://developer.mozilla.org/en-US/docs/Web/API/EventTarget/addEventListener",
-          "section": "EventTarget: addEventListener() method, description note",
-          "retrievedAt": "2026-11-30T19:48:03Z",
-          "textSha256": "1c99bf438395c16bc4764dce6f27548fb704eb80f8234714aa6921ca1498080b"
-        }
-      ],
-      "recommendation": "Add `near: true` to the returned verdict, keeping the current msg: `{ ok: false, near: true, msg: 'This task practises addEventListener: register your function with it rather than an onclick property, then run again.' }`. No reading-column text changes.",
-      "reviewedSha256": "d3369c4763676db2127d5fa8a418da8536f2a876751d0adafbe902d7c217e3c0"
-    },
-    {
-      "id": "C2-SME-events-04",
-      "severity": "medium",
-      "location": {
-        "file": "html-css-js/dom-tooling-and-async/events-and-event-bubbling/artifact.html",
-        "selector": "#activity-3 [data-pep-task]"
-      },
-      "claim": "E7 / false reason for working code: code wrapped in the common tutorial pattern `document.addEventListener(\"DOMContentLoaded\", () => { ... save.addEventListener(\"click\", ...) ... })` gets \"Not yet: After a click, #msg should read Saved.\" In a real page this code works, whether the script is a classic script at the end of body, a deferred script or a Vite module script. (MDN: DOMContentLoaded \"fires when the HTML document has been completely parsed, and all deferred scripts (<script defer src=\\\"…\\\"> and <script type=\\\"module\\\">) have downloaded and executed\".) The practice editor runs the code after the page has loaded, so the wrapper never fires, and the check blames the learner's listener. The starter already selects elements at the top level, so a learner following the page is unlikely to write this, hence medium, not high. The stage activities on selecting-and-changing-the-dom share this practice-editor limit; it is recorded once, here.",
-      "evidence": [
-        {
-          "url": "https://developer.mozilla.org/en-US/docs/Web/API/Document/DOMContentLoaded_event",
-          "section": "Document: DOMContentLoaded event, description",
-          "retrievedAt": "2026-11-30T19:48:03Z",
-          "textSha256": "4841f0b2bf61ecc2211f56b4a5edcb8ee4b8723172eb49fa6f394ee77a33777e"
-        }
-      ],
-      "recommendation": "In PEP_FN.a3, before the #msg check, add a case: if the source contains `DOMContentLoaded` and #msg did not change, return `{ ok: false, msg: 'This practice editor runs your code after the page has loaded, so a DOMContentLoaded listener never fires here. Attach the click listener directly, as the starter does.' }`. The learner then gets an honest limit message instead of a false reason. No reading-column text changes.",
-      "reviewedSha256": "d3369c4763676db2127d5fa8a418da8536f2a876751d0adafbe902d7c217e3c0"
+      "claim": "A cheat sheet row (`closest`) and A4 reading teach the final's method; generic example used, acceptable.",
+      "evidence": [],
+      "recommendation": "none",
+      "reviewedSha256": "2c6f8235925ec6d878ace60e43f2b4ed91788dbda02c4a9adc4a7304bd2feb1b"
     }
   ]
 }
