@@ -1,0 +1,243 @@
+<noscript><div class="nojs"><p>This topic needs JavaScript for its checks. Turn JavaScript on to take part. Every activity below is still readable in order, with its task and the recap.</p></div></noscript>
+<main id="lesson" class="pep-main" data-pep-responsive data-pep-guidance-contract data-pep-anatomy="path" data-pep-flow="context-first" data-pep-complete="false" data-pep-current-activity="1" data-pep-unlocked-through="1" data-pep-required-minutes="13">
+<header class="pep-topicbar">
+  <h1>Review scenarios: images, Compose and the local stack</h1>
+  <div class="pep-topicbar__progress" id="progress" data-pep-progress><span id="prog-text">4 activities · about 13 min</span><span class="pep-progress pep-js-only" aria-hidden="true"><span class="seg is-current"></span><span class="seg"></span><span class="seg"></span><span class="seg"></span></span></div>
+  <div class="pep-topicbar__actions">
+    <details class="pep-objectives" data-pep-objectives>
+      <summary aria-controls="pep-objectives-body" aria-label="Topic objectives"><svg class="pep-objectives__icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="8.25" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10 9v5" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/><circle cx="10" cy="6.25" r="1.1" fill="currentColor"/></svg>Objectives</summary>
+      <div id="pep-objectives-body"><ul>
+        <li>Choose the back-end Dockerfile that keeps the dependency download cached after a source-only change and ships only a Java runtime and the jar</li>
+        <li>Choose the datasource URL and start-up condition that let the API reach PostgreSQL by service name and container port once the database is healthy</li>
+        <li>Predict who can reach a port published on 127.0.0.1 and what data survives docker compose down and docker compose down -v</li>
+      </ul></div>
+    </details>
+    <button type="button" class="pep-quickref-btn pep-js-only" id="quickref-btn" aria-haspopup="dialog" aria-label="Quick reference"><svg class="pep-objectives__icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><rect x="3.75" y="2.75" width="12.5" height="14.5" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M7 7h6M7 10h6M7 13h4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>Quick ref</button>
+  </div>
+</header>
+<nav class="pep-path-home pep-noprint" aria-label="Activities" data-pep-path-home><ol class="pep-path" data-pep-path>
+  <li class="pep-path__row" data-pep-path-row="1"><a class="pep-path__link" id="step-link-1" href="#activity-1" data-pep-activity-link aria-current="step"><span class="pep-path__n" aria-hidden="true">1</span><span class="pep-path__title">Start the review from a pull request</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+  <li class="pep-path__row" data-pep-path-row="2"><a class="pep-path__link" id="step-link-2" href="#activity-2" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">2</span><span class="pep-path__title">Fix a slow, oversized API Dockerfile</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+  <li class="pep-path__row" data-pep-path-row="3"><a class="pep-path__link" id="step-link-3" href="#activity-3" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">3</span><span class="pep-path__title">Fix an API that cannot reach its database</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+  <li class="pep-path__row" data-pep-path-row="4"><a class="pep-path__link" id="step-link-4" href="#activity-4" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">4</span><span class="pep-path__title">Predict who can connect and what data survives</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+</ol></nav>
+
+<section class="pep-activity" id="activity-1" data-pep-activity data-pep-activity-kind="context" aria-labelledby="teach-1-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="true">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-1-h" tabindex="-1">Start the review from a pull request</h2>
+      <div class="pep-context" data-pep-context>
+        <p>This review covers the shop stack: a Spring Boot API and its PostgreSQL database, run with Docker and Compose. Imagine a teammate opens a pull request that adds the API's first Dockerfile and a <code>compose.yaml</code>, and asks you to review it. You will fix a slow image, an API that cannot reach its database, and a question about ports and data. First, a quick guess about how you would start when a container misbehaves.</p>
+      </div>
+    </div></div></div>
+
+    <div class="pep-region pep-region--workspace" data-pep-workspace="activity">
+      <div class="control q pep-guess" data-restore="g1">
+        <fieldset data-interaction="predict" data-pep-predict id="predict-fs" aria-describedby="guess-q" data-static-alt="Question: In the pull request, which file tells Docker how to build the API’s image? Options: compose.yaml; Dockerfile; pom.xml; .env">
+          <legend class="pep-task-lead" id="guess-q">In the pull request, which file tells Docker how to build the API’s image?</legend>
+          <div class="opts"><label class="opt"><input type="radio" name="predict" value="b"><span class="ot"><code>compose.yaml</code></span></label><label class="opt"><input type="radio" name="predict" value="a"><span class="ot"><code>Dockerfile</code></span></label><label class="opt"><input type="radio" name="predict" value="c"><span class="ot"><code>pom.xml</code></span></label><label class="opt"><input type="radio" name="predict" value="d"><span class="ot"><code>.env</code></span></label></div>
+        </fieldset>
+      </div>
+      <div class="feedback" id="fb-1" data-pep-feedback aria-live="polite"></div>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
+    </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+  </div>
+</section>
+
+<section class="pep-activity" id="activity-2" data-pep-activity aria-labelledby="teach-2-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-2-h" tabindex="-1">Fix a slow, oversized API Dockerfile</h2>
+      <div data-pep-teaching>
+        <p>The pull request adds the API's first Dockerfile. It works, but CI is slow: every edit to one Java file downloads all the Maven dependencies again, and the image ships the JDK and the source along with the jar. Here is the file.</p>
+        <pre class="ex"><code><span class="ln">FROM eclipse-temurin:25-jdk</span><span class="ln">WORKDIR /app</span><span class="ln">COPY . .</span><span class="ln">RUN ./mvnw -q package -DskipTests</span><span class="ln">ENTRYPOINT ["java", "-jar", "target/shop.jar"]</span></code></pre>
+        <p>Revisit: Image layers and build caching; Multi-stage builds.</p>
+      </div>
+      <section data-pep-where-fits aria-labelledby="on-the-job-2"><h2 id="on-the-job-2">On the job</h2>
+        <p data-pep-fit-decision><strong>Decision:</strong> Does this Dockerfile need a second build stage?</p>
+        <p data-pep-fit-good><strong>Use it when:</strong> The build needs tools the running app does not, such as the JDK and Maven to package a jar, or Node to build the static files that nginx then serves.</p>
+        <p data-pep-fit-boundary><strong>→ Choose something else when:</strong> The build needs nothing beyond what the app runs with: a second stage would leave nothing behind, so keep a single stage.</p>
+        <p data-pep-fit-work><strong>At work:</strong> A first Dockerfile in a pull request often draws review comments that CI image builds are slow or the image is too large, and you are asked to fix both.</p>
+        <p data-pep-fit-interview><strong>In interviews:</strong> Expect “how would you make this Docker build faster and its image smaller?”; this activity practises that question.</p>
+      </section>
+    </div></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="activity">
+      <div id="task-2" class="task" data-pep-task data-pep-may-stall>
+        <h3>Your task</h3>
+        <p class="pep-task-lead" id="task-2-lead">Pick the Dockerfile that fixes both problems before it merges; every option also adds a <code>.dockerignore</code> that leaves out <code>.git</code>, <code>target</code> and <code>.env</code>.</p>
+        <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="picked"><span>One Dockerfile chosen and checked</span><span class="st"></span></li></ul></section>
+        <details class="pep-hint" data-pep-hint data-pep-hint-for="task-2" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 2 for Activity 2</span></summary><div class="pep-hint__body"><p data-pep-hint-target><strong>Where to act:</strong> The build stage of each option, up to its <code>RUN</code> that downloads dependencies.</p><p data-pep-hint-step><strong>Next step:</strong> List the files each option has copied before that <code>RUN</code>, and ask whether editing one file under <code>src</code> changes any of them.</p>
+<details class="pep-hint" data-pep-hint data-pep-hint-for="task-2" data-pep-hint-order="2" data-section-skip><summary><span>Another hint</span><span class="pep-hint__ordinal">Hint 2 of 2 for Activity 2</span></summary><div class="pep-hint__body"><p data-pep-hint-target><strong>Where to act:</strong> The final stage of each option: its <code>FROM</code> line and its <code>COPY --from</code> line.</p><p data-pep-hint-step><strong>Next step:</strong> List what that stage starts from and exactly which paths it copies out of the build stage, then compare the list with what the running app needs: a Java runtime and the jar.</p></div></details></div></details>
+      </div>
+      <div class="control" data-restore="2"><fieldset data-interaction="mcq" id="x2" aria-describedby="task-2-lead" data-static-alt="Question: Which Dockerfile fixes both problems? Option A: FROM eclipse-temurin:25-jdk AS build WORKDIR /app COPY mvnw pom.xml ./ COPY .mvn .mvn RUN ./mvnw -q dependency:go-offline COPY src ./src RUN ./mvnw -q package -DskipTests FROM eclipse-temurin:25-jre WORKDIR /app COPY --from=build /app /app ENTRYPOINT [&quot;java&quot;, &quot;-jar&quot;, &quot;target/shop.jar&quot;] Option B: FROM eclipse-temurin:25-jdk AS build WORKDIR /app COPY mvnw pom.xml ./ COPY .mvn .mvn RUN ./mvnw -q dependency:go-offline COPY src ./src RUN ./mvnw -q package -DskipTests FROM eclipse-temurin:25-jre WORKDIR /app COPY --from=build /app/target/*.jar app.jar ENTRYPOINT [&quot;java&quot;, &quot;-jar&quot;, &quot;app.jar&quot;] Option C: FROM eclipse-temurin:25-jdk AS build WORKDIR /app COPY . . RUN ./mvnw -q dependency:go-offline RUN ./mvnw -q package -DskipTests FROM eclipse-temurin:25-jre WORKDIR /app COPY --from=build /app/target/*.jar app.jar ENTRYPOINT [&quot;java&quot;, &quot;-jar&quot;, &quot;app.jar&quot;] Option D: FROM eclipse-temurin:25-jdk AS build WORKDIR /app COPY mvnw pom.xml ./ COPY .mvn .mvn RUN ./mvnw -q dependency:go-offline COPY src ./src RUN ./mvnw -q package -DskipTests FROM eclipse-temurin:25-jdk WORKDIR /app COPY --from=build /app/target/*.jar app.jar ENTRYPOINT [&quot;java&quot;, &quot;-jar&quot;, &quot;app.jar&quot;] Answer: option B.">
+        <legend>Which Dockerfile fixes both problems?</legend>
+        <div class="opts"><label class="opt"><input type="radio" name="a2-choice" value="a"><span class="ot">Option A</span><span class="ex" style="display:block;flex:1 1 100%;margin:0">FROM eclipse-temurin:25-jdk AS build
+WORKDIR /app
+COPY mvnw pom.xml ./
+COPY .mvn .mvn
+RUN ./mvnw -q dependency:go-offline
+COPY src ./src
+RUN ./mvnw -q package -DskipTests
+
+FROM eclipse-temurin:25-jre
+WORKDIR /app
+COPY --from=build /app /app
+ENTRYPOINT ["java", "-jar", "target/shop.jar"]</span></label><label class="opt"><input type="radio" name="a2-choice" value="b"><span class="ot">Option B</span><span class="ex" style="display:block;flex:1 1 100%;margin:0">FROM eclipse-temurin:25-jdk AS build
+WORKDIR /app
+COPY mvnw pom.xml ./
+COPY .mvn .mvn
+RUN ./mvnw -q dependency:go-offline
+COPY src ./src
+RUN ./mvnw -q package -DskipTests
+
+FROM eclipse-temurin:25-jre
+WORKDIR /app
+COPY --from=build /app/target/*.jar app.jar
+ENTRYPOINT ["java", "-jar", "app.jar"]</span></label><label class="opt"><input type="radio" name="a2-choice" value="c"><span class="ot">Option C</span><span class="ex" style="display:block;flex:1 1 100%;margin:0">FROM eclipse-temurin:25-jdk AS build
+WORKDIR /app
+COPY . .
+RUN ./mvnw -q dependency:go-offline
+RUN ./mvnw -q package -DskipTests
+
+FROM eclipse-temurin:25-jre
+WORKDIR /app
+COPY --from=build /app/target/*.jar app.jar
+ENTRYPOINT ["java", "-jar", "app.jar"]</span></label><label class="opt"><input type="radio" name="a2-choice" value="d"><span class="ot">Option D</span><span class="ex" style="display:block;flex:1 1 100%;margin:0">FROM eclipse-temurin:25-jdk AS build
+WORKDIR /app
+COPY mvnw pom.xml ./
+COPY .mvn .mvn
+RUN ./mvnw -q dependency:go-offline
+COPY src ./src
+RUN ./mvnw -q package -DskipTests
+
+FROM eclipse-temurin:25-jdk
+WORKDIR /app
+COPY --from=build /app/target/*.jar app.jar
+ENTRYPOINT ["java", "-jar", "app.jar"]</span></label></div>
+      </fieldset>
+        <div class="row"><button type="button" class="primary" id="x2-check" data-pep-check="choice">Check answer</button></div>
+      </div>
+      <div class="feedback" id="fb-2" data-pep-feedback aria-live="polite"></div>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
+    </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+  </div>
+</section>
+
+<section class="pep-activity" id="activity-3" data-pep-activity aria-labelledby="teach-3-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-3-h" tabindex="-1">Fix an API that cannot reach its database</h2>
+      <div data-pep-teaching>
+        <p>With the image fixed, the teammate runs <code>docker compose up -d</code> and the API container exits straight away. <code>docker compose ps -a</code> lists it as <code>Exited (1)</code>, and <code>docker compose logs api</code> ends with <code>Connection to localhost:15432 refused</code>. Odd: from the laptop, <code>psql</code> connects to <code>localhost</code> port 15432 without trouble. Here is the <code>compose.yaml</code>. Interviewers often hand you a file like this and ask why the API cannot connect.</p>
+        <pre class="ex"><code><span class="ln">services:</span><span class="ln" style="--i:2">  api:</span><span class="ln" style="--i:4">    build: ./backend</span><span class="ln" style="--i:4">    ports:</span><span class="ln" style="--i:6">      - "127.0.0.1:8080:8080"</span><span class="ln" style="--i:4">    environment:</span><span class="ln" style="--i:6">      SPRING_DATASOURCE_URL: jdbc:postgresql://localhost:15432/shop</span><span class="ln" style="--i:6">      SPRING_DATASOURCE_USERNAME: shop</span><span class="ln" style="--i:6">      SPRING_DATASOURCE_PASSWORD: ${DB_PASSWORD}</span><span class="ln" style="--i:4">    depends_on:</span><span class="ln" style="--i:6">      - db</span><span class="ln" style="--i:2">  db:</span><span class="ln" style="--i:4">    image: postgres:18</span><span class="ln" style="--i:4">    ports:</span><span class="ln" style="--i:6">      - "127.0.0.1:15432:5432"</span><span class="ln" style="--i:4">    environment:</span><span class="ln" style="--i:6">      POSTGRES_DB: shop</span><span class="ln" style="--i:6">      POSTGRES_USER: shop</span><span class="ln" style="--i:6">      POSTGRES_PASSWORD: ${DB_PASSWORD}</span><span class="ln" style="--i:4">    volumes:</span><span class="ln" style="--i:6">      - pgdata:/var/lib/postgresql</span><span class="ln">volumes:</span><span class="ln" style="--i:2">  pgdata:</span></code></pre>
+        <p>Revisit: Service-name networking; depends_on with health checks; Debugging with logs and exec.</p>
+      </div>
+    </div></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="activity">
+      <div id="task-3" class="task" data-pep-task data-pep-may-stall>
+        <h3>Your task</h3>
+        <p class="pep-task-lead" id="task-3-lead">Pick the change that lets the api container connect on every start.</p>
+        <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="picked"><span>One change chosen and checked</span><span class="st"></span></li></ul></section>
+        <details class="pep-hint" data-pep-hint data-pep-hint-for="task-3" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 2 for Activity 3</span></summary><div class="pep-hint__body"><p data-pep-hint-target><strong>Where to act:</strong> The host and port in <code>SPRING_DATASOURCE_URL</code>, read from inside the api container.</p><p data-pep-hint-step><strong>Next step:</strong> Ask what <code>localhost</code> means inside a container, then find the name and port another service uses to reach db on the Compose network.</p>
+<details class="pep-hint" data-pep-hint data-pep-hint-for="task-3" data-pep-hint-order="2" data-section-skip><summary><span>Another hint</span><span class="pep-hint__ordinal">Hint 2 of 2 for Activity 3</span></summary><div class="pep-hint__body"><p data-pep-hint-target><strong>Where to act:</strong> The <code>depends_on</code> entry under api.</p><p data-pep-hint-step><strong>Next step:</strong> Ask whether a plain <code>depends_on</code> waits until PostgreSQL accepts connections or only until its container is running, and what the db service needs before Compose can tell the difference.</p></div></details></div></details>
+      </div>
+      <div class="control" data-restore="3"><fieldset data-interaction="mcq" id="x3" aria-describedby="task-3-lead" data-static-alt="Question: Which change lets the API connect on every start? Option A: Keep jdbc:postgresql://localhost:15432/shop, since psql reaches it from the laptop; add a pg_isready healthcheck to db and condition: service_healthy to api's depends_on. Option B: Use jdbc:postgresql://db:15432/shop; add a pg_isready healthcheck to db and condition: service_healthy to api's depends_on. Option C: Use jdbc:postgresql://db:5432/shop; add a pg_isready healthcheck to db and condition: service_healthy to api's depends_on. Option D: Use jdbc:postgresql://db:5432/shop and keep depends_on: - db as it is. Answer: option C.">
+        <legend>Which change lets the API connect on every start?</legend>
+        <div class="opts"><label class="opt"><input type="radio" name="a3-choice" value="a"><span class="ot">Keep <code>jdbc:postgresql://localhost:15432/shop</code>, since psql reaches it from the laptop; add a <code>pg_isready</code> healthcheck to db and <code>condition: service_healthy</code> to api's <code>depends_on</code>.</span></label><label class="opt"><input type="radio" name="a3-choice" value="b"><span class="ot">Use <code>jdbc:postgresql://db:15432/shop</code>; add a <code>pg_isready</code> healthcheck to db and <code>condition: service_healthy</code> to api's <code>depends_on</code>.</span></label><label class="opt"><input type="radio" name="a3-choice" value="c"><span class="ot">Use <code>jdbc:postgresql://db:5432/shop</code>; add a <code>pg_isready</code> healthcheck to db and <code>condition: service_healthy</code> to api's <code>depends_on</code>.</span></label><label class="opt"><input type="radio" name="a3-choice" value="d"><span class="ot">Use <code>jdbc:postgresql://db:5432/shop</code> and keep <code>depends_on: - db</code> as it is.</span></label></div>
+      </fieldset>
+        <div class="row"><button type="button" class="primary" id="x3-check" data-pep-check="choice">Check answer</button></div>
+      </div>
+      <div class="feedback" id="fb-3" data-pep-feedback aria-live="polite"></div>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
+    </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+  </div>
+</section>
+
+<section class="pep-activity" id="activity-4" data-pep-activity aria-labelledby="teach-4-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-4-h" tabindex="-1">Predict who can connect and what data survives</h2>
+      <div data-pep-teaching>
+        <p>The stack now runs with the fixed file on a current Docker Engine (release 28 or later). <code>api</code> publishes <code>127.0.0.1:8080:8080</code>, <code>db</code> publishes <code>127.0.0.1:15432:5432</code>, and <code>db</code> keeps its data in the named volume <code>pgdata</code>. The teammate adds three orders through the API, then tries three things. Interviewers often ask what happens to a database's data when its containers are removed.</p>
+        <div class="pep-table-wrap"><table class="pep-table">
+          <caption class="vh">Three steps</caption>
+          <thead><tr><th scope="col">Step</th><th scope="col">What happens</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">1</th><td>A colleague on the same office network opens the teammate's laptop address on port <code>8080</code> in a browser.</td></tr>
+            <tr><th scope="row">2</th><td>The teammate runs <code>docker compose down</code>, then <code>docker compose up -d</code>, and lists the orders.</td></tr>
+            <tr><th scope="row">3</th><td>The teammate runs <code>docker compose down -v</code>, then <code>docker compose up -d</code>, and lists the orders.</td></tr>
+          </tbody>
+        </table></div>
+        <p>Revisit: Ports, volumes and environment variables; Compose: the Spring Boot service and its database.</p>
+      </div>
+    </div>
+    <section class="recap is-pending" id="recap" data-pep-recap aria-labelledby="recap-h">
+      <h3 id="recap-h" tabindex="-1">What you can now do</h3>
+      <p id="complete-msg" class="complete pep-js-only"></p>
+      <ul>
+        <li><code>RUN</code>, <code>COPY</code> and <code>ADD</code> add layers, and a changed step rebuilds every later step: copy the dependency files, download, then copy <code>src</code>.</li>
+        <li>Each <code>FROM</code> starts a stage and the last stage is the image. <code>COPY --from=build</code> copies only the jar into a JRE stage, leaving the JDK, the Maven cache and the source behind.</li>
+        <li>Inside a container, <code>localhost</code> is that container. Services reach each other by service name and container port, such as <code>db:5432</code>; your laptop uses <code>localhost</code> and the published host port. A healthcheck with <code>condition: service_healthy</code> makes the API start after PostgreSQL is ready.</li>
+        <li>A port published on <code>127.0.0.1</code> is reachable from this machine only. Named volumes survive <code>docker compose down</code>; <code>down -v</code> deletes them.</li>
+      </ul>
+    </section></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="activity">
+      <div id="task-4" class="task" data-pep-task data-pep-may-stall>
+        <h3>Your task</h3>
+        <p class="pep-task-lead" id="task-4-lead">Before you share the stack or reset its data, predict who can reach the API and which orders survive each step.</p>
+        <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="picked"><span>One prediction chosen and checked</span><span class="st"></span></li></ul></section>
+        <details class="pep-hint" data-pep-hint data-pep-hint-for="task-4" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 2 for Activity 4</span></summary><div class="pep-hint__body"><p data-pep-hint-target><strong>Where to act:</strong> The address part, <code>127.0.0.1</code>, of api's ports entry.</p><p data-pep-hint-step><strong>Next step:</strong> Ask which host addresses a port published on 127.0.0.1 listens on, and whether a request from another machine arrives on it.</p>
+<details class="pep-hint" data-pep-hint data-pep-hint-for="task-4" data-pep-hint-order="2" data-section-skip><summary><span>Another hint</span><span class="pep-hint__ordinal">Hint 2 of 2 for Activity 4</span></summary><div class="pep-hint__body"><p data-pep-hint-target><strong>Where to act:</strong> The <code>pgdata</code> volume and the two <code>down</code> commands.</p><p data-pep-hint-step><strong>Next step:</strong> List what a plain <code>docker compose down</code> removes, then what <code>-v</code> adds to that list, and check where the orders are stored.</p></div></details></div></details>
+      </div>
+      <div class="control" data-restore="4"><fieldset data-interaction="mcq" id="x4" aria-describedby="task-4-lead" data-static-alt="Question: What happens in each of the three steps? Option A: 1: the colleague cannot connect. 2: the three orders are still there. 3: the orders are gone. Option B: 1: the colleague reaches the API. 2: the three orders are still there. 3: the orders are gone. Option C: 1: the colleague cannot connect. 2: the orders are gone, because down removed the db container. 3: the orders are gone. Option D: 1: the colleague cannot connect. 2: the three orders are still there. 3: the orders are still there, because -v only prints more detail. Answer: option A.">
+        <legend>What happens in each of the three steps?</legend>
+        <div class="opts"><label class="opt"><input type="radio" name="a4-choice" value="a"><span class="ot">1: the colleague cannot connect. 2: the three orders are still there. 3: the orders are gone.</span></label><label class="opt"><input type="radio" name="a4-choice" value="b"><span class="ot">1: the colleague reaches the API. 2: the three orders are still there. 3: the orders are gone.</span></label><label class="opt"><input type="radio" name="a4-choice" value="c"><span class="ot">1: the colleague cannot connect. 2: the orders are gone, because <code>down</code> removed the db container. 3: the orders are gone.</span></label><label class="opt"><input type="radio" name="a4-choice" value="d"><span class="ot">1: the colleague cannot connect. 2: the three orders are still there. 3: the orders are still there, because <code>-v</code> only prints more detail.</span></label></div>
+      </fieldset>
+        <div class="row"><button type="button" class="primary" id="x4-check" data-pep-check="choice">Check answer</button></div>
+      </div>
+      <div class="feedback" id="fb-4" data-pep-feedback aria-live="polite"></div>
+      <section class="pep-done q" id="done-panel" aria-labelledby="done-h" hidden>
+        <h3 id="done-h" tabindex="-1"><svg class="pep-done__icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="8.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M6 10.5l2.8 2.8L14.2 7.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Topic complete</h3>
+        <p>You reviewed a Dockerfile, fixed an API that could not reach its database, and predicted who can connect and what data survives.</p>
+        <p><strong>Next:</strong> take the course's graded multiple-choice final.</p>
+      </section>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
+    </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+  </div>
+</section>
+
+<div class="pep-activity-actions pep-js-only" role="group" aria-label="Activity navigation" data-pep-activity-nav>
+  <button type="button" class="ghost" id="reset" data-pep-reset>Restart activity</button>
+  <button type="button" class="ghost" id="previous-activity" data-pep-previous disabled>Previous activity</button>
+  <button type="button" class="primary" id="next-activity" data-pep-next data-pep-next-mode="continue" disabled>Continue</button>
+</div>
+
+<aside class="pep-quickref" id="quickref" aria-labelledby="quickref-h" data-section-skip>
+  <div class="pep-quickref__head"><h2 id="quickref-h" tabindex="-1">Quick reference</h2><button type="button" class="ghost pep-js-only" id="quickref-close" aria-label="Close Quick reference">Close</button></div>
+  <section class="pep-quickref__part" data-pep-cheat-sheet aria-labelledby="cheat-h">
+    <h3 id="cheat-h">Cheat sheet</h3>
+    <div class="pep-table-wrap"><table class="pep-table">
+          <caption class="vh">Review commands and settings</caption>
+          <thead><tr><th scope="col">Topic</th><th scope="col">Remember</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Cache order</th><td>A changed step rebuilds every later step; <code>CACHED</code> marks a step whose inputs did not change, so put the steps that change least first</td></tr>
+            <tr><th scope="row">Final image</th><td>The last <code>FROM</code> stage is the image; <code>COPY --from=<var>stage</var> <var>path</var> <var>dest</var></code> brings in only what you name</td></tr>
+            <tr><th scope="row">Database URL</th><td><code>jdbc:postgresql://<var>service</var>:<var>port</var>/<var>database</var></code>: from another container, the host is a service name</td></tr>
+            <tr><th scope="row">Start order</th><td><code>depends_on</code> alone waits only for the container to start; its <code>condition</code> can wait for a health check, which needs a <code>healthcheck</code></td></tr>
+            <tr><th scope="row">Published port</th><td><code><var>host-address</var>:<var>host-port</var>:<var>container-port</var></code>: the first part chooses which host address listens</td></tr>
+            <tr><th scope="row">Data</th><td>A named volume lives apart from the containers that mount it; <code>docker compose down --help</code> lists what each flag removes</td></tr>
+          </tbody>
+        </table></div>
+  </section>
+  <section class="pep-quickref__part sources" data-pep-sources aria-labelledby="sources-h">
+    <details data-section-skip><summary id="sources-h">Sources and review date</summary>
+    <p>Claims on this page were checked against these official sources, retrieved 2026-11-19; the sources were re-checked on 1 December 2026. Outputs are shortened examples, not captured from a running stack.</p><ul><li><a href="https://docs.docker.com/build/cache/invalidation/" rel="noopener">Docker Docs: Build cache invalidation</a>: a changed step invalidates every later step</li><li><a href="https://docs.docker.com/build/cache/optimize/" rel="noopener">Docker Docs: Optimize cache usage</a>: copy dependency files and install before the rest of the source; .dockerignore</li><li><a href="https://docs.docker.com/build/building/multi-stage/" rel="noopener">Docker Docs: Multi-stage builds</a>: each FROM starts a stage; COPY --from leaves everything else behind</li><li><a href="https://hub.docker.com/_/eclipse-temurin" rel="noopener">Docker Hub: eclipse-temurin</a>: 25-jdk and 25-jre tags</li><li><a href="https://docs.docker.com/compose/how-tos/networking/" rel="noopener">Docker Docs: Networking in Compose</a>: services reach each other by service name and container port</li><li><a href="https://docs.docker.com/compose/how-tos/startup-order/" rel="noopener">Docker Docs: Control startup order</a>: depends_on waits for running, not ready; condition: service_healthy</li><li><a href="https://docs.docker.com/reference/compose-file/services/" rel="noopener">Compose file reference: services</a>: depends_on long syntax and healthcheck</li><li><a href="https://www.postgresql.org/docs/current/app-pg-isready.html" rel="noopener">PostgreSQL: pg_isready</a>: exits 0 when the server accepts connections</li><li><a href="https://docs.docker.com/engine/network/port-publishing/" rel="noopener">Docker Docs: Port publishing</a>: a port published on 127.0.0.1 is reachable only from the Docker host (releases older than 28.0.0 had a same-network exception)</li><li><a href="https://docs.docker.com/reference/cli/docker/compose/down/" rel="noopener">Docker CLI: docker compose down</a>: removes containers and networks; -v also removes named volumes</li><li><a href="https://docs.docker.com/engine/storage/volumes/" rel="noopener">Docker Docs: Volumes</a>: volume contents exist outside the lifecycle of a container</li></ul>
+    </details>
+  </section>
+</aside>
+</main>
+<dialog class="pep-quickref-dialog" id="quickref-dialog" aria-labelledby="quickref-h"></dialog>
