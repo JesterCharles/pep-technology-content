@@ -11,7 +11,7 @@
 <meta name="pep:source" content="authoring/evidence/spring-boot/validation-errors-and-testing/mockito-in-spring-at-mockitobean/sources.json">
 <meta name="sb-engine" content="base.css sha256:b1e16c6c088ebaa000769a96a9cb57444d7528007cff3576edd9ef502191e33b">
 <meta name="sb-engine" content="editor.css sha256:572f54043176913f853abe665bcda38ae610054b197fb7bc14371ac9b965805e">
-<meta name="sb-engine" content="engine.js sha256:28e87998fd1693e58f9fd5f8ee34c80731455ad9f1aed6b97b7ff157ea57cab7">
+<meta name="sb-engine" content="engine.js sha256:033a56ecf103990c439569a6ee8526f84946c8b624455363c876aa354227e05b">
 <title>Mockito in Spring: @MockitoBean · Validation, Error Handling and API Testing</title>
 <script>document.documentElement.classList.add('pep-js');</script>
 <style>
@@ -594,9 +594,15 @@ class WorkshopControllerTest {
       </div>
     </div></div></div>
     <div class="pep-region pep-region--workspace" data-pep-workspace="activity">
+      <div id="task-2" class="task" data-pep-task data-pep-may-stall>
+        <h3>Your task</h3>
+        <p class="pep-task-lead" id="task-2-lead">A <code>@WebMvcTest</code> class declares <code>@Mock WorkshopService service;</code> and fails to start because no <code>WorkshopService</code> bean was found. Why?</p>
+        <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="answer"><span>Choose the right answer</span><span class="st"></span></li></ul></section>
+        <details class="pep-hint" data-pep-hint data-pep-hint-for="task-2" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 1 for Activity 2</span></summary><div class="pep-hint__body"><span data-pep-hint-target>The test class uses a plain Mockito annotation inside a slice that loads only part of the context.</span> <span data-pep-hint-step>Does Spring know about an object that Mockito created on its own?</span></div></details>
+      </div>
       <div class="pep-js-only control" data-restore="2">
-        <fieldset data-interaction="mcq" id="cf-2" data-static-alt="Question: a @WebMvcTest class declares @Mock WorkshopService service and startup fails because no WorkshopService bean was found. Why? Options: @WebMvcTest does not allow mocks; the controller must be static; @Mock needs an extra annotation that marks it as the primary bean; @Mock is unknown to Spring, so the context still needs a bean. Answer: @Mock is unknown to Spring, so the context still has no WorkshopService, and @MockitoBean registers one. Slices commonly use @MockitoBean, controllers are ordinary instances, and a primary marker would not put the mock in the context.">
-          <legend class="pep-task-lead" id="task-2-lead">A <code>@WebMvcTest</code> class declares <code>@Mock WorkshopService service;</code> and fails to start because no <code>WorkshopService</code> bean was found. Why?</legend>
+        <fieldset data-interaction="mcq" id="cf-2" data-static-alt="Question: a @WebMvcTest class declares @Mock WorkshopService service and startup fails because no WorkshopService bean was found. Why? Options: @WebMvcTest does not allow mocks; the controller must be static; @Mock needs an extra annotation that marks it as the primary bean; @Mock is unknown to Spring, so the context still needs a bean. Answer: @Mock is unknown to Spring, so the context still has no WorkshopService, and @MockitoBean registers one. Slices commonly use @MockitoBean, controllers are ordinary instances, and a primary marker would not put the mock in the context." aria-labelledby="task-2-lead">
+          <legend class="vh">A <code>@WebMvcTest</code> class declares <code>@Mock WorkshopService service;</code> and fails to start because no <code>WorkshopService</code> bean was found. Why?</legend>
           
           <div class="opts"><label class="opt"><input type="radio" name="choice-2" value="nomocks"><span class="ot"><code>@WebMvcTest</code> does not allow mocks</span></label><label class="opt"><input type="radio" name="choice-2" value="static"><span class="ot">The controller must be static</span></label><label class="opt"><input type="radio" name="choice-2" value="primary"><span class="ot"><code>@Mock</code> needs an extra annotation that marks it as the primary bean</span></label><label class="opt"><input type="radio" name="choice-2" value="notbean"><span class="ot"><code>@Mock</code> is unknown to Spring, so the context still needs a bean</span></label></div>
           <button type="button" class="primary" id="check-2">Check</button>
@@ -941,7 +947,7 @@ function checkMcq(n){var P=MQ[n],s=A[n-1],name='choice-'+n,ch=checked(name),btn=
   if(btn){btn.disabled=true;}
   var ok=ch===P.correct,html='<p class="verdict">'+(ok?(s.attempts===1?'Right.':'Right on the second try.'):'Not this one either.')+'</p><p><strong>Correct answer:</strong> '+optHtml(right)+(ok?' (your answer). ':'. ')+P.why[P.correct]+'</p><p><strong>Why each other option is wrong:</strong></p><ul>';
   ins.forEach(function(i){if(i.value===P.correct){return;}html+='<li><span class="on">'+optHtml(i)+'</span>'+(i.value===ch?' (your answer)':'')+': '+P.why[i.value]+'</li>';});
-  complete(n,ok&&s.attempts===1?1:0);if(!ok){s.missed=true;render();}
+  if(ok){s.right=true;}complete(n,ok&&s.attempts===1?1:0);if(!ok){s.missed=true;render();}
   say(html+'</ul>',n);}
 
 /* Code activities: an editor whose text the practice compiler reads, a checklist that ticks from what actually ran. */
@@ -987,7 +993,10 @@ function makeOther(n,cfg){if(cfg.canned&&!cfg.sim){cfg.sim=cannedSim(cfg.canned)
   ED[n]=E;E.reset();return E;}
 Object.keys(TOPIC.code).forEach(function(k){makeEditor(+k);});
 
-function ticks(){Object.keys(ED).forEach(function(k){var E=ED[k];qa('#activity-'+k+' .goals li').forEach(function(li){var g=li.getAttribute('data-goal'),on=!!E.g[g];li.classList.toggle('done',on);li.querySelector('.st').textContent=on?'Done':'To do';});});}
+/* An MCQ activity's checklist has one goal (data-goal="answer"); it ticks only when a pick is right. */
+function ticks(){function tick(k,on){qa('#activity-'+k+' .goals li').forEach(function(li){var o=on(li.getAttribute('data-goal'));li.classList.toggle('done',o);li.querySelector('.st').textContent=o?'Done':'To do';});}
+  Object.keys(ED).forEach(function(k){var E=ED[k];tick(k,function(g){return !!E.g[g];});});
+  Object.keys(MQ).forEach(function(k){var s=A[k-1];tick(k,function(g){return g==='answer'&&!!s.right;});});}
 function left(E){return E.cfg.goals.filter(function(g){return !E.g[g];});}
 /* The final activity ends with the Topic complete panel, so it gets no "All done." line of its own. */
 function finish(E,msg){var done=!left(E).length,wasDone=pageDone,s=A[E.n-1],freed='';ticks();

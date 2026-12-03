@@ -8,26 +8,6 @@
 
 ## Teaching
 
-Shared error handling is new here, so guess; the next activities explain.
-
-A controller has its own handler, and so does a global advice class:
-
-```
-@RestController
-class SeatController {
-  @ExceptionHandler(SeatTaken.class)
-  ResponseEntity<String> local(SeatTaken e) { return ResponseEntity.status(409).body("local"); }
-}
-
-@RestControllerAdvice
-class ApiErrors {
-  @ExceptionHandler(SeatTaken.class)
-  ResponseEntity<String> global(SeatTaken e) { return ResponseEntity.status(409).body("global"); }
-}
-```
-
-That controller throws `SeatTaken`.
-
 `@RestControllerAdvice` gives every controller shared handlers, so each error maps to one response in one place.
 
 ```
@@ -52,71 +32,52 @@ log.error("Unhandled error", e);
 return new ErrorBody("Something went wrong");
 ```
 
-A generic handler returns `e.toString()` and `e.getStackTrace()` to the client "to make debugging easier".
+A handler that sends `e.toString()` or the stack trace "to make debugging easier" hands internals to every client. Those details belong in the server log, where developers can find them.
+
+A safe catch-all does three things:
+
+| It | Why |
+| --- | --- |
+| Logs the exception on the server | The log is where the stack trace belongs |
+| Returns one fixed, generic message | A client needs to know the request failed, not how |
+| Sets a server-error status | A body returned from a handler answers 200 unless a status is set |
 
 ## Recap
-
-Every activity is answered, but this topic is not complete yet: 0 of 4 activities are done. Open an activity that did not pass and use Restart activity to try it again.
 
 - `@RestControllerAdvice` shares handlers across all controllers.
 - A local handler outranks advice, and the closest exception type wins.
 - Log details on the server; never send stack traces to clients.
 
+The Quick reference keeps this syntax handy.
+
 ## Cheat sheet
 
-Where to act: Add the class annotation first.
+Compare the first line of `BillingErrors` with the first line of your class. Each TODO sits above the line it changes: the annotations go above the method, and the message goes into the `ErrorBody`.
 
-Next step: Compare the first line of `BillingErrors` with the first line of your class.
+Change one answer at a time and read which handler answered. Say which handler answered, then ask what outranks the one you want, and whether the one you want exists.
 
-Another hint Hint 2 of 2 for Activity 2
+Each TODO is one row of the table above. Look at what the handler returns and what it never does: where do the details go, and what is the response status when nothing sets one?
 
-Where to act: Then add the handler.
-
-Next step: Name the exception in the annotation, and set the status with `@ResponseStatus`.
-
-Printed alternative: Mark the class as REST controller advice and add a handler for WorkshopNotFound returning 404 with an ErrorBody. Starter file: `ApiErrors.java`.
-
-Where to act: Change one toggle at a time and read the output.
-
-Next step: Read the output line: which handler answered? Switch off only the thing that outranks the handler you want, then check that handler exists.
-
-Printed alternative: Local handler present: local answers. No local handler: the specific global handler answers. Only the catch-all: the generic handler answers. Nothing present: the default error response with status 500.
-
-- `@ExceptionHandler(X.class)` with `@ResponseStatus` or `ResponseEntity`.
-- A catch-all for `Exception` protects clients from internals.
+Quick reference Close Cheat sheet Error handling annotations and rules from this topic, with generic examples Command or syntaxWhat it doesExample `@RestControllerAdvice`Shares its handlers with every controllerOn `class ShopErrors` `@ExceptionHandler(X.class)`Marks the method that answers that exception`@ExceptionHandler(OrderMissing.class)` `@ResponseStatus(HttpStatus.X)`Sets the status of a handler's response`@ResponseStatus(HttpStatus.GONE)` `ResponseEntity.status(n).body(x)`Sets the status and body in code`ResponseEntity.status(409).body(msg)` Order of handlersA controller's own handler first, then advice; the closest exception type winsA handler for `OrderMissing` beats one for `RuntimeException` Catch-all for `Exception`Protects clients from internals; also catches Spring's own errorsGive framework errors their own handlers first The practice editors on this page check code against each task's checklist; they do not compile or run it.
 
 ## Sources
 
-Status: Sources checked on 30 November 2026.
+Checked against these live sources on 2026-11-30.
 
-- https://docs.spring.io/spring-boot/reference/web/servlet.html
-- https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-controller/ann-advice.html
-- https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-controller/ann-exceptionhandler.html
+- Spring Boot reference: Servlet web applications
+- Spring Framework reference: Controller Advice
+- Spring Framework reference: Exceptions
 
 ## Static interaction alternatives
 
 ### predict
 
-**Why each option is right or wrong**
-
-- **A. Not this one:** Advice is the fallback for controllers with no match of their own.
-- **B. Not this one:** One handler runs for one exception.
-- **C. Not this one:** Having both is allowed. There is a defined order.
-- **D. Correct answer:** Right. A controller's own `@ExceptionHandler` is checked before any advice.
-
-### terminal
-
-**Printed alternative:** Mark the class as REST controller advice and add a handler for WorkshopNotFound returning 404 with an ErrorBody. Starter file: `ApiErrors.java`.
+Question: a controller SeatController has its own @ExceptionHandler for SeatTaken that answers 409 with the body "local", and a @RestControllerAdvice class ApiErrors has an @ExceptionHandler for SeatTaken that answers 409 with the body "global". The controller throws SeatTaken. Which handler answers? Options: the global one because advice is always checked first; both, with their bodies joined; neither, because startup fails on the duplicate; the local one in the controller. Answer: the local one. A controller's own @ExceptionHandler is checked before any advice.
 
 ### explore
 
-**Printed alternative:** Local handler present: local answers. No local handler: the specific global handler answers. Only the catch-all: the generic handler answers. Nothing present: the default error response with status 500.
+Practice editor. Starter, ApiErrors.java: a TODO above the class to apply it to every controller; the class ApiErrors with a comment that ErrorBody has one String field; two TODOs above a method notFound(WorkshopNotFound e) that returns ErrorBody, one to handle WorkshopNotFound and one to answer status 404; and inside the method a TODO to build the ErrorBody from the exception's message, above return null. Run checks the code against the four checklist items; it does not compile or run it.
 
-### mcq
+### explore
 
-**Why each option is right or wrong**
-
-- **A. Correct answer:** Right. Logs serve developers, and clients get only what they need.
-- **B. Not this one:** Internals help attackers more than they help clients.
-- **C. Not this one:** Logged-in users can still be attackers, and they do not need internals either.
-- **D. Not this one:** Encoding is not protection.
+Practice editor. Starter, CatchAll.java: a @RestControllerAdvice class CatchAll with a Logger field named log and an @ExceptionHandler(Exception.class) method handleAll(Exception e) that returns ErrorBody. A TODO above the method is to answer with status 500; a TODO in the body is to log the exception on the server; a TODO above the return line is to return a generic message, because the line currently returns new ErrorBody(e.toString()). Run checks the code against the three checklist items; it does not compile or run it.
