@@ -1,4 +1,4 @@
-# Cookies vs localStorage: where tokens should live
+# Reading: cookies vs localStorage, where tokens should live
 
 ## Objectives
 
