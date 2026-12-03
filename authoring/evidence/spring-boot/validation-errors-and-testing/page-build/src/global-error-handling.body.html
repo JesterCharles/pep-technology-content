@@ -1,0 +1,221 @@
+<main id="lesson" class="pep-main" data-pep-responsive data-pep-guidance-contract data-pep-anatomy="path" data-pep-flow="context-first" data-pep-complete="false" data-pep-current-activity="1" data-pep-unlocked-through="1" data-pep-required-minutes="{{MINUTES}}">
+<header class="pep-topicbar">
+  <h1>Global error handling</h1>
+  <div class="pep-topicbar__progress" id="progress" data-pep-progress><span id="prog-text">4 activities · about {{MINUTES}} min</span><span class="pep-progress pep-js-only" aria-hidden="true"><span class="seg is-current"></span><span class="seg"></span><span class="seg"></span><span class="seg"></span></span></div>
+  <div class="pep-topicbar__actions">
+    <details class="pep-objectives" data-pep-objectives>
+      <summary aria-controls="pep-objectives-body" aria-label="Topic objectives"><svg class="pep-objectives__icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="8.25" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10 9v5" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/><circle cx="10" cy="6.25" r="1.1" fill="currentColor"/></svg>Objectives</summary>
+      <div id="pep-objectives-body"><ul>
+        <li>Handle a custom not-found exception and validation failures for all controllers in one <code>@RestControllerAdvice</code> with <code>@ExceptionHandler</code> methods</li>
+        <li>Predict which handler runs for a thrown exception when local and global handlers both match</li>
+        <li>Return error responses that never expose stack traces or internal details to the client while logging them on the server</li>
+      </ul></div>
+    </details>
+    <a class="pep-quickref-trigger pep-noprint" id="quickref-btn" href="#pep-quickref" aria-haspopup="dialog" aria-label="Quick reference" data-pep-quickref-open><svg class="pep-objectives__icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><rect x="3.75" y="2.75" width="12.5" height="14.5" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M7 7h6M7 10h6M7 13h4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>Quick ref</a>
+  </div>
+</header>
+<nav class="pep-path-home pep-noprint" aria-label="Activities" data-pep-path-home><ol class="pep-path" data-pep-path>
+  <li class="pep-path__row" data-pep-path-row="1"><a class="pep-path__link" id="step-link-1" href="#activity-1" data-pep-activity-link aria-current="step"><span class="pep-path__n" aria-hidden="true">1</span><span class="pep-path__title">What shared error handling is and why you add it</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+  <li class="pep-path__row" data-pep-path-row="2"><a class="pep-path__link" id="step-link-2" href="#activity-2" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">2</span><span class="pep-path__title">Map an error once for every controller</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+  <li class="pep-path__row" data-pep-path-row="3"><a class="pep-path__link" id="step-link-3" href="#activity-3" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">3</span><span class="pep-path__title">Find the handler that answers</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+  <li class="pep-path__row" data-pep-path-row="4"><a class="pep-path__link" id="step-link-4" href="#activity-4" data-pep-activity-link><span class="pep-path__n" aria-hidden="true">4</span><span class="pep-path__title">Stop a handler leaking stack traces</span><span class="pep-path__status" data-pep-path-status></span></a></li>
+</ol></nav>
+<section class="pep-activity" id="activity-1" data-pep-activity data-pep-activity-kind="context" aria-labelledby="teach-1-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="true">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-1-h" tabindex="-1">What shared error handling is and why you add it</h2>
+      <div class="pep-context" data-pep-context>
+        <p>Services throw exceptions, and without a plan each controller grows its own try-catch and its own error JSON. Spring lets you handle an exception in one place instead: a handler method says which exception it answers and what response it becomes. A shared advice class applies those handlers to every controller, so a new endpoint inherits them. Here you add a shared handler, predict which handler wins when two match, and fix one that leaks stack traces.</p>
+      </div>
+    </div></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="activity">
+      <div class="control q pep-guess" data-restore="1">
+        <fieldset data-interaction="predict" data-pep-predict id="predict-fs" aria-describedby="guess-q" data-static-alt="Question: a controller SeatController has its own @ExceptionHandler for SeatTaken that answers 409 with the body &quot;local&quot;, and a @RestControllerAdvice class ApiErrors has an @ExceptionHandler for SeatTaken that answers 409 with the body &quot;global&quot;. The controller throws SeatTaken. Which handler answers? Options: the global one because advice is always checked first; both, with their bodies joined; neither, because startup fails on the duplicate; the local one in the controller. Answer: the local one. A controller's own @ExceptionHandler is checked before any advice.">
+          <legend class="pep-task-lead" id="guess-q">That controller throws <code>SeatTaken</code>. Which handler answers?</legend>
+          <pre class="ex" tabindex="0" aria-label="A controller with its own handler and a global advice class"><code>@RestController
+class SeatController {
+  @ExceptionHandler(SeatTaken.class)
+  ResponseEntity&lt;String&gt; local(SeatTaken e) { return ResponseEntity.status(409).body("local"); }
+}
+
+@RestControllerAdvice
+class ApiErrors {
+  @ExceptionHandler(SeatTaken.class)
+  ResponseEntity&lt;String&gt; global(SeatTaken e) { return ResponseEntity.status(409).body("global"); }
+}</code></pre>
+          <div class="opts"><label class="opt"><input type="radio" name="predict" value="global"><span class="ot">The global one, because advice is always checked first</span></label><label class="opt"><input type="radio" name="predict" value="both"><span class="ot">Both, and their bodies are joined</span></label><label class="opt"><input type="radio" name="predict" value="fail"><span class="ot">Neither, and startup fails because of the duplicate</span></label><label class="opt"><input type="radio" name="predict" value="local"><span class="ot">The local one in the controller</span></label></div>
+        </fieldset>
+      </div>
+      <div class="feedback" id="fb-1" data-pep-feedback aria-live="polite"></div>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
+    </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+  </div>
+</section>
+
+<section class="pep-activity" id="activity-2" data-pep-activity aria-labelledby="teach-2-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-2-h" tabindex="-1">Map an error once for every controller</h2>
+      <div data-pep-teaching>
+        <p><code>@RestControllerAdvice</code> gives every controller shared handlers, so each error maps to one response in one place.</p>
+        <pre class="ex" tabindex="0"><code>@RestControllerAdvice
+class BillingErrors {
+  @ExceptionHandler(CardDeclined.class)
+  @ResponseStatus(HttpStatus.PAYMENT_REQUIRED)
+  ProblemBody declined(CardDeclined e) {
+    return new ProblemBody(e.getReason());
+  }
+}</code></pre>
+        <p>Throw domain exceptions from the service (custom exceptions like those you wrote in Java Foundations); here you decide which response each one becomes. Validation failures can be handled the same way, through <code>MethodArgumentNotValidException</code>.</p>
+      </div>
+    </div></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="code">
+      <div id="task-2" class="task" data-pep-task data-pep-may-stall>
+        <h3>Your task</h3>
+        <p class="pep-task-lead" id="task-2-lead">Your ticket: answer 404 with an error body for a missing workshop, once for every controller.</p>
+        <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="advice"><span>The class applies to every controller</span><span class="st"></span></li><li data-goal="handle"><span>A method handles <code>WorkshopNotFound</code></span><span class="st"></span></li><li data-goal="status"><span>It answers status 404</span><span class="st"></span></li><li data-goal="body"><span>It returns an <code>ErrorBody</code> built from the exception's message</span><span class="st"></span></li></ul></section>
+        <details class="pep-hint" data-pep-hint data-pep-hint-for="task-2" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 1 for Activity 2</span></summary><div class="pep-hint__body"><span data-pep-hint-target>Compare the first line of <code>BillingErrors</code> with the first line of your class.</span> <span data-pep-hint-step>Each TODO sits above the line it changes: the annotations go above the method, and the message goes into the <code>ErrorBody</code>.</span></div></details>
+      </div>
+      <div class="pep-js-only control" data-restore="2">
+        <fieldset class="pep-coder" data-interaction="explore" id="cf-2" aria-labelledby="task-2-lead" data-pep-answer-sensitive="java" data-pep-answer-targets="notFound" data-static-alt="Practice editor. Starter, ApiErrors.java: a TODO above the class to apply it to every controller; the class ApiErrors with a comment that ErrorBody has one String field; two TODOs above a method notFound(WorkshopNotFound e) that returns ErrorBody, one to handle WorkshopNotFound and one to answer status 404; and inside the method a TODO to build the ErrorBody from the exception's message, above return null. Run checks the code against the four checklist items; it does not compile or run it.">
+          <legend class="vh">Write ApiErrors.java</legend>
+          {{EDITOR:2:ApiErrors}}
+        </fieldset>
+      </div>
+      <noscript data-pep-no-js data-section-skip><div class="pep-expected"><p><strong>Practice editor, reading version.</strong> JavaScript is off, so nothing is checked here. Work in your own editor, or on paper.</p><p><strong>Task:</strong> mark the class so it applies to every controller, make <code>notFound</code> the handler for <code>WorkshopNotFound</code> with status 404, and return an <code>ErrorBody</code> built from the message, as the TODOs describe.</p><p><strong>Starter, ApiErrors.java:</strong></p><pre><code>{{STARTER:2}}</code></pre><p><strong>How to compare:</strong> compare <code>BillingErrors</code> in the reading with your class, line by line.</p></div></noscript>
+      <div class="feedback" id="fb-2" data-pep-feedback aria-live="polite"></div>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
+    </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+  </div>
+</section>
+
+<section class="pep-activity" id="activity-3" data-pep-activity aria-labelledby="teach-3-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-3-h" tabindex="-1">Find the handler that answers</h2>
+      <div data-pep-teaching>
+        <p>Spring checks the throwing controller first, then advice classes. Within those, it prefers the closest exception match, so a handler for <code>WorkshopNotFound</code> beats one for <code>RuntimeException</code>.</p>
+        <p>A catch-all handler for <code>Exception</code> protects clients from stack traces. It also catches Spring's own errors, such as a validation 400, so give those their own handlers first. Log the details on the server, and return a generic message:</p>
+        <pre class="ex" tabindex="0"><code>log.error("Unhandled error", e);
+return new ErrorBody("Something went wrong");</code></pre>
+      </div>
+      <section data-pep-where-fits aria-labelledby="on-the-job-3"><h2 id="on-the-job-3">On the job</h2>
+        <p data-pep-fit-decision><strong>Decision:</strong> Local handler or global advice?</p>
+        <p data-pep-fit-good><strong>Use it when:</strong> Errors that mean the same thing for every controller.</p>
+        <p data-pep-fit-boundary><strong>→ Choose something else when:</strong> One controller truly needs a different response for an exception; a local handler there is clearer.</p>
+        <p data-pep-fit-work><strong>At work:</strong> When a new error type appears, you add one handler to the shared advice class instead of a try-catch in each controller.</p>
+        <p data-pep-fit-interview><strong>In interviews:</strong> Expect “how do you handle exceptions across a whole Spring API?”; Activity 2 practises it.</p>
+      </section>
+    </div></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="activity">
+      <div id="task-3" class="task" data-pep-task data-pep-may-stall>
+        <h3>Your task</h3>
+        <p class="pep-task-lead" id="task-3-lead">Find the setup where the specific global handler answers <code>WorkshopNotFound</code>.</p>
+        <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="answer"><span>The specific global handler answers</span><span class="st"></span></li></ul></section>
+        <details class="pep-hint" data-pep-hint data-pep-hint-for="task-3" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 1 for Activity 3</span></summary><div class="pep-hint__body"><span data-pep-hint-target>Change one answer at a time and read which handler answered.</span> <span data-pep-hint-step>Say which handler answered, then ask what outranks the one you want, and whether the one you want exists.</span></div></details>
+      </div>
+      <div class="pep-js-only control" data-restore="3">
+        <fieldset id="cf-3" aria-labelledby="task-3-lead" data-static-alt="Choice task: three setups, each answered Yes or No. The controller has a local handler for WorkshopNotFound; the advice has a handler for WorkshopNotFound; the advice has a catch-all handler for Exception. Check shows which handler answers a missing workshop with those settings and ticks when the specific global handler answers.">
+          <legend class="vh">Set up the handlers</legend>
+          <p class="ex-cap">The controller has a local handler for <code>WorkshopNotFound</code></p>
+          <div class="opts"><label class="opt"><input type="radio" name="local" value="yes"><span class="ot">Yes</span></label><label class="opt"><input type="radio" name="local" value="no"><span class="ot">No</span></label></div>
+          <p class="ex-cap">The advice has a handler for <code>WorkshopNotFound</code></p>
+          <div class="opts"><label class="opt"><input type="radio" name="spec" value="yes"><span class="ot">Yes</span></label><label class="opt"><input type="radio" name="spec" value="no"><span class="ot">No</span></label></div>
+          <p class="ex-cap">The advice has a catch-all handler for <code>Exception</code></p>
+          <div class="opts"><label class="opt"><input type="radio" name="all" value="yes"><span class="ot">Yes</span></label><label class="opt"><input type="radio" name="all" value="no"><span class="ot">No</span></label></div>
+          <div class="row"><button type="button" class="primary" id="apply-3">Check</button></div>
+        </fieldset>
+      </div>
+      <noscript data-pep-no-js data-section-skip><div class="pep-expected"><p><strong>Choice task, reading version.</strong> JavaScript is off, so nothing is checked here.</p><p><strong>Task:</strong> answer Yes or No for each of three setups: a local handler for <code>WorkshopNotFound</code> in the controller, a handler for <code>WorkshopNotFound</code> in the advice, and a catch-all handler for <code>Exception</code> in the advice. The goal is the setup where the specific global handler answers.</p><p><strong>How to compare:</strong> a local match answers first; with none, the specific advice handler answers; with only the catch-all, the generic handler answers; with nothing, the default error response with status 500 answers.</p></div></noscript>
+      <div class="feedback" id="fb-3" data-pep-feedback aria-live="polite"></div>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
+    </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+  </div>
+</section>
+
+<section class="pep-activity" id="activity-4" data-pep-activity aria-labelledby="teach-4-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false">
+  <div class="pep-regions pep-regions--path">
+    <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
+      <h2 class="pep-activity-heading" id="teach-4-h" tabindex="-1">Stop a handler leaking stack traces</h2>
+      <div data-pep-teaching>
+        <p>A handler that sends <code>e.toString()</code> or the stack trace "to make debugging easier" hands internals to every client. Those details belong in the server log, where developers can find them.</p>
+        <p>A safe catch-all does three things:</p>
+        <div class="pep-table-wrap"><table class="pep-table">
+          <caption class="vh">What a safe catch-all handler does and why</caption>
+          <thead><tr><th scope="col">It</th><th scope="col">Why</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Logs the exception on the server</th><td>The log is where the stack trace belongs</td></tr>
+            <tr><th scope="row">Returns one fixed, generic message</th><td>A client needs to know the request failed, not how</td></tr>
+            <tr><th scope="row">Sets a server-error status</th><td>A body returned from a handler answers 200 unless a status is set</td></tr>
+          </tbody>
+        </table></div>
+      </div>
+    </div>
+    <section class="recap is-pending" id="recap" data-pep-recap aria-labelledby="recap-h">
+      <h3 id="recap-h" tabindex="-1">What you can now do</h3>
+      <ul>
+        <li><code>@RestControllerAdvice</code> shares handlers across all controllers.</li>
+        <li>A local handler outranks advice, and the closest exception type wins.</li>
+        <li>Log details on the server; never send stack traces to clients.</li>
+      </ul>
+      <p>The Quick reference keeps this syntax handy.</p>
+    </section></div></div>
+    <div class="pep-region pep-region--workspace" data-pep-workspace="code">
+      <div id="task-4" class="task" data-pep-task data-pep-may-stall>
+        <h3>Your task</h3>
+        <p class="pep-task-lead" id="task-4-lead">Fix a teammate's catch-all handler, which sends exception details to every client.</p>
+        <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="log"><span>The exception is logged on the server</span><span class="st"></span></li><li data-goal="msg"><span>The client gets a fixed, generic message</span><span class="st"></span></li><li data-goal="status"><span>The handler answers status 500</span><span class="st"></span></li></ul></section>
+        <details class="pep-hint" data-pep-hint data-pep-hint-for="task-4" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 1 for Activity 4</span></summary><div class="pep-hint__body"><span data-pep-hint-target>Each TODO is one row of the table above.</span> <span data-pep-hint-step>Look at what the handler returns and what it never does: where do the details go, and what is the response status when nothing sets one?</span></div></details>
+      </div>
+      <div class="pep-js-only control" data-restore="4">
+        <fieldset class="pep-coder" data-interaction="explore" id="cf-4" aria-labelledby="task-4-lead" data-pep-answer-sensitive="java" data-pep-answer-targets="handleAll" data-static-alt="Practice editor. Starter, CatchAll.java: a @RestControllerAdvice class CatchAll with a Logger field named log and an @ExceptionHandler(Exception.class) method handleAll(Exception e) that returns ErrorBody. A TODO above the method is to answer with status 500; a TODO in the body is to log the exception on the server; a TODO above the return line is to return a generic message, because the line currently returns new ErrorBody(e.toString()). Run checks the code against the three checklist items; it does not compile or run it.">
+          <legend class="vh">Fix CatchAll.java</legend>
+          {{EDITOR:4:CatchAll}}
+        </fieldset>
+      </div>
+      <noscript data-pep-no-js data-section-skip><div class="pep-expected"><p><strong>Practice editor, reading version.</strong> JavaScript is off, so nothing is checked here. Work in your own editor, or on paper.</p><p><strong>Task:</strong> stop the handler leaking: log the exception on the server, return a fixed message and answer with status 500, as the TODOs describe.</p><p><strong>Starter, CatchAll.java:</strong></p><pre><code>{{STARTER:4}}</code></pre><p><strong>How to compare:</strong> check each TODO against the table in the reading.</p></div></noscript>
+      <div class="feedback" id="fb-4" data-pep-feedback aria-live="polite"></div>
+      <section class="pep-callout pep-done q" id="done-panel" aria-labelledby="done-h" hidden>
+        <h3 id="done-h" tabindex="-1"><svg class="pep-done__icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="8.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M6 10.5l2.8 2.8L14.2 7.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Topic complete</h3>
+        <p>You mapped an error for every controller, predicted which handler answers and stopped a handler leaking stack traces.</p>
+        <p><strong>Next:</strong> take the topic quiz.</p>
+      </section>
+      <div class="pep-actions-slot" data-pep-actions-slot></div>
+    </div>
+    <div class="pep-region pep-region--after"><ol class="pep-path pep-path--after" data-pep-path data-pep-path-slot="after" aria-label="Later in this topic"></ol></div>
+  </div>
+</section>
+
+<div class="pep-activity-actions pep-js-only" role="group" aria-label="Activity navigation" data-pep-activity-nav>
+  <button type="button" class="ghost" id="reset" data-pep-reset>Restart activity</button>
+  <button type="button" class="ghost" id="previous-activity" data-pep-previous disabled>Previous activity</button>
+  <button type="button" class="primary" id="next-activity" data-pep-next data-pep-next-mode="continue" disabled>Continue</button>
+</div>
+
+<dialog id="pep-quickref" class="pep-quickref" data-pep-quickref data-section-skip aria-labelledby="pep-quickref-title">
+  <div class="pep-quickref__head"><h2 id="pep-quickref-title">Quick reference</h2><button type="button" class="ghost" data-pep-quickref-close>Close</button></div>
+  <section class="pep-quickref__part" data-pep-cheat-sheet aria-labelledby="cheat-h">
+    <h3 id="cheat-h">Cheat sheet</h3>
+    <div class="pep-table-wrap"><table class="pep-table">
+          <caption class="vh">Error handling annotations and rules from this topic, with generic examples</caption>
+          <thead><tr><th scope="col">Command or syntax</th><th scope="col">What it does</th><th scope="col">Example</th></tr></thead>
+          <tbody>
+            <tr><th scope="row"><code>@RestControllerAdvice</code></th><td>Shares its handlers with every controller</td><td>On <code>class ShopErrors</code></td></tr>
+            <tr><th scope="row"><code>@ExceptionHandler(<var>X</var>.class)</code></th><td>Marks the method that answers that exception</td><td><code>@ExceptionHandler(OrderMissing.class)</code></td></tr>
+            <tr><th scope="row"><code>@ResponseStatus(HttpStatus.<var>X</var>)</code></th><td>Sets the status of a handler's response</td><td><code>@ResponseStatus(HttpStatus.GONE)</code></td></tr>
+            <tr><th scope="row"><code>ResponseEntity.status(<var>n</var>).body(<var>x</var>)</code></th><td>Sets the status and body in code</td><td><code>ResponseEntity.status(409).body(msg)</code></td></tr>
+            <tr><th scope="row">Order of handlers</th><td>A controller's own handler first, then advice; the closest exception type wins</td><td>A handler for <code>OrderMissing</code> beats one for <code>RuntimeException</code></td></tr>
+            <tr><th scope="row">Catch-all for <code>Exception</code></th><td>Protects clients from internals; also catches Spring's own errors</td><td>Give framework errors their own handlers first</td></tr>
+          </tbody>
+        </table></div>
+    <p class="pep-quickref__note">The practice editors on this page check code against each task's checklist; they do not compile or run it.</p>
+  </section>
+  <section class="pep-quickref__part sources" data-pep-sources aria-labelledby="sources-h">
+    <h3 id="sources-h">Sources and review date</h3>
+    <p>Checked against these live sources on 2026-11-30.</p><ul>{{SOURCES}}</ul>
+  </section>
+</dialog>
+</main>
