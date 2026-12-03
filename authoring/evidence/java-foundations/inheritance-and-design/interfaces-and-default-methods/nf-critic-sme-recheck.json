@@ -1,0 +1,66 @@
+{
+  "schemaVersion": 1,
+  "role": "sme",
+  "author": "independent technology SME critic subagent (fresh context, read-only), first new-flow conformance review of the context-first re-authoring, reviewed commit e31d61bf453c1aef31435fe7347a06469428ba9a",
+  "reviewedPath": "java-foundations/inheritance-and-design/interfaces-and-default-methods/artifact.html",
+  "reviewedSha256": "c17d778ecc5b22e336beaf56d28907532529730ebe150ff6427d8fabbc06dfff",
+  "artifactHashes": {
+    "artifact.html": "c17d778ecc5b22e336beaf56d28907532529730ebe150ff6427d8fabbc06dfff",
+    "artifact.gift": "fd94eeef78c1fe1e2e5333bfbab285f2f5e086122796c9ddcb77b4ffa7862bd4",
+    "video-artifact.md": "11a7b7b2e7df1846f62ffacb71f3d731db64ade74ba1e729cd1b9fd35aefab64"
+  },
+  "findings": [
+    {
+      "id": "IS-IFC-01",
+      "severity": "high",
+      "location": {
+        "file": "java-foundations/inheritance-and-design/interfaces-and-default-methods/artifact.html",
+        "selector": "#activity-4 (Run / Check)"
+      },
+      "claim": "Common correct code is rejected by the A4 editor. Valid, javac-clean solutions that keep the default tag() all fail with \"Not supported here ... the name X. Use only the names already in the starter and the task\": a class with a field and constructor (class Box implements Sized { private final int cm; Box() { cm = 30; } public int size() { return cm; } }, \"the name cm\"), a returned local in size() (\"int n = 30; return n;\", \"the name n\"), a local in tag() (\"String t = size() + \" cm\"; return t;\"), String.valueOf(size()), java.lang.String as the return type, and an abstract base class (abstract class Base implements Sized {} with Box/Tube extends Base). I compiled and ran a field+local+Sized.super.tag() variant on OpenJDK 25.0.5: it prints 30 cm / 50 cm. The message honestly says \"limit of the practice compiler, not a mistake\" (contract 5 satisfied; no blame), but Check never passes, so a learner who writes the field-backed Box they were taught in earlier modules cannot finish except via Continue after 2 failed checks. Equivalent expressions (\"\" + size() + \" cm\", this.size(), 15 + 15, public abstract int size(), public interface) and @Override do pass. Source: JLS 25 ch.9 https://docs.oracle.com/javase/specs/jls/se25/html/jls-9.html (retrieved 2026-12-02); javac/java OpenJDK 25.0.5 in WSL. Evidence: e7 extra cases ifc.cases.mjs: 'field + constructor in class', 'returned local in size()', 'tag via local variable', 'tag via String.valueOf', 'fully qualified java.lang.String', 'abstract class Base implements Sized (extra)' all UNEXPECTED (goals decl/box/tube not ticked, 'cannot read part of this code'); javac F3.java (field cm, local n, Sized.super.tag()) compiles and prints 30 cm / 50 cm on 25.0.5",
+      "evidence": [],
+      "recommendation": "Extend the ji vocab for this editor so identifiers the learner declares inside the editor (fields, locals, parameters, helper class names) are accepted, and give the runner field/local/return-local support for classes and default bodies; at minimum accept a class field returned from size() and a returned local. If the runner cannot be widened, state the exact supported shapes in the task text.",
+      "reviewedSha256": "c17d778ecc5b22e336beaf56d28907532529730ebe150ff6427d8fabbc06dfff"
+    },
+    {
+      "id": "IS-IFC-02",
+      "severity": "low",
+      "location": {
+        "file": "java-foundations/inheritance-and-design/interfaces-and-default-methods/artifact.html",
+        "selector": "#activity-4 Problems"
+      },
+      "claim": "Valid Java is misreported as a learner error: a Tube that overrides tag() with return Sized.super.tag(); (legal, javac prints 30 cm / 50 cm) yields \"It did not compile. Line 19: <identifier> expected. A statement sits outside every method.\" Only an unusual form, and it fails the task anyway (class replaces the default), but the message blames the learner and contract 5 asks for \"not supported here\". Source: JLS 25 ch.9 https://docs.oracle.com/javase/specs/jls/se25/html/jls-9.html (retrieved 2026-12-02); javac/java OpenJDK 25.0.5 in WSL. Evidence: e7 extra case 'Tube overrides tag with super? (Sized.super.tag())'",
+      "evidence": [],
+      "recommendation": "Route a Sized.super.tag() token run to the 'not supported here' limit path.",
+      "reviewedSha256": "c17d778ecc5b22e336beaf56d28907532529730ebe150ff6427d8fabbc06dfff"
+    },
+    {
+      "id": "IS-IFC-03",
+      "severity": "low",
+      "location": {
+        "file": "java-foundations/inheritance-and-design/interfaces-and-default-methods/artifact.html",
+        "selector": "#pep-quickref Cheat sheet, row 'Replace a default'"
+      },
+      "claim": "The cheat sheet row \"Replace a default: Declare the same method in the class\" omits public. An interface default is implicitly public, so a class replacing it must be public (the page itself teaches this for size() and the editor reports \"attempting to assign weaker access privileges\"). Not false, but a learner copying the row without public gets a javac error. Source: JLS 25 ch.9 https://docs.oracle.com/javase/specs/jls/se25/html/jls-9.html (retrieved 2026-12-02); javac/java OpenJDK 25.0.5 in WSL (9.4, 8.4.8.3).",
+      "evidence": [],
+      "recommendation": "Write 'Declare the same method in the class, as public'.",
+      "reviewedSha256": "c17d778ecc5b22e336beaf56d28907532529730ebe150ff6427d8fabbc06dfff"
+    },
+    {
+      "id": "IS-IFC-04",
+      "severity": "low",
+      "location": {
+        "file": "java-foundations/inheritance-and-design/interfaces-and-default-methods/artifact.html",
+        "selector": "#pep-quickref 'Sources and review date'"
+      },
+      "claim": "The page states sources were checked on 16 October 2026 against OpenJDK 25.0.4.1 while the draft bytes were produced 2026-12-02 and the practice compiler was checked on 25.0.5. Every printed value and compiler message in the page (BEEP beep; I am R2 / Polly wants a cracker; Polly wants a cracker; 30 cm / 50 cm; weaker access; interface abstract methods cannot have body; no interface expected here) matches OpenJDK 25.0.5 on my run, so no technical claim is false; the receipt text and date are stale (retrieved 2026-12-02).",
+      "evidence": [],
+      "recommendation": "Refresh the receipts after the final bytes (check-links) and align the JDK version wording.",
+      "reviewedSha256": "c17d778ecc5b22e336beaf56d28907532529730ebe150ff6427d8fabbc06dfff"
+    }
+  ],
+  "recheck": {
+    "of": "authoring/evidence/java-foundations/inheritance-and-design/interfaces-and-default-methods/critic-sme.json",
+    "items": []
+  }
+}
