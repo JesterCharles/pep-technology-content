@@ -8,16 +8,6 @@
 
 ## Teaching
 
-Debugging tools come next, so for now trace the loop by hand and make your best guess. This cart has two lines: 2 times 3, and 5 times 2, which should total 16. `lineTotal(item)` returns price times quantity.
-
-```
-let total = 0;
-for (const item of items) {
-  total = lineTotal(item);
-}
-return total;
-```
-
 A breakpoint pauses code at a line, so you can inspect live values. `console.log` shows what you thought to print; a paused debugger shows everything in scope.
 
 A conditional breakpoint pauses only when an expression is true, which is ideal for loops. The `debugger;` statement also pauses, when DevTools is open. Remove it before you commit.
@@ -34,101 +24,76 @@ A running total adds to its current value on every pass: `sum += 4` means `sum =
 
 A loop processes 5,000 orders. Order 4,812 produces a wrong total, and you know its `id`. Pausing on every pass would take all day.
 
+In DevTools you type a condition into the breakpoint's edit box: an expression that is true or false on each pass. Here you write it as a function, so the page can try it on other orders too.
+
 ## Recap
 
-Set a line breakpoint where you want to inspect, or a conditional one for a specific pass of a loop. While paused, read Scope, and step over, into or out. Predict each value before stepping. When the value surprises you, you have found where to look. Then fix one line and verify it.
+- A breakpoint pauses code at a line so you can read every value in scope; a conditional breakpoint pauses only when its expression is true, which suits one pass of a loop.
+- While paused, step over runs the line, step into enters the call and step out returns to the caller. Predict each value before you step.
+- When a value surprises you, you have found where to look. Change only the faulty line, then check the original case and an edge case.
+- A breakpoint condition is an ordinary expression: `===` compares, while a single `=` assigns.
+
+The Quick reference keeps this syntax handy.
 
 ## Cheat sheet
 
-What does this code return?
+The Sources panel file tree, or Debugger in Firefox.
 
-- `10`: correct. Each pass replaces `total`, so only the last line, 5 times 2, survives. That is the bug you will find with real tools.
-- `16`: not correct. That is what it should return. Look at how `total` is updated on each pass.
-- `6`: not correct. That is the first line only. A later pass overwrites it.
-- `0`: not correct. `total` is assigned inside the loop, so it does not stay 0.
-
-Where to act: The Sources panel file tree, or Debugger in Firefox.
-
-Next step: The script is named by a comment in the page, so search open files for its name with Ctrl+P, or Cmd+P on a Mac.
+The script is named by a comment in the page, so search open files for its name with Ctrl+P, or Cmd+P on a Mac.
 
 In DevTools Sources or Debugger, open buggy-cart.js. Click the line number of the assignment inside the loop to set a breakpoint, run the script, and read item and total in Scope. Edit the breakpoint to the condition item.price === 5, and it then pauses only on the second item.
 
-Where to act: The Scope box as you step over the loop.
+The Scope box as you step over the loop.
 
-Next step: Note `total` before and after the second pass. Ask whether it grew or was replaced.
+Note `total` before and after the second pass. Ask whether it grew or was replaced.
 
 From line 7, Step into enters lineTotal at line 2, and Step out returns to line 7 with lineTotal's return value 6, before the assignment runs. Step over assigns total = 6 and repeats for the second item, and total becomes 10, not 16, so line 7 replaces the total rather than adding to it.
 
-Where to act: The line you identified in the last activity.
+The line you identified in the last activity.
 
-Next step: Replace the plain assignment with the operator that adds to the current value.
+Replace the plain assignment with the operator that adds to the current value.
 
-function lineTotal(item) { return item.price * item.qty; } function cartTotal(items) { let total = 0; for (const item of items) { total = lineTotal(item); } return total; } console.log(cartTotal([{ price: 2, qty: 3 }, { price: 5, qty: 2 }])); console.log(cartTotal([]));
+function lineTotal(item) { return item.price * item.qty; } function cartTotal(items) { let total = 0; for (const item of items) { // TODO: Make this line add to total. total = lineTotal(item); } return total; } console.log(cartTotal([{ price: 2, qty: 3 }, { price: 5, qty: 2 }])); console.log(cartTotal([]));
 
 The assignment in the loop must add to total rather than replace it. The cart then totals 16, and an empty cart gives 0.
 
-What should you do?
+The line under the TODO in `shouldPause`.
 
-- Set a plain breakpoint and resume 4,811 times: not correct. That works, but wastes your time. It is exactly what a condition avoids.
-- Add a conditional breakpoint: `order.id === 4812`: correct. It pauses only on the pass you care about, with all values available and no code changes.
-- Add `console.log(order)` in the loop and search 5,000 lines: not correct. It may find the order, but you cannot inspect or step from that point, and the log must be removed later.
-- Step into every function from the start of the program: not correct. You would spend hours in code unrelated to the bad order.
+Compare the order's `id` with 4812. One operator compares and another assigns, so pick with care.
 
-| Control | What it does |
-| --- | --- |
-| Step over | Run this line, and stop at the next |
-| Step into | Enter the function being called |
-| Step out | Finish this function, and return to its caller |
-| Conditional breakpoint | Pause only when an expression is true |
-| `debugger;` | Pause here when DevTools is open |
+const orders = [ { id: 4811, amount: 30 }, { id: 4812, amount: 12 }, { id: 4813, amount: 55 }, ]; function shouldPause(order) { // TODO: Return true only when the id // is 4812. return false; } console.log(orders.map(shouldPause));
+
+shouldPause must compare the order's id with 4812 and return true only then, so the output shows false, true, false for the three orders.
+
+Quick reference Close Cheat sheet Debugging controls from this topic, with generic examples SyntaxWhat it doesExample Step overRuns this line, then stops at the next onePass `save(order)` without entering it Step intoEnters the function being calledEnter `save(order)` Step outFinishes this function and stops in its callerLeave `save` for the code that called it Conditional breakpointPauses only when its expression is true`order.qty > 10` `debugger;`Pauses when DevTools is open; remove it before you commit`if (row.bad) debugger;`
 
 ## Sources
 
-- Chrome DevTools: Debug JavaScript, retrieved 2026-11-04
-- Chrome DevTools: Pause your code with breakpoints, retrieved 2026-11-04
-- MDN: debugger, retrieved 2026-11-04
-- Firefox DevTools: Debugger, retrieved 2026-11-04
+Retrieved from these live sources on 2026-11-04.
 
-Sources checked on 2026-11-04 and re-checked on 2026-11-30.
+- Chrome DevTools: Debug JavaScript
+- Chrome DevTools: Pause your code with breakpoints
+- MDN: debugger
+- Firefox DevTools: Debugger
 
 ## Static interaction alternatives
 
 ### predict
 
-### Static alternative
-
-What does this code return?
-
-- `10`: correct. Each pass replaces `total`, so only the last line, 5 times 2, survives. That is the bug you will find with real tools.
-- `16`: not correct. That is what it should return. Look at how `total` is updated on each pass.
-- `6`: not correct. That is the first line only. A later pass overwrites it.
-- `0`: not correct. `total` is assigned inside the loop, so it does not stay 0.
+Question: a cart has two lines, 2 times 3 and 5 times 2, so it should total 16; lineTotal(item) returns price times quantity; the loop runs total = lineTotal(item) on each pass. What does the code return? Options: 10; 16; 6; 0. Answer: 10. Each pass replaces total, so only the last line, 5 times 2, survives.
 
 ### explore
-
-### Static alternative
 
 In DevTools Sources or Debugger, open buggy-cart.js. Click the line number of the assignment inside the loop to set a breakpoint, run the script, and read item and total in Scope. Edit the breakpoint to the condition item.price === 5, and it then pauses only on the second item.
 
 ### explore
 
-### Static alternative
-
 From line 7, Step into enters lineTotal at line 2, and Step out returns to line 7 with lineTotal's return value 6, before the assignment runs. Step over assigns total = 6 and repeats for the second item, and total becomes 10, not 16, so line 7 replaces the total rather than adding to it.
 
 ### terminal
 
-### Static alternative
-
 The assignment in the loop must add to total rather than replace it. The cart then totals 16, and an empty cart gives 0.
 
-### mcq
+### terminal
 
-### Static alternative
-
-What should you do?
-
-- Set a plain breakpoint and resume 4,811 times: not correct. That works, but wastes your time. It is exactly what a condition avoids.
-- Add a conditional breakpoint: `order.id === 4812`: correct. It pauses only on the pass you care about, with all values available and no code changes.
-- Add `console.log(order)` in the loop and search 5,000 lines: not correct. It may find the order, but you cannot inspect or step from that point, and the log must be removed later.
-- Step into every function from the start of the program: not correct. You would spend hours in code unrelated to the bad order.
+shouldPause must compare the order's id with 4812 and return true only then, so the output shows false, true, false for the three orders.

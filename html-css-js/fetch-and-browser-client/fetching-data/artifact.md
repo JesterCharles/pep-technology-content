@@ -8,17 +8,6 @@
 
 ## Teaching
 
-`fetch(url)` is the browser's built-in function for sending an HTTP request, and it returns a promise. Spring's `RestClient`, from the Spring Boot course, throws on a 404. You have not been taught how `fetch` behaves yet, so guess.
-
-```
-try {
-  const res = await fetch("/api/missing");
-  console.log("got", res.status);
-} catch (err) {
-  console.log("caught");
-}
-```
-
 The promise from `fetch(url)` gives you a `Response`: the status and headers, with a body not read yet. Reading the body is a second asynchronous step, so a loader has two awaits.
 
 ```
@@ -52,115 +41,79 @@ for (const user of users) {
 
 Never build HTML strings from response data.
 
-A teammate's loader logs `undefined`. The DevTools Network panel, which lists each request, shows a 200 with a correct JSON body. A missing `await` is a very common review comment.
-
-```
-async function loadUser() {
-  const res = await fetch("/api/user");
-  const user = res.json();
-  console.log(user.name);
-}
-```
+A teammate's loader logs `undefined`, although the DevTools Network panel shows a 200 with a correct JSON body. The request is fine, so the bug is in how the code reads the answer.
 
 ## Recap
 
-`fetch` gives a promise for a Response, and `res.json()` a promise for the parsed body: two awaits. `fetch` rejects only on a network error, so check `res.ok` and throw for HTTP failures. Render data with `textContent`, because response data is untrusted.
+- `fetch` gives a promise for a `Response`, and `res.json()` a promise for the parsed body: two awaits. Forgetting the second one leaves you holding a promise, and its properties read as `undefined`.
+- `fetch` rejects only on a network error. Check `res.ok` and throw for HTTP failures, so one `catch` handles both kinds.
+- Response data is untrusted: render it with `textContent`, never by building HTML strings.
+
+The Quick reference keeps this syntax handy.
 
 ## Cheat sheet
 
-What is logged?
+Inside `loadBooks`.
 
-- `caught`: not correct. `fetch` rejects only on a network error, such as no connection or a server that is switched off; any HTTP status fulfills it.
-- Nothing, because the promise stays pending: not correct. The server answered, so the promise does not stay pending.
-- `got undefined`: not correct. A response object always has a numeric `status`.
-- `got 404`: correct. The `fetch` promise fulfills whenever the server answers. A 404 is a successful HTTP exchange, so you must check the status yourself.
+Compare the example with your task: change the function name and the URL, and keep both awaits.
 
-Where to act: Inside `loadBooks`.
+async function loadBooks() { // TODO: Request /api/books and return // the parsed list. } loadBooks().then((books) => console.log(books.length, books[0].title));
 
-Next step: Compare the example with your task: change the function name and the URL, and keep both awaits.
+Request /api/books with fetch, await the response, then await res.json() and return the parsed list.
 
-async function loadBooks() { ___ } loadBooks().then((books) => console.log(books.length, books[0].title));
+After the `await fetch` line.
 
-Await fetch for the response, then await res.json() for the parsed body, and return it. The array has 2 books, the first titled Clean Code.
+Test the `ok` property before reading the body. Include `res.status` in the error message.
 
-Where to act: After the `await fetch` line.
+async function loadBook(id) { // TODO: Fetch "/api/books/" + id. Throw // an Error with the status in its // message when it is not ok. // TODO: Return the parsed book. } loadBook(1) .then((book) => console.log(book.title)) .then(() => loadBook(99)) .catch((err) => console.log(err.message));
 
-Next step: Test the `ok` property before reading the body. Include `res.status` in the error message.
+fetch fulfills on a 404, so test res.ok after the fetch and throw an Error that includes res.status when it is false; otherwise return await res.json().
 
-async function loadBook(id) { ___ } loadBook(1) .then((book) => console.log(book.title)) .then(() => loadBook(99)) .catch((err) => console.log(err.message));
+After you have the parsed array.
 
-Await fetch, test res.ok, throw an Error containing res.status when it is false, and otherwise return await res.json(). Book 1 logs Clean Code, and book 99 logs a message containing 404.
+Get the array first, with both awaits from activity 2. Then loop as in the example, using each book's `title`.
 
-Where to act: After you have the parsed array.
+async function showBooks() { const list = document.querySelector("#books"); // TODO: Fetch /api/hostile and get // the parsed array. // TODO: Add one li per book, holding // its title as plain text. } showBooks();
 
-Next step: Get the array first, with both awaits from activity 2. Then loop as in the example, using each book's `title`.
+Fetch /api/hostile, await res.json() for the array, then for each book create an li, set its textContent to the title and append it to #books.
 
-async function showBooks() { const list = document.querySelector("#books"); ___ } showBooks();
+The line under the TODO.
 
-After reading the JSON, loop over the books, create a list item for each, set textContent from the title, and append it. The title with markup shows literally, and no extra elements are created.
+Ask what `user` holds on that line. Reading the body is asynchronous, so something must wait for it.
 
-Why is it undefined?
+async function loadUser() { const res = await fetch("/api/profile"); // TODO: Make Output show Grace // instead of undefined. const user = res.json(); console.log(user.name); } loadUser();
 
-- The server sent JSON without a `name` field, so the bug is in the API: not correct. The Network panel shows the body is right. The bug is on the client.
-- It needs `JSON.parse(res)`: not correct. `res` is a Response object, not text. `res.json()` is the right call; it only needs awaiting.
-- `user` is a promise, because `res.json()` was not awaited: correct. Reading the body is asynchronous. Without `await`, you read a property from the promise rather than from the data.
-- `res.ok` must be checked before `json()` will work: not correct. You should check it, but skipping the check does not cause this.
+res.json() returns a promise, so without await the variable user holds a promise and user.name is undefined. Await the call: const user = await res.json().
 
-```
-async function getJson(url) {
-  const res = await fetch(url);
-  // check res.ok here before you read the body
-  return res.json();
-}
-```
+Quick reference Close Cheat sheet Fetch syntax from this topic, with generic examples SyntaxWhat it doesExample `await fetch(`url`)`Sends a GET; the promise fulfills for any HTTP status`const res = await fetch("/api/items")` `res.ok`True for statuses 200 to 299`if (!res.ok) throw new Error(res.status)` `await res.json()`Reads and parses the body`const items = await res.json()` el`.textContent =`valueInserts text, never markup`li.textContent = item.name`
 
 ## Sources
 
-- MDN: Using the Fetch API, retrieved 2026-11-04
-- MDN: Response.json, retrieved 2026-11-04
-- WHATWG Fetch standard, retrieved 2026-11-04
-- Spring Framework: REST clients, added 2026-11-30
+Retrieved from these live sources on 2026-11-04 and re-checked on 2026-11-30.
 
-Sources checked on 2026-11-04 and re-checked on 2026-11-30.
+- MDN: Using the Fetch API
+- MDN: Response.json
+- WHATWG Fetch standard
+- Spring Framework: REST clients
 
 ## Static interaction alternatives
 
 ### predict
 
-### Static alternative
-
-What is logged?
-
-- `caught`: not correct. `fetch` rejects only on a network error, such as no connection or a server that is switched off; any HTTP status fulfills it.
-- Nothing, because the promise stays pending: not correct. The server answered, so the promise does not stay pending.
-- `got undefined`: not correct. A response object always has a numeric `status`.
-- `got 404`: correct. The `fetch` promise fulfills whenever the server answers. A 404 is a successful HTTP exchange, so you must check the status yourself.
+Question: the server answers fetch("/api/missing") with 404 Not Found; the code logs got plus the status, or caught in a catch block. What is logged? Options: caught; nothing, because the promise stays pending; got undefined; got 404. Answer: got 404. fetch rejects only on a network error; any HTTP status fulfills it.
 
 ### terminal
 
-### Static alternative
-
-Await fetch for the response, then await res.json() for the parsed body, and return it. The array has 2 books, the first titled Clean Code.
+Request /api/books with fetch, await the response, then await res.json() and return the parsed list.
 
 ### terminal
 
-### Static alternative
-
-Await fetch, test res.ok, throw an Error containing res.status when it is false, and otherwise return await res.json(). Book 1 logs Clean Code, and book 99 logs a message containing 404.
+fetch fulfills on a 404, so test res.ok after the fetch and throw an Error that includes res.status when it is false; otherwise return await res.json().
 
 ### terminal
 
-### Static alternative
+Fetch /api/hostile, await res.json() for the array, then for each book create an li, set its textContent to the title and append it to #books.
 
-After reading the JSON, loop over the books, create a list item for each, set textContent from the title, and append it. The title with markup shows literally, and no extra elements are created.
+### terminal
 
-### mcq
-
-### Static alternative
-
-Why is it undefined?
-
-- The server sent JSON without a `name` field, so the bug is in the API: not correct. The Network panel shows the body is right. The bug is on the client.
-- It needs `JSON.parse(res)`: not correct. `res` is a Response object, not text. `res.json()` is the right call; it only needs awaiting.
-- `user` is a promise, because `res.json()` was not awaited: correct. Reading the body is asynchronous. Without `await`, you read a property from the promise rather than from the data.
-- `res.ok` must be checked before `json()` will work: not correct. You should check it, but skipping the check does not cause this.
+res.json() returns a promise, so without await the variable user holds a promise and user.name is undefined. Await the call: const user = await res.json().

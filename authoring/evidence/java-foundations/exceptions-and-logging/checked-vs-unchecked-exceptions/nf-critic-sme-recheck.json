@@ -1,0 +1,66 @@
+{
+  "schemaVersion": 1,
+  "role": "sme",
+  "author": "independent technology SME critic subagent (fresh context, read-only), first new-flow conformance review of the context-first re-authoring, reviewed commit 1f38775a407c7b7b81f31ed51c5dee267725ba7c",
+  "reviewedPath": "java-foundations/exceptions-and-logging/checked-vs-unchecked-exceptions/artifact.html",
+  "reviewedSha256": "8a0cad02a7178011ebd6bdb0836504e8488276096795cfee37bfea53fea65030",
+  "artifactHashes": {
+    "artifact.html": "8a0cad02a7178011ebd6bdb0836504e8488276096795cfee37bfea53fea65030",
+    "artifact.gift": "95152ecad8085d9e493f5e182e85672b8aadd397a120a393bd61da6a51d5afd2",
+    "video-artifact.md": "4a2f6a1cab785b74e46bf3299c1fbfcf580e09d9ae23d00d289a81eb6889afe7"
+  },
+  "findings": [
+    {
+      "id": "XS-CHK-01",
+      "severity": "high",
+      "location": {
+        "file": "java-foundations/exceptions-and-logging/checked-vs-unchecked-exceptions/artifact.html",
+        "selector": "#activity-3 (MJ.mcq reveal) / #lesson[data-pep-complete]"
+      },
+      "claim": "MCQ settle rule broken. Driven in a browser: miss the A3 MCQ twice (first form, then retry form) and the answer is revealed and locked, but section data-pep-settled stays false, data-pep-completed false, credit 0; Continue opens. The goal stays To do (correct) but the activity is never counted as settled, so page completion is not recomputed: with A2 solved and A4 passed, #lesson data-pep-complete stays \"false\" and the \"Topic complete\" panel stays hidden (display none). The learner can finish the topic only by pressing Restart activity and answering correctly. The course rule is: second miss reveals, locks, settles as done with no credit, Continue opens, checklist line stays To do, page completion recomputed. (Lane sort and editor stay open until passed, which is correct for widget/editor tasks.) Learner impact: a double miss on the MCQ makes the topic impossible to complete without restarting. Evidence: comp3.mjs run: A3 attempts=2 settled=false completed=false credit=0 continue=true; A4 completed=true; main data-pep-complete=false; #done-panel display none; The reveal text says \"This check stays open: Restart activity to try it again.\"; STATUS.md line 114 and course STATUS flag the cross-module settle rule for review",
+      "evidence": [],
+      "recommendation": "In MJ.mcq (exc-shell.js), on the second miss call the engine settle-without-credit path (settled=true, completed=true, credit=0, canContinue=true, missed so the segment shows is-settled), keep the checklist goal To do, recompute pageDone, and drop the \"stays open: Restart\" sentence. Rebuild all five topics.",
+      "reviewedSha256": "8a0cad02a7178011ebd6bdb0836504e8488276096795cfee37bfea53fea65030"
+    },
+    {
+      "id": "XS-CHK-02",
+      "severity": "high",
+      "location": {
+        "file": "java-foundations/exceptions-and-logging/checked-vs-unchecked-exceptions/artifact.html",
+        "selector": "#activity-4 Notes.java (CVU_CHECK catch-handler parser)"
+      },
+      "claim": "Valid Java is reported as the learner's compile error. A handler that returns or throws a string built with + is the natural way to write the \"non-empty fallback message\" the task asks for, but the checker parses only a single literal and then demands ; or ,. Driven: catch (IOException e) { return \"cannot read \" + file; } gives \"It did not compile. Line 6: ';' expected. A statement is missing its ; at the end of this line.\"; return \"cannot read: \" + e.getMessage(); gives the same; throw new RuntimeException(\"cannot read \" + file, e); gives \"',' expected\". All three compile and run on OpenJDK 25.0.5 (cannot read missing.txt, and the wrappers print as expected). Breaks the course rule that valid Java outside the runner's subset must say \"not supported here\" and never blame the learner, and rejects common correct code. Official source: JLS ch.11 https://docs.oracle.com/javase/specs/jls/se25/html/jls-11.html (retrieval 2026-12-02; behaviour confirmed by compiling the form on OpenJDK 25.0.5 in WSL). Evidence: probe p-cvu.mjs (RuntimeException concat+e, return msg concat getMessage); e7 extension cvu.mjs \"catch with concatenated message\"; javac/java run of Notes.java a() in WSL: prints \"cannot read missing.txt\"",
+      "evidence": [],
+      "recommendation": "In the checker, when the token after the string literal is + (or any token other than ; / ,), return a limit problem (\"not supported here: keep the message a single string literal\") instead of an error; better, accept literal + file / e.getMessage() concatenations and evaluate them for the case-2 output.",
+      "reviewedSha256": "8a0cad02a7178011ebd6bdb0836504e8488276096795cfee37bfea53fea65030"
+    },
+    {
+      "id": "XS-CHK-03",
+      "severity": "medium",
+      "location": {
+        "file": "java-foundations/exceptions-and-logging/checked-vs-unchecked-exceptions/artifact.html",
+        "selector": "#activity-4 Notes.java (header and body limits)"
+      },
+      "claim": "Several common correct forms are rejected with the (correctly worded) \"not supported here\" limit rather than passing: public static header, import java.io.IOException; line, var text = Files.readString(file); / final String text, a single-expression return Files.readString(file).lines()...; extra statements in a handler (System.err.println then return), throw new IllegalStateException(...), return String.valueOf(...). The task says \"keeping the two lines that read the file\" but does not say the header must stay exactly static String firstLine(Path file) or that a handler holds exactly one statement. Learner impact: a correct solution is turned away with a limit message; no blame, but no completion either until the learner guesses the supported shape. Evidence: cvu.mjs: public static, var, single expression, println+return, ISE wrap all -> \"cannot read part of this method ... its limit\"; p-cvu2.mjs: import line -> \"keep the header static String firstLine(Path file)\"; final local -> \"keep the two starter lines\"",
+      "evidence": [],
+      "recommendation": "State the constraints in the task text (header unchanged, handler is one return or throw) and move the \"What the practice editor reads\" sentence next to the task; optionally accept an optional public modifier and ignore import lines.",
+      "reviewedSha256": "8a0cad02a7178011ebd6bdb0836504e8488276096795cfee37bfea53fea65030"
+    },
+    {
+      "id": "XS-CHK-04",
+      "severity": "low",
+      "location": {
+        "file": "java-foundations/exceptions-and-logging/checked-vs-unchecked-exceptions/artifact.html",
+        "selector": "#activity-4 scope line"
+      },
+      "claim": "The scope line says the editor checks the method \"as javac Notes.java would\", but Notes.java is a bare static method with no class, which javac would reject as a compilation unit. Same wording appears on the custom-exceptions page (Quantity.java). Evidence: page text, scope line under the editor",
+      "evidence": [],
+      "recommendation": "Say \"checks this one method with javac's rules\" or \"as if inside a class\".",
+      "reviewedSha256": "8a0cad02a7178011ebd6bdb0836504e8488276096795cfee37bfea53fea65030"
+    }
+  ],
+  "recheck": {
+    "of": "authoring/evidence/java-foundations/exceptions-and-logging/checked-vs-unchecked-exceptions/critic-sme.json",
+    "items": []
+  }
+}

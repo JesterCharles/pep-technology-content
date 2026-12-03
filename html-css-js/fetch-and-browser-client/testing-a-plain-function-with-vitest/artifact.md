@@ -8,15 +8,6 @@
 
 ## Teaching
 
-Vitest is a test runner for Vite projects, like JUnit in the Java course. Its matchers have not been taught yet, so guess.
-
-```
-test("makes a user", () => {
-  expect(makeUser("Ada")).toBe({ name: "Ada" });
-});
-// makeUser returns { name } as a new object
-```
-
 A pure function returns a result from its inputs alone, with no page or network, so it is the easiest thing to test. `test(name, fn)` declares a test, and `expect(value)` starts an assertion. Unlike JUnit's `assertEquals(expected, actual)`, the actual value goes inside `expect`.
 
 ```
@@ -42,119 +33,93 @@ Read the failure before changing anything. A failing test can mean the code or t
 
 In Java terms, `toBe` is like `==` on references, and `toEqual` is like a deep `equals`. Using `toBe` on a new object always fails, even when the contents match.
 
-A teammate shows you this output and says "the values are identical, so Vitest is broken".
+A teammate's test fails, and they say Vitest is broken, because Expected and Received look the same. Read the first line of the failure: its comment names the comparison that was used.
 
 ```
-FAIL  cart.test.js > lists tags
-AssertionError: expected [ 'new', 'sale' ] to be [ 'new', 'sale' ] // Object.is equality
-Expected: [ 'new', 'sale' ]
-Received: serializes to the same string
+FAIL  order.test.js > summarizes two items
+AssertionError: expected { count: 2, total: 10 } to be { count: 2, total: 10 } // Object.is equality
 ```
+
+The function is fine. `Object.is equality` means the matcher asked whether both sides are the same object, and a function that returns a new object never is.
 
 ## Recap
 
-`test(name, fn)` declares a test, and `expect(value)` asserts. Use `toBe` for primitives and `toEqual` for objects and arrays. A failure names the test, then shows Expected and Received, so read it before you change anything. Keep logic in plain functions, because they are the easiest to test.
+- `test(name, fn)` declares a test, and `expect(value)` asserts, with the actual value inside `expect`.
+- Use `toBe` for primitives and `toEqual` for objects and arrays. `Object.is equality` in a failure means the sides were compared as the same object, not by contents.
+- A failure names the test, then shows Expected and Received, so read it before you change anything. Keep logic in plain functions, because they are the easiest to test.
+
+The Quick reference keeps this syntax handy.
 
 ## Cheat sheet
 
-Does this test pass?
+Where the `___` is.
 
-- It fails: `toBe` wants the very same object: correct. `toBe` uses `Object.is`, so two separate objects never match, however alike. `toEqual` compares contents.
-- It passes, because `toBe` calls `.equals` as JUnit does: not correct. JavaScript objects have no `.equals` method, and `toBe` does not call one.
-- It passes, because both have the same name: not correct. That describes `toEqual`, which compares contents.
-- It fails because `test` must be async: not correct. A synchronous test function is fine.
+Follow the shape of the example on this page: a name, an arrow function, then one `expect` line inside it.
 
-Where to act: Where the `___` is.
-
-Next step: Follow the shape of the example on this page: a name, an arrow function, then one `expect` line inside it.
-
-import { test, expect } from "vitest"; import { formatPrice } from "./format.js"; ___
+import { test, expect } from "vitest"; import { formatPrice } from "./format.js"; // TODO: Add one test named "formats a // whole number" that expects // formatPrice(5) to be "$5.00".
 
 export function formatPrice(amount) { return "$" + amount.toFixed(2); }
 
 Call test with the name and an arrow function. In it, call expect with formatPrice(5), then toBe with the string $5.00. The report shows one test passed.
 
-Where to act: The `Received` lines in Output.
+The `Received` lines in Output.
 
-Next step: Compare the number of decimals in Received with Expected. Numbers have a method that formats to a fixed number of decimal places.
+Compare the number of decimals in Received with Expected. Numbers have a method that formats to a fixed number of decimal places.
 
-export function formatWeight(kg) { return kg + " kg"; }
+export function formatWeight(kg) { // TODO: Return kg with two decimals, // then " kg". return kg + " kg"; }
 
 import { test, expect } from "vitest"; import { formatWeight } from "./weight.js"; test("shows a whole number with two decimals", () => { expect(formatWeight(7)).toBe("7.00 kg"); }); test("pads one decimal to two", () => { expect(formatWeight(1.5)).toBe("1.50 kg"); });
 
-The failures report Expected 7.00 kg, Received 7 kg. The code must format the number to two decimal places. Both tests then pass.
+The tests expect 7.00 kg and 1.50 kg, but the function returns 7 kg and 1.5 kg. Fix formatWeight in weight.js so that both pass, without changing the tests.
 
-Where to act: Each placeholder.
+Each placeholder.
 
-Next step: Look at the expected value in the parentheses: is it a primitive, or a new object or array?
+Look at the expected value in the parentheses: is it a primitive, or a new object or array?
 
-import { test, expect } from "vitest"; import { add, makeLine, tags } from "./cart.js"; test("adds numbers", () => { expect(add(2, 3)).___(5); }); test("builds a line", () => { expect(makeLine("Mug", 2)).___({ name: "Mug", qty: 2 }); }); test("lists tags", () => { expect(tags()).___(["new", "sale"]); });
+import { test, expect } from "vitest"; import { add, makeLine, tags } from "./cart.js"; test("adds numbers", () => { // TODO: Pick toBe or toEqual. expect(add(2, 3)).___(5); }); test("builds a line", () => { // TODO: Pick toBe or toEqual. expect(makeLine("Mug", 2)).___({ name: "Mug", qty: 2, }); }); test("lists tags", () => { // TODO: Pick toBe or toEqual. expect(tags()).___(["new", "sale"]); });
 
 export const add = (a, b) => a + b; export const makeLine = (name, qty) => ({ name, qty }); export const tags = () => ["new", "sale"];
 
-Pick each matcher by whether the expected value is a primitive or a new container with the same contents.
+Pick each matcher by whether the expected value is a primitive or a new object or array: toBe for the number, toEqual for the object and the array. Expect 3 passed.
 
-What is going on?
+The `toBe` line in the second test.
 
-- Vitest compares arrays by length only: not correct. It printed them both, and `toBe` compares identity, not length.
-- The function is wrong, and the test is right: not correct. The contents are exactly what was expected. The matcher is the problem.
-- `toBe` needs the same array object; these are two arrays, so use `toEqual`: correct. The `Object.is equality` comment is the clue. The contents match, but they are different arrays.
-- Arrays cannot be compared by a matcher, so loop over the items and compare each one: not correct. `toEqual` compares arrays directly.
+The failure comment says `Object.is equality`. Ask which matcher compares what is inside an object instead.
 
-```
-import { test, expect } from "vitest";
-test("name", () => {
-  expect(sum(1, 2)).toBe(3);                 // primitive
-  expect(makePoint(1)).toEqual({ x: 1 });    // object or array
-});
-```
+import { test, expect } from "vitest"; import { summarize } from "./order.js"; test("counts the items", () => { expect(summarize([4, 6]).count).toBe(2); }); test("summarizes two items", () => { // TODO: Make this comparison pass // without touching order.js. expect(summarize([4, 6])).toBe({ count: 2, total: 10, }); });
+
+export function summarize(prices) { let total = 0; for (const p of prices) { total += p; } return { count: prices.length, total, }; }
+
+The failure comment says Object.is equality, so toBe compared object identity. In order.test.js, change toBe to toEqual on the summarize([4, 6]) line, keep the expected object, and leave order.js unchanged. Expect 2 passed.
+
+Quick reference Close Cheat sheet Vitest syntax from this topic, with generic examples SyntaxWhat it doesExample `test(`name`, () => {})`Declares one test`test("adds tax", () => {})` `expect(`actual`).toBe(`x`)`Compares a primitive by value`expect(sum(1, 2)).toBe(3)` `expect(`actual`).toEqual(`x`)`Compares an object or array by contents`expect(point(1)).toEqual({ x: 1 })` `npm test`Runs the `test` script, which starts Vitest`"test": "vitest"`
 
 ## Sources
 
-- Vitest: expect, retrieved 2026-11-04
-- Vitest: test, retrieved 2026-11-04
-- Vitest: Getting started, retrieved 2026-11-04
+Retrieved from these live sources on 2026-11-04 and re-checked on 2026-11-30.
 
-Sources checked on 2026-11-04 and re-checked on 2026-11-30.
+- Vitest: expect
+- Vitest: test
+- Vitest: Getting started
 
 ## Static interaction alternatives
 
 ### predict
 
-### Static alternative
-
-Does this test pass?
-
-- It fails: `toBe` wants the very same object: correct. `toBe` uses `Object.is`, so two separate objects never match, however alike. `toEqual` compares contents.
-- It passes, because `toBe` calls `.equals` as JUnit does: not correct. JavaScript objects have no `.equals` method, and `toBe` does not call one.
-- It passes, because both have the same name: not correct. That describes `toEqual`, which compares contents.
-- It fails because `test` must be async: not correct. A synchronous test function is fine.
+Question: a test expects makeUser("Ada") toBe a new object { name: "Ada" }, and makeUser returns { name } as a new object. Does it pass? Options: it fails because toBe wants the very same object; it passes because toBe calls .equals; it passes because both have the same name; it fails because test must be async. Answer: it fails. toBe uses Object.is, so two separate objects never match, however alike. toEqual compares contents.
 
 ### terminal
-
-### Static alternative
 
 Call test with the name and an arrow function. In it, call expect with formatPrice(5), then toBe with the string $5.00. The report shows one test passed.
 
 ### terminal
 
-### Static alternative
-
-The failures report Expected 7.00 kg, Received 7 kg. The code must format the number to two decimal places. Both tests then pass.
+The tests expect 7.00 kg and 1.50 kg, but the function returns 7 kg and 1.5 kg. Fix formatWeight in weight.js so that both pass, without changing the tests.
 
 ### terminal
 
-### Static alternative
+Pick each matcher by whether the expected value is a primitive or a new object or array: toBe for the number, toEqual for the object and the array. Expect 3 passed.
 
-Pick each matcher by whether the expected value is a primitive or a new container with the same contents.
+### terminal
 
-### mcq
-
-### Static alternative
-
-What is going on?
-
-- Vitest compares arrays by length only: not correct. It printed them both, and `toBe` compares identity, not length.
-- The function is wrong, and the test is right: not correct. The contents are exactly what was expected. The matcher is the problem.
-- `toBe` needs the same array object; these are two arrays, so use `toEqual`: correct. The `Object.is equality` comment is the clue. The contents match, but they are different arrays.
-- Arrays cannot be compared by a matcher, so loop over the items and compare each one: not correct. `toEqual` compares arrays directly.
+The failure comment says Object.is equality, so toBe compared object identity. In order.test.js, change toBe to toEqual on the summarize([4, 6]) line, keep the expected object, and leave order.js unchanged. Expect 2 passed.
