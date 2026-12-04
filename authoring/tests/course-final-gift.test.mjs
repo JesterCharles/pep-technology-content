@@ -4,6 +4,7 @@ import { readFile } from "node:fs/promises";
 import path from "node:path";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
+import { isQuestionTagLine } from "../tools/gift/tags.mjs";
 import {
   convertCodeBlocks,
   entityCodeNewlines,
@@ -112,14 +113,18 @@ for (const [file, { category, html, blueprint }] of Object.entries(BANKS)) {
     const questions = validateGift(bytes, category, { html });
     assert.equal(questions.length, expected);
     const lines = bytes.toString("ascii").split("\n");
-    const comments = lines.filter((line) => line.trimStart().startsWith("//"));
+    // Question tag lines hold catalog ids (protected-pages-..., for example), not header text.
+    const comments = lines.filter(
+      (line, index) => line.trimStart().startsWith("//") && !isQuestionTagLine(line, lines[index + 1]),
+    );
     for (const line of comments)
       assert.doesNotMatch(line, /PROTECTED|never commit|not for learners|private route/i, "obsolete private-bank header");
-    // GIFT import drops every line that starts with //, so only the leading header may use one;
+    // GIFT import drops every line that starts with //, so only the leading header and each question's
+    // tag line (authoring/tools/gift/tags.mjs) may use one;
     // a code line inside a question that starts with // must be written &\#47;/ (or follow &nbsp; indentation) to survive import.
     const header = lines.findIndex((line) => !line.startsWith("//"));
     const dropped = lines
-      .map((line, index) => (index >= header && line.trimStart().startsWith("//") ? index + 1 : 0))
+      .map((line, index) => (index >= header && line.trimStart().startsWith("//") && !isQuestionTagLine(line, lines[index + 1]) ? index + 1 : 0))
       .filter(Boolean);
     assert.deepEqual(dropped, [], "question lines that GIFT import would drop as comments");
     if (html) {

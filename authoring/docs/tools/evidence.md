@@ -76,6 +76,12 @@ non-recurring correct-answer positions for topic banks. Banks unchanged from `HE
 that appends questions yields any collision and, where possible, keeps its existing questions' positions; once every
 candidate of a length is in use, a valid duplicate keeps its sequence.
 
+Tag lines are value-neutral in the same way, for every GIFT bank (topic quizzes and graded assessment banks). When the
+bank equals the recorded blob after every tag-only comment line (`// [tag:...] ...`) is removed, the binding counts as
+current. For a topic `artifact.gift` only, the same holds when the bank is an
+answer-order permutation of that blob after tag lines are removed from both. Only lines made of `[tag:...]` brackets are ignored,
+and any other comment, stem, option or feedback change stays stale. See "Question tags" in `validators.md`.
+
 #### Reviewed GIFT corrections
 
 `authoring/tests/gift-answer-order.test.mjs` freezes every topic bank's questions at the commit before the

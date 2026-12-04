@@ -4,6 +4,7 @@ import { readFile } from "node:fs/promises";
 import path from "node:path";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
+import { isQuestionTagLine } from "../tools/gift/tags.mjs";
 import { numericCodeNewlines, unsafeCodeLines } from "../tools/gift/code-newlines.mjs";
 import { validateGift } from "../tools/gift/validate.mjs";
 
@@ -62,7 +63,7 @@ test("the checkpoint bank validates raw in [html] mode with import-safe code and
   const lines = text.split("\n");
   const header = lines.findIndex((line) => !line.startsWith("//"));
   const dropped = lines
-    .map((line, index) => (index >= header && line.trimStart().startsWith("//") ? index + 1 : 0))
+    .map((line, index) => (index >= header && line.trimStart().startsWith("//") && !isQuestionTagLine(line, lines[index + 1]) ? index + 1 : 0))
     .filter(Boolean);
   assert.deepEqual(dropped, [], "question lines that GIFT import would drop as comments");
   assert.deepEqual(numericCodeNewlines(text), [], "numeric newline references in code");
