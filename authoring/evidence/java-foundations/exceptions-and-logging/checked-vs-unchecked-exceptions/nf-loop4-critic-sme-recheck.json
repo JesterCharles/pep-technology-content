@@ -1,0 +1,64 @@
+{
+  "schemaVersion": 1,
+  "role": "sme",
+  "author": "independent technology SME critic subagent (fresh context, read-only), recheck after correction loop 4 of the context-first re-authoring, reviewed commit c8d182fd4b8a3a79ca9e7aecc8e3bdb1a2d1f620",
+  "reviewedPath": "java-foundations/exceptions-and-logging/checked-vs-unchecked-exceptions/artifact.html",
+  "reviewedSha256": "8482fafa838c911dca275cc8ba1a8a724ac5205f88e09de8b0640e5d6336044c",
+  "artifactHashes": {
+    "artifact.html": "8482fafa838c911dca275cc8ba1a8a724ac5205f88e09de8b0640e5d6336044c",
+    "artifact.gift": "95152ecad8085d9e493f5e182e85672b8aadd397a120a393bd61da6a51d5afd2",
+    "video-artifact.md": "4a2f6a1cab785b74e46bf3299c1fbfcf580e09d9ae23d00d289a81eb6889afe7"
+  },
+  "findings": [
+    {
+      "id": "FUS-CHK-01",
+      "severity": "medium",
+      "location": {
+        "file": "java-foundations/exceptions-and-logging/checked-vs-unchecked-exceptions/artifact.html",
+        "selector": "#fb-4 [data-open-line] (final's last-activity / pass line)"
+      },
+      "claim": "The final's 'is done too' line is not refreshed when an earlier activity is completed before the topic becomes complete, so it names an activity that is already done. nowDone() only clears it at full completion. Evidence: Driven: A2 failed twice then Continue, A3 solved, A4 failed twice (line names Activity 2), back to A2 and passed, revisit A4 before it passes. Result: the final's feedback still ends 'The topic is complete when ... Activity 2 is done too' (or 'Activities 2 and 3 ... done too') after A2 was passed; the separate #open-note correctly says only 'Activity 3 is still open', so the two lines contradict. Cleared only once the topic completes. Fix: recompute or remove [data-open-line] in render()/complete() whenever the open set changes.",
+      "evidence": [],
+      "recommendation": "See claim.",
+      "reviewedSha256": "8482fafa838c911dca275cc8ba1a8a724ac5205f88e09de8b0640e5d6336044c"
+    },
+    {
+      "id": "FUS-CHK-02",
+      "severity": "medium",
+      "location": {
+        "file": "java-foundations/exceptions-and-logging/checked-vs-unchecked-exceptions/artifact.html",
+        "selector": "#ed-4 Notes.java (checker reading)"
+      },
+      "claim": "Valid, common pattern is reported as a checker limit: declare String result, assign it in try and in catch, return it after the statement. Evidence: e7 probe: static String firstLine(Path file) { String result; try { result = Files.readString(file); } catch (IOException e) { result = \"missing\"; } return result; } -> 'The practice checker cannot read part of this method (see Problems). That is its limit, not your mistake'. Compiles and runs on OpenJDK 25.0.5 (prints 'missing'). The wording is honest, so the learner is not blamed, but a correct solution does not pass.",
+      "evidence": [],
+      "recommendation": "See claim.",
+      "reviewedSha256": "8482fafa838c911dca275cc8ba1a8a724ac5205f88e09de8b0640e5d6336044c"
+    }
+  ],
+  "recheck": {
+    "of": "authoring/evidence/java-foundations/exceptions-and-logging/checked-vs-unchecked-exceptions/critic-sme.json",
+    "items": [
+      {
+        "findingId": "XS-CHK-01",
+        "status": "resolved",
+        "file": "java-foundations/exceptions-and-logging/checked-vs-unchecked-exceptions/artifact.html",
+        "reviewedSha256": "8482fafa838c911dca275cc8ba1a8a724ac5205f88e09de8b0640e5d6336044c",
+        "note": "Drove the page headless on the new bytes: miss the A3 MCQ twice -> data-pep-settled=true, completed=true, credit=0, radios locked, Continue open, goal stays To do; then A4 passes -> Topic complete, done-h focused. E7 list had no failure; also final-activity probes S1/S3/S5/S8 clean. Settled A3 counts as completed (no open-activity line)."
+      },
+      {
+        "findingId": "XS-CHK-02",
+        "status": "resolved",
+        "file": "java-foundations/exceptions-and-logging/checked-vs-unchecked-exceptions/artifact.html",
+        "reviewedSha256": "8482fafa838c911dca275cc8ba1a8a724ac5205f88e09de8b0640e5d6336044c",
+        "note": "e7run on new bytes: 'return \"cannot read \" + file', 'return \"cannot read: \" + e.getMessage()', 'throw new RuntimeException(\"cannot read \" + file, e)' all pass (37/37 E7 cases as expected, 0 page errors). javac 25.0.5 compiled and ran them: prints 'cannot read missing.txt' etc."
+      },
+      {
+        "findingId": "XS-RC-CHK-01",
+        "status": "resolved",
+        "file": "java-foundations/exceptions-and-logging/checked-vs-unchecked-exceptions/artifact.html",
+        "reviewedSha256": "8482fafa838c911dca275cc8ba1a8a724ac5205f88e09de8b0640e5d6336044c",
+        "note": "e7run: 'private static final String FALLBACK = \"(none)\"' above the method, with and without private, below the method, all pass; empty-string constant still caught as hiding the failure; Path/instance field give the honest limit text. javac compiled the constant form and ran it."
+      }
+    ]
+  }
+}
