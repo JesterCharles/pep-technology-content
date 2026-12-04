@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "role": "sme",
+  "author": "independent technology SME critic subagent (fresh context, read-only), recheck after correction loop 4 of the context-first re-authoring, reviewed commit c8d182fd4b8a3a79ca9e7aecc8e3bdb1a2d1f620",
+  "reviewedPath": "java-foundations/exceptions-and-logging/logging/artifact.html",
+  "reviewedSha256": "533c38ed5ab5d5a87358a5f1a93a811273ecfcf38aed9e07d16446ceaf9b37d5",
+  "artifactHashes": {
+    "artifact.html": "533c38ed5ab5d5a87358a5f1a93a811273ecfcf38aed9e07d16446ceaf9b37d5",
+    "artifact.gift": "c57ed6ed05cdd20618c0afad985a564181e89ff8d0a96627898e6c32189cd921"
+  },
+  "findings": [
+    {
+      "id": "FUS-LOG-01",
+      "severity": "medium",
+      "location": {
+        "file": "java-foundations/exceptions-and-logging/logging/artifact.html",
+        "selector": "#fb-4 [data-open-line] (final's last-activity / pass line)"
+      },
+      "claim": "The final's 'is done too' line is not refreshed when an earlier activity is completed before the topic becomes complete, so it names an activity that is already done. nowDone() only clears it at full completion. Evidence: Driven: A2 failed twice then Continue, A3 solved, A4 failed twice (line names Activity 2), A2 passed, revisit A4. Result: the final's feedback still ends 'The topic is complete when ... Activity 2 is done too' (or 'Activities 2 and 3 ... done too') after A2 was passed; the separate #open-note correctly says only 'Activity 3 is still open', so the two lines contradict. Cleared only once the topic completes. Fix: recompute or remove [data-open-line] in render()/complete() whenever the open set changes.",
+      "evidence": [],
+      "recommendation": "See claim.",
+      "reviewedSha256": "533c38ed5ab5d5a87358a5f1a93a811273ecfcf38aed9e07d16446ceaf9b37d5"
+    },
+    {
+      "id": "FUS-LOG-02",
+      "severity": "low",
+      "location": {
+        "file": "java-foundations/exceptions-and-logging/logging/artifact.html",
+        "selector": "#ed-4 Checkout.java reading"
+      },
+      "claim": "A guarded call, if (log.isErrorEnabled()) { log.error(\"payment failed for order {}\", orderId, e); }, and two statements in a row are reported as a checker limit. Evidence: e7 probe: both give 'The practice checker cannot read part of this statement (see Problems). That is its limit, not your mistake'. The guard compiles under javac 25.0.5 with slf4j-api 2.0.18. The guard is redundant with SLF4J placeholders, so few learners will write it.",
+      "evidence": [],
+      "recommendation": "See claim.",
+      "reviewedSha256": "533c38ed5ab5d5a87358a5f1a93a811273ecfcf38aed9e07d16446ceaf9b37d5"
+    }
+  ],
+  "recheck": {
+    "of": "authoring/evidence/java-foundations/exceptions-and-logging/logging/critic-sme.json",
+    "items": [
+      {
+        "findingId": "XS-LOG-01",
+        "status": "resolved",
+        "file": "java-foundations/exceptions-and-logging/logging/artifact.html",
+        "reviewedSha256": "533c38ed5ab5d5a87358a5f1a93a811273ecfcf38aed9e07d16446ceaf9b37d5",
+        "note": "Drove the page headless on the new bytes: miss the A3 MCQ twice -> data-pep-settled=true, completed=true, credit=0, radios locked, Continue open, goal stays To do; then A4 passes -> Topic complete, done-h focused. "
+      },
+      {
+        "findingId": "XS-LOG-02",
+        "status": "resolved",
+        "file": "java-foundations/exceptions-and-logging/logging/artifact.html",
+        "reviewedSha256": "533c38ed5ab5d5a87358a5f1a93a811273ecfcf38aed9e07d16446ceaf9b37d5",
+        "note": "e7run: log.atError().setCause(e).log(...) and atError().addArgument(orderId).setCause(e).log(...) now pass; 'log.isErrorEnabled();' now gives 'its limit, not your mistake', not the false 'cannot find symbol ... no method with that name'. javac 25.0.5 against slf4j-api 2.0.18 compiled atError().setCause, addArgument and isErrorEnabled (no provider, so output suppressed; isErrorEnabled printed false)."
+      }
+    ]
+  }
+}
