@@ -9,7 +9,8 @@
    Final-activity Continue (FINAL-CONTINUE, from review HE-HMS-03): the last activity shows no Continue, and after 2 failed
    checks there finish() says it is the last activity and how to go on ("change your code", or "change your answer" for a
    JSON, sort or multiple-choice final); when an earlier activity is still open it names it, both then and when the final
-   passes or settles (FINAL-CONTINUE-WORDING rules 1-2).
+   passes or settles (FINAL-CONTINUE-WORDING rules 1-2); openLines() rewords those lines on every render from the
+   activities open now, so completing an earlier activity never leaves a stale name (wording W2).
    FINAL-CONTINUE-WORDING rule 4: the topic becomes complete in one place, nowDone() (a pass, a settled multiple-choice
    final, or an earlier activity completed last); it clears the final's "is done too" lines, and focus moves to the Topic
    complete heading as soon as that panel shows (at once on the last activity, else on arriving there). makeEditor sets app.cls from the editor's file name, so MJ.send can run the
@@ -62,7 +63,7 @@ function render(){
   nextBtn.disabled=free(S.step)?false:(S.step>=N||S.step>=unlocked||!A[S.step-1].canContinue);
   syncNext();
   $('recap').classList.toggle('is-pending',!pageDone);
-  ticks();progress();reflect();openNote();
+  ticks();progress();reflect();openLines();openNote();
   var E=ED[S.step];if(E&&E.gutter){E.gutter();if(E.ta.pepCodeHighlight){E.ta.pepCodeHighlight.refresh();}}
   Object.keys(ED).forEach(function(k){var X=ED[k];if(X.cfg.render){X.cfg.render(api(X,{}));}});
   /* Rule 4: the first render that shows the Topic complete panel moves focus to its heading; true when it did. */
@@ -173,6 +174,17 @@ function left(E){return E.cfg.goals.filter(function(g){return !E.g[g];});}
 function openBefore(){var o=[];for(var i=0;i<N-1;i++){if(!A[i].completed){o.push(i+1);}}
   return o.length?(o.length===1?'Activity '+o[0]:'Activities '+o.slice(0,-1).join(', ')+' and '+o[o.length-1]):'';}
 function isAre(ob){return /^Activities/.test(ob)?' are':' is';}
+/* The final's lines, worded from the activities open now (rules 1-2): 'fail' after 2 failed checks (the plain line when
+   none is open), 'pass' or 'settle' once the final is done; '' when nothing is open. */
+function lastLine(E,kind){var ob=openBefore();
+  if(kind==='fail'){var how='Read the feedback, '+(E.cfg.app?'change your code':'change your answer')+' and check again, or use Restart activity to start from the '+(E.cfg.app?'starter code':E.cfg.json?'starter JSON':'beginning')+'.';
+    return ob?'This is the last activity. '+how+' The topic is complete when this task passes and '+ob+isAre(ob)+' done too.':'This is the last activity, so the topic is complete when this task passes. '+how;}
+  return ob?(kind==='pass'?'This task passes. ':'')+'The topic is complete when '+ob+isAre(ob)+' done too: go back to '+(/^Activities/.test(ob)?'them':'it')+' with the progress list.':'';}
+/* W2: on every render, reword each of the final's tagged lines from the activities open now, so it never names one
+   already done; a pass or settle line with nothing open goes (nowDone() also removes them when the topic completes). */
+function openLines(){var f=fbFor(N),E=ED[N];if(!f||!E){return;}
+  qa('[data-open-line]',f).forEach(function(p){var t=lastLine(E,p.getAttribute('data-open-line'));
+    if(!t){p.parentNode.removeChild(p);}else if(p.textContent!==t){p.textContent=t;}});}
 /* The final activity ends with the Topic complete panel, so it gets no "All done." line of its own. */
 function finish(E,msg){var done=!left(E).length,s=A[E.n-1],freed='';ticks();
   /* After 2 failed checks Continue unlocks; the task stays open and can still be completed later. */
@@ -180,10 +192,9 @@ function finish(E,msg){var done=!left(E).length,s=A[E.n-1],freed='';ticks();
     freed='<p>You can go on with Continue now and come back to this task later. It stays open until it passes.</p>';}
   /* The last activity has no Continue: after 2 failed checks it says so, and how to go on (rule 1: naming any earlier
      activity still open; that line is tagged data-open-line so nowDone() clears it). */
-  if(!done&&!s.completed&&s.attempts>=2&&E.n===N){var ob=openBefore(),how='Read the feedback, '+(E.cfg.app?'change your code':'change your answer')+' and check again, or use Restart activity to start from the '+(E.cfg.app?'starter code':E.cfg.json?'starter JSON':'beginning')+'.';
-    freed=ob?'<p data-open-line>This is the last activity. '+how+' The topic is complete when this task passes and '+ob+isAre(ob)+' done too.</p>':'<p>This is the last activity, so the topic is complete when this task passes. '+how+'</p>';}
+  if(!done&&!s.completed&&s.attempts>=2&&E.n===N){freed='<p data-open-line="fail">'+lastLine(E,'fail')+'</p>';}
   /* Rule 2: the last activity is done (passed or settled) while an earlier one is still open: say so, and how to go back. */
-  if(E.n===N&&(done||s.completed)){var ob2=openBefore();if(ob2){freed+='<p data-open-line>'+(done?'This task passes. ':'')+'The topic is complete when '+ob2+isAre(ob2)+' done too: go back to '+(/^Activities/.test(ob2)?'them':'it')+' with the progress list.</p>';}}
+  if(E.n===N&&(done||s.completed)&&openBefore()){var k2=done?'pass':'settle';freed+='<p data-open-line="'+k2+'">'+lastLine(E,k2)+'</p>';}
   say('<p>'+msg+'</p>'+freed+(done&&E.n!==N?'<p><strong>All done.</strong></p>':''),E.n);
   /* The topic just finished: render moves focus to the completion panel, whose heading announces it once (rule 4). */
   return done&&!A[E.n-1].completed?complete(E.n,1):render();}
