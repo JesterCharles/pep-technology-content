@@ -21,10 +21,9 @@ import { execFileSync } from "node:child_process";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
-// While false, only courses that already carry tags are enforced (a course whose
-// banks hold any [tag:] must be fully tagged). Flip to true once every course is
-// tagged; then every bank must be.
-export const REQUIRE_TAGS = false;
+// Every course is tagged, so every bank must be. Set to false only to enforce just
+// the courses whose banks already hold a [tag:].
+export const REQUIRE_TAGS = true;
 
 export const FOUNDATIONAL = "foundational";
 export const KINDS = ["graded", "practice"];
