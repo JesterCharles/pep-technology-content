@@ -3,6 +3,7 @@
 
 $CATEGORY: containers-cicd/containers-and-compose/depends-on-with-health-checks
 
+// [tag:foundational] [tag:practice] [tag:containers-cicd] [tag:containers-and-compose] [tag:depends-on-with-health-checks]
 ::o1 what depends_on waits for::With depends_on\: [db] and no condition, what does Compose wait for before starting the dependent service? {
 ~Until PostgreSQL accepts connections #Not quite. That needs a healthcheck and condition\: service_healthy.
 ~Until db has run for 30 seconds #Not quite. There is no fixed wait.
@@ -10,6 +11,7 @@ $CATEGORY: containers-cicd/containers-and-compose/depends-on-with-health-checks
 ~Nothing; services start in random order #Not quite. depends_on does order the start.
 }
 
+// [tag:foundational] [tag:practice] [tag:containers-cicd] [tag:containers-and-compose] [tag:depends-on-with-health-checks]
 ::o1 the race::An API connects to its database at startup and sometimes exits with "connection refused" right after docker compose up. The file has only depends_on\: [db]. Why? {
 ~depends_on is ignored by docker compose up #Not quite. It is used; it just does not wait for readiness.
 ~The database port is not published #Not quite. Services reach each other on the container port without publishing.
@@ -17,6 +19,7 @@ $CATEGORY: containers-cicd/containers-and-compose/depends-on-with-health-checks
 =The API started while PostgreSQL was still initialising #Correct. Running is not the same as ready.
 }
 
+// [tag:foundational] [tag:practice] [tag:containers-cicd] [tag:containers-and-compose] [tag:depends-on-with-health-checks]
 ::o2 healthcheck for postgres::Which test fits a healthcheck for the postgres\:18 service? {
 ~["CMD", "curl", "-f", "http\://localhost\:5432"] #Not quite. PostgreSQL does not speak HTTP.
 ~["CMD", "ls", "/var/lib/postgresql"] #Not quite. A folder existing says nothing about accepting connections.
@@ -24,6 +27,7 @@ $CATEGORY: containers-cicd/containers-and-compose/depends-on-with-health-checks
 ~["CMD-SHELL", "exit 0"] #Not quite. It always passes, so it checks nothing.
 }
 
+// [tag:foundational] [tag:practice] [tag:containers-cicd] [tag:containers-and-compose] [tag:depends-on-with-health-checks]
 ::o2 wait condition::Which depends_on entry makes the api service wait for a healthy db? {
 ~db\: condition\: service_started #Not quite. That waits only until db is running.
 ~db\: condition\: service_completed_successfully #Not quite. That waits for a one-off task to finish.
@@ -31,6 +35,7 @@ $CATEGORY: containers-cicd/containers-and-compose/depends-on-with-health-checks
 =db\: condition\: service_healthy #Correct. Compose starts api only after db reports healthy.
 }
 
+// [tag:foundational] [tag:practice] [tag:containers-cicd] [tag:containers-and-compose] [tag:depends-on-with-health-checks]
 ::o3 read starting::docker compose ps shows db as "Up 5 seconds (health\: starting)". What does it mean? {
 ~The database is ready #Not quite. Ready shows as (healthy).
 =The container runs, but no health check has passed yet #Correct. The state changes to healthy after a passing check.
@@ -38,6 +43,7 @@ $CATEGORY: containers-cicd/containers-and-compose/depends-on-with-health-checks
 ~The container is restarting #Not quite. It is up; only its health is still being decided.
 }
 
+// [tag:foundational] [tag:practice] [tag:containers-cicd] [tag:containers-and-compose] [tag:depends-on-with-health-checks]
 ::o3 read unhealthy::docker compose ps shows "Up 3 minutes (unhealthy)". Which statement is true? {
 =The health check failed the configured number of times in a row; the container still runs #Correct. Unhealthy is a health state, not a stopped container.
 ~The container has stopped #Not quite. It is still Up.
