@@ -1,6 +1,7 @@
 // SQL & JDBC Foundations - graded course final MCQ, 30 questions, 60 minutes. Published in this repository by captain decision (2026-11-10).
 $CATEGORY: sql-jdbc-foundations/assessments/sql-module-check
 
+// [tag:foundational] [tag:graded] [tag:sql-jdbc-foundations] [tag:relational-design] [tag:installing-postgres-and-a-sql-client]
 ::sql-jdbc-final-mcq-01::[html]<p>A teammate created the bike-share tables yesterday. Today they open a terminal and run <code>psql rentals</code>. The prompt shows <code>rentals\=&gt;</code>. <code>\\l</code> lists <code>postgres</code>, <code>rentals</code>, <code>rentals_dev</code>, <code>template0</code> and <code>template1</code>. <code>\\dt</code> then lists no tables at all</p><p>Which explanation and next step fit what the output shows?</p> {
 ~The server stopped after <code>\\l</code> ran. Start PostgreSQL again, then repeat <code>\\dt</code>. #Not quite. <code>\\dt</code> printed a reply from the server, so it is running; a stopped server gives <code>Connection refused</code> when psql connects.
 =The server is running and psql is connected to <code>rentals</code>, but the tables were created in another database in the same server, such as <code>rentals_dev</code>. Quit with <code>\\q</code>, run <code>psql rentals_dev</code>, then <code>\\dt</code>. #Correct. <code>\\l</code> answered, so the server is up; <code>\\dt</code> lists only the tables of the one database psql is connected to, and a server holds many databases.
@@ -8,6 +9,7 @@ $CATEGORY: sql-jdbc-foundations/assessments/sql-module-check
 ~Backslash commands need a closing semicolon, so <code>\\dt</code> did not run. Type <code>\\dt;</code> instead. #Not quite. Commands that start with a backslash belong to psql and need no semicolon; <code>\\dt</code> ran and printed its result.
 }
 
+// [tag:foundational] [tag:graded] [tag:sql-jdbc-foundations] [tag:crud-aggregates-and-joins] [tag:relational-design] [tag:seeding-sample-data] [tag:tables-keys-and-relationships]
 ::sql-jdbc-final-mcq-02::[html]<p>A seed script for an empty bike-share database is run in psql as a script file, so an ERROR stops only its own statement. <code>bikes.station_id</code> is <code>NOT NULL REFERENCES stations (id)</code>, and no foreign key uses <code>ON DELETE CASCADE</code>.</p><pre><code>1  INSERT INTO stations (id, name) VALUES (1, 'Quay'), (2, 'Mill');
 2  INSERT INTO bikes (id, station_id) VALUES (10, 1), (11, 3);
 3  INSERT INTO stations (id, name) VALUES (3, 'Park');
@@ -19,6 +21,7 @@ $CATEGORY: sql-jdbc-foundations/assessments/sql-module-check
 ~stations 1, 2 and 3; bike 12 only #Not quite. The delete of station 1 is only rejected while a child still references it; bike 10 was never stored, so nothing references station 1.
 }
 
+// [tag:foundational] [tag:graded] [tag:sql-jdbc-foundations] [tag:relational-design] [tag:designing-tables-from-a-user-story] [tag:tables-keys-and-relationships]
 ::sql-jdbc-final-mcq-03::[html]<p>Story\: As a tool-library volunteer, I want to record which member borrows which tool and when it is due back, so that I can chase late returns. Criteria\: (1) each member has a name and a phone number; (2) each tool has a name and a condition note; (3) over time a member borrows many tools, a tool is lent to many members, and the same member may borrow the same tool again later; (4) every loan records its start date and its due date.</p><p>Draft design\: <code>members (id PK, name, phone)</code>, <code>tools (id PK, name, condition_note, due_on)</code>, <code>loans (member_id FK to members, tool_id FK to tools, started_on, PRIMARY KEY (member_id, tool_id))</code>.</p><p>Which revision meets all four criteria and gives every table a proper key?</p> {
 =Give <code>loans</code> its own <code>id</code> primary key, keep <code>member_id</code> and <code>tool_id</code> as foreign keys, and move <code>due_on</code> from <code>tools</code> into <code>loans</code>. #Correct. A key of (member_id, tool_id) allows each pair once, so a later loan of the same tool to the same member would be refused; and a due date is a fact about one loan, not about the tool.
 ~Move <code>due_on</code> from <code>tools</code> into <code>loans</code>; the key <code>(member_id, tool_id)</code> already identifies every loan. #Not quite. Moving the date is right, but criterion 3 lets the same pair repeat, so that pair cannot be the key of a loan\: the repeat would be refused as a duplicate.
@@ -26,6 +29,7 @@ $CATEGORY: sql-jdbc-foundations/assessments/sql-module-check
 ~Nothing\: every criterion has a column, and the composite key already stops duplicate loans. #Not quite. Refusing a repeat of the same pair is what criterion 3 rules out, and one due date stored on the tool cannot differ from loan to loan.
 }
 
+// [tag:foundational] [tag:graded] [tag:sql-jdbc-foundations] [tag:relational-design] [tag:normalization-basics]
 ::sql-jdbc-final-mcq-04::[html]<p>A food bank keeps one table\: <code>shift_log (shift_id, site_name, site_address, starts_at, volunteer_emails)</code>. Each site's name and address repeat on every one of its shifts, and <code>volunteer_emails</code> holds text such as <code>kim@example.com, raj@example.com</code>.</p><p>Which split stores each fact once, keeps one value per cell and loses nothing?</p> {
 ~Keep <code>shift_log</code> and replace <code>volunteer_emails</code> with <code>volunteer_email_1</code>, <code>volunteer_email_2</code> and <code>volunteer_email_3</code>. #Not quite. Numbered columns are a repeating group\: they cap the list and leave the repeated site name and address, so the update anomaly stays.
 =<code>sites (id, name, address)</code>; <code>shifts (id, site_id FK, starts_at)</code>; <code>shift_volunteers (shift_id FK, volunteer_email)</code> with one row per volunteer per shift. #Correct. Site facts live once in sites, each shift points at its site, and the repeating list of emails becomes one row per pairing.
@@ -33,6 +37,7 @@ $CATEGORY: sql-jdbc-foundations/assessments/sql-module-check
 ~<code>shifts (id, site_name, site_address, starts_at)</code>; <code>volunteers (email)</code>. #Not quite. The site's name and address still repeat on every shift, and nothing links a volunteer to a shift any more.
 }
 
+// [tag:foundational] [tag:graded] [tag:sql-jdbc-foundations] [tag:relational-design] [tag:create-table-data-types-and-constraints]
 ::sql-jdbc-final-mcq-05::[html]<p>Stations 1 and 2 exist. The table below is created, then this statement runs\:</p><p><code>INSERT INTO bikes (id, serial, station_id) VALUES (7, 'SN-7', NULL);</code></p><pre><code>CREATE TABLE bikes (
 &nbsp; id          integer PRIMARY KEY,
 &nbsp; serial      text NOT NULL UNIQUE,
@@ -46,6 +51,7 @@ $CATEGORY: sql-jdbc-foundations/assessments/sql-module-check
 ~The row is stored with <code>daily_rate</code> 0.00 and <code>in_service</code> false. #Not quite. Without a DEFAULT the column is NULL, never 0; and in_service has DEFAULT true, so it is true.
 }
 
+// [tag:foundational] [tag:graded] [tag:sql-jdbc-foundations] [tag:crud-aggregates-and-joins] [tag:insert-update-and-delete]
 ::sql-jdbc-final-mcq-06::[html]<p>A support engineer must close only bike 12's open rental. They preview it, see exactly one row, and then run the update\:</p><pre><code>SELECT * FROM rentals WHERE returned_on IS NULL AND bike_id \= 12;
 -- 1 row
 UPDATE rentals SET returned_on \= '2026-11-09' WHERE returned_on IS NULL;
@@ -56,6 +62,7 @@ UPDATE rentals SET returned_on \= '2026-11-09' WHERE returned_on IS NULL;
 ~The update changed 4 rows because the preview SELECT selected them first; without the preview it would have changed only bike 12's row. #Not quite. A SELECT changes nothing and does not pick rows for a later statement; the UPDATE used only its own WHERE.
 }
 
+// [tag:foundational] [tag:graded] [tag:sql-jdbc-foundations] [tag:crud-aggregates-and-joins] [tag:seeding-sample-data]
 ::sql-jdbc-final-mcq-07::[html]<p><code>authors.csv</code> and <code>books.csv</code> are on your laptop, and each starts with a header line. The course database runs on a hosted server; your role is not a superuser and has no file-reading role. <code>authors.id</code> is an integer key, <code>books.author_id</code> is <code>NOT NULL REFERENCES authors (id)</code>, and both tables are empty.</p><p>Which plan loads both files?</p> {
 ~<code>COPY authors FROM '/Users/me/authors.csv' WITH (FORMAT csv, HEADER);</code>, then the same for books. #Not quite. A full path does not help\: server-side COPY opens the path on the server's own disk and needs superuser or a file-reading role.
 ~In psql\: <code>\\copy books ...</code> first, then <code>\\copy authors ...</code>, because the foreign key is checked once both files are in. #Not quite. Rows are checked as they arrive, so books that point at authors not loaded yet are refused.
@@ -63,6 +70,7 @@ UPDATE rentals SET returned_on \= '2026-11-09' WHERE returned_on IS NULL;
 ~In psql\: <code>\\copy authors FROM 'authors.csv' WITH (FORMAT csv)</code>, then the same for books. #Not quite. Client side and order are right, but without HEADER the header line is read as data; its text does not fit the integer id column, so the load fails.
 }
 
+// [tag:foundational] [tag:graded] [tag:sql-jdbc-foundations] [tag:crud-aggregates-and-joins] [tag:filtering-and-sorting] [tag:handling-nulls-coalesce-and-case]
 ::sql-jdbc-final-mcq-08::[html]<p><code>riders</code> holds (id, name, city)\: (1, Ana, York), (2, Ben, NULL), (3, Cy, Hull), (4, Dee, York), (5, Eli, Leeds).</p><pre><code>SELECT id, name, city
 FROM riders
 WHERE city IN ('Hull', 'York') OR city IS NULL
@@ -73,6 +81,7 @@ ORDER BY city DESC, id;</code></pre><p>In what order does this query return ride
 =2, 1, 4, 3 #Correct. NULL sorts as if larger than every value, so DESC puts Ben first; then York before Hull, and id breaks the York tie ascending.
 }
 
+// [tag:foundational] [tag:graded] [tag:sql-jdbc-foundations] [tag:crud-aggregates-and-joins] [tag:handling-nulls-coalesce-and-case]
 ::sql-jdbc-final-mcq-09::[html]<p><code>shipments.courier</code> holds 'Fast', 'Eco', NULL, 'Fast', 'Eco', 'Prime' and NULL in seven rows; NULL means no courier is booked yet. A dispatcher wants the number of shipments Eco is not handling, unbooked ones included, which is 5.</p><p>Which query returns 5?</p> {
 ~<code>SELECT COUNT(*) FROM shipments WHERE courier &lt;&gt; 'Eco';</code> #Not quite. NULL compared with 'Eco' is unknown, so WHERE drops the unbooked shipments and the count is 3.
 =<code>SELECT COUNT(*) FROM shipments WHERE COALESCE(courier, 'none') &lt;&gt; 'Eco';</code> #Correct. COALESCE gives each unbooked shipment the text 'none' before the test, so the two of them count along with two Fast and one Prime.
@@ -80,6 +89,7 @@ ORDER BY city DESC, id;</code></pre><p>In what order does this query return ride
 ~<code>SELECT COUNT(*) FROM shipments WHERE COALESCE(courier, 'Eco') &lt;&gt; 'Eco';</code> #Not quite. This fallback turns each unbooked shipment into 'Eco', so they fail the test and the count is 3.
 }
 
+// [tag:foundational] [tag:graded] [tag:sql-jdbc-foundations] [tag:crud-aggregates-and-joins] [tag:handling-nulls-coalesce-and-case]
 ::sql-jdbc-final-mcq-10::[html]<p>A ticket queue labels each ticket with this expression. Three tickets have <code>priority</code> 5, 3 and NULL.</p><pre><code>CASE
 &nbsp; WHEN priority &gt;\= 2 THEN 'High'
 &nbsp; WHEN priority &gt;\= 4 THEN 'Urgent'
@@ -91,6 +101,7 @@ END AS label</code></pre><p>Which labels do they get, in that order?</p> {
 ~Urgent, High, NULL #Not quite. Both parts are off\: WHEN order decides 5's label, and the ELSE branch labels the NULL priority.
 }
 
+// [tag:foundational] [tag:graded] [tag:sql-jdbc-foundations] [tag:crud-aggregates-and-joins] [tag:aggregate-functions]
 ::sql-jdbc-final-mcq-11::[html]<p><code>survey.score</code> is an integer column with six rows\: 6, NULL, 3, NULL, NULL, 4.</p><pre><code>SELECT COUNT(*), COUNT(score), MAX(score),
 &nbsp;      SUM(score) * 1.0 / COUNT(*)
 FROM survey;</code></pre><p>What does this query return?</p> {
@@ -100,6 +111,7 @@ FROM survey;</code></pre><p>What does this query return?</p> {
 ~6, 3, 6, 2 #Not quite. The sum is multiplied by 1.0 before dividing, so the division is numeric and keeps its decimal part.
 }
 
+// [tag:foundational] [tag:graded] [tag:sql-jdbc-foundations] [tag:crud-aggregates-and-joins] [tag:group-by-and-having]
 ::sql-jdbc-final-mcq-12::[html]<p><code>orders (customer_id, total)</code> holds (1, 30), (1, 15), (1, 25), (2, 60), (2, 10), (3, 20), (3, 20), (4, 45).</p><pre><code>SELECT customer_id, SUM(total) AS big_spend
 FROM orders
 WHERE total &gt;\= 20
@@ -112,6 +124,7 @@ ORDER BY customer_id;</code></pre><p>What does this query return?</p> {
 =(1, 55) and (2, 60) #Correct. WHERE first drops the orders under 20, the group sums are then 55, 60, 40 and 45, and HAVING keeps the customers whose sum is over 50.
 }
 
+// [tag:foundational] [tag:graded] [tag:sql-jdbc-foundations] [tag:crud-aggregates-and-joins] [tag:inner-and-left-joins]
 ::sql-jdbc-final-mcq-13::[html]<p><code>stations</code> holds (1, North), (2, South), (3, East). <code>rentals (station_id, minutes)</code> holds (1, 90), (1, 30), (2, 20). A report is meant to list every station beside its long rentals.</p><pre><code>SELECT s.name, r.minutes
 FROM stations AS s
 LEFT JOIN rentals AS r ON r.station_id \= s.id
@@ -122,6 +135,7 @@ WHERE r.minutes &gt; 60;</code></pre><p>Which rows does this query return?</p> {
 ~(North, 90), (North, 30), (South, 20) and (East, NULL) #Not quite. That is the join without the WHERE; the filter keeps only rows whose minutes are greater than 60.
 }
 
+// [tag:foundational] [tag:graded] [tag:sql-jdbc-foundations] [tag:crud-aggregates-and-joins] [tag:anti-joins-and-self-joins]
 ::sql-jdbc-final-mcq-14::[html]<p>A kayak club's report should list the kayaks that have never been booked. Kayaks 1 to 4 exist, and only kayaks 1 and 3 have bookings, yet the report returns no rows. <code>bookings.kayak_id</code> is nullable\: walk-in bookings leave it NULL.</p><pre><code>SELECT id FROM kayaks
 WHERE id NOT IN (SELECT kayak_id FROM bookings);</code></pre><p>Why is the report empty, and which rewrite lists kayaks 2 and 4?</p> {
 ~A walk-in booking puts NULL in the subquery's result; writing the test as <code>WHERE NOT (id IN (SELECT kayak_id FROM bookings))</code> lists them. #Not quite. Wrapping IN inside NOT still performs the NOT IN test; while the NULL remains in the list the result is unknown, so the report stays empty.
@@ -130,6 +144,7 @@ WHERE id NOT IN (SELECT kayak_id FROM bookings);</code></pre><p>Why is the repor
 =A walk-in booking puts NULL in the subquery's result, so <code>id NOT IN (...)</code> is never true for kayaks 2 and 4; <code>SELECT k.id FROM kayaks k LEFT JOIN bookings b ON b.kayak_id \= k.id WHERE b.kayak_id IS NULL</code> lists them. #Correct. Against a list holding a NULL, a non-match is unknown rather than true; the LEFT JOIN keeps every kayak, and the unbooked ones are the rows where the joined column is NULL.
 }
 
+// [tag:foundational] [tag:graded] [tag:sql-jdbc-foundations] [tag:crud-aggregates-and-joins] [tag:anti-joins-and-self-joins]
 ::sql-jdbc-final-mcq-15::[html]<p><code>riders (id, name, referred_by)</code> holds (1, Ana, NULL), (2, Ben, 1), (3, Cy, 1), (4, Dee, 3), where <code>referred_by</code> references <code>riders.id</code>.</p><pre><code>SELECT r.name AS rider, ref.name AS referrer
 FROM riders AS r
 JOIN riders AS ref ON ref.id \= r.referred_by;</code></pre><p>Which rows does this query return?</p> {
@@ -139,6 +154,7 @@ JOIN riders AS ref ON ref.id \= r.referred_by;</code></pre><p>Which rows does th
 ~An error, because one table cannot appear twice in FROM. #Not quite. A self-join is allowed when each occurrence has its own alias, as r and ref do here.
 }
 
+// [tag:foundational] [tag:graded] [tag:sql-jdbc-foundations] [tag:reporting-indexes-and-review] [tag:subqueries-and-ctes]
 ::sql-jdbc-final-mcq-16::[html]<p>A library report should list members whose fine is higher than the average fine at their own branch. It worked while the library had one branch. Since branch 2 opened it fails with\: more than one row returned by a subquery used as an expression.</p><pre><code>SELECT m.name
 FROM members AS m
 WHERE m.fine &gt; (SELECT AVG(fine) FROM members GROUP BY branch_id);</code></pre><p>Which rewrite removes the error and still answers the report's question?</p> {
@@ -148,6 +164,7 @@ WHERE m.fine &gt; (SELECT AVG(fine) FROM members GROUP BY branch_id);</code></pr
 ~Add <code>LIMIT 1</code> to the subquery. #Not quite. It runs, but every member is compared with the average of whichever branch comes back first, not with their own branch's.
 }
 
+// [tag:foundational] [tag:graded] [tag:sql-jdbc-foundations] [tag:reporting-indexes-and-review] [tag:crud-aggregates-and-joins] [tag:subqueries-and-ctes] [tag:inner-and-left-joins]
 ::sql-jdbc-final-mcq-17::[html]<p><code>stations</code> holds (1, North), (2, South), (3, East). <code>rentals (station_id, minutes)</code> holds (1, 90), (1, 30), (1, 75), (2, 20).</p><pre><code>WITH long_rides AS (
 &nbsp; SELECT station_id FROM rentals WHERE minutes &gt; 60
 ), per_station AS (
@@ -163,6 +180,7 @@ ORDER BY s.id;</code></pre><p>What does this query return?</p> {
 =(North, 2), (South, 0), (East, 0) #Correct. The first step keeps North's two long rides, the second counts them per station, the LEFT JOIN keeps every station and COALESCE shows 0 where no count matched.
 }
 
+// [tag:foundational] [tag:graded] [tag:sql-jdbc-foundations] [tag:reporting-indexes-and-review] [tag:window-functions-top-n-per-group]
 ::sql-jdbc-final-mcq-18::[html]<p>A report should list the longest rental at each station and keep every rental tied for that top spot. Station 1 has two 90-minute rentals, but the report shows only one of them.</p><pre><code>WITH ranked AS (
 &nbsp; SELECT station_id, id, minutes,
 &nbsp;        ROW_NUMBER() OVER (PARTITION BY station_id ORDER BY minutes DESC) AS pos
@@ -175,6 +193,7 @@ SELECT station_id, id, minutes FROM ranked WHERE pos \= 1;</code></pre><p>Which 
 =Replace <code>ROW_NUMBER()</code> with <code>RANK()</code> and keep <code>WHERE pos \= 1</code>. #Correct. ROW_NUMBER gives tied rows different numbers; RANK gives both 90-minute rentals place 1, so the filter keeps them both.
 }
 
+// [tag:foundational] [tag:graded] [tag:sql-jdbc-foundations] [tag:reporting-indexes-and-review] [tag:window-functions-top-n-per-group]
 ::sql-jdbc-final-mcq-19::[html]<p><code>rentals (id, station_id, minutes)</code> holds (1, 1, 90), (2, 1, 30), (3, 2, 50).</p><pre><code>SELECT id,
 &nbsp;      100.0 * minutes / SUM(minutes) OVER (PARTITION BY station_id) AS pct
 FROM rentals
@@ -185,6 +204,7 @@ ORDER BY id;</code></pre><p>What does this query return?</p> {
 ~An error, because SUM needs a GROUP BY clause. #Not quite. An aggregate followed by OVER is a window function and needs no GROUP BY.
 }
 
+// [tag:foundational] [tag:graded] [tag:sql-jdbc-foundations] [tag:reporting-indexes-and-review] [tag:indexes]
 ::sql-jdbc-final-mcq-20::[html]<p><code>riders</code> has <code>id integer PRIMARY KEY</code> and <code>email text NOT NULL UNIQUE</code>. <code>rentals.rider_id</code> is <code>REFERENCES riders (id)</code>. A developer adds <code>CREATE INDEX riders_email_idx ON riders (email);</code> "so email lookups are fast", and no other index has been created.</p><p>Which statement is true?</p> {
 ~The new index is needed, because UNIQUE checks duplicates by reading every row. #Not quite. A UNIQUE constraint is enforced through the unique index PostgreSQL creates for it.
 =The new index duplicates the unique index PostgreSQL already created for <code>email</code>, adding write and storage cost for no lookup gain; <code>rentals.rider_id</code> has no index until one is created. #Correct. PRIMARY KEY and UNIQUE each create a unique B-tree index automatically; a foreign key does not.
@@ -192,6 +212,7 @@ ORDER BY id;</code></pre><p>What does this query return?</p> {
 ~Extra indexes cost nothing on writes; they only use disk space. #Not quite. Every INSERT, UPDATE and DELETE must also update each index on the table.
 }
 
+// [tag:foundational] [tag:graded] [tag:sql-jdbc-foundations] [tag:reporting-indexes-and-review] [tag:query-plans-with-explain] [tag:indexes]
 ::sql-jdbc-final-mcq-21::[html]<p><code>dock_events (id PK, station_id, event_type, logged_at)</code> has no index except its primary key. A developer runs plain <code>EXPLAIN</code> on the station jam report and gets\:</p><pre><code>EXPLAIN SELECT * FROM dock_events
 WHERE logged_at &gt;\= '2026-11-01' AND station_id \= 7;
 &nbsp;
@@ -203,6 +224,7 @@ Seq Scan on dock_events  (cost\=0.00..1834.00 rows\=120 width\=36)
 ~<code>EXPLAIN ANALYZE</code> would give the same estimates without reading the table. #Not quite. EXPLAIN ANALYZE actually executes the statement and adds the measured rows and times beside the estimates.
 }
 
+// [tag:foundational] [tag:graded] [tag:sql-jdbc-foundations] [tag:jdbc-data-access] [tag:connecting-java-to-postgres-with-jdbc]
 ::sql-jdbc-final-mcq-22::[html]<p>The repository builds its JDBC URL from <code>PGHOST</code>, <code>PGPORT</code> and <code>PGDATABASE</code>, as the project does. On a colleague's laptop it fails with <code>Connection to db.lab.internal\:5432 refused</code>. On that laptop <code>pg_isready -h localhost -p 5432</code> prints <code>accepting connections</code>, and psql shows the project's database on that local server.</p><p>What is the right fix?</p> {
 ~Set <code>PGPORT\=5433</code>, because a refused connection means the port is wrong. #Not quite. The local server accepts connections on 5432; the refusal came from another host, the one PGHOST names.
 ~Reset the database user's password. #Not quite. A wrong password gives password authentication failed after a server answers; here the named host refused the connection.
@@ -210,6 +232,7 @@ Seq Scan on dock_events  (cost\=0.00..1834.00 rows\=120 width\=36)
 ~Replace the <code>PGHOST</code> lookup with the text <code>localhost</code> in the code and commit it. #Not quite. It fixes this laptop only and hard-codes a setting that other machines and the test setup supply through the environment.
 }
 
+// [tag:foundational] [tag:graded] [tag:sql-jdbc-foundations] [tag:jdbc-data-access] [tag:connecting-java-to-postgres-with-jdbc] [tag:testing-a-repository-against-a-test-database]
 ::sql-jdbc-final-mcq-23::[html]<p><code>findAll</code> maps rows into <code>members</code>, a new, empty list. The test database is seeded with four members, and psql shows all four rows. The test fails with <code>expected\: &lt;4&gt; but was\: &lt;2&gt;</code>.</p><pre><code>try (ResultSet rs \= ps.executeQuery()) \{
 &nbsp;   while (rs.next()) \{
 &nbsp;       members.add(new Member(rs.getLong("id"), rs.getString("name")));
@@ -223,6 +246,7 @@ return members;</code></pre><p>Which line causes the failure?</p> {
 ~The seed\: the test database must hold two members, so the mapping is right. #Not quite. psql shows four rows in the test database, so the seed is fine and rows are lost while they are read.
 }
 
+// [tag:foundational] [tag:graded] [tag:sql-jdbc-foundations] [tag:jdbc-data-access] [tag:prepared-statements-and-sql-injection]
 ::sql-jdbc-final-mcq-24::[html]<p><code>tickets.screening_id</code> is <code>REFERENCES screenings (id)</code>. Screenings 1 to 5 exist, and tickets 3 and 410 exist. Support wants ticket 410 moved to screening 3, but the call below throws an <code>SQLException</code> saying the update on table "tickets" violates a foreign key constraint.</p><pre><code>void moveTicket(long ticketId, long screeningId) throws SQLException \{
 &nbsp;   String sql \= "UPDATE tickets SET screening_id \= ? WHERE id \= ?";
 &nbsp;   try (PreparedStatement ps \= conn.prepareStatement(sql)) \{
@@ -239,6 +263,7 @@ moveTicket(3, 410);</code></pre><p>What is wrong?</p> {
 ~The WHERE looked up 410 as a ticket that has no row, and <code>executeUpdate</code> throws when it changes 0 rows. #Not quite. A WHERE that matches no row makes executeUpdate return 0 without an error; the foreign key error comes from the new screening_id value.
 }
 
+// [tag:foundational] [tag:graded] [tag:sql-jdbc-foundations] [tag:jdbc-data-access] [tag:prepared-statements-and-sql-injection]
 ::sql-jdbc-final-mcq-25::[html]<p><code>sessions</code> holds 57 rows. A logout handler runs the code below with the token a user sent\: <code>x' OR 'a'\='a</code>.</p><pre><code>String sql \= "DELETE FROM sessions WHERE token \= '" + token + "'";
 try (PreparedStatement ps \= conn.prepareStatement(sql)) \{
 &nbsp;   int n \= ps.executeUpdate();
@@ -249,6 +274,7 @@ try (PreparedStatement ps \= conn.prepareStatement(sql)) \{
 ~0, because <code>prepareStatement</code> turns the concatenated value into a bound parameter. #Not quite. prepareStatement keeps the text it receives; with no ? placeholder, nothing is bound and the injection is already in the text.
 }
 
+// [tag:foundational] [tag:graded] [tag:sql-jdbc-foundations] [tag:jdbc-data-access] [tag:transactions-and-acid]
 ::sql-jdbc-final-mcq-26::[html]<p><code>accounts (id PK, balance)</code> holds (1, 200) and (2, 50). <code>transfer_log (id PK, account_id REFERENCES accounts (id), amount)</code> is empty, and no foreign key cascades. A method moves account 2's money to account 1 and then closes account 2, using a fresh connection\:</p><pre><code>conn.setAutoCommit(false);
 try \{
 &nbsp;   credit.executeUpdate();   // account 1\: balance + 50
@@ -267,6 +293,7 @@ try \{
 ~Account 1 has 250, and account 2 and its <code>transfer_log</code> row are both gone. #Not quite. Child rows are removed with their parent only under ON DELETE CASCADE; without it the delete is refused.
 }
 
+// [tag:foundational] [tag:graded] [tag:sql-jdbc-foundations] [tag:jdbc-data-access] [tag:transactions-and-acid]
 ::sql-jdbc-final-mcq-27::[html]<p><code>rentals</code> holds 5 committed rows. Session 1 is a JDBC connection with auto-commit off; session 2 is psql with default settings. They run in this order\:</p><pre><code>S1\: INSERT two rentals
 S2\: SELECT COUNT(*) FROM rentals;   -- count 1
 S1\: conn.commit();
@@ -279,6 +306,7 @@ S2\: SELECT COUNT(*) FROM rentals;   -- count 3</code></pre><p>What do session 2
 =5, 7, 7 #Correct. Session 2 sees only committed data\: the inserts after the commit, and never the delete, which was rolled back.
 }
 
+// [tag:foundational] [tag:graded] [tag:sql-jdbc-foundations] [tag:jdbc-data-access] [tag:swapping-the-in-memory-repository-for-a-jdbc-one]
 ::sql-jdbc-final-mcq-28::[html]<p><code>LoanService</code> receives a <code>LoanRepository</code> interface. <code>App</code> builds it with <code>new LoanService(new InMemoryLoanRepository())</code>, and the service's unit tests pass the in-memory repository too. The team adds <code>JdbcLoanRepository</code>, whose JDBC calls throw the checked <code>SQLException</code>.</p><p>Which plan swaps the storage with the smallest change to the rest of the code and leaks no resources?</p> {
 ~<code>JdbcLoanRepository implements LoanRepository</code> and wraps <code>SQLException</code> in an unchecked exception; each method ends with <code>rs.close()</code>, <code>ps.close()</code> and <code>conn.close()</code>. #Not quite. The boundary is right, but if a statement throws, the close calls at the end never run and the connection leaks; try-with-resources closes on every path.
 ~Add <code>throws SQLException</code> to each <code>LoanRepository</code> method so callers can handle database errors. #Not quite. It compiles, but the checked exception then reaches the interface, the service, its tests and every caller, far more change than the swap needs.
@@ -286,6 +314,7 @@ S2\: SELECT COUNT(*) FROM rentals;   -- count 3</code></pre><p>What do session 2
 ~Change <code>LoanService</code> to take a <code>JdbcLoanRepository</code>, and point its unit tests at the development database. #Not quite. The service then depends on one implementation and changes; and tests that share the development database depend on and alter its data.
 }
 
+// [tag:foundational] [tag:graded] [tag:sql-jdbc-foundations] [tag:jdbc-data-access] [tag:swapping-the-in-memory-repository-for-a-jdbc-one]
 ::sql-jdbc-final-mcq-29::[html]<p>A helper was written so callers could read the rows themselves. Every call fails at the caller's first <code>rs.next()</code> with <code>This ResultSet is closed.</code></p><pre><code>public ResultSet findOverdue() throws SQLException \{
 &nbsp;   try (Connection conn \= Db.connect();
 &nbsp;        PreparedStatement ps \= conn.prepareStatement(
@@ -300,6 +329,7 @@ S2\: SELECT COUNT(*) FROM rentals;   -- count 3</code></pre><p>What do session 2
 =The <code>return</code> leaves the try block, so all three close before the caller gets <code>rs</code>, in the order <code>rs</code>, <code>ps</code>, <code>conn</code>; map each row into a <code>Loan</code> inside the block and return the list instead. #Correct. try-with-resources closes every declared resource as the block exits, by return too, in reverse order of opening; objects mapped inside the block outlive the close.
 }
 
+// [tag:foundational] [tag:graded] [tag:sql-jdbc-foundations] [tag:jdbc-data-access] [tag:testing-a-repository-against-a-test-database]
 ::sql-jdbc-final-mcq-30::[html]<p>A test-database helper runs\: create <code>rentals_test_9c2e</code>; run the repository tests; apply <code>schema.sql</code> and the seed rows; drop the database while the repository still holds an open connection. Two different errors appear during the run.</p><p>Which corrected order fixes both errors?</p> {
 =Create the database, apply the schema and seed rows, run the tests, close the repository's connections, then drop the database. #Correct. Tests need the tables first, or they fail with relation ... does not exist, and PostgreSQL refuses to drop a database that is still being accessed by other users.
 ~Create the database, run the tests, apply the schema and seed, then drop the database with no connection closed. #Not quite. That is the failing order\: the tests run before any table exists, and the drop happens while a connection is open.
