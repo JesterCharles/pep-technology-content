@@ -11,6 +11,7 @@ import {
   bankProblems,
   catalogIndex,
   CHECKPOINT_UNIT,
+  FINAL_CHECKPOINT,
   courseBanks,
   courseEnforced,
   isQuestionTagLine,
@@ -139,8 +140,25 @@ test("graded banks tag each question's topics, with exactly those topics' course
   failsWith(ok.replace(" [tag:jdbc-data-access]", ""), /module tags must be exactly the modules of its topic tags/);
   failsWith(`${line(["joins"])} [tag:react]`, /\[tag:react\] is outside sql-jdbc-foundations/);
   failsWith(line(["usestate"]), /\[tag:react\] is outside sql-jdbc-foundations/);
-  const checkpoint = { ...graded, course: "containers-cicd", allowedCourses: ["react", "containers-cicd"] };
-  assert.deepEqual(tagProblems(bank(question("sfcp-q01", line(["usestate", "containers-and-images"]))), checkpoint), []);
+  const checkpoint = { ...graded, course: "containers-cicd", allowedCourses: ["react", "containers-cicd"], checkpoint: true };
+  const checkpointLine = tagLine({ kind: "graded", topics: ["usestate", "containers-and-images"], index, course: "containers-cicd", checkpoint: true });
+  assert.deepEqual(tagProblems(bank(question("sfcp-q01", checkpointLine)), checkpoint), []);
+});
+
+test("the checkpoint's questions carry final-checkpoint right after graded, and no other bank may", () => {
+  assert.equal(FINAL_CHECKPOINT, "final-checkpoint");
+  const options = { kind: "graded", index, course: "containers-cicd", allowedCourses: ["react", "containers-cicd"], checkpoint: true };
+  const marked = tagLine({ kind: "graded", topics: ["usestate"], index, course: "containers-cicd", checkpoint: true });
+  assert.equal(marked, "// [tag:standard-fast] [tag:graded] [tag:final-checkpoint] [tag:react] [tag:components-and-state] [tag:usestate]");
+  assert.deepEqual(tagProblems(bank(question("sfcp-q01", marked)), options), []);
+  const unmarked = marked.replace(" [tag:final-checkpoint]", "");
+  const missing = tagProblems(bank(question("sfcp-q01", unmarked)), options);
+  assert.ok(missing.some((problem) => /missing \[tag:final-checkpoint\]/.test(problem)), `${missing}`);
+  const reactFinal = { kind: "graded", index, course: "react" };
+  const stray = tagProblems(bank(question("q01", marked)), reactFinal);
+  assert.ok(stray.some((problem) => /must not carry \[tag:final-checkpoint\] outside the final checkpoint/.test(problem)), `${stray}`);
+  const practiceStray = tagProblems(bank(question("o1 a", `${goodPractice} [tag:final-checkpoint]`)), practice);
+  assert.ok(practiceStray.some((problem) => /outside the final checkpoint/.test(problem)), `${practiceStray}`);
 });
 
 test("an id that is both a module and a topic is read by the question's own course", () => {
