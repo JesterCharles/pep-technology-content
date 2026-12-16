@@ -146,7 +146,10 @@ The line directly above each `::title::` is one comment line that holds only tha
 ::o1 - ...::Stem{ ... }
 ```
 
-- Every question carries `foundational`.
+- Every question carries its course's tier first:
+  - `foundational` in the Foundation courses (java-foundations, git-linux-ai-foundations, sql-jdbc-foundations, collections-streams);
+  - `standard-fast` in the Standard/Fast courses (spring-boot, python, html-css-js, react, containers-cicd) and the Standard/Fast final checkpoint.
+  - A question that carries the other tier fails.
 - It carries exactly one of `graded` or `practice`:
   - `graded` on the banks under `<course>/assessments/`;
   - `practice` on the topic quizzes (`artifact.gift`).

@@ -20,6 +20,7 @@ import {
   tagProblems,
   tagRoles,
   tagsOf,
+  tierOf,
   writeTags,
 } from "../tools/gift/tags.mjs";
 import { parseGift } from "../tools/gift/validate.mjs";
@@ -63,6 +64,22 @@ const goodPractice =
 
 test("a topic quiz tagged foundational, practice, its course, module and topic passes", () => {
   assert.deepEqual(tagProblems(bank(question("o1 a", goodPractice), question("o1 b", goodPractice)), practice), []);
+});
+
+test("the tier tag follows the course: foundational for Foundation courses, standard-fast for Standard/Fast", () => {
+  assert.equal(tierOf("sql-jdbc-foundations"), "foundational");
+  assert.equal(tierOf("java-foundations"), "foundational");
+  for (const course of ["spring-boot", "python", "html-css-js", "react", "containers-cicd"]) assert.equal(tierOf(course), "standard-fast");
+  const react = { kind: "practice", index, course: "react", module: "components-and-state", topic: "usestate" };
+  const reactLine = tagLine({ kind: "practice", topics: ["usestate"], index });
+  assert.equal(reactLine, "// [tag:standard-fast] [tag:practice] [tag:react] [tag:components-and-state] [tag:usestate]");
+  assert.deepEqual(tagProblems(bank(question("o1 a", reactLine)), react), []);
+  const wrongTier = reactLine.replace("standard-fast", "foundational");
+  const problems = tagProblems(bank(question("o1 a", wrongTier)), react);
+  assert.ok(problems.some((problem) => /missing \[tag:standard-fast\]/.test(problem)), `${problems}`);
+  assert.ok(problems.some((problem) => /must not carry \[tag:foundational\] in a standard-fast course/.test(problem)), `${problems}`);
+  const both = tagProblems(bank(question("o1 a", `${goodPractice} [tag:standard-fast]`)), practice);
+  assert.ok(both.some((problem) => /must not carry \[tag:standard-fast\] in a foundational course/.test(problem)), `${both}`);
 });
 
 test("tag format failures name the question and the rule", () => {
@@ -132,7 +149,7 @@ test("an id that is both a module and a topic is read by the question's own cour
   assert.equal(classes, "// [tag:foundational] [tag:graded] [tag:java-foundations] [tag:classes-and-objects]", "written once");
   assert.deepEqual(java(classes), []);
   const python = tagLine({ kind: "practice", topics: ["exceptions-and-logging"], index });
-  assert.equal(python, "// [tag:foundational] [tag:practice] [tag:python] [tag:python-fundamentals] [tag:exceptions-and-logging]");
+  assert.equal(python, "// [tag:standard-fast] [tag:practice] [tag:python] [tag:python-fundamentals] [tag:exceptions-and-logging]");
   const options = { kind: "practice", index, course: "python", module: "python-fundamentals", topic: "exceptions-and-logging" };
   assert.deepEqual(tagProblems(bank(question("o1 a", python)), options), [], "not mistaken for the java module");
   const strings = tagLine({ kind: "practice", topics: ["string-immutability"], index });

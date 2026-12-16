@@ -7,7 +7,9 @@
 //   // [tag:foundational] [tag:practice] [tag:sql-jdbc-foundations] [tag:prepared-statements-and-sql-injection]
 //   ::o1 - ...::Stem{ ... }
 //
-// Every question carries `foundational`, exactly one of `graded` (assessment banks)
+// Every question carries its course's tier (`foundational` for the Foundation
+// courses, `standard-fast` for the five Standard/Fast courses and their checkpoint;
+// see tierOf), exactly one of `graded` (assessment banks)
 // or `practice` (topic artifact.gift quizzes), and the course, module and topic ids
 // it belongs to (never a `*-project` milestone topic). A topic quiz tags exactly its
 // own course, module and topic. A graded question tags the topics it tests, and its
@@ -25,9 +27,16 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 // the courses whose banks already hold a [tag:].
 export const REQUIRE_TAGS = true;
 
+// The track tier every question carries first. The Standard/Fast courses (also the
+// courses the cumulative checkpoint samples) are `standard-fast`; every other course
+// is `foundational`.
 export const FOUNDATIONAL = "foundational";
+export const STANDARD_FAST = "standard-fast";
+export const TIERS = [FOUNDATIONAL, STANDARD_FAST];
+export const STANDARD_FAST_COURSES = ["spring-boot", "python", "html-css-js", "react", "containers-cicd"];
+export const tierOf = (course) => (STANDARD_FAST_COURSES.includes(course) ? STANDARD_FAST : FOUNDATIONAL);
 export const KINDS = ["graded", "practice"];
-const FIXED = new Set([FOUNDATIONAL, ...KINDS]);
+const FIXED = new Set([...TIERS, ...KINDS]);
 const TAG_NAME = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const TAG_TOKEN = /\[tag:([^\]]*)\]/g;
 const TAG_ONLY_LINE = /^[ \t]*\/\/[ \t]*(?:\[tag:[^\]]*\][ \t]*)+$/;
@@ -117,6 +126,8 @@ const sameSet = (list, set) => list.length === set.size && list.every((item) => 
 export function tagProblems(text, { kind, index, course, module, topic, allowedCourses = [course] }) {
   const problems = [];
   const other = KINDS.find((name) => name !== kind);
+  const tier = tierOf(course);
+  const otherTier = TIERS.find((name) => name !== tier);
   let counted = 0;
   for (const question of questionTagLines(text)) {
     const at = `question ${JSON.stringify(question.title)}`;
@@ -135,7 +146,8 @@ export function tagProblems(text, { kind, index, course, module, topic, allowedC
       if (!TAG_NAME.test(tag)) fail(`[tag:${tag}] must be one lowercase hyphenated name per bracket`);
     }
     if (new Set(tags).size !== tags.length) fail("repeats a tag");
-    if (!tags.includes(FOUNDATIONAL)) fail(`is missing [tag:${FOUNDATIONAL}]`);
+    if (!tags.includes(tier)) fail(`is missing [tag:${tier}]`);
+    if (tags.includes(otherTier)) fail(`must not carry [tag:${otherTier}] in a ${tier} course`);
     if (!tags.includes(kind)) fail(`is missing [tag:${kind}]`);
     if (tags.includes(other)) fail(`must not carry [tag:${other}] in a ${kind} bank`);
     const roles = tagRoles(tags, index);
@@ -148,7 +160,7 @@ export function tagProblems(text, { kind, index, course, module, topic, allowedC
           ? `[tag:${tag}] is a project milestone, not a topic`
           : owner
             ? `[tag:${tag}] belongs to ${owner}, which is not one of its course tags`
-            : `[tag:${tag}] is not ${FOUNDATIONAL}, graded, practice, or a catalog course, module or topic id`,
+            : `[tag:${tag}] is not ${TIERS.join(", ")}, graded, practice, or a catalog course, module or topic id`,
       );
     }
     if (!roles.courses.length) fail("needs a course tag");
@@ -175,13 +187,14 @@ export function tagProblems(text, { kind, index, course, module, topic, allowedC
   return problems;
 }
 
-// The canonical tag line for the given topics (primary first): foundational, kind,
-// their courses, their modules, then the topics. An id that is both a module and a
-// topic (java's classes-and-objects) is written once.
-export function tagLine({ kind, topics, index }) {
+// The canonical tag line for the given topics (primary first): tier, kind, their
+// courses, their modules, then the topics. The tier is the bank's course's (tierOf),
+// or the primary topic's course's when no course is given. An id that is both a
+// module and a topic (java's classes-and-objects) is written once.
+export function tagLine({ kind, topics, index, course }) {
   const owners = topics.map((topic) => index.topics.get(topic));
   if (owners.some((owner) => !owner)) throw new Error(`unknown topic in ${topics.join(", ")}`);
-  const tags = [FOUNDATIONAL, kind, ...owners.map((owner) => owner.course), ...owners.map((owner) => owner.module), ...topics];
+  const tags = [tierOf(course ?? owners[0].course), kind, ...owners.map((owner) => owner.course), ...owners.map((owner) => owner.module), ...topics];
   return `// ${[...new Set(tags)].map((tag) => `[tag:${tag}]`).join(" ")}`;
 }
 
@@ -205,7 +218,7 @@ export function writeTags(text, lineFor) {
 // five courses, so it is tagged and enforced apart from containers-cicd, where it
 // is stored.
 export const CHECKPOINT_BANK = "containers-cicd/assessments/standard-fast-final-checkpoint/checkpoint-mcq.gift";
-export const CHECKPOINT_COURSES = ["spring-boot", "python", "html-css-js", "react", "containers-cicd"];
+export const CHECKPOINT_COURSES = STANDARD_FAST_COURSES;
 export const CHECKPOINT_UNIT = "standard-fast-final-checkpoint";
 
 // Tracked GIFT banks of one course (topic quizzes and graded assessment banks,
@@ -250,7 +263,8 @@ async function main() {
     console.log(
       `Usage: node authoring/tools/gift/tags.mjs [--write] <course|${CHECKPOINT_UNIT}>...\n` +
         "  Checks every GIFT bank of each course against the tag format.\n" +
-        "  --write  tags topic quizzes ([tag:foundational] [tag:practice] [tag:<course>] [tag:<module>] [tag:<topic>]) and\n" +
+        "  --write  tags topic quizzes ([tag:<tier>] [tag:practice] [tag:<course>] [tag:<module>] [tag:<topic>], tier\n" +
+        "           foundational or standard-fast by course) and\n" +
         "           rewrites graded banks' existing tag lines into canonical order (their topic tags are kept;\n" +
         "           a graded question with no topic tag is reported, not invented).",
     );
@@ -265,10 +279,13 @@ async function main() {
       let text = await readFile(full, "ascii");
       if (write) {
         const kind = graded.includes(file) ? "graded" : "practice";
+        const bankCourse = file.split("/")[0];
         const next = writeTags(text, (title, existing) => {
-          if (kind === "practice") return tagLine({ kind, topics: [file.split("/").at(-2)], index });
+          if (kind === "practice") return tagLine({ kind, topics: [file.split("/").at(-2)], index, course: bankCourse });
           const { topics } = tagRoles(existing, index);
-          return topics.length ? tagLine({ kind, topics, index }) : `// [tag:${FOUNDATIONAL}] [tag:graded]`;
+          return topics.length
+            ? tagLine({ kind, topics, index, course: bankCourse })
+            : `// [tag:${tierOf(bankCourse)}] [tag:graded]`;
         });
         if (next !== text) await writeFile(full, next, "ascii");
         text = next;
