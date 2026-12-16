@@ -158,6 +158,7 @@ The line directly above each `::title::` is one comment line that holds only tha
 - A topic quiz tags exactly its own course, module and topic.
 - A graded question tags the topics it tests, primary first. Its course and module tags must be exactly the courses and modules of those topics.
 - The cumulative Standard/Fast final checkpoint (`containers-cicd/assessments/standard-fast-final-checkpoint/checkpoint-mcq.gift`) is its own graded unit, `standard-fast-final-checkpoint`. It draws topics from the five courses it samples and is tagged and enforced apart from containers-cicd.
+- Every checkpoint question also carries `final-checkpoint` right after `graded`. The course finals tag the same courses, so this is the one tag that tells the two apart on the platform. A question in any other bank that carries `final-checkpoint` fails.
 - Tags are lowercase hyphenated names. A `[tag:]` anywhere else in the bank fails.
 
 Enforcement:
