@@ -149,7 +149,8 @@ The line directly above each `::title::` is one comment line that holds only tha
 - Every question carries its course's tier first:
   - `foundational` in the Foundation courses (java-foundations, git-linux-ai-foundations, sql-jdbc-foundations, collections-streams);
   - `standard-fast` in the Standard/Fast courses (spring-boot, python, html-css-js, react, containers-cicd) and the Standard/Fast final checkpoint.
-  - A question that carries the other tier fails.
+  - `fast-track` in the courses only the Fast track takes (aws-prep, its closing AWS Cloud Practitioner prep).
+  - A question that carries any other tier fails.
 - It carries exactly one of `graded` or `practice`:
   - `graded` on the banks under `<course>/assessments/`;
   - `practice` on the topic quizzes (`artifact.gift`).
