@@ -8,8 +8,8 @@
 //   ::o1 - ...::Stem{ ... }
 //
 // Every question carries its course's tier (`foundational` for the Foundation
-// courses, `standard-fast` for the five Standard/Fast courses and their checkpoint;
-// see tierOf), exactly one of `graded` (assessment banks)
+// courses, `standard-fast` for the five Standard/Fast courses and their checkpoint,
+// `fast-track` for the Fast-only AWS prep course; see tierOf), exactly one of `graded` (assessment banks)
 // or `practice` (topic artifact.gift quizzes), and the course, module and topic ids
 // it belongs to (never a `*-project` milestone topic). A topic quiz tags exactly its
 // own course, module and topic. A graded question tags the topics it tests, and its
@@ -28,13 +28,17 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 export const REQUIRE_TAGS = true;
 
 // The track tier every question carries first. The Standard/Fast courses (also the
-// courses the cumulative checkpoint samples) are `standard-fast`; every other course
-// is `foundational`.
+// courses the cumulative checkpoint samples) are `standard-fast`; the courses only the
+// Fast track takes (its closing AWS Cloud Practitioner prep) are `fast-track`; every
+// other course is `foundational`.
 export const FOUNDATIONAL = "foundational";
 export const STANDARD_FAST = "standard-fast";
-export const TIERS = [FOUNDATIONAL, STANDARD_FAST];
+export const FAST_TRACK = "fast-track";
+export const TIERS = [FOUNDATIONAL, STANDARD_FAST, FAST_TRACK];
 export const STANDARD_FAST_COURSES = ["spring-boot", "python", "html-css-js", "react", "containers-cicd"];
-export const tierOf = (course) => (STANDARD_FAST_COURSES.includes(course) ? STANDARD_FAST : FOUNDATIONAL);
+export const FAST_TRACK_COURSES = ["aws-prep"];
+export const tierOf = (course) =>
+  STANDARD_FAST_COURSES.includes(course) ? STANDARD_FAST : FAST_TRACK_COURSES.includes(course) ? FAST_TRACK : FOUNDATIONAL;
 export const KINDS = ["graded", "practice"];
 const FIXED = new Set([...TIERS, ...KINDS]);
 const TAG_NAME = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
@@ -127,7 +131,7 @@ export function tagProblems(text, { kind, index, course, module, topic, allowedC
   const problems = [];
   const other = KINDS.find((name) => name !== kind);
   const tier = tierOf(course);
-  const otherTier = TIERS.find((name) => name !== tier);
+  const otherTiers = TIERS.filter((name) => name !== tier);
   let counted = 0;
   for (const question of questionTagLines(text)) {
     const at = `question ${JSON.stringify(question.title)}`;
@@ -147,7 +151,9 @@ export function tagProblems(text, { kind, index, course, module, topic, allowedC
     }
     if (new Set(tags).size !== tags.length) fail("repeats a tag");
     if (!tags.includes(tier)) fail(`is missing [tag:${tier}]`);
-    if (tags.includes(otherTier)) fail(`must not carry [tag:${otherTier}] in a ${tier} course`);
+    for (const otherTier of otherTiers) {
+      if (tags.includes(otherTier)) fail(`must not carry [tag:${otherTier}] in a ${tier} course`);
+    }
     if (!tags.includes(kind)) fail(`is missing [tag:${kind}]`);
     if (tags.includes(other)) fail(`must not carry [tag:${other}] in a ${kind} bank`);
     const roles = tagRoles(tags, index);
@@ -264,7 +270,7 @@ async function main() {
       `Usage: node authoring/tools/gift/tags.mjs [--write] <course|${CHECKPOINT_UNIT}>...\n` +
         "  Checks every GIFT bank of each course against the tag format.\n" +
         "  --write  tags topic quizzes ([tag:<tier>] [tag:practice] [tag:<course>] [tag:<module>] [tag:<topic>], tier\n" +
-        "           foundational or standard-fast by course) and\n" +
+        "           foundational, standard-fast or fast-track by course) and\n" +
         "           rewrites graded banks' existing tag lines into canonical order (their topic tags are kept;\n" +
         "           a graded question with no topic tag is reported, not invented).",
     );

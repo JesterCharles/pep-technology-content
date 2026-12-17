@@ -199,12 +199,16 @@ test("every topic GIFT bank has balanced, varied and non-recurring answer positi
     groups.set(bank.sequence.length, group);
   }
   for (const [length, sequences] of groups) {
-    const pool = candidateSequences(length).length;
     const duplicates = sequences.length - new Set(sequences).size;
-    assert.ok(
-      duplicates <= Math.max(0, sequences.length - pool),
-      `${duplicates} duplicate ${length}-question sequence(s) with a pool of ${pool}`,
-    );
+    // The candidate pool is counted only when there are duplicates to judge:
+    // counting it means 4^length sequences, out of reach for long banks.
+    if (duplicates) {
+      const pool = candidateSequences(length).length;
+      assert.ok(
+        duplicates <= Math.max(0, sequences.length - pool),
+        `${duplicates} duplicate ${length}-question sequence(s) with a pool of ${pool}`,
+      );
+    }
     if (length === 5 && sequences.length >= 4) {
       const repeats = new Set(sequences.map(signature));
       assert.equal(repeats.size, 4, "five-question banks must vary the repeated position");
@@ -288,6 +292,16 @@ test("growing the Agile bank by one question keeps every other bank's plan byte-
       assert.equal(output.slice(0, agile.text.length), text.slice(0, agile.text.length));
     }
   }
+});
+
+test("long banks are planned from seeded shuffles without enumerating 4^length candidates", () => {
+  const banks = [15, 15, 65].map((length, index) => ({ path: `c/m/t${index}/artifact.gift`, sequence: "A".repeat(length) }));
+  const plan = planSequences(banks);
+  const assigned = banks.map((bank) => plan.get(bank.path));
+  assert.deepEqual(assigned.map((sequence) => sequence.length), [15, 15, 65]);
+  assert.ok(assigned.every((sequence) => isBalanced(sequence) && !isRecurring(sequence)), `${assigned}`);
+  assert.notEqual(assigned[0], assigned[1]);
+  assert.deepEqual(planSequences(banks), plan, "the plan is deterministic");
 });
 
 test("a grown bank yields to accepted plans and keeps its existing positions when it can", () => {

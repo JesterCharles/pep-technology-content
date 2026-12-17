@@ -1,0 +1,124 @@
+// Practice quiz: Databases and networking: where the data lives and how traffic reaches it
+// Original questions written 2026-12-16 against the AWS Certified Cloud Practitioner (CLF-C02) exam guide v1.3. Formative practice. Titles name the objective id each item practises.
+
+$CATEGORY: aws-prep/cloud-practitioner-domains/aws-databases-and-networking
+
+// [tag:fast-track] [tag:practice] [tag:aws-prep] [tag:cloud-practitioner-domains] [tag:aws-databases-and-networking]
+::o1 vendor needs host access::A vendor's inventory software requires administrator access to the operating system of its database server so the vendor can install a custom agent there. Where should the team run this database on AWS? {
+~Standard Amazon RDS, adding the agent from the console#Not quite. Standard Amazon RDS is managed, so you do not get operating system access to the host.
+~Amazon DynamoDB, with the agent in a Lambda function#Not quite. DynamoDB is a serverless NoSQL service with no host for you to log in to.
+=On Amazon EC2, managed by the team itself#Correct. A self-managed database on EC2 gives full OS control, at the cost of doing patching and backups yourself.
+~Amazon Aurora, with the agent on a read replica#Not quite. Aurora is a managed relational engine, so its hosts are not open to customer software.
+}
+
+// [tag:fast-track] [tag:practice] [tag:aws-prep] [tag:cloud-practitioner-domains] [tag:aws-databases-and-networking]
+::o1 player sessions by id::A mobile game stores each player's session as a small record looked up by player ID. Traffic jumps to millions of requests during events, needs single-digit millisecond responses, and the team wants no servers to manage. Which database fits? {
+=Amazon DynamoDB#Correct. DynamoDB is a serverless key-value and document database built for fast lookups at very large scale.
+~Amazon RDS for MySQL#Not quite. RDS runs relational databases on instances you size, which is more than simple lookups by key need.
+~Amazon Neptune#Not quite. Neptune is a graph database for data defined by relationships, not simple lookups by ID.
+~Amazon Redshift data warehouse#Not quite. Redshift is a data warehouse for analytics queries, not fast per-player lookups.
+}
+
+// [tag:fast-track] [tag:practice] [tag:aws-prep] [tag:cloud-practitioner-domains] [tag:aws-databases-and-networking]
+::o1 same catalog queries repeat::The shop's product pages run the same few PostgreSQL queries thousands of times a minute, and the database CPU is climbing. The data changes only a few times a day. What should the team put in front of the database? {
+=Amazon ElastiCache#Correct. ElastiCache keeps hot query results in memory, so fewer reads reach the database.
+~A second Amazon RDS database in another Region#Not quite. A copy in another Region adds disaster recovery, not a fast layer for repeated reads.
+~Amazon DocumentDB#Not quite. DocumentDB is a managed document database compatible with MongoDB, not a cache.
+~AWS Database Migration Service (AWS DMS)#Not quite. AWS DMS moves data between databases; it does not speed up live reads.
+}
+
+// [tag:fast-track] [tag:practice] [tag:aws-prep] [tag:cloud-practitioner-domains] [tag:aws-databases-and-networking]
+::o1 fraud rings between accounts::A bank's fraud team wants to find rings of accounts linked through shared phones, addresses and transfers, often several hops apart. Which database is built for queries like this? {
+~Amazon ElastiCache#Not quite. ElastiCache is an in-memory cache that speeds up reads; it is not built to walk relationships.
+=Amazon Neptune#Correct. Neptune is a graph database for highly connected data, such as accounts linked by shared details.
+~Amazon DocumentDB#Not quite. DocumentDB stores JSON-like documents compatible with MongoDB, not networks of relationships.
+~Amazon DynamoDB#Not quite. DynamoDB excels at fast key-value lookups, not at following links several hops deep.
+}
+
+// [tag:fast-track] [tag:practice] [tag:aws-prep] [tag:cloud-practitioner-domains] [tag:aws-databases-and-networking]
+::o1 oracle schema to postgres::Which AWS tool converts tables, views and stored procedures written for one database engine, such as Oracle, into the format of another engine? {
+~AWS Migration Hub#Not quite. Migration Hub tracks the progress of migrations in one place; it does not convert database schemas or code.
+~AWS Application Migration Service#Not quite. That service rehosts whole servers on AWS; it does not convert database schemas.
+~AWS CloudFormation#Not quite. CloudFormation creates AWS resources from templates; it does not rewrite database code.
+=AWS Schema Conversion Tool (AWS SCT)#Correct. AWS SCT converts schema and database code from one engine to another, as in Oracle to PostgreSQL. DMS Schema Conversion, a feature of AWS DMS, builds on the same engine.
+}
+
+// [tag:fast-track] [tag:practice] [tag:aws-prep] [tag:cloud-practitioner-domains] [tag:aws-databases-and-networking]
+::o1 copy orders while live::A ticket shop must move its MySQL database from its data center to Amazon RDS. The old database has to keep taking orders during the copy, and cutover downtime must be very short. Which service handles the data move? {
+~AWS Schema Conversion Tool (AWS SCT)#Not quite. AWS SCT converts schemas between different engines; MySQL to MySQL needs no conversion.
+~AWS Backup#Not quite. AWS Backup manages backups of AWS resources; it does not migrate a live database into AWS.
+=AWS Database Migration Service#Correct. AWS DMS copies the data while the source keeps running, which keeps downtime short.
+~AWS Storage Gateway#Not quite. Storage Gateway links on-premises storage to AWS storage; it does not migrate database data.
+}
+
+// [tag:fast-track] [tag:practice] [tag:aws-prep] [tag:cloud-practitioner-domains] [tag:aws-databases-and-networking]
+::o2 balancer public database private::The shop's load balancer must be reachable from the internet, but its Amazon RDS database must never be. How should the team place them in the VPC? {
+=Load balancer in public subnets, database in private ones#Correct. Only public subnets route to the internet gateway, so the database stays unreachable from outside.
+~Both in public subnets, protected by strong passwords#Not quite. A database in a public subnet can be exposed; passwords alone are not network isolation.
+~Both in private subnets, behind a NAT gateway#Not quite. A NAT gateway allows outbound connections only, so users could not reach the load balancer.
+~Database in a public subnet, load balancer in a private one#Not quite. This is backwards; it hides the entry point and exposes the data.
+}
+
+// [tag:fast-track] [tag:practice] [tag:aws-prep] [tag:cloud-practitioner-domains] [tag:aws-databases-and-networking]
+::o2 private servers need updates::EC2 instances in a private subnet must download operating system updates from the internet, but nothing on the internet may open a connection to them. What should the team add? {
+~An internet gateway route in the private subnet's route table#Not quite. That route would make the subnet public and expose the instances to inbound traffic.
+~A security group rule allowing all inbound traffic#Not quite. That opens the instances to inbound connections, the opposite of the goal.
+~An AWS Site-to-Site VPN connection#Not quite. Site-to-Site VPN links an office network to the VPC; it is not a path to the public internet.
+=A NAT gateway in a public subnet#Correct. A NAT gateway lets private instances start outbound connections while blocking unsolicited inbound ones.
+}
+
+// [tag:fast-track] [tag:practice] [tag:aws-prep] [tag:cloud-practitioner-domains] [tag:aws-databases-and-networking]
+::o2 what makes subnet public::What makes a subnet in a VPC a public subnet? {
+~It has a network ACL that allows all traffic#Not quite. Network ACLs filter traffic; they do not give a subnet a path to the internet.
+=Its route table points to an internet gateway#Correct. A route to an internet gateway is what makes a subnet public.
+~It holds an Elastic Load Balancing load balancer#Not quite. Load balancers can also run in private subnets for internal traffic.
+~It is the first subnet created in the VPC#Not quite. Creation order does not matter; the route table decides.
+}
+
+// [tag:fast-track] [tag:practice] [tag:aws-prep] [tag:cloud-practitioner-domains] [tag:aws-databases-and-networking]
+::o2 block one address range::Logs show attacks on a clinic's app from one known IP address range. The team must block that range for every instance in a subnet, even ones launched later with the wrong security group. What should it use? {
+~A security group deny rule#Not quite. Security groups support allow rules only, so they cannot deny a range.
+~A new route table without that range#Not quite. Route tables direct outbound traffic; they do not filter who can connect in.
+~A NAT gateway in front of the subnet#Not quite. A NAT gateway handles outbound traffic from private subnets; it is not a filter for attackers.
+=A network ACL deny rule#Correct. Network ACLs work at the subnet level and support both allow and deny rules.
+}
+
+// [tag:fast-track] [tag:practice] [tag:aws-prep] [tag:cloud-practitioner-domains] [tag:aws-databases-and-networking]
+::o2 return traffic allowed::A security group allows inbound HTTPS to a web server. Which statement describes how it treats the server's replies to those requests? {
+=Replies are allowed because security groups are stateful#Correct. A security group automatically allows return traffic for requests it let in.
+~Replies are blocked unless an outbound rule allows them#Not quite. That describes a network ACL, which is stateless and needs explicit return rules.
+~Replies are checked against the subnet's route table first#Not quite. Route tables decide where traffic goes; they do not filter return traffic.
+~Replies are allowed only for instances in public subnets#Not quite. Statefulness works the same in public and private subnets.
+}
+
+// [tag:fast-track] [tag:practice] [tag:aws-prep] [tag:cloud-practitioner-domains] [tag:aws-databases-and-networking]
+::o3 steady private bulk link::An insurer moves large volumes of data between its data center and AWS every night. It wants consistent network performance over a dedicated private connection instead of the public internet. Which service fits? {
+~AWS Site-to-Site VPN#Not quite. Site-to-Site VPN encrypts traffic over the public internet, so performance can vary.
+~Amazon CloudFront#Not quite. CloudFront delivers content to end users from edge locations, not bulk data from a data center.
+=AWS Direct Connect#Correct. Direct Connect gives a dedicated private network connection from your premises to AWS.
+~AWS Client VPN#Not quite. Client VPN connects individual users' devices, not a whole data center.
+}
+
+// [tag:fast-track] [tag:practice] [tag:aws-prep] [tag:cloud-practitioner-domains] [tag:aws-databases-and-networking]
+::o3 staff laptops at home::Which AWS networking service lets individual employees connect from their own laptops to resources in a VPC, with no office network involved? {
+~AWS Site-to-Site VPN#Not quite. Site-to-Site VPN connects a whole on-premises network to a VPC, not single devices.
+~AWS Transit Gateway#Not quite. Transit Gateway is a hub that connects many VPCs and networks, not individual laptops.
+=AWS Client VPN#Correct. Client VPN is a managed VPN that individual users connect to from their own devices.
+~AWS Direct Connect#Not quite. Direct Connect is a dedicated line from a data center, not access from home laptops.
+}
+
+// [tag:fast-track] [tag:practice] [tag:aws-prep] [tag:cloud-practitioner-domains] [tag:aws-databases-and-networking]
+::o3 udp game static ips::A multiplayer game server uses UDP, and players are worldwide. The studio wants fixed IP addresses for its clients and traffic carried over the AWS global network to the nearest healthy Region. Which service fits? {
+~Amazon CloudFront#Not quite. CloudFront caches and delivers web content; it is not built for this UDP game traffic.
+=AWS Global Accelerator#Correct. Global Accelerator gives static anycast IP addresses and routes traffic over the AWS network to healthy endpoints.
+~Amazon API Gateway#Not quite. API Gateway creates and manages HTTP, REST and WebSocket APIs, not UDP game traffic.
+~Amazon Route 53 latency-based routing#Not quite. Route 53 answers DNS queries; it gives no static IP entry points and does not carry the traffic.
+}
+
+// [tag:fast-track] [tag:practice] [tag:aws-prep] [tag:cloud-practitioner-domains] [tag:aws-databases-and-networking]
+::o3 dns picks the region::The shop now runs in two Regions. The team wants the shop's domain name to send each user to the Region with the lowest latency, and to stop sending users to a Region that fails health checks. Which service does this? {
+~AWS Transit Gateway#Not quite. Transit Gateway connects VPCs and on-premises networks through a central hub; it does not answer DNS.
+=Amazon Route 53#Correct. Route 53 is the DNS service, with latency-based routing and health checks for failover.
+~Elastic Load Balancing#Not quite. A load balancer spreads traffic within one Region; it does not choose between Regions by DNS.
+~AWS PrivateLink#Not quite. PrivateLink exposes services privately between VPCs; it does not route public users.
+}

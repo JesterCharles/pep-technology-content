@@ -82,6 +82,26 @@ test("the tier tag follows the course: foundational for Foundation courses, stan
   assert.ok(both.some((problem) => /must not carry \[tag:standard-fast\] in a foundational course/.test(problem)), `${both}`);
 });
 
+test("the Fast-only AWS prep course is fast-track, and no course carries another course's tier", () => {
+  assert.equal(tierOf("aws-prep"), "fast-track");
+  const fastIndex = {
+    courses: new Set([...index.courses, "aws-prep"]),
+    modules: new Map([...index.modules, ["cloud-practitioner-domains", "aws-prep"]]),
+    topics: new Map([...index.topics, ["aws-cloud-concepts", { course: "aws-prep", module: "cloud-practitioner-domains" }]]),
+  };
+  const aws = { kind: "practice", index: fastIndex, course: "aws-prep", module: "cloud-practitioner-domains", topic: "aws-cloud-concepts" };
+  const awsLine = tagLine({ kind: "practice", topics: ["aws-cloud-concepts"], index: fastIndex });
+  assert.equal(awsLine, "// [tag:fast-track] [tag:practice] [tag:aws-prep] [tag:cloud-practitioner-domains] [tag:aws-cloud-concepts]");
+  assert.deepEqual(tagProblems(bank(question("o1 a", awsLine)), aws), []);
+  for (const other of ["standard-fast", "foundational"]) {
+    const problems = tagProblems(bank(question("o1 a", awsLine.replace("fast-track", other))), aws);
+    assert.ok(problems.some((problem) => /missing \[tag:fast-track\]/.test(problem)), `${problems}`);
+    assert.ok(problems.some((problem) => problem.includes(`must not carry [tag:${other}] in a fast-track course`)), `${problems}`);
+  }
+  const extra = tagProblems(bank(question("o1 a", `${goodPractice} [tag:fast-track]`)), practice);
+  assert.ok(extra.some((problem) => /must not carry \[tag:fast-track\] in a foundational course/.test(problem)), `${extra}`);
+});
+
 test("tag format failures name the question and the rule", () => {
   const cases = [
     [null, /line directly above it must be its \/\/ \[tag:\.\.\.\] comment/],
