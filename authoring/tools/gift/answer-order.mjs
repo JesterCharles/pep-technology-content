@@ -164,6 +164,18 @@ export function isRecurring(sequence) {
   return false;
 }
 
+// Banks up to this length get every candidate sequence; longer banks (a
+// 15-question domain quiz, a 65-question practice exam) would mean 4^length
+// candidates, so the planner draws theirs from seeded shuffles instead.
+export const ENUMERABLE_LENGTH = 10;
+
+// A deterministic balanced candidate for a long bank: the letters ABCD repeated
+// to the bank's length (counts differ by at most one), shuffled by a seed.
+export function longCandidate(length, label, attempt) {
+  const items = Array.from({ length }, (_, index) => `${LETTERS[index % LETTERS.length]}${String(index).padStart(5, "0")}`);
+  return seededOrder(items, `${label}:${attempt}`).map((item) => item[0]).join("");
+}
+
 export function candidateSequences(length) {
   const output = [];
   const walk = (prefix) => {
@@ -225,6 +237,20 @@ export function planSequences(banks) {
       }
     }
     if (!pending.length) continue;
+    if (length > ENUMERABLE_LENGTH) {
+      // Long bank: take the first seeded shuffle that is balanced,
+      // non-recurring and unused (a fresh one is found within a few tries).
+      for (const bank of pending) {
+        let chosen = null;
+        for (let attempt = 0; !chosen; attempt += 1) {
+          const candidate = longCandidate(length, bank.path, attempt);
+          if (isBalanced(candidate) && !isRecurring(candidate) && !used.has(candidate)) chosen = candidate;
+        }
+        used.set(chosen, 1);
+        plan.set(bank.path, chosen);
+      }
+      continue;
+    }
     const candidates = candidateSequences(length);
     const buckets = new Map();
     for (const candidate of seededOrder(candidates, `length-${length}`)) {
