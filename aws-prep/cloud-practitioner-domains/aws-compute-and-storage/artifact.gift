@@ -1,0 +1,124 @@
+// Practice quiz: Compute and storage: where the shop API runs and where its files live
+// Original questions written 2026-12-16 against the AWS Certified Cloud Practitioner (CLF-C02) exam guide v1.3. Formative practice. Titles name the objective id each item practises.
+
+$CATEGORY: aws-prep/cloud-practitioner-domains/aws-compute-and-storage
+
+// [tag:fast-track] [tag:practice] [tag:aws-prep] [tag:cloud-practitioner-domains] [tag:aws-compute-and-storage]
+::o1 portfolio site simple server::Which AWS compute service bundles a virtual server, storage and networking at a predictable monthly price for small sites with little setup? {
+~Amazon Elastic Kubernetes Service (Amazon EKS)#Not quite. Amazon EKS runs Kubernetes clusters, far more than a small site needs.
+=Amazon Lightsail#Correct. Lightsail packages compute, storage and networking into simple plans for small workloads.
+~AWS Outposts#Not quite. Outposts puts AWS racks in your own building, which is not a simple small-site option.
+~AWS Batch#Not quite. AWS Batch queues and runs batch computing jobs, not always-on websites.
+}
+
+// [tag:fast-track] [tag:practice] [tag:aws-prep] [tag:cloud-practitioner-domains] [tag:aws-compute-and-storage]
+::o1 overnight genome jobs::A genomics lab submits thousands of analysis jobs each evening, and some run for six hours. It wants AWS to queue the jobs and provision the right compute for them. Which service should it use? {
+~AWS Lambda#Not quite. Lambda functions have a maximum run time far shorter than six hours.
+=AWS Batch#Correct. AWS Batch plans, schedules and runs batch jobs and provisions the compute they need.
+~Amazon Lightsail#Not quite. Lightsail offers simple fixed-price servers, not job queues that provision compute.
+~AWS Elastic Beanstalk#Not quite. Elastic Beanstalk deploys and runs web applications, not queued batch jobs.
+}
+
+// [tag:fast-track] [tag:practice] [tag:aws-prep] [tag:cloud-practitioner-domains] [tag:aws-compute-and-storage]
+::o1 cpu bound transcoding::A video platform converts uploaded clips into several formats. The work keeps the processors busy all the time, while memory and disk use stay modest. Which Amazon EC2 instance family should it start from? {
+~Memory optimized#Not quite. Memory optimized instances suit large in-memory datasets, which this workload does not have.
+~Storage optimized#Not quite. Storage optimized instances give fast local disk access to very large datasets.
+~General purpose burstable#Not quite. Burstable instances suit light load with short peaks, not processors busy all the time.
+=Compute optimized#Correct. Compute optimized instances suit compute-bound work such as media transcoding.
+}
+
+// [tag:fast-track] [tag:practice] [tag:aws-prep] [tag:cloud-practitioner-domains] [tag:aws-compute-and-storage]
+::o1 containers without servers::The shop API already ships as a Docker image, and the team plans to run it with Amazon ECS. The team does not want to choose, patch or scale any EC2 instances for the cluster. What should the tasks run on? {
+~Amazon EC2 Auto Scaling group#Not quite. An Auto Scaling group still gives the team EC2 instances to choose and patch.
+~Amazon Lightsail#Not quite. Lightsail offers simple virtual servers; it is not a launch type for Amazon ECS tasks.
+=AWS Fargate#Correct. Fargate is serverless compute for containers, so no EC2 instances are left to manage.
+~AWS Outposts#Not quite. Outposts runs AWS infrastructure on premises; the team would still manage capacity there.
+}
+
+// [tag:fast-track] [tag:practice] [tag:aws-prep] [tag:cloud-practitioner-domains] [tag:aws-compute-and-storage]
+::o1 upload the jar only::A two-person team wants to upload its Spring Boot application and let AWS handle capacity, load balancing, scaling and health monitoring, while still being able to see the EC2 instances underneath. Which service matches? {
+~Amazon Elastic Container Registry (Amazon ECR)#Not quite. Amazon ECR stores container images; it does not deploy or run an application.
+=AWS Elastic Beanstalk#Correct. Elastic Beanstalk deploys your code and handles provisioning, load balancing and scaling for you.
+~AWS Batch#Not quite. AWS Batch runs queued batch jobs, not a long-running web application.
+~AWS CloudFormation#Not quite. CloudFormation creates resources you describe in templates; it does not take an app and run it for you.
+}
+
+// [tag:fast-track] [tag:practice] [tag:aws-prep] [tag:cloud-practitioner-domains] [tag:aws-compute-and-storage]
+::o2 failed health check overnight::One EC2 instance in the shop API's Auto Scaling group starts failing its health checks in the middle of the night. Nobody is on call. What does the Auto Scaling group do? {
+~It waits for an engineer to approve a replacement#Not quite. Replacing unhealthy instances is automatic; no approval is needed.
+~It moves the whole group to a different Region#Not quite. An Auto Scaling group works within one Region; it does not relocate itself.
+~It restarts the instance's operating system in place#Not quite. Auto Scaling replaces an unhealthy instance rather than repairing it.
+=It terminates the instance and launches a new one#Correct. Auto Scaling replaces unhealthy instances to keep the group at its desired size.
+}
+
+// [tag:fast-track] [tag:practice] [tag:aws-prep] [tag:cloud-practitioner-domains] [tag:aws-compute-and-storage]
+::o2 load balancer job::What is the main job of an Application Load Balancer placed in front of EC2 instances in several Availability Zones? {
+~To add instances when average CPU rises#Not quite. Adding instances is the job of Amazon EC2 Auto Scaling, not the load balancer.
+~To cache API responses at edge locations#Not quite. Caching at edge locations is what Amazon CloudFront does.
+=To route requests to healthy instances#Correct. The load balancer sends traffic only to healthy targets, in any of the AZs.
+~To store session data that instances share#Not quite. A load balancer routes requests; shared session data needs a store such as a cache or database.
+}
+
+// [tag:fast-track] [tag:practice] [tag:aws-prep] [tag:cloud-practitioner-domains] [tag:aws-compute-and-storage]
+::o2 minimum during quiet hours::An Auto Scaling group for a booking app has a minimum of 2 instances, a maximum of 10, and a policy that tracks average CPU. Traffic is almost zero between 2 and 5 in the morning. What happens then? {
+~The group stops every instance to save money#Not quite. The group never goes below its minimum, which is 2 here.
+~The group stays at 10 instances to be ready for morning#Not quite. The policy scales in when load drops, so idle instances are removed.
+=The group scales in, but keeps at least 2 instances#Correct. Scaling in removes unneeded capacity down to the minimum size.
+~The group sends the extra load to a second Region#Not quite. An Auto Scaling group changes instance count within its Region; it does not route traffic.
+}
+
+// [tag:fast-track] [tag:practice] [tag:aws-prep] [tag:cloud-practitioner-domains] [tag:aws-compute-and-storage]
+::o3 invoices kept for audits::The shop stores PDF invoices in Amazon S3. They are opened often in the first month, almost never after, and must be kept for seven years. Auditors give two days' notice before they need one. What keeps storage cost lowest? {
+=A lifecycle rule to S3 Glacier Deep Archive#Correct. Deep Archive is the lowest-cost class, and its retrieval time of hours fits the notice period.
+~Keep them in S3 Standard and delete them by hand later#Not quite. S3 Standard costs the most per GB here and manual deletion risks losing records.
+~Store them in S3 One Zone-IA for the full seven years#Not quite. One Zone-IA costs more than archive classes and is not resilient to the loss of an AZ.
+~Copy them to an Amazon EBS volume after one month#Not quite. EBS is block storage for an EC2 instance, not a cheap long-term archive for files.
+}
+
+// [tag:fast-track] [tag:practice] [tag:aws-prep] [tag:cloud-practitioner-domains] [tag:aws-compute-and-storage]
+::o3 scratch files can vanish::A rendering job writes large temporary scratch files that it can rebuild at any time. It needs the fastest local disk on the EC2 host and does not care if the data is lost when the instance stops. Which storage fits? {
+~Amazon EBS volume#Not quite. EBS volumes persist independently of the instance, which this throwaway data does not need.
+~Amazon EFS file system#Not quite. EFS is a shared network file system, not the fastest disk local to one host.
+~S3 Glacier Instant Retrieval#Not quite. That class is for rarely accessed archive data, not working scratch files.
+=Instance store#Correct. Instance store is disk on the host itself, fast and temporary, lost when the instance stops.
+}
+
+// [tag:fast-track] [tag:practice] [tag:aws-prep] [tag:cloud-practitioner-domains] [tag:aws-compute-and-storage]
+::o3 shared folder many instances::Several Linux EC2 instances in different Availability Zones must read and write the same folder of product images at the same time. Which storage service is designed for this? {
+=Amazon Elastic File System#Correct. EFS is a managed file system that many Linux instances across AZs can use at once.
+~Amazon Elastic Block Store (Amazon EBS)#Not quite. An EBS volume lives in one AZ and is normally attached to one instance at a time.
+~Instance store#Not quite. Instance store is local to a single host and cannot be shared across AZs.
+~AWS Storage Gateway#Not quite. Storage Gateway connects on-premises systems to AWS storage; it is not a shared file system for EC2.
+}
+
+// [tag:fast-track] [tag:practice] [tag:aws-prep] [tag:cloud-practitioner-domains] [tag:aws-compute-and-storage]
+::o3 keep the office file server::A dental clinic wants to keep using its file server in the office, but store the files in Amazon S3, with recently used files still opening quickly from a local cache. Which service connects the two? {
+~AWS Elastic Disaster Recovery#Not quite. That service replicates whole servers to AWS so you can recover them after a disaster.
+=AWS Storage Gateway#Correct. Storage Gateway gives on-premises systems access to cloud storage, with local caching.
+~Amazon FSx#Not quite. FSx runs managed file systems in AWS; by itself it does not cache files in the office.
+~AWS Backup#Not quite. AWS Backup centrally schedules and keeps backups of AWS resources.
+}
+
+// [tag:fast-track] [tag:practice] [tag:aws-prep] [tag:cloud-practitioner-domains] [tag:aws-compute-and-storage]
+::o3 one backup policy everywhere::Which AWS service applies one backup schedule and retention period across Amazon EBS, Amazon RDS and Amazon EFS from a single console? {
+=AWS Backup#Correct. AWS Backup centralizes backup schedules and retention across many AWS services.
+~AWS Elastic Disaster Recovery#Not quite. It continuously replicates servers for fast recovery; it is not a backup policy tool across services.
+~Amazon S3 lifecycle rules#Not quite. Lifecycle rules move or expire S3 objects; they do not back up EBS, RDS or EFS.
+~AWS Storage Gateway#Not quite. Storage Gateway links on-premises storage to AWS; it is not a central backup manager.
+}
+
+// [tag:fast-track] [tag:practice] [tag:aws-prep] [tag:cloud-practitioner-domains] [tag:aws-compute-and-storage]
+::o4 identical environments every time::The shop team must create staging and production with exactly the same networks, servers and databases, rebuild them on demand, and review every change in a pull request. Which approach fits? {
+=Templates deployed with AWS CloudFormation#Correct. Infrastructure as code with CloudFormation builds the same stack every time from a versioned template.
+~Clicking through the AWS Management Console each time#Not quite. The Console suits one-off tasks; manual clicks are hard to repeat exactly and to review.
+~Typing AWS CLI commands during each release#Not quite. Ad hoc CLI commands are scriptable but are not a reviewed description of the whole stack.
+~Calling an AWS SDK from the application at startup#Not quite. SDKs let application code call AWS services; they are not meant for building whole environments.
+}
+
+// [tag:fast-track] [tag:practice] [tag:aws-prep] [tag:cloud-practitioner-domains] [tag:aws-compute-and-storage]
+::o4 factory floor processing::A car parts maker must process machine data inside its own plant for very low latency, while its customer portal runs in an AWS Region. It wants the same AWS APIs and tools in both places. Which setup fits? {
+~A cloud-only design in one AWS Region#Not quite. Processing only in a Region would add network distance between the machines and the work.
+~A fully on-premises design with no AWS Region#Not quite. That drops the Region the customer portal already runs in, and the same AWS tooling.
+=Hybrid, with AWS Outposts in the plant#Correct. Outposts brings AWS infrastructure and APIs on premises, linked to the Region, which is a hybrid model.
+~A multi-Region design using two AWS Regions#Not quite. A second Region is still remote from the plant floor, so latency to the machines stays high.
+}
