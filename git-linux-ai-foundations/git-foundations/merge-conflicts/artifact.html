@@ -625,7 +625,7 @@ Start with npm start
 =======
 Start with npm run dev
 &gt;&gt;&gt;&gt;&gt;&gt;&gt; docs</code></pre>
-        <p class="ex-cap">The file now holds only <code>Start with npm run dev</code>:</p>
+        <p class="ex-cap">Example only: these names are not in your terminal. The file now holds only <code>Start with npm run dev</code>:</p>
         <pre class="ex"><code>$ git add README.md
 $ git commit -m &quot;Merge docs&quot;</code></pre>
       </div>
@@ -1662,9 +1662,14 @@ check:function(step,ev,R,g,C){
  var ta=MC.edit(step),unsaved='';
  if(ta&&ev.sub==='add'&&MCED.dirty(step)){unsaved=' Your editor still has unsaved changes: press Save, then stage the file again.';}
  if(ev.sub==='merge'&&ev.failed&&!R.merge&&!ev.aborted){
+  if(/abort/.test(ev.line)&&R.isAncestor(R.heads[br],R.headId())){return 'This merge is already committed, so there is nothing to back out of. Press Restart activity to get the conflict back.';}
   if(/abort/.test(ev.line)){return 'There is no merge to back out of yet: start it with '+C('git merge '+br)+'.';}
   if(R.dirtyTracked().length){return 'Git refused the merge, because it would overwrite your saved edit. Press Restart activity, then start with the merge.';}}
  if(step===2){
+  if(ev.commit&&ev.wasMerge){return 'That committed the merge, so there is nothing left to back out of. This task only looks: press Restart activity, then start the merge again.';}
+  if(ev.sub==='merge'&&ev.uptodate&&!R.merge){if(!R.isAncestor(R.heads[br],R.headId())){return 'That brought in nothing new. Name the branch the task asks you to merge.';}
+   return C(br)+' is already merged into '+C('main')+', so Git has nothing to do. Press Restart activity to get the conflict back.';}
+
   if(ev.sub==='merge'&&ev.conflict){g.merge=1;g.abort=0;return 'Git merged '+C('styles.css')+' on its own, because only '+C('sale-banner')+' changed it, and stopped on '+C('index.html')+', where both branches changed the banner line.';}
   if(ev.sub==='merge'&&ev.aborted){if(g.merge){g.abort=1;}return g.status?'Backed out: '+C('main')+' and its files are as they were before the merge.':'Backed out. Start the merge again and look at it with '+C('git status')+' before you back out.';}
   if(ev.sub==='merge'&&!ev.conflict&&R.merge){return 'This merge is still stopped. Look at it with '+C('git status')+', or back out of it.';}
@@ -1703,7 +1708,7 @@ var TOPIC=GITSIM.topic(MCCFG);
    into the simulated working copy, then the topic's check gives feedback and ticks the checklist. */
 var MCED=(function(){var api=null;
 function gut(ta){var n=ta.value.split('\n').length;if(/\n$/.test(ta.value)){n--;}n=Math.max(n,1);var g=ta.parentNode.querySelector('.pep-editor__gutter');
- var s=[];for(var i=1;i<=n;i++){s.push(i);}if(g){g.textContent=s.join('\n');}var lh=parseFloat(getComputedStyle(ta).lineHeight)||20;ta.style.height=(n*lh+24)+'px';}
+ var s=[];for(var i=1;i<=n;i++){s.push(i);}if(g){g.textContent=s.join('\n');}var lh=parseFloat(getComputedStyle(ta).lineHeight)||20;ta.style.height=(ta.value.split('\n').length*lh+24)+'px';}
 function dirty(step){var ta=MC.edit(step);if(!ta||!api){return false;}var t=api.S.t;return ta.value!==t.edLoaded;}
 function sync(step){var ta=MC.edit(step);if(!ta){return;}gut(ta);var st=document.getElementById('ed-'+step+'-state');if(st){st.textContent=dirty(step)?'Not saved':'Saved';}}
 function save(step){var S=api.S;if(S.step!==step){return;}var t=S.t,R=t.R,ta=MC.edit(step),file=MC.FILE[step],v=ta.value;
@@ -1854,6 +1859,9 @@ function afterComplete(n,was){openLeft();if(pageDone&&!was&&n!==N&&S.step!==N){g
 /* Practice terminal */
 function prompt(){return TOPIC.prompt?TOPIC.prompt(S):'$';}
 function syncPrompt(){qa('#activity-'+S.step+' .cmdline .pr').forEach(function(x){x.textContent=prompt();});}
+/* After a command, bring its reply, and Continue once it is available, into view if they are below the screen. */
+function showReply(inp){var f=fbFor(S.step),s=A[S.step-1],o={block:'nearest',inline:'nearest'};if(!f||!f.scrollIntoView||!f.textContent.trim()){return;}
+  f.scrollIntoView(o);if((s.completed||s.canContinue)&&nextBtn&&!nextBtn.disabled&&nextBtn.getBoundingClientRect().bottom-inp.getBoundingClientRect().top<window.innerHeight){nextBtn.scrollIntoView(o);}}
 function runTerminal(box){
   if(!box){return;}var inp=box.querySelector('input[type="text"]');if(!inp||inp.disabled){return;}
   var line=inp.value,H=HIST[inp.id]||(HIST[inp.id]={l:[],i:0});if(line.trim()){H.l.push(line);attempt();}H.i=H.l.length;
@@ -1865,7 +1873,7 @@ function runTerminal(box){
     if(gd>(GHI[n0]||0)||r.progress){GHI[n0]=Math.max(GHI[n0]||0,gd);}else{FAIL[n0]=(FAIL[n0]||0)+1;freeAfterTwo(n0,FAIL[n0]);}}}
   /* The topic just finished: move focus to the completion panel, whose heading announces it once. */
   if(pageDone&&!wasDone&&S.step===N){var dh=$('done-h');if(dh){dh.focus();return;}}
-  inp.focus();}
+  inp.focus();showReply(inp);}
 
 /* Restart: only the current activity returns to its authored start. Navigation access, required time and every
    other activity stay as they are; completion becomes stale until every required activity is complete again. */

@@ -159,6 +159,7 @@ html.pep-js .pep-activity + .pep-activity { margin-top: 0; }
 [data-pep-teaching] ul { margin: 0 0 12px; }
 [data-pep-teaching] li + li { margin-top: 4px; }
 .ex { margin: 0 0 12px; padding: 8px 12px; border: 1px solid var(--pep-line-strong); border-radius: var(--pep-radius-sm); background: var(--pep-sunken); color: var(--pep-text-strong); font: 400 14px/20px var(--pep-font-mono); white-space: pre-wrap; overflow-wrap: anywhere; }
+.nb, .pep-table td code.nb { white-space: nowrap; }
 .ex-cap { margin: 0 0 4px; font: 600 13px/20px var(--pep-font-sans); color: var(--pep-text-muted); }
 [data-pep-workspace] { display: flex; flex-direction: column; gap: 16px; min-width: 0; padding: 24px; border: 1px solid var(--pep-line-strong); border-radius: var(--pep-radius-lg); background: var(--pep-card); }
 [data-pep-task] { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
@@ -561,19 +562,19 @@ html:not(.pep-js) [data-pep-quickref-close] { display: none; }
 <section class="pep-activity" id="activity-3" data-pep-activity aria-labelledby="teach-3-h" data-pep-attempts="0" data-pep-settled="false" data-pep-completed="false" data-pep-credit="0" data-pep-grade="0" data-pep-continue="false">
   <div class="pep-regions pep-regions--path">
     <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
-      <h2 class="pep-activity-heading" id="teach-3-h" tabindex="-1">Ignore case or flip the match with <code>-i</code> and <code>-v</code></h2>
+      <h2 class="pep-activity-heading" id="teach-3-h" tabindex="-1">Ignore case or flip the match with <code class="nb">-i</code> and <code class="nb">-v</code></h2>
       <div data-pep-teaching>
         <p>An option goes after <code>grep</code> and before the pattern. Two options change which lines are kept:</p>
         <div class="pep-table-wrap"><table class="pep-table">
           <caption class="vh">What grep keeps from app.log with no option, with -i and with -v</caption>
-          <thead><tr><th scope="col">Command</th><th scope="col">Keeps</th><th scope="col">From <code>app.log</code></th></tr></thead>
+          <thead><tr><th scope="col">Command</th><th scope="col">Keeps</th><th scope="col">From <code class="nb">app.log</code></th></tr></thead>
           <tbody>
             <tr><th scope="row"><code>grep WARN app.log</code></th><td>Lines that contain <code>WARN</code>, exact case</td><td>2 lines</td></tr>
-            <tr><th scope="row"><code>grep -i warn app.log</code></th><td>Lines that contain <code>warn</code> in any case (<code>-i</code>: ignore case)</td><td>2 lines</td></tr>
-            <tr><th scope="row"><code>grep -v WARN app.log</code></th><td>Lines that do not contain <code>WARN</code> (<code>-v</code>: invert the match)</td><td>6 lines</td></tr>
+            <tr><th scope="row"><code>grep -i warn app.log</code></th><td>Lines that contain <code>warn</code> in any case (<code class="nb">-i</code>: ignore case)</td><td>2 lines</td></tr>
+            <tr><th scope="row"><code>grep -v WARN app.log</code></th><td>Lines that do not contain <code>WARN</code> (<code class="nb">-v</code>: invert the match)</td><td>6 lines</td></tr>
           </tbody>
         </table></div>
-        <p>With <code>-i</code>, a lowercase pattern also finds <code>WARN</code>. With <code>-v</code>, every line that does not match is kept.</p>
+        <p>With <code class="nb">-i</code>, a lowercase pattern also finds <code>WARN</code>. With <code class="nb">-v</code>, every line that does not match is kept.</p>
       </div>
     </div></div></div>
     <div class="pep-region pep-region--workspace" data-pep-workspace="activity">
@@ -1044,6 +1045,9 @@ function afterComplete(n,was){openLeft();if(pageDone&&!was&&n!==N&&S.step!==N){g
 /* Practice terminal */
 function prompt(){return TOPIC.prompt?TOPIC.prompt(S):'$';}
 function syncPrompt(){qa('#activity-'+S.step+' .cmdline .pr').forEach(function(x){x.textContent=prompt();});}
+/* After a command, bring its reply, and Continue once it is available, into view if they are below the screen. */
+function showReply(inp){var f=fbFor(S.step),s=A[S.step-1],o={block:'nearest',inline:'nearest'};if(!f||!f.scrollIntoView||!f.textContent.trim()){return;}
+  f.scrollIntoView(o);if((s.completed||s.canContinue)&&nextBtn&&!nextBtn.disabled&&nextBtn.getBoundingClientRect().bottom-inp.getBoundingClientRect().top<window.innerHeight){nextBtn.scrollIntoView(o);}}
 function runTerminal(box){
   if(!box){return;}var inp=box.querySelector('input[type="text"]');if(!inp||inp.disabled){return;}
   var line=inp.value,H=HIST[inp.id]||(HIST[inp.id]={l:[],i:0});if(line.trim()){H.l.push(line);attempt();}H.i=H.l.length;
@@ -1055,7 +1059,7 @@ function runTerminal(box){
     if(gd>(GHI[n0]||0)||r.progress){GHI[n0]=Math.max(GHI[n0]||0,gd);}else{FAIL[n0]=(FAIL[n0]||0)+1;freeAfterTwo(n0,FAIL[n0]);}}}
   /* The topic just finished: move focus to the completion panel, whose heading announces it once. */
   if(pageDone&&!wasDone&&S.step===N){var dh=$('done-h');if(dh){dh.focus();return;}}
-  inp.focus();}
+  inp.focus();showReply(inp);}
 
 /* Restart: only the current activity returns to its authored start. Navigation access, required time and every
    other activity stay as they are; completion becomes stale until every required activity is complete again. */

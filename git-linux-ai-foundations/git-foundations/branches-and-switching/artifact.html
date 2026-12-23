@@ -571,7 +571,7 @@ $ git log --oneline --all
           </tbody>
         </table></div>
         <p>When <code>HEAD</code> moves, Git makes your working-copy files match that branch's newest commit, so files can appear or disappear.</p>
-        <p class="ex-cap">Visiting <code>hotfix</code> and coming back:</p>
+        <p class="ex-cap">Example only: these names are not in your terminal. Visiting <code>hotfix</code> and coming back:</p>
         <pre class="ex"><code>$ git switch hotfix
 Switched to branch 'hotfix'
 $ git switch main
@@ -610,7 +610,7 @@ Switched to branch 'main'</code></pre>
       <h2 class="pep-activity-heading" id="teach-4-h" tabindex="-1">Commit on a branch and watch which name moves</h2>
       <div data-pep-teaching>
         <p>A new commit's parent is the commit you were on. Git then moves only the branch <code>HEAD</code> is on to the new commit; every other branch name stays where it was.</p>
-        <p class="ex-cap">One commit on <code>hotfix</code>:</p>
+        <p class="ex-cap">Example only: these names are not in your terminal. One commit on <code>hotfix</code>:</p>
         <pre class="ex"><code>$ git add cart.html
 $ git commit -m "Fix cart total"
 [hotfix 7c3e9f1] Fix cart total
@@ -661,6 +661,7 @@ $ git log --oneline --all
       <div data-pep-teaching>
         <p>Ana is on <code>coupons</code>, whose work is not ready to ship, and she has already fixed a tax bug in <code>tax.js</code> without committing it. The fix should ship from <code>main</code> on its own.</p>
         <p>A new branch starts at the commit <code>HEAD</code> is on. Uncommitted edits come with you when you switch, as long as the file is the same on both branches. If it differs, Git refuses rather than overwrite your edit:</p>
+        <p class="ex-cap">Example only: these names are not in your terminal.</p>
         <pre class="ex"><code>$ git switch docs
 error: Your local changes to the following files would be overwritten by checkout:
 	README.md
@@ -1544,7 +1545,8 @@ check:function(step,ev,R,g,C){
    heldText=function(){var hb=Object.keys(R.heads).filter(function(b){return b!=='main'&&R.tree(R.heads[b])['tax.js']==='rate = 0.20\n';})[0];return hb?'Your fix is in a commit on '+C(hb)+', not in your working copy.':'Your edit is no longer in your working copy.';};
   var spGiven=ev.argv.slice(2).filter(function(x){return x.charAt(0)!=='-';}).length>=2;
   var ML=ev.switched&&R.dirtyTracked().some(function(s){return s.p==='tax.js';})&&!(ev.created&&!spGiven)?' The '+C('M')+' line above lists '+C('tax.js')+' as a modified file that came along.':'';
-  if(ev.created){if(ev.created!=='fix-tax'){return 'That created '+C(ev.created)+'. The task names the branch '+C('fix-tax')+': press Restart activity and try again.';}
+  if(ev.created){if(ev.created!=='fix-tax'&&g.start&&g.commit){return 'That created '+C(ev.created)+'. Your task is already done, so this branch is extra practice.';}
+   if(ev.created!=='fix-tax'){return 'That created '+C(ev.created)+'. The task names the branch '+C('fix-tax')+': press Restart activity and try again.';}
    if(fx===C0){return C('fix-tax')+' starts where <code>HEAD</code> was, at '+C('coupons')+'\' commit, so it carries the unfinished coupon work. Press Restart activity, and start it from '+C('main')+'.';}
    if(fx===M0&&onB==='fix-tax'&&!edited()){return C('fix-tax')+' starts at '+C('main')+'\'s newest commit, and '+C('tax.js')+' is '+C('main')+'\'s version. '+heldText()+' Press Restart activity to get the edit back.';}
    if(fx===M0&&onB==='fix-tax'){g.start=1;return C('fix-tax')+' starts at '+C('main')+'\'s newest commit, and your '+C('tax.js')+' edit came with you.'+ML;}
@@ -1704,6 +1706,9 @@ function afterComplete(n,was){openLeft();if(pageDone&&!was&&n!==N&&S.step!==N){g
 /* Practice terminal */
 function prompt(){return TOPIC.prompt?TOPIC.prompt(S):'$';}
 function syncPrompt(){qa('#activity-'+S.step+' .cmdline .pr').forEach(function(x){x.textContent=prompt();});}
+/* After a command, bring its reply, and Continue once it is available, into view if they are below the screen. */
+function showReply(inp){var f=fbFor(S.step),s=A[S.step-1],o={block:'nearest',inline:'nearest'};if(!f||!f.scrollIntoView||!f.textContent.trim()){return;}
+  f.scrollIntoView(o);if((s.completed||s.canContinue)&&nextBtn&&!nextBtn.disabled&&nextBtn.getBoundingClientRect().bottom-inp.getBoundingClientRect().top<window.innerHeight){nextBtn.scrollIntoView(o);}}
 function runTerminal(box){
   if(!box){return;}var inp=box.querySelector('input[type="text"]');if(!inp||inp.disabled){return;}
   var line=inp.value,H=HIST[inp.id]||(HIST[inp.id]={l:[],i:0});if(line.trim()){H.l.push(line);attempt();}H.i=H.l.length;
@@ -1715,7 +1720,7 @@ function runTerminal(box){
     if(gd>(GHI[n0]||0)||r.progress){GHI[n0]=Math.max(GHI[n0]||0,gd);}else{FAIL[n0]=(FAIL[n0]||0)+1;freeAfterTwo(n0,FAIL[n0]);}}}
   /* The topic just finished: move focus to the completion panel, whose heading announces it once. */
   if(pageDone&&!wasDone&&S.step===N){var dh=$('done-h');if(dh){dh.focus();return;}}
-  inp.focus();}
+  inp.focus();showReply(inp);}
 
 /* Restart: only the current activity returns to its authored start. Navigation access, required time and every
    other activity stay as they are; completion becomes stale until every required activity is complete again. */

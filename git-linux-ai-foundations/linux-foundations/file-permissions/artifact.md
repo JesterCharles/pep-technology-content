@@ -10,6 +10,8 @@
 
 `ls -l` shows one line per file. It starts with a ten-character permission string, then the link count (a number you can ignore here), owner, group, size in bytes, last change time and name.
 
+Example only: these names are not in your terminal.
+
 ```
 $ ls -l stats.sh
 -rw-r--r-- 1 ana ops 188 Nov 27 14:05 stats.sh
@@ -35,7 +37,7 @@ In each set, `r` is read, `w` is write (change) and `x` is execute (run). A `-` 
 | `4` | `r--` | Read only |
 | `0` | `---` | Nothing |
 
-Ana lets everyone run `setup.sh`, but only she can change it. `chmod` prints nothing when it works:
+Example only: these names are not in your terminal. Ana lets everyone run `setup.sh`, but only she can change it. `chmod` prints nothing when it works:
 
 ```
 $ chmod 755 setup.sh
@@ -47,7 +49,7 @@ Linux checks one set for you: the owner set for your own files, the group set if
 
 `./stats.sh` asks Linux to run the file itself (`./` means this folder), so your set needs `x`, and `r` too, because bash reads the script. `bash stats.sh` runs the program `bash`, which only reads the file, so `r` is enough.
 
-With `stats.sh` still `-rw-r--r--`:
+Example only: these names are not in your terminal. With `stats.sh` still `-rw-r--r--`:
 
 ```
 $ ./stats.sh
@@ -58,7 +60,7 @@ $ bash stats.sh
 
 `api.env` holds an API key, a secret code the app sends to use another company's service. Give each set only what its people need, and check each change.
 
-Ana lets the group read and run `cleanup.sh`, and others only read it:
+Example only: these names are not in your terminal. Ana lets the group read and run `cleanup.sh`, and others only read it:
 
 ```
 $ chmod 754 cleanup.sh

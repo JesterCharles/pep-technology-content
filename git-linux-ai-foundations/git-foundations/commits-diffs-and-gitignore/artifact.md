@@ -38,7 +38,7 @@ index 3b18e51..8c2f4a7 100644
 | `git commit -m "`message`"` | Saves the staging area as a new commit; anything not staged stays in your working copy |
 | `git restore --staged` file | Takes a file back out of the staging area and keeps your edit |
 
-A focused commit of one file:
+Example only: these names are not in your terminal. A focused commit of one file:
 
 ```
 $ git add README.md
@@ -64,7 +64,7 @@ node_modules/
 
 Ana's reviewer approved the `config.js` change she staged earlier, `timeout = 30`. Since then she has tried one more line in the same file, `retries = 3`, which nobody has reviewed. The server has also written two log files into the project.
 
-The files table shows both versions of `config.js`.
+The files table shows `config.js` both staged and changed.
 
 ## Model
 

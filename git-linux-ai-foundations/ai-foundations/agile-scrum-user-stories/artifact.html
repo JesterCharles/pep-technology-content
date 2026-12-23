@@ -784,7 +784,10 @@ criteria:function(v,st){var rest=st.start<0?v:v.slice(0,st.start)+'\n'+v.slice(s
   var prev=out.length?out[out.length-1]:'';
   if(prev&&!marked&&((/^when\b/i.test(l)&&/^given\b/i.test(prev)&&!/\b(when|then)\b/i.test(prev))||(/^(then|and|but)\b/i.test(l)&&/^(given|when)\b/i.test(prev)))){out[out.length-1]+=' '+l;return;}out.push(l);});
  var seen={};return out.filter(function(l){var k=l.toLowerCase().replace(/\W+/g,' ').trim();if(seen[k]||l.split(/\s+/).length<3){return false;}seen[k]=1;return true;});},
-judgeCrit:function(l){var vm=this.VAGUE.exec(l),bm=this.BUILD.exec(l);
+/* What someone knows is not something a tester can look at, unless the outcome also names what they see or receive. A Given or When may say it. */
+MIND:/\b(know|knows|knew|known|aware|understand|understands|understood|realise|realises|realize|realizes|believe|believes|think|thinks)\b/i,
+judgeCrit:function(l){var vm=this.VAGUE.exec(l),bm=this.BUILD.exec(l),tail=l.split(/\bthen\b/i).pop(),mm=this.MIND.exec(tail);
+ if(!vm&&!bm&&mm&&!this.RESULT.test(tail.replace(/\b(then|changes?|changed)\b/gi,' '))){vm=mm;}
  if(vm){return {ok:false,why:'vague',word:vm[0]};}
  if(bm){return {ok:false,why:'build',word:bm[0]};}
  if(!this.RESULT.test(l)){return {ok:false,why:'unknown'};}
@@ -1003,6 +1006,9 @@ function afterComplete(n,was){openLeft();if(pageDone&&!was&&n!==N&&S.step!==N){g
 /* Practice terminal */
 function prompt(){return TOPIC.prompt?TOPIC.prompt(S):'$';}
 function syncPrompt(){qa('#activity-'+S.step+' .cmdline .pr').forEach(function(x){x.textContent=prompt();});}
+/* After a command, bring its reply, and Continue once it is available, into view if they are below the screen. */
+function showReply(inp){var f=fbFor(S.step),s=A[S.step-1],o={block:'nearest',inline:'nearest'};if(!f||!f.scrollIntoView||!f.textContent.trim()){return;}
+  f.scrollIntoView(o);if((s.completed||s.canContinue)&&nextBtn&&!nextBtn.disabled&&nextBtn.getBoundingClientRect().bottom-inp.getBoundingClientRect().top<window.innerHeight){nextBtn.scrollIntoView(o);}}
 function runTerminal(box){
   if(!box){return;}var inp=box.querySelector('input[type="text"]');if(!inp||inp.disabled){return;}
   var line=inp.value,H=HIST[inp.id]||(HIST[inp.id]={l:[],i:0});if(line.trim()){H.l.push(line);attempt();}H.i=H.l.length;
@@ -1014,7 +1020,7 @@ function runTerminal(box){
     if(gd>(GHI[n0]||0)||r.progress){GHI[n0]=Math.max(GHI[n0]||0,gd);}else{FAIL[n0]=(FAIL[n0]||0)+1;freeAfterTwo(n0,FAIL[n0]);}}}
   /* The topic just finished: move focus to the completion panel, whose heading announces it once. */
   if(pageDone&&!wasDone&&S.step===N){var dh=$('done-h');if(dh){dh.focus();return;}}
-  inp.focus();}
+  inp.focus();showReply(inp);}
 
 /* Restart: only the current activity returns to its authored start. Navigation access, required time and every
    other activity stay as they are; completion becomes stale until every required activity is complete again. */

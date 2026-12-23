@@ -18,6 +18,8 @@ Two rules decide whether a script runs: how you name it, and the permissions of 
 
 In a `chmod` mode, each digit (owner, group, others) adds `r` 4, `w` 2 and `x` 1.
 
+Example only: these names are not in your terminal.
+
 ```
 $ chmod 754 tools/report.sh
 $ ./tools/report.sh
@@ -36,7 +38,7 @@ $ git commit -m "Ignore coverage reports"
 
 An assistant's summary is a set of claims, not evidence. A verified result is a check you ran yourself and the output you saw. For each claim, run the command that could prove it false, then report what it printed.
 
-Checking the claim “`tools/report.sh` runs”:
+Example only: these names are not in your terminal. Checking the claim “`tools/report.sh` runs”:
 
 ```
 $ ./tools/report.sh

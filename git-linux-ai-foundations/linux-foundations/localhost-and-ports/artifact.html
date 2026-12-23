@@ -159,6 +159,7 @@ html.pep-js .pep-activity + .pep-activity { margin-top: 0; }
 [data-pep-teaching] ul { margin: 0 0 12px; }
 [data-pep-teaching] li + li { margin-top: 4px; }
 .ex { margin: 0 0 12px; padding: 8px 12px; border: 1px solid var(--pep-line-strong); border-radius: var(--pep-radius-sm); background: var(--pep-sunken); color: var(--pep-text-strong); font: 400 14px/20px var(--pep-font-mono); white-space: pre-wrap; overflow-wrap: anywhere; }
+.nb, .pep-table td code.nb { white-space: nowrap; }
 .ex-cap { margin: 0 0 4px; font: 600 13px/20px var(--pep-font-sans); color: var(--pep-text-muted); }
 [data-pep-workspace] { display: flex; flex-direction: column; gap: 16px; min-width: 0; padding: 24px; border: 1px solid var(--pep-line-strong); border-radius: var(--pep-radius-lg); background: var(--pep-card); }
 [data-pep-task] { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
@@ -647,7 +648,7 @@ Serving HTTP on 0.0.0.0 port 8800 (http://0.0.0.0:8800/) ...</code></pre>
       <h2 class="pep-activity-heading" id="teach-5-h" tabindex="-1">Make a teammate's <code>localhost</code> link work on your machine</h2>
       <div data-pep-teaching>
         <p>A <code>localhost</code> link names the machine that opens it. On your machine, a teammate's link reaches whatever listens on that port here, or nothing.</p>
-        <p class="ex-cap">Lee shares <code>http://localhost:8700/prices.txt</code>. Nothing listens on <code>8700</code> on Ana's machine, so she serves Lee's files there:</p>
+        <p class="ex-cap">Example only: these names are not in your terminal. Lee shares <code>http://localhost:8700/prices.txt</code>. Nothing listens on <code>8700</code> on Ana's machine, so she serves Lee's files there:</p>
         <pre class="ex"><code>$ python3 -m http.server 8700
 Serving HTTP on 0.0.0.0 port 8700 (http://0.0.0.0:8700/) ...
 $ curl http://localhost:8700/prices.txt
@@ -667,7 +668,7 @@ fern 12.00</code></pre>
       <div id="task-5" class="task" data-pep-task data-pep-may-stall>
         <h3>Your task</h3>
         <p class="pep-task-lead" id="task-5-lead">Ben says his payments mock, a stand-in for the real payments service, answers at <code>http://localhost:9000/charge.json</code>. Serve this folder's copy on your machine.</p>
-        <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="probe"><span>See what Ben's link reaches on your machine</span><span class="st"></span></li><li data-goal="serve"><span>Serve this folder on a port that is free here</span><span class="st"></span></li><li data-goal="fetch"><span>Fetch <code>charge.json</code> from your server</span><span class="st"></span></li></ul></section>
+        <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="probe"><span>See what Ben's link reaches on your machine</span><span class="st"></span></li><li data-goal="serve"><span>Serve this folder on a port that is free here</span><span class="st"></span></li><li data-goal="fetch"><span>Fetch <code class="nb">charge.json</code> from your server</span><span class="st"></span></li></ul></section>
         <details class="pep-hint" data-pep-hint data-pep-hint-for="task-5" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 1 for Activity 5</span></summary><div class="pep-hint__body"><span data-pep-hint-target>Ask which program holds the link's port on your machine, not on Ben's.</span> <span data-pep-hint-step>If that port is taken here, any free port works: change the port in the link to match.</span></div></details>
       </div>
       <div data-model-slot></div>
@@ -1077,6 +1078,9 @@ function afterComplete(n,was){openLeft();if(pageDone&&!was&&n!==N&&S.step!==N){g
 /* Practice terminal */
 function prompt(){return TOPIC.prompt?TOPIC.prompt(S):'$';}
 function syncPrompt(){qa('#activity-'+S.step+' .cmdline .pr').forEach(function(x){x.textContent=prompt();});}
+/* After a command, bring its reply, and Continue once it is available, into view if they are below the screen. */
+function showReply(inp){var f=fbFor(S.step),s=A[S.step-1],o={block:'nearest',inline:'nearest'};if(!f||!f.scrollIntoView||!f.textContent.trim()){return;}
+  f.scrollIntoView(o);if((s.completed||s.canContinue)&&nextBtn&&!nextBtn.disabled&&nextBtn.getBoundingClientRect().bottom-inp.getBoundingClientRect().top<window.innerHeight){nextBtn.scrollIntoView(o);}}
 function runTerminal(box){
   if(!box){return;}var inp=box.querySelector('input[type="text"]');if(!inp||inp.disabled){return;}
   var line=inp.value,H=HIST[inp.id]||(HIST[inp.id]={l:[],i:0});if(line.trim()){H.l.push(line);attempt();}H.i=H.l.length;
@@ -1088,7 +1092,7 @@ function runTerminal(box){
     if(gd>(GHI[n0]||0)||r.progress){GHI[n0]=Math.max(GHI[n0]||0,gd);}else{FAIL[n0]=(FAIL[n0]||0)+1;freeAfterTwo(n0,FAIL[n0]);}}}
   /* The topic just finished: move focus to the completion panel, whose heading announces it once. */
   if(pageDone&&!wasDone&&S.step===N){var dh=$('done-h');if(dh){dh.focus();return;}}
-  inp.focus();}
+  inp.focus();showReply(inp);}
 
 /* Restart: only the current activity returns to its authored start. Navigation access, required time and every
    other activity stay as they are; completion becomes stale until every required activity is complete again. */

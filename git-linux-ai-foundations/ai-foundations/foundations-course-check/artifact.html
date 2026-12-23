@@ -541,6 +541,7 @@ html:not(.pep-js) [data-pep-quickref-close] { display: none; }
           </tbody>
         </table></div>
         <p>In a <code>chmod</code> mode, each digit (owner, group, others) adds <code>r</code> 4, <code>w</code> 2 and <code>x</code> 1.</p>
+        <p class="ex-cap">Example only: these names are not in your terminal.</p>
         <pre class="ex"><code>$ chmod 754 tools/report.sh
 $ ./tools/report.sh
 Report written to out.txt</code></pre>
@@ -626,7 +627,7 @@ $ git commit -m "Ignore coverage reports"
       <h2 class="pep-activity-heading" id="teach-4-h" tabindex="-1">Check an assistant's claims and report what you found</h2>
       <div data-pep-teaching>
         <p>An assistant's summary is a set of claims, not evidence. A verified result is a check you ran yourself and the output you saw. For each claim, run the command that could prove it false, then report what it printed.</p>
-        <p class="ex-cap">Checking the claim “<code>tools/report.sh</code> runs”:</p>
+        <p class="ex-cap">Example only: these names are not in your terminal. Checking the claim “<code>tools/report.sh</code> runs”:</p>
         <pre class="ex"><code>$ ./tools/report.sh
 Report written to out.txt</code></pre>
         <p class="ex-cap">The review line:</p>
@@ -1508,7 +1509,8 @@ check:function(step,ev,R,g,C){
  if(ev.kind==='notfound'){return 'Without a '+C('/')+' in the name, bash looks only in the folders listed in its '+C('PATH')+' setting, not where you are. Type the path to the file, such as '+C('./')+' and its name.';}
  if(ev.kind==='nopath'){return 'Nothing is at '+C(ev.word)+' from where you are, '+C(R.cwd)+'. '+C('ls')+' lists this folder; check which folder the script is in.';}
  if(step===2){var m=R.mode['scripts/resize.sh']||420,s='<code>-'+fccStr(m)+'</code>';
-  if(ev.kind==='chmod'){if(ev.files.indexOf('scripts/resize.sh')<0){return 'That changed '+ev.files.map(function(x){return C(x);}).join(', ')+'. This task is about '+C('scripts/resize.sh')+'.';}
+  if(ev.kind==='chmod'){if(!ev.files.length){return 'Nothing changed: no file has that name from where you are, '+C(R.cwd)+'. '+C('ls')+' lists this folder; check the path to the script.';}
+   if(ev.files.indexOf('scripts/resize.sh')<0){return 'That changed '+ev.files.map(function(x){return C(x);}).join(', ')+'. This task is about '+C('scripts/resize.sh')+'.';}
    g.x=fccSafeRun(m)?1:0;
    return g.x?C('scripts/resize.sh')+' is now '+s+': your set has '+C('r')+' and '+C('x')+', and no other set has '+C('w')+'.':fccDescribe('scripts/resize.sh',m);}
   if(ev.kind==='run'&&ev.rel==='scripts/resize.sh'){
@@ -1898,6 +1900,9 @@ function afterComplete(n,was){openLeft();if(pageDone&&!was&&n!==N&&S.step!==N){g
 /* Practice terminal */
 function prompt(){return TOPIC.prompt?TOPIC.prompt(S):'$';}
 function syncPrompt(){qa('#activity-'+S.step+' .cmdline .pr').forEach(function(x){x.textContent=prompt();});}
+/* After a command, bring its reply, and Continue once it is available, into view if they are below the screen. */
+function showReply(inp){var f=fbFor(S.step),s=A[S.step-1],o={block:'nearest',inline:'nearest'};if(!f||!f.scrollIntoView||!f.textContent.trim()){return;}
+  f.scrollIntoView(o);if((s.completed||s.canContinue)&&nextBtn&&!nextBtn.disabled&&nextBtn.getBoundingClientRect().bottom-inp.getBoundingClientRect().top<window.innerHeight){nextBtn.scrollIntoView(o);}}
 function runTerminal(box){
   if(!box){return;}var inp=box.querySelector('input[type="text"]');if(!inp||inp.disabled){return;}
   var line=inp.value,H=HIST[inp.id]||(HIST[inp.id]={l:[],i:0});if(line.trim()){H.l.push(line);attempt();}H.i=H.l.length;
@@ -1909,7 +1914,7 @@ function runTerminal(box){
     if(gd>(GHI[n0]||0)||r.progress){GHI[n0]=Math.max(GHI[n0]||0,gd);}else{FAIL[n0]=(FAIL[n0]||0)+1;freeAfterTwo(n0,FAIL[n0]);}}}
   /* The topic just finished: move focus to the completion panel, whose heading announces it once. */
   if(pageDone&&!wasDone&&S.step===N){var dh=$('done-h');if(dh){dh.focus();return;}}
-  inp.focus();}
+  inp.focus();showReply(inp);}
 
 /* Restart: only the current activity returns to its authored start. Navigation access, required time and every
    other activity stay as they are; completion becomes stale until every required activity is complete again. */

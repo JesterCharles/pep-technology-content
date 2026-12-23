@@ -38,7 +38,7 @@ The label starts `WIP`, short for work in progress, then names the branch and co
 
 So switch back to the branch you stashed on before you pop. If the entry does not apply cleanly, `pop` keeps it in the stash.
 
-Bringing back the `README.md` edit:
+Example only: these names are not in your terminal. Bringing back the `README.md` edit:
 
 ```
 $ git stash list

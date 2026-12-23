@@ -53,9 +53,9 @@ index 8eb2873..ec9e1ed 100644
 
 A matching line makes a claim supported, not verified. The story's acceptance criteria are its yes-or-no checks, and on Ana's team each one is a test. Running them turns the change into a result: verified when every output matches what the criterion expects, rejected when any does not.
 
-| Criterion | Given … then … | Test in `tests/test_shipping.py` |
+| Acceptance criterion | Given … then … | Test in `tests/test_shipping.py` |
 | --- | --- | --- |
-| AC1 (acceptance criterion 1) | Given a 50.00 order, shipping is 0.00 | `test_ac1_free_at_50` |
+| AC1 | Given a 50.00 order, shipping is 0.00 | `test_ac1_free_at_50` |
 | AC2 | Given a 49.99 order, shipping is 4.99 | `test_ac2_rate_under_50` |
 
 pytest, a widely used test runner for Python, runs those tests and reports each one as passed or failed.

@@ -575,7 +575,7 @@ nothing to commit, working tree clean</code></pre>
         </table></div>
         <p>The label starts <code>WIP</code>, short for work in progress, then names the branch and commit the work was saved on.</p>
         <p>So switch back to the branch you stashed on before you pop. If the entry does not apply cleanly, <code>pop</code> keeps it in the stash.</p>
-        <p class="ex-cap">Bringing back the <code>README.md</code> edit:</p>
+        <p class="ex-cap">Example only: these names are not in your terminal. Bringing back the <code>README.md</code> edit:</p>
         <pre class="ex"><code>$ git stash list
 stash@{0}: WIP on main: 9f2c4e1 Add footer
 $ git stash pop
@@ -599,7 +599,7 @@ Dropped refs/stash@{0} (b41f07c2e9d3a5f8c6e1d2b7a9f4c3e8d5b2a1f0)</code></pre>
     <div class="pep-region pep-region--workspace" data-pep-workspace="activity">
       <div id="task-3" class="task" data-pep-task data-pep-may-stall>
         <h3>Your task</h3>
-        <p class="pep-task-lead" id="task-3-lead">With the urgent fix committed on <code>main</code>, get back to your search work exactly as you left it.</p>
+        <p class="pep-task-lead" id="task-3-lead">With the urgent fix committed on <code>main</code>, get back to your search work, with all your changes in the files again.</p>
         <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="list"><span>See what is waiting in the stash</span><span class="st"></span></li><li data-goal="back"><span>Return to the branch your work belongs on</span><span class="st"></span></li><li data-goal="pop"><span>Bring the work back and empty the stash</span><span class="st"></span></li></ul></section>
         <details class="pep-hint" data-pep-hint data-pep-hint-for="task-3" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 1 for Activity 3</span></summary><div class="pep-hint__body"><span data-pep-hint-target>The entry's label names the branch the work was saved on.</span> <span data-pep-hint-step><code>git stash pop</code> applies to whichever branch you are on when you run it.</span></div></details>
       </div>
@@ -1477,7 +1477,7 @@ check:function(step,ev,R,g,C){
  if(step===2){
   if(pushOk&&g.wip){return 'Saved, but the staged change to '+C('index.html')+' is already in a commit on '+C('search')+'. This task sets all of the work aside instead: press Restart activity.';}
   if(pushOk){g.stash=1;return ev.untrackedIncluded?'Saved, '+C('ideas.txt')+' too: '+C('-u')+' also takes untracked files. Now check what is left in your working copy.':'Saved as '+C('stash@{0}')+': the staged change to '+C('index.html')+' and the edit to '+C('search.js')+'. Both files are back to the last commit. Now check what is left.';}
-  if(ev.sub==='status'&&ev.ok){if(g.wip&&!g.stash){return 'Press Restart activity to get the unfinished work back, then set all of it aside.';}if(!g.stash){return 'These are the changes to set aside: two tracked files and the untracked '+C('ideas.txt')+'.';}
+  if((ev.sub==='status'||(ev.kind==='ls'&&g.stash&&!g.wip))&&ev.ok){if(g.wip&&!g.stash){return 'Press Restart activity to get the unfinished work back, then set all of it aside.';}if(!g.stash){return 'These are the changes to set aside: two tracked files and the untracked '+C('ideas.txt')+'.';}
    g.left=1;return 'ideas.txt' in R.work?C('ideas.txt')+' is still here. It is untracked (never added), and plain '+C('git stash')+' leaves untracked files in your working copy.':'Nothing is left: '+C('-u')+' took '+C('ideas.txt')+' along. Plain '+C('git stash')+' would have left it behind.';}
   if(ev.sub==='switch'||ev.sub==='checkout'){if(ev.kind==='dirty'){return 'Git will not switch while your changes to '+C('index.html')+' and '+C('search.js')+' would be overwritten. Set them aside first.';}
    if(ev.switched==='main'){return 'You are on '+C('main')+'. This task stops before the fix: '+C('git switch search')+' takes you back.';}}
@@ -1492,7 +1492,7 @@ check:function(step,ev,R,g,C){
   if(ev.needMerge){return 'Your work was saved on '+C('search')+', and '+C('git stash '+ev.stashSub)+' applies it to the branch you are on now, '+C(br)+'. Switch back to '+C('search')+' first.';}
   if(ev.stashSub==='drop'&&ev.dropped&&!restored){return 'That deleted the entry without applying it, so the saved work is gone. Press Restart activity to try again.';}
   if(restored&&!R.stash.length&&!g.list){g.back=1;g.pop=1;return 'Your search work is back and the stash is empty, but you did not look at the stash first. Press Restart activity and run '+C('git stash list')+' before you bring the work back.';}
-  if(restored&&!R.stash.length){g.back=1;g.pop=1;return 'Your search work is back where you left it, and the stash is empty.';}
+  if(restored&&!R.stash.length){g.back=1;g.pop=1;return 'Your search work is back in the files, and the stash is empty. A plain '+C('git stash pop')+' brings staged changes back unstaged, so stage them again before you commit.';}
   if(restored&&ev.applied){return C('git stash apply')+' brought the work back but kept the entry. Remove it with '+C('git stash drop')+'.';}
   if(ev.stashSub==='push'&&ev.kind==='nothing'){return 'Nothing to save here: your work is already in the stash. Look at it with '+C('git stash list')+'.';}
   return '';}
@@ -1666,6 +1666,9 @@ function afterComplete(n,was){openLeft();if(pageDone&&!was&&n!==N&&S.step!==N){g
 /* Practice terminal */
 function prompt(){return TOPIC.prompt?TOPIC.prompt(S):'$';}
 function syncPrompt(){qa('#activity-'+S.step+' .cmdline .pr').forEach(function(x){x.textContent=prompt();});}
+/* After a command, bring its reply, and Continue once it is available, into view if they are below the screen. */
+function showReply(inp){var f=fbFor(S.step),s=A[S.step-1],o={block:'nearest',inline:'nearest'};if(!f||!f.scrollIntoView||!f.textContent.trim()){return;}
+  f.scrollIntoView(o);if((s.completed||s.canContinue)&&nextBtn&&!nextBtn.disabled&&nextBtn.getBoundingClientRect().bottom-inp.getBoundingClientRect().top<window.innerHeight){nextBtn.scrollIntoView(o);}}
 function runTerminal(box){
   if(!box){return;}var inp=box.querySelector('input[type="text"]');if(!inp||inp.disabled){return;}
   var line=inp.value,H=HIST[inp.id]||(HIST[inp.id]={l:[],i:0});if(line.trim()){H.l.push(line);attempt();}H.i=H.l.length;
@@ -1677,7 +1680,7 @@ function runTerminal(box){
     if(gd>(GHI[n0]||0)||r.progress){GHI[n0]=Math.max(GHI[n0]||0,gd);}else{FAIL[n0]=(FAIL[n0]||0)+1;freeAfterTwo(n0,FAIL[n0]);}}}
   /* The topic just finished: move focus to the completion panel, whose heading announces it once. */
   if(pageDone&&!wasDone&&S.step===N){var dh=$('done-h');if(dh){dh.focus();return;}}
-  inp.focus();}
+  inp.focus();showReply(inp);}
 
 /* Restart: only the current activity returns to its authored start. Navigation access, required time and every
    other activity stay as they are; completion becomes stale until every required activity is complete again. */
