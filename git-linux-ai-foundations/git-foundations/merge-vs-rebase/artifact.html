@@ -1563,8 +1563,9 @@ check:function(step,ev,R,g,C){
    return 'These are your commits and their ids before any change. Rebase, then look again.';}
   if(ev.sub==='log'&&ev.ok){return 'That log does not show the '+C('reviews')+' commits. Look at the branch you are on, or every branch.';}
   return '';}
- if(step===4){var ft=R.heads.filters,of=R.remotes['origin/filters'];
-  if((ev.sub==='log'&&ev.ok&&(ev.all||logShows(of)))||(ev.sub==='status'&&ev.ok&&on==='filters')||(ev.sub==='branch'&&ev.listed&&/(^| )(-a|--all)( |$)/.test(ev.argv.join(' ')))){g.find=1;
+ if(step===4&&ev.sub==='branch'&&ev.listed&&!ev.verbose&&!g.find){return 'That lists branches, not commits. Look at the log of every branch: shared commits sit at or under an '+C('origin/')+' name.';}
+  if(step===4){var ft=R.heads.filters,of=R.remotes['origin/filters'];
+  if((ev.sub==='log'&&ev.ok&&(ev.all||logShows(of)))||(ev.sub==='status'&&ev.ok&&on==='filters')||(ev.sub==='branch'&&ev.listed&&ev.verbose&&/(^| )(-[a-z]*[ar][a-z]*|--all|--remotes)( |$)/.test(ev.argv.join(' ')))){g.find=1;
    return C('origin/filters')+' sits on '+C('Add colour filter')+': both filter commits are already on the shared remote, and Lee is building on them.'+(mvrHas(R,of,ft)?'':' Your '+C('filters')+' no longer holds those commits, because a rebase gave them new ids: press Restart activity and merge instead.');}
   if(ev.sub==='merge'&&ev.ok&&!ev.uptodate&&on==='filters'&&mvrHas(R,R.heads.main,ft)&&mvrHas(R,of,ft)){g.merge=1;
    return 'Merged: '+C('filters')+' has the latest '+C('main')+', and the commits on '+C('origin/filters')+' keep their ids, so Lee\'s work still fits on top.';}
@@ -1729,6 +1730,9 @@ function afterComplete(n,was){openLeft();if(pageDone&&!was&&n!==N&&S.step!==N){g
 /* Practice terminal */
 function prompt(){return TOPIC.prompt?TOPIC.prompt(S):'$';}
 function syncPrompt(){qa('#activity-'+S.step+' .cmdline .pr').forEach(function(x){x.textContent=prompt();});}
+/* After a command, bring its reply, and Continue once it is available, into view if they are below the screen. */
+function showReply(inp){var f=fbFor(S.step),s=A[S.step-1],o={block:'nearest',inline:'nearest'};if(!f||!f.scrollIntoView||!f.textContent.trim()){return;}
+  f.scrollIntoView(o);if((s.completed||s.canContinue)&&nextBtn&&!nextBtn.disabled&&nextBtn.getBoundingClientRect().bottom-inp.getBoundingClientRect().top<window.innerHeight){nextBtn.scrollIntoView(o);}}
 function runTerminal(box){
   if(!box){return;}var inp=box.querySelector('input[type="text"]');if(!inp||inp.disabled){return;}
   var line=inp.value,H=HIST[inp.id]||(HIST[inp.id]={l:[],i:0});if(line.trim()){H.l.push(line);attempt();}H.i=H.l.length;
@@ -1740,7 +1744,7 @@ function runTerminal(box){
     if(gd>(GHI[n0]||0)||r.progress){GHI[n0]=Math.max(GHI[n0]||0,gd);}else{FAIL[n0]=(FAIL[n0]||0)+1;freeAfterTwo(n0,FAIL[n0]);}}}
   /* The topic just finished: move focus to the completion panel, whose heading announces it once. */
   if(pageDone&&!wasDone&&S.step===N){var dh=$('done-h');if(dh){dh.focus();return;}}
-  inp.focus();}
+  inp.focus();showReply(inp);}
 
 /* Restart: only the current activity returns to its authored start. Navigation access, required time and every
    other activity stay as they are; completion becomes stale until every required activity is complete again. */

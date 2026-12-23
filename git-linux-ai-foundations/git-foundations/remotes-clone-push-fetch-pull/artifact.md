@@ -12,7 +12,7 @@ An SSH key pair is two files in `~/.ssh`, made once with `ssh-keygen`. `id_ed255
 
 `git clone` address copies a repository, with its whole history, into a new folder and names the remote `origin`.
 
-Cloning the team handbook:
+Example only: these names are not in your terminal. Cloning the team handbook:
 
 ```
 $ git clone git@github.com:ana-team/handbook.git

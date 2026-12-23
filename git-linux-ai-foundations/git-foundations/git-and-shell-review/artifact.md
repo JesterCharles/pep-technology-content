@@ -36,7 +36,7 @@ fatal: not a git repository (or any of the parent directories): .git
 | `git switch -c` branch | Moves you onto a new branch; uncommitted changes come along |
 | `git push -u origin` branch | Your branch's commits to GitHub; `-u` links the branches, so later a plain `git push` is enough |
 
-Unstaging a log file, then committing the rest:
+Example only: these names are not in your terminal. Unstaging a log file, then committing the rest:
 
 ```
 $ git restore --staged build.log
@@ -46,6 +46,8 @@ $ git commit -m "Sort the menu"
 ```
 
 Lee shipped a typo fix in the `docs` project this way (Git's progress lines left out):
+
+Example only: these names are not in your terminal.
 
 ```
 $ cd ~/projects/docs

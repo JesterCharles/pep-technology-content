@@ -14,7 +14,7 @@ Ana's team shares the `shop` project through a shared copy on a server, called a
 
 A real `git revert` opens your text editor for the message, which starts as `Revert "…"`. `--no-edit` keeps that message and skips the editor.
 
-Undoing the newest commit, which is already shared:
+Example only: your commit ids will differ. Undoing the newest commit, which is already shared:
 
 ```
 $ git log --oneline
@@ -47,7 +47,7 @@ Changes to be committed:
 
 `--hard` is the reset that throws work away. It resets the staging area and working copy as well as the branch, so uncommitted changes to tracked files are lost. Run `git status` first, so you know what you are discarding.
 
-Going back to a known good commit, named by its id:
+Example only: your commit ids will differ. Going back to a known good commit, named by its id:
 
 ```
 $ git reset --hard 9a7b3f0

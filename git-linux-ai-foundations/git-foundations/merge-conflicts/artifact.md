@@ -49,7 +49,7 @@ Start with npm run dev
 >>>>>>> docs
 ```
 
-The file now holds only `Start with npm run dev`:
+Example only: these names are not in your terminal. The file now holds only `Start with npm run dev`:
 
 ```
 $ git add README.md

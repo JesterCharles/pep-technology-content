@@ -665,7 +665,7 @@ tmp/</code></pre>
       <h2 class="pep-activity-heading" id="teach-5-h" tabindex="-1">Start a job with the key from <code>.env</code></h2>
       <div data-pep-teaching>
         <p><code>source</code> <var>file</var> (or <code>.</code> <var>file</var>) runs a file's lines in this shell as if you typed them, so <code>NAME=value</code> lines become shell variables. Many tools and libraries load <code>.env</code> for you.</p>
-        <p class="ex-cap">Loading a teammate's <code>colors.env</code>:</p>
+        <p class="ex-cap">Example only: these names are not in your terminal. Loading a teammate's <code>colors.env</code>:</p>
         <pre class="ex"><code>$ cat colors.env
 THEME=dark
 $ source colors.env
@@ -1040,7 +1040,7 @@ run:function(line,term,S,api){
  }
  var need={2:['set','read'],3:['exp','env','app'],4:['look','ign'],5:['load','run']}[step]||[],left=need.filter(function(k){return !g[k];}).length;
  var msg=E.warn||E.syn?gen:ok.concat(bad?[bad]:(ok.length?[]:[gen])).filter(Boolean).join(' ');
- api.say('<p>'+(msg||'Command run.')+'</p>'+(left?'':'<p><strong>All done.</strong></p>'));
+ api.say('<p>'+(msg||(E.out.some(function(x){return x[0]==='e';})?'That command reported an error: read the line it printed above. '+C('ls -a')+' lists the files that are here.':'Command run.'))+'</p>'+(left?'':'<p><strong>All done.</strong></p>'));
  return {done:need.length>0&&!left};
 },
 render:function(S,api){var t=S.t,n=S.step,sh=t.sh,vb=api.$('vars-box'),gb=api.$('gi-box');
@@ -1196,6 +1196,9 @@ function afterComplete(n,was){openLeft();if(pageDone&&!was&&n!==N&&S.step!==N){g
 /* Practice terminal */
 function prompt(){return TOPIC.prompt?TOPIC.prompt(S):'$';}
 function syncPrompt(){qa('#activity-'+S.step+' .cmdline .pr').forEach(function(x){x.textContent=prompt();});}
+/* After a command, bring its reply, and Continue once it is available, into view if they are below the screen. */
+function showReply(inp){var f=fbFor(S.step),s=A[S.step-1],o={block:'nearest',inline:'nearest'};if(!f||!f.scrollIntoView||!f.textContent.trim()){return;}
+  f.scrollIntoView(o);if((s.completed||s.canContinue)&&nextBtn&&!nextBtn.disabled&&nextBtn.getBoundingClientRect().bottom-inp.getBoundingClientRect().top<window.innerHeight){nextBtn.scrollIntoView(o);}}
 function runTerminal(box){
   if(!box){return;}var inp=box.querySelector('input[type="text"]');if(!inp||inp.disabled){return;}
   var line=inp.value,H=HIST[inp.id]||(HIST[inp.id]={l:[],i:0});if(line.trim()){H.l.push(line);attempt();}H.i=H.l.length;
@@ -1207,7 +1210,7 @@ function runTerminal(box){
     if(gd>(GHI[n0]||0)||r.progress){GHI[n0]=Math.max(GHI[n0]||0,gd);}else{FAIL[n0]=(FAIL[n0]||0)+1;freeAfterTwo(n0,FAIL[n0]);}}}
   /* The topic just finished: move focus to the completion panel, whose heading announces it once. */
   if(pageDone&&!wasDone&&S.step===N){var dh=$('done-h');if(dh){dh.focus();return;}}
-  inp.focus();}
+  inp.focus();showReply(inp);}
 
 /* Restart: only the current activity returns to its authored start. Navigation access, required time and every
    other activity stay as they are; completion becomes stale until every required activity is complete again. */

@@ -159,6 +159,7 @@ html.pep-js .pep-activity + .pep-activity { margin-top: 0; }
 [data-pep-teaching] ul { margin: 0 0 12px; }
 [data-pep-teaching] li + li { margin-top: 4px; }
 .ex { margin: 0 0 12px; padding: 8px 12px; border: 1px solid var(--pep-line-strong); border-radius: var(--pep-radius-sm); background: var(--pep-sunken); color: var(--pep-text-strong); font: 400 14px/20px var(--pep-font-mono); white-space: pre-wrap; overflow-wrap: anywhere; }
+.nb, .pep-table td code.nb { white-space: nowrap; }
 .ex-cap { margin: 0 0 4px; font: 600 13px/20px var(--pep-font-sans); color: var(--pep-text-muted); }
 [data-pep-workspace] { display: flex; flex-direction: column; gap: 16px; min-width: 0; padding: 24px; border: 1px solid var(--pep-line-strong); border-radius: var(--pep-radius-lg); background: var(--pep-card); }
 [data-pep-task] { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
@@ -572,10 +573,10 @@ fatal: not a git repository (or any of the parent directories): .git</code></pre
             <tr><th scope="row"><code>git restore --staged</code> <var>file</var></th><td>Out of the staging area; your edit stays in the working copy</td></tr>
             <tr><th scope="row"><code>git commit -m "</code><var>message</var><code>"</code></th><td>The staging area into a new commit on the branch you are on</td></tr>
             <tr><th scope="row"><code>git switch -c</code> <var>branch</var></th><td>Moves you onto a new branch; uncommitted changes come along</td></tr>
-            <tr><th scope="row"><code>git push -u origin</code> <var>branch</var></th><td>Your branch's commits to GitHub; <code>-u</code> links the branches, so later a plain <code>git push</code> is enough</td></tr>
+            <tr><th scope="row"><code>git push -u origin</code> <var>branch</var></th><td>Your branch's commits to GitHub; <code class="nb">-u</code> links the branches, so later a plain <code>git push</code> is enough</td></tr>
           </tbody>
         </table></div>
-        <p class="ex-cap">Unstaging a log file, then committing the rest:</p>
+        <p class="ex-cap">Example only: these names are not in your terminal. Unstaging a log file, then committing the rest:</p>
         <pre class="ex"><code>$ git restore --staged build.log
 $ git commit -m "Sort the menu"
 [sort-menu 3c4d5e6] Sort the menu
@@ -586,7 +587,7 @@ $ git commit -m "Sort the menu"
         <p data-pep-fit-good><strong>Use it when:</strong> Teammates share the repository: a branch keeps your change off <code>main</code> until someone has reviewed it in a pull request.</p>
         <p data-pep-fit-boundary><strong>→ Choose something else when:</strong> The repository is yours alone and nobody reviews it: committing straight on <code>main</code> is fine.</p>
         <p data-pep-fit-work><strong>At work:</strong> Every time you pick up a ticket, you check where your shell is, start a branch, commit only that ticket's change and push the branch, so the pull request shows one focused change.</p>
-        <p data-pep-fit-interview><strong>In interviews:</strong> Expect “Walk me through getting a change from your laptop into a pull request” or “What does <code>-u</code> do the first time you push a branch?”</p>
+        <p data-pep-fit-interview><strong>In interviews:</strong> Expect “Walk me through getting a change from your laptop into a pull request” or “What does <code class="nb">-u</code> do the first time you push a branch?”</p>
       </section>
     </div></div></div>
     <div class="pep-region pep-region--workspace" data-pep-workspace="activity">
@@ -621,6 +622,7 @@ $ git commit -m "Sort the menu"
       <h2 class="pep-activity-heading" id="teach-4-h" tabindex="-1">Ship a fix from your home folder to GitHub</h2>
       <div data-pep-teaching>
         <p>Lee shipped a typo fix in the <code>docs</code> project this way (Git's progress lines left out):</p>
+        <p class="ex-cap">Example only: these names are not in your terminal.</p>
         <pre class="ex"><code>$ cd ~/projects/docs
 $ git switch -c fix-typo
 Switched to a new branch 'fix-typo'
@@ -1776,6 +1778,9 @@ function afterComplete(n,was){openLeft();if(pageDone&&!was&&n!==N&&S.step!==N){g
 /* Practice terminal */
 function prompt(){return TOPIC.prompt?TOPIC.prompt(S):'$';}
 function syncPrompt(){qa('#activity-'+S.step+' .cmdline .pr').forEach(function(x){x.textContent=prompt();});}
+/* After a command, bring its reply, and Continue once it is available, into view if they are below the screen. */
+function showReply(inp){var f=fbFor(S.step),s=A[S.step-1],o={block:'nearest',inline:'nearest'};if(!f||!f.scrollIntoView||!f.textContent.trim()){return;}
+  f.scrollIntoView(o);if((s.completed||s.canContinue)&&nextBtn&&!nextBtn.disabled&&nextBtn.getBoundingClientRect().bottom-inp.getBoundingClientRect().top<window.innerHeight){nextBtn.scrollIntoView(o);}}
 function runTerminal(box){
   if(!box){return;}var inp=box.querySelector('input[type="text"]');if(!inp||inp.disabled){return;}
   var line=inp.value,H=HIST[inp.id]||(HIST[inp.id]={l:[],i:0});if(line.trim()){H.l.push(line);attempt();}H.i=H.l.length;
@@ -1787,7 +1792,7 @@ function runTerminal(box){
     if(gd>(GHI[n0]||0)||r.progress){GHI[n0]=Math.max(GHI[n0]||0,gd);}else{FAIL[n0]=(FAIL[n0]||0)+1;freeAfterTwo(n0,FAIL[n0]);}}}
   /* The topic just finished: move focus to the completion panel, whose heading announces it once. */
   if(pageDone&&!wasDone&&S.step===N){var dh=$('done-h');if(dh){dh.focus();return;}}
-  inp.focus();}
+  inp.focus();showReply(inp);}
 
 /* Restart: only the current activity returns to its authored start. Navigation access, required time and every
    other activity stay as they are; completion becomes stale until every required activity is complete again. */

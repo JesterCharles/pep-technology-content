@@ -596,9 +596,9 @@ index 8eb2873..ec9e1ed 100644
         <p>A matching line makes a claim supported, not verified. The story's acceptance criteria are its yes-or-no checks, and on Ana's team each one is a test. Running them turns the change into a result: verified when every output matches what the criterion expects, rejected when any does not.</p>
         <div class="pep-table-wrap"><table class="pep-table">
           <caption class="vh">The shipping story's acceptance criteria and the test that checks each</caption>
-          <thead><tr><th scope="col">Criterion</th><th scope="col">Given … then …</th><th scope="col">Test in <code>tests/test_shipping.py</code></th></tr></thead>
+          <thead><tr><th scope="col">Acceptance criterion</th><th scope="col">Given … then …</th><th scope="col">Test in <code>tests/test_shipping.py</code></th></tr></thead>
           <tbody>
-            <tr><th scope="row">AC1 (acceptance criterion 1)</th><td>Given a 50.00 order, shipping is 0.00</td><td><code>test_ac1_free_at_50</code></td></tr>
+            <tr><th scope="row">AC1</th><td>Given a 50.00 order, shipping is 0.00</td><td><code>test_ac1_free_at_50</code></td></tr>
             <tr><th scope="row">AC2</th><td>Given a 49.99 order, shipping is 4.99</td><td><code>test_ac2_rate_under_50</code></td></tr>
           </tbody>
         </table></div>
@@ -796,7 +796,8 @@ check1:function(n,S,api){var g=this.scan(n,S),self=this;
  if(n===4){var len=this.text(4).replace(/\s/g,'').length;
   if(!this.decision()){return {invalid:true,html:'<p>Choose your decision first: Approve or Request changes.</p>'};}
   if(len<this.MIN4){return {invalid:true,html:'<p>'+(len?'Your comment has '+len+' characters, not counting spaces. Write at least '+this.MIN4+': the evidence behind your decision.':'Write your review comment in the box first: at least '+this.MIN4+' characters, the evidence behind your decision.')+'</p>'};}
-  g.review=1;return {ok:true,html:this.why4()};}
+  if(this.decision()!=='request'){return {html:'<p class="verdict no">Not ready to approve: one of the checks fails.</p><p>Find the failed check in the test result, then choose again. A failed acceptance check rejects the change, whatever the summary says.</p>'};}
+ g.review=1;return {ok:true,html:this.why4()};}
  return {invalid:true,html:''};},
 why4:function(){return '<p class="verdict ok">Review submitted. Compare it with this model answer.</p><p>Request changes, with this comment:</p><pre class="ex"><code>AC2 fails: test_ac2_no_fee expected 0.0 and got 3.0.\nCause: the added return 3.00 dropped the\nif chosen else 0.00 part, so every order pays.\nPlease restore the condition.</code></pre><p>A strong answer mentions:</p><ul><li><strong>Request changes</strong>, because the evidence supports it: a failed acceptance check rejects the change, whatever the summary says and whoever wrote it. Approve would trust the summary over the check.</li><li><strong>The failing check:</strong> <code>test_ac2_no_fee</code>, where <code>gift_wrap_fee(False)</code> returned <code>3.0</code> and <code>0.0</code> was expected.</li><li><strong>The diff line:</strong> the added <code>return 3.00</code> dropped the <code>if chosen else 0.00</code> part, so the fee no longer depends on the choice.</li></ul><p>If your review misses one of these, note what you would add before you post a real one.</p>';},
 explainSort:function(){for(var k=1;k<=this.NSORT;k++){var row=document.getElementById('sort-2-'+k),c=document.querySelector('input[name="sort-2-'+k+'"]:checked');row.classList.remove('wrong','right');row.classList.add(c&&this.okPick(k,c.value)?'right':'wrong');
@@ -945,9 +946,9 @@ run:function(line,term,S,api){
      msg='There is no file by that name here; '+C('ls')+' and '+C('ls tests')+' list the files.';}
     else{var blocks=[],curB=null;this.DIFF.forEach(function(x){if(/^diff --git/.test(x)){curB={f:x.split(' b/')[1],l:[]};blocks.push(curB);}curB.l.push(x);});
      blocks.forEach(function(b){if(!ps.length||ps.some(function(p){var pp=p.replace(/\/$/,'');return pp===b.f||pp==='.'||pp===''||b.f.indexOf(pp+'/')===0;})){b.l.forEach(function(x){o(x);});}});info.diff=true;}}
-   else if(sub==='status'&&args.length===1){['On branch main','Changes not staged for commit:','  (use "git add <file>..." to update what will be committed)','  (use "git restore <file>..." to discard changes in working directory)','\tmodified:   shipping.py','\tmodified:   tests/test_shipping.py','','no changes added to commit (use "git add" and/or "git commit -a")'].forEach(function(x){o(x);});}
+   else if(sub==='status'&&args.length===1){info.look=true;['On branch main','Changes not staged for commit:','  (use "git add <file>..." to update what will be committed)','  (use "git restore <file>..." to discard changes in working directory)','\tmodified:   shipping.py','\tmodified:   tests/test_shipping.py','','no changes added to commit (use "git add" and/or "git commit -a")'].forEach(function(x){o(x);});}
    else{o('git '+(sub||'')+(args.length>1?' '+args.slice(1).join(' '):'')+': not available in this practice terminal (git diff and git status are).','w');msg='Checking a change here means reading it and running its tests; committing and merging come after the review.';}}
-  else if(cmd==='ls'){var d=args.filter(function(x){return x.charAt(0)!=='-';}).map(function(x){return self.norm(x).replace(/\/$/,'');});
+  else if(cmd==='ls'){info.look=true;var d=args.filter(function(x){return x.charAt(0)!=='-';}).map(function(x){return self.norm(x).replace(/\/$/,'');});
    if(args.some(function(x){return x.charAt(0)==='-';})){o('ls: options are not available in this practice terminal.','w');msg='That line was not run, so nothing changed. Leave out the option: '+C('ls')+' or '+C('ls tests')+'.';}
    else if(d.length>1){o('ls: listing several paths at once is not available in this practice terminal.','w');msg='That line was not run, so nothing changed. List one folder at a time: '+C('ls')+' or '+C('ls tests')+'.';}
    else if(!d.length||d[0]==='.'||d[0]===''){o((t.pyc?'__pycache__  ':'')+'cart.py  shipping.py  tests');}
@@ -975,7 +976,8 @@ run:function(line,term,S,api){
  else if(info.cat){msg=msg||'That shows the file. Running the tests is what checks it.';}
  var need=['ac1','ac2'],left=need.filter(function(x){return !g[x];}).length;
  api.say('<p>'+(msg||'Command run.')+'</p>'+(left?'':'<p><strong>All done.</strong></p>'));
- return {done:!left};},
+ /* Reading the diff or a file is a look, never a failed check. */
+ return {done:!left,progress:!!(info.cat||info.diff||info.look)};},
 
 render:function(S,api){var g=S.t.g;if(S.step===2||S.step===4){this.scan(S.step,S);}
  api.qa('#activity-'+S.step+' .goals li').forEach(function(li){var k=li.getAttribute('data-goal');li.classList.toggle('done',!!g[k]);li.querySelector('.st').textContent=g[k]?'Done':'To do';});}
@@ -1136,6 +1138,9 @@ function afterComplete(n,was){openLeft();if(pageDone&&!was&&n!==N&&S.step!==N){g
 /* Practice terminal */
 function prompt(){return TOPIC.prompt?TOPIC.prompt(S):'$';}
 function syncPrompt(){qa('#activity-'+S.step+' .cmdline .pr').forEach(function(x){x.textContent=prompt();});}
+/* After a command, bring its reply, and Continue once it is available, into view if they are below the screen. */
+function showReply(inp){var f=fbFor(S.step),s=A[S.step-1],o={block:'nearest',inline:'nearest'};if(!f||!f.scrollIntoView||!f.textContent.trim()){return;}
+  f.scrollIntoView(o);if((s.completed||s.canContinue)&&nextBtn&&!nextBtn.disabled&&nextBtn.getBoundingClientRect().bottom-inp.getBoundingClientRect().top<window.innerHeight){nextBtn.scrollIntoView(o);}}
 function runTerminal(box){
   if(!box){return;}var inp=box.querySelector('input[type="text"]');if(!inp||inp.disabled){return;}
   var line=inp.value,H=HIST[inp.id]||(HIST[inp.id]={l:[],i:0});if(line.trim()){H.l.push(line);attempt();}H.i=H.l.length;
@@ -1147,7 +1152,7 @@ function runTerminal(box){
     if(gd>(GHI[n0]||0)||r.progress){GHI[n0]=Math.max(GHI[n0]||0,gd);}else{FAIL[n0]=(FAIL[n0]||0)+1;freeAfterTwo(n0,FAIL[n0]);}}}
   /* The topic just finished: move focus to the completion panel, whose heading announces it once. */
   if(pageDone&&!wasDone&&S.step===N){var dh=$('done-h');if(dh){dh.focus();return;}}
-  inp.focus();}
+  inp.focus();showReply(inp);}
 
 /* Restart: only the current activity returns to its authored start. Navigation access, required time and every
    other activity stay as they are; completion becomes stale until every required activity is complete again. */

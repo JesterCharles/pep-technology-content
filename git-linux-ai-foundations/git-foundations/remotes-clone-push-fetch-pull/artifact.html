@@ -504,7 +504,7 @@ html:not(.pep-js) [data-pep-quickref-close] { display: none; }
       <div data-pep-teaching>
         <p>An SSH key pair is two files in <code>~/.ssh</code>, made once with <code>ssh-keygen</code>. <code>id_ed25519</code> is the private key: it never leaves your computer, because anyone who has it can act as you. <code>id_ed25519.pub</code> is the public key: you add it to your GitHub account, and GitHub uses it to recognise your private key. Ana added hers when she set up her laptop.</p>
         <p><code>git clone</code> <var>address</var> copies a repository, with its whole history, into a new folder and names the remote <code>origin</code>.</p>
-        <p class="ex-cap">Cloning the team handbook:</p>
+        <p class="ex-cap">Example only: these names are not in your terminal. Cloning the team handbook:</p>
         <pre class="ex"><code>$ git clone git@github.com:ana-team/handbook.git
 Cloning into 'handbook'...
 $ cd handbook
@@ -902,7 +902,9 @@ function topic(cfg){
   var need=(cfg.need||{})[step]||[],left=need.filter(function(k){return !g[k];}).length;
   api.say('<p>'+(msg||'Command run.')+'</p>'+(need.length&&!left?'<p><strong>All done.</strong></p>':''));
   /* Attempt rule: a clone that worked, or a cd into the repository, is progress, never a failed check. */
-  return {done:need.length>0&&!left,progress:!ev.failed&&(ev.sub==='clone'||(ev.kind==='cd'&&R.cwd===R.dir&&cwd0!==R.dir))};};
+  var stop=ev.sub==='push'&&ev.rejected?'sawPush':(ev.sub==='pull'&&ev.needHow?'sawPull':''),first=!!stop&&!g[stop];if(stop){g[stop]=1;}
+  /* The first refused push and the first undecided pull are what the task is about, so neither is a failed check. */
+  return {done:need.length>0&&!left,progress:first||!ev.failed&&(ev.sub==='clone'||(ev.kind==='cd'&&R.cwd===R.dir&&cwd0!==R.dir))};};
  T.render=function(S,api){var t=S.t;if(cfg.render){cfg.render(S,api,t.R);}else{renderModel(S,api,t.R,cfg);}
   var g=t.g;api.qa('#activity-'+S.step+' .goals li').forEach(function(li){var k=li.getAttribute('data-goal');li.classList.toggle('done',!!g[k]);li.querySelector('.st').textContent=g[k]?'Done':'To do';});};
  return T;}
@@ -1749,6 +1751,9 @@ function afterComplete(n,was){openLeft();if(pageDone&&!was&&n!==N&&S.step!==N){g
 /* Practice terminal */
 function prompt(){return TOPIC.prompt?TOPIC.prompt(S):'$';}
 function syncPrompt(){qa('#activity-'+S.step+' .cmdline .pr').forEach(function(x){x.textContent=prompt();});}
+/* After a command, bring its reply, and Continue once it is available, into view if they are below the screen. */
+function showReply(inp){var f=fbFor(S.step),s=A[S.step-1],o={block:'nearest',inline:'nearest'};if(!f||!f.scrollIntoView||!f.textContent.trim()){return;}
+  f.scrollIntoView(o);if((s.completed||s.canContinue)&&nextBtn&&!nextBtn.disabled&&nextBtn.getBoundingClientRect().bottom-inp.getBoundingClientRect().top<window.innerHeight){nextBtn.scrollIntoView(o);}}
 function runTerminal(box){
   if(!box){return;}var inp=box.querySelector('input[type="text"]');if(!inp||inp.disabled){return;}
   var line=inp.value,H=HIST[inp.id]||(HIST[inp.id]={l:[],i:0});if(line.trim()){H.l.push(line);attempt();}H.i=H.l.length;
@@ -1760,7 +1765,7 @@ function runTerminal(box){
     if(gd>(GHI[n0]||0)||r.progress){GHI[n0]=Math.max(GHI[n0]||0,gd);}else{FAIL[n0]=(FAIL[n0]||0)+1;freeAfterTwo(n0,FAIL[n0]);}}}
   /* The topic just finished: move focus to the completion panel, whose heading announces it once. */
   if(pageDone&&!wasDone&&S.step===N){var dh=$('done-h');if(dh){dh.focus();return;}}
-  inp.focus();}
+  inp.focus();showReply(inp);}
 
 /* Restart: only the current activity returns to its authored start. Navigation access, required time and every
    other activity stay as they are; completion becomes stale until every required activity is complete again. */

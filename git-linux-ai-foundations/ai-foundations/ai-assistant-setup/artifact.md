@@ -51,7 +51,7 @@ Many assistants treat the folder you open, or start them from, as their workspac
 | Right size | The project's root folder | Its rules file, source code and tests |
 | Too narrow | One subfolder, such as `src` | The source only: tests drop out, and some tools also miss the rules file |
 
-Ben's change touches `src/` and `tests/` in `weather-app`, so he moves to its root:
+Example only: these names are not in your terminal. Ben's change touches `src/` and `tests/` in `weather-app`, so he moves to its root:
 
 ```
 $ cd ~/projects/weather-app

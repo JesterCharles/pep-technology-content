@@ -61,7 +61,7 @@ tmp/
 
 `source` file (or `.` file) runs a file's lines in this shell as if you typed them, so `NAME=value` lines become shell variables. Many tools and libraries load `.env` for you.
 
-Loading a teammate's `colors.env`:
+Example only: these names are not in your terminal. Loading a teammate's `colors.env`:
 
 ```
 $ cat colors.env

@@ -35,7 +35,7 @@ $ git log --oneline --all
 
 When `HEAD` moves, Git makes your working-copy files match that branch's newest commit, so files can appear or disappear.
 
-Visiting `hotfix` and coming back:
+Example only: these names are not in your terminal. Visiting `hotfix` and coming back:
 
 ```
 $ git switch hotfix
@@ -46,7 +46,7 @@ Switched to branch 'main'
 
 A new commit's parent is the commit you were on. Git then moves only the branch `HEAD` is on to the new commit; every other branch name stays where it was.
 
-One commit on `hotfix`:
+Example only: these names are not in your terminal. One commit on `hotfix`:
 
 ```
 $ git add cart.html
@@ -62,6 +62,8 @@ $ git log --oneline --all
 Ana is on `coupons`, whose work is not ready to ship, and she has already fixed a tax bug in `tax.js` without committing it. The fix should ship from `main` on its own.
 
 A new branch starts at the commit `HEAD` is on. Uncommitted edits come with you when you switch, as long as the file is the same on both branches. If it differs, Git refuses rather than overwrite your edit:
+
+Example only: these names are not in your terminal.
 
 ```
 $ git switch docs

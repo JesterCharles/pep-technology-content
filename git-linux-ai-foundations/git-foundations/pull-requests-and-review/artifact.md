@@ -17,7 +17,7 @@ A pull request (PR) asks to merge one branch into another after review. It belon
 | Review | Teammates comment on lines, then approve or request changes |
 | Checks | Automated jobs, such as the tests, that run on your commits |
 
-Publishing a footer fix on its own branch:
+Example only: these names are not in your terminal. Publishing a footer fix on its own branch:
 
 ```
 $ git switch -c fix-footer
@@ -36,7 +36,7 @@ branch 'fix-footer' set up to track 'origin/fix-footer'.
 
 The pull request is open, and Lee has requested a change. You answer on the same branch: commit the fix and push. The pull request follows its head branch as the hosting site has it, so your new commit shows there once it is pushed.
 
-Answering a comment on the footer pull request:
+Example only: these names are not in your terminal. Answering a comment on the footer pull request:
 
 ```
 $ git add footer.html

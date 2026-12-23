@@ -61,7 +61,7 @@ Normally only one program at a time can listen on a port. Run the same command i
 
 A `localhost` link names the machine that opens it. On your machine, a teammate's link reaches whatever listens on that port here, or nothing.
 
-Lee shares `http://localhost:8700/prices.txt`. Nothing listens on `8700` on Ana's machine, so she serves Lee's files there:
+Example only: these names are not in your terminal. Lee shares `http://localhost:8700/prices.txt`. Nothing listens on `8700` on Ana's machine, so she serves Lee's files there:
 
 ```
 $ python3 -m http.server 8700
