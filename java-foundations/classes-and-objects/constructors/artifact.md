@@ -59,7 +59,7 @@ The Quick reference keeps this syntax handy.
 
 ## Cheat sheet
 
-The scenario card, just above the two lane buttons. First check whether the class declares any constructor. Then compare the number and types of arguments in the `new` expression with the constructors the class really has.
+The scenario card, just above the two buttons. First check whether the class declares any constructor. Then compare the number and types of arguments in the `new` expression with the constructors the class really has.
 
 Optional time: about 4 minutes, in addition to this topic's time.
 

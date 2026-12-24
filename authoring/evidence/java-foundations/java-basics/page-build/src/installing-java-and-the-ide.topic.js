@@ -4,13 +4,13 @@ var MACHINES={
   LOC:{'/usr/lib/jvm/java-17/bin':['java','javac','jshell'],'/opt/jdk-25/bin':['java','javac','jshell'],'/usr/bin':['bash','ls','echo','which'],'/bin':['bash','ls'],'/home/ana/tools/apache-maven-3.10.0/bin':['mvn','mvn.cmd']},
   VER:{'/usr/lib/jvm/java-17/bin':'17','/opt/jdk-25/bin':'25'},
   JDK:{'/usr/lib/jvm/java-17':1,'/opt/jdk-25':1},
-  DIRS:{'/home/ana':['tools'],'/home/ana/tools':['apache-maven-3.10.0'],'/opt':['jdk-25'],'/usr/lib/jvm':['java-17']},
+  DIRS:{'/home/ana':['tools'],'/home/ana/tools':['apache-maven-3.10.0'],'/home/ana/tools/apache-maven-3.10.0':['bin'],'/opt':['jdk-25'],'/opt/jdk-25':['bin'],'/usr/lib/jvm':['java-17'],'/usr/lib/jvm/java-17':['bin']},
   runtime:{'/usr/lib/jvm/java-17/bin':'/usr/lib/jvm/java-17','/opt/jdk-25/bin':'/opt/jdk-25'}},
  raj:{user:'raj',home:'/home/raj',path:['/opt/jre-25/bin','/usr/bin','/bin'],
   LOC:{'/opt/jre-25/bin':['java'],'/usr/lib/jvm/jdk-25/bin':['java','javac','jshell'],'/usr/bin':['bash','ls','echo','which'],'/bin':['bash','ls'],'/home/raj/tools/apache-maven-3.10.0/bin':['mvn','mvn.cmd']},
   VER:{'/opt/jre-25/bin':'25','/usr/lib/jvm/jdk-25/bin':'25'},
   JDK:{'/usr/lib/jvm/jdk-25':1,'/opt/jre-25':1},
-  DIRS:{'/home/raj':['tools'],'/home/raj/tools':['apache-maven-3.10.0'],'/opt':['jre-25'],'/usr/lib/jvm':['jdk-25']},
+  DIRS:{'/home/raj':['tools'],'/home/raj/tools':['apache-maven-3.10.0'],'/home/raj/tools/apache-maven-3.10.0':['bin'],'/opt':['jre-25'],'/opt/jre-25':['bin'],'/usr/lib/jvm':['jdk-25'],'/usr/lib/jvm/jdk-25':['bin']},
   runtime:{'/opt/jre-25/bin':'/opt/jre-25','/usr/lib/jvm/jdk-25/bin':'/usr/lib/jvm/jdk-25'}}};
 var V25=['openjdk version "25.0.4.1" 2026-08-18 LTS','OpenJDK Runtime Environment Temurin-25.0.4.1+1 (build 25.0.4.1+1-LTS)','OpenJDK 64-Bit Server VM Temurin-25.0.4.1+1 (build 25.0.4.1+1-LTS, mixed mode, sharing)'];
 var V17=['openjdk version "17.0.12" 2024-07-16 LTS','OpenJDK Runtime Environment Corretto-17.0.12.7.1 (build 17.0.12+7-LTS)','OpenJDK 64-Bit Server VM Corretto-17.0.12.7.1 (build 17.0.12+7-LTS, mixed mode, sharing)'];
@@ -32,25 +32,27 @@ function shellRun(x){var st=x.E.st,M=MACHINES[st.m],g=x.g,C=x.C,out=[],msg='',s=
    else{var ex=expand(raw,dq);if(ex.err){o('e',ex.err);}
     else if(m[1]==='PATH'){var parts=ex.v.split(':').filter(function(p){return p;}).map(function(p){return p.replace(/\/+$/,'');});
      if(parts.indexOf('/usr/bin')<0){o('e','That PATH would drop /usr/bin and /bin, the folders that hold ls and echo. Include $PATH to keep the old folders.');}
-     else{st.path=parts;msg='PATH updated for this terminal session. The panel shows the new order.';
+     else{var had=st.path;st.path=parts;msg='PATH updated for this terminal session. The panel shows the new order.';
       if(parts.some(function(p){return /^~(\/|$)/.test(p);})){o('w','Note: inside quotes ~ stays as text; bash still searches it, but write $HOME.');}
-      var unknown=parts.filter(function(p){return !M.LOC[home(st,p)];});if(unknown.length){o('w','Note: '+unknown.join(', ')+' holds no tools on this machine, so it adds nothing.');}}}
-    else{st.jhome=ex.v.replace(/\/+$/,'');msg=C('JAVA_HOME')+' set. Maven uses the Java in '+C('$JAVA_HOME/bin')+'.';if(!M.JDK[st.jhome]){o('w','Note: '+st.jhome+' is not a Java folder on this machine.');}}}}}
+      parts.forEach(function(p,k){var tl=M.LOC[home(st,p)+'/bin'],sub=tl&&home(st,findCmd(st,tl[0])||'')!==home(st,p)+'/bin';if(M.LOC[home(st,p)]||parts.indexOf(p)!==k||(had.indexOf(p)>=0&&!sub)){return;}
+       if(sub){o('w','Note: '+p+' holds no commands itself. They are in '+p+'/bin, so PATH needs that folder.');msg='The shell looks only inside the folders '+C('PATH')+' lists, not in their subfolders. Run '+C('export')+' again with '+C(p+'/bin')+'.';}
+       else{o('w','Note: '+p+' itself holds no tools on this machine, so it adds nothing.');}});}}
+    else{st.jhome=ex.v.replace(/\/+$/,'');msg=C('JAVA_HOME')+' set. Maven uses the Java in '+C('$JAVA_HOME/bin')+'.';if(!M.JDK[st.jhome]){o('w','Note: '+st.jhome+' is not a Java folder on this machine.'+(M.JDK[st.jhome.replace(/\/bin$/,'')]?' JAVA_HOME takes the folder above bin: '+st.jhome.replace(/\/bin$/,'')+'.':''));}}}}}
  else if(/^export\s+\S+/.test(s)){o('e','Only PATH and JAVA_HOME can be set in this practice terminal.');}
  else if((m=s.match(/^echo\s+(.+)$/))){var e2=expand(m[1].replace(/^"|"$/g,''),/^".*"$/.test(m[1]));if(e2.err){o('e',e2.err);}else{o('o',e2.v);}}
  else if((m=s.match(/^which\s+(\S+)$/))){var w=findCmd(st,m[1],true);st.look={cmd:m[1],dir:w};st.look.tilde=!w&&!!findCmd(st,m[1],false);if(w){o('o',w+'/'+m[1]);}else if(st.look.tilde){o('w','(which prints nothing: which does not expand ~ in PATH)');}else{o('w','(which prints nothing: '+m[1]+' is not in any PATH folder)');}}
  else if(/^(java|javac|mvn|jshell)(\s|$)/.test(s)){var cmd=s.split(/\s+/)[0],arg=s.slice(cmd.length).trim(),dir=findCmd(st,cmd);st.look={cmd:cmd,dir:dir};
   if(!dir){o('e','bash: '+cmd+': command not found');msg=cmd==='mvn'?'No '+C('PATH')+' folder holds '+C('mvn')+'. Maven\'s '+C('bin')+' folder needs to be on '+C('PATH')+'.':'No '+C('PATH')+' folder holds '+C(cmd)+'.';}
   else if(cmd==='java'&&arg==='-version'){var v=M.VER[home(st,dir)];(v==='25'?V25:V17).forEach(function(l){o('o',l);});
-   if(v==='25'){g.java=1;x.ok=1;msg='Java 25 runs: '+C(dir)+' is the first '+C('PATH')+' folder that holds '+C('java')+'.';}else{msg='That is Java 17: '+C(dir)+' comes before the JDK 25 folder in '+C('PATH')+'.';}}
+   if(v==='25'){g.java=1;x.ok=1;msg='Java 25 runs: '+C(dir)+' is the first '+C('PATH')+' folder that holds '+C('java')+'.';}else{msg='That is Java 17: '+C(dir)+' comes before '+C('/opt/jdk-25/bin')+' in '+C('PATH')+'.';}}
   else if(cmd==='javac'&&arg==='-version'){var v2=M.VER[home(st,dir)];o('o','javac '+(v2==='25'?'25.0.4.1':'17.0.12'));if(v2==='25'){g.javac=1;x.ok=1;msg='The JDK 25 compiler is found first.';}else{msg='That is the JDK 17 compiler. The JDK 25 '+C('bin')+' folder must come first.';}}
   else if(cmd==='mvn'&&(arg==='-v'||arg==='--version'||arg==='-version')){var jdir=st.jhome?st.jhome+'/bin':findCmd(st,'java'),jv=jdir?M.VER[home(st,jdir)]:null,rt=jdir?M.runtime[home(st,jdir)]:null;
    if(!jv){o('e','The JAVA_HOME environment variable is not defined correctly,');o('e','this environment variable is needed to run this program.');msg=C('JAVA_HOME')+' points to a folder without Java. Point it at a JDK folder.';}
    else{o('o','Apache Maven 3.10.0 (c43a36b8d67be7e0805a411bc0898af1a51f5472)');o('o','Maven home: '+M.home+'/tools/apache-maven-3.10.0');o('o','Java version: '+(jv==='25'?'25.0.4.1, vendor: Eclipse Adoptium':'17.0.12, vendor: Amazon.com Inc.')+', runtime: '+rt);o('o','Default locale: en_US, platform encoding: UTF-8, time zone: Etc/UTC');o('o','OS name: "linux", version: "6.8.0", arch: "amd64", family: "unix"');
     if(jv==='25'){g.mvn=1;x.ok=1;msg='Maven runs, using Java 25 from '+C(rt)+'.';}else{msg='Maven runs, but with Java 17: it uses '+(st.jhome?C('JAVA_HOME'):'the first '+C('java')+' on '+C('PATH'))+'.';}}}
   else{o('e','Only java -version, javac -version and mvn -v are available for '+cmd+' in this practice terminal.');}}
- else if(/^ls(\s|$)/.test(s)){var dd=s.slice(2).trim().replace(/^~(?=\/|$)/,M.home).replace(/\/+$/,'');if(!dd){dd=M.home;}
-  if(M.LOC[dd]){o('o',M.LOC[dd].join('  '));o('w','(The real folder holds more files; this practice terminal lists only the tools this topic uses.)');}else if(M.DIRS[dd]){o('o',M.DIRS[dd].join('  '));}else{o('e','ls: '+dd+': not available in this practice terminal');}}
+ else if(/^ls(\s|$)/.test(s)){var la=s.slice(2).trim(),lq=/^"[^"]*"$/.test(la),le=expand(lq?la.slice(1,-1):la,lq),dd=(le.v||'').replace(/\/+$/,'');if(!la){dd=M.home;}
+  if(le.err){o('e',le.err);}else if(M.LOC[dd]){o('o',M.LOC[dd].join('  '));o('w','(The real folder holds more files; this practice terminal lists only the tools this topic uses.)');}else if(M.DIRS[dd]){o('o',M.DIRS[dd].join('  '));}else{o('e','ls: '+dd+': not available in this practice terminal');}}
  else{o('e',s.split(/\s+/)[0]+': not available in this practice terminal');msg='Here you can use '+C('which')+', '+C('echo')+', '+C('export')+', '+C('ls')+', '+C('java')+', '+C('javac')+' and '+C('mvn')+'.';}
  /* A correct step that is not a check (export, echo, which, ls with no error line) is neutral, not a failed attempt. */
  if(!/^(java|javac|mvn|jshell)(\s|$)/.test(s)&&!out.some(function(l){return l[0]==='e';})){x.ok=1;}
@@ -59,7 +61,7 @@ function shellRun(x){var st=x.E.st,M=MACHINES[st.m],g=x.g,C=x.C,out=[],msg='',s=
 /* The panel: PATH folders in order, the tools each holds, the last lookup and JAVA_HOME. */
 function drawModel(x){var n=x.E.n,st=x.E.st,M=MACHINES[st.m],l=document.getElementById('pathlist-'+n);if(!l){return;}while(l.firstChild){l.removeChild(l.firstChild);}
  st.path.forEach(function(p){var li=document.createElement('li'),a=document.createElement('code'),h=document.createElement('span');a.textContent=p;h.className='has';
-  h.textContent=(M.LOC[home(st,p)]||[]).filter(function(c){return /^(java|javac|jshell|mvn)$/.test(c);}).join(', ')||'other tools';
+  h.textContent=(M.LOC[home(st,p)]||[]).filter(function(c){return /^(java|javac|jshell|mvn)$/.test(c);}).join(', ')||(M.LOC[home(st,p)]?'other tools':'no commands here');
   if(st.look&&st.look.dir===p){li.className='hit';h.textContent+=' (used for '+st.look.cmd+')';}li.appendChild(a);li.appendChild(document.createTextNode(' '));li.appendChild(h);l.appendChild(li);});
  document.getElementById('lookup-'+n).textContent=st.look?(st.look.dir?st.look.cmd+' found in '+st.look.dir:st.look.tilde?st.look.cmd+': which does not expand ~ in PATH':st.look.cmd+': not in any PATH folder'):'None yet.';
  document.getElementById('jhome-'+n).textContent=st.jhome||'(not set)';}

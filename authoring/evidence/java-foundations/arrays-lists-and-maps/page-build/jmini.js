@@ -339,6 +339,7 @@ I.staticType=function(e,sc){
     return this.staticType(e.l,sc)==='int'&&this.staticType(e.r,sc)==='int'?'int':null;}
   if(e.k==='pre'||e.k==='post'){return this.staticType(e.e,sc)==='int'?'int':null;}
   if(e.k==='call'&&e.obj){var o=e.obj.k==='name'?sc.find(e.obj.name):null;
+    if(!o&&e.obj.k==='name'&&e.obj.name==='Integer'&&e.name==='valueOf'){return 'Integer';}
     if(o&&o.ty.args){
       if(e.name==='remove'&&/List/.test(o.ty.base)){return e.args.length&&this.staticType(e.args[0],sc)==='int'?tyName(o.ty.args[0]):'boolean';}
       if(/^(size|indexOf)$/.test(e.name)&&/List/.test(o.ty.base)){return 'int';}
@@ -399,6 +400,8 @@ I.call=function(e,sc){var self=this,line=e.line;
     if(e.name!=='toString'){throw limit(e.tok,'Only Arrays.toString is read in this practice editor.');}argc(e,1,'one array');
     var ar=this.ev(e.args[0],sc);if(ar===null){return 'null';}if(!ar||ar.k!=='arr'){throw new Stop('Java would reject this at compile time: Arrays.toString needs an array.',line);}
     return '['+ar.a.map(function(x){return show(x);}).join(', ')+']';}
+  if(e.obj.k==='name'&&e.obj.name==='Integer'&&e.name==='valueOf'&&!sc.find('Integer')){argc(e,1,'one int');
+    var iv0=this.ev(e.args[0],sc);if(typeof iv0!=='number'){throw limit(e.tok,'Integer.valueOf with text is outside this practice editor; it reads Integer.valueOf(70).');}return iv0;}
   if(e.obj.k==='name'&&/^(Math|Integer|String|List|Map|Collections|Objects)$/.test(e.obj.name)&&!sc.find(e.obj.name)){throw limit(e.tok,e.obj.name+'.'+e.name+' is outside this practice editor.');}
   var receiverType=this.staticType(e.obj,sc),o=this.ev(e.obj,sc);
   if(o===null){throw new JavaThrow('NullPointerException','Cannot call '+e.name+'() on null.',line);}

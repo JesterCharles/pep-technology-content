@@ -55,7 +55,7 @@ const chVersion = String(component.version).split(".")[0];
 
 /* With an entry class, javac compiles <entry>.java, which pulls in the editor's file and the support classes beside the task. */
 const scope = (cls, entry) => entry
-  ? `Run does <code>javac ${entry}.java</code>, which also compiles <code>${cls}.java</code> and the classes shown beside the task, then <code>java ${entry}</code>. A practice compiler models the Java this task uses.`
+  ? `Run does <code>javac ${entry}.java</code>, which also compiles <code>${cls}.java</code> and any other class the task uses, then <code>java ${entry}</code>. A practice compiler models the Java this task uses.`
   : `Run does <code>javac ${cls}.java</code>, then <code>java ${cls}</code>, with a practice compiler for small programs that print.`;
 const editor = (n, cls, starter, entry) => `<div class="pep-editor">
             <div class="pep-editor__bar"><span class="pep-editor__file">${cls}.java</span><button type="button" class="pep-btn primary" id="run-${n}">Run</button><button type="button" class="pep-btn ghost" id="edreset-${n}">Reset code</button></div>

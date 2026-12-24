@@ -58,7 +58,7 @@ The + 1 button, then `get(i)`. Press `size()` first. The last valid index is one
 
 The options, one at a time. For each one, ask whether the number of items is known when the collection is created or changes while the program runs; a fixed count suits an array, and a count that changes suits an `ArrayList`.
 
-The angle brackets on the first line. Type arguments may be reference types or wildcards, not primitives. Here, use `Integer`, a reference type, instead of the primitive `int`; the right-hand side can stay as it is.
+The angle brackets in the declaration of `scores`. Type arguments may be reference types or wildcards, not primitives. Here, use `Integer`, a reference type, instead of the primitive `int`; the right-hand side can stay as it is.
 
 Another hint Another hint, 2 of 2 for Activity 4
 

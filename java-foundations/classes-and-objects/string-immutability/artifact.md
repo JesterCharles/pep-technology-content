@@ -38,7 +38,7 @@ The Quick reference keeps this syntax handy.
 
 ## Cheat sheet
 
-The scenario card, just above the two lane buttons. Ask whether the call edits the object it is made on, or only reads it and hands back a result. A `String` can only do the second; a `StringBuilder` can do either.
+The scenario card, just above the two buttons. Ask whether the call edits the object it is made on, or only reads it and hands back a result. A `String` can only do the second; a `StringBuilder` can do either.
 
 The line `String line = "";` and the loop body under it. Replace the empty string with a new builder, and turn the reassignment inside the loop into calls on that builder, one for each piece the old line added.
 

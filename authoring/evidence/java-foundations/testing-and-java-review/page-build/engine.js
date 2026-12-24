@@ -233,8 +233,8 @@ function api(E,x){x.E=E;x.g=E.g;x.cfg=E.cfg;x.src=E.ta.value;x.C=C;x.esc=esc;x.p
     var right=ins.filter(function(i){return i.value===key;})[0];
     ins.forEach(function(i){i.disabled=true;var l=optLabel(i);if(i.value===key){l.classList.remove('wrong');l.classList.add('right');}else if(i.value===v){l.classList.add('wrong');}
       if(i.value===key||i.value===v){var w=d.createElement('span');w.className='why';w.innerHTML=badges(i.value===key,i.value===v);l.appendChild(w);}});
-    var html='<p class="verdict">'+(v===key?(st.tries>1?'Correct on your second try.':'Correct.'):'Not quite. Here is the answer.')+'</p><p><strong>Correct answer:</strong> '+optHtml(right)+(v===key?' (your answer). ':'. ')+why[key]+'</p><p><strong>Why each other option is wrong:</strong></p><ul>';
-    ins.forEach(function(i){if(i.value===key){return;}html+='<li><span class="on">'+optHtml(i)+'</span>'+(i.value===v?' (your answer)':'')+': '+why[i.value]+'</li>';});
+    var html='<p class="verdict">'+(v===key?(st.tries>1?'Correct on your second try.':'Correct.'):'Not quite. Here is the answer.')+'</p><p><strong>Correct answer:</strong> '+optHtml(right)+(v===key?' (your answer). ':/pep-optcode/.test(optHtml(right))?' ':'. ')+why[key]+'</p><p><strong>Why each other option is wrong:</strong></p><ul>';
+    ins.forEach(function(i){if(i.value===key){return;}html+='<li><span class="on">'+optHtml(i)+'</span>'+(i.value===v?' (your answer)':'')+(i.value!==v&&/pep-optcode/.test(optHtml(i))?' ':': ')+why[i.value]+'</li>';});
     return {state:st.state,html:html+'</ul>'};};
   /* Rerun the learner's file: opts.blank {'Cls.method':1} empties production methods (the red check), opts.prelude swaps
      the read-only files (a deliberately broken version), opts.extra appends a checker-owned test class. */
@@ -368,6 +368,26 @@ if(qrOpen&&qr&&typeof qr.showModal==='function'){var qrClose=qr.querySelector('[
 var printOpened=[];
 addEventListener('beforeprint',function(){printOpened=qa('details:not([open])',main);printOpened.forEach(function(x){x.open=true;});});
 addEventListener('afterprint',function(){printOpened.forEach(function(x){x.open=false;});printOpened=[];});
+
+/* After Run, Check or a widget button: bring the reply into view, and Continue with it when both fit (e2e C1). A button
+   the learner may press again (a sort, an explorer) must stay in view too, so the page does not move when it cannot. */
+var PRESS='.runbtn,button[id^="run-"],button[id^="apply-"],button[id^="check-"],[data-pep-act],#next-activity',seenReply='';
+function replyBox(){var f=fbFor(S.step);return f&&f.textContent.trim()?f:null;}
+function showReply(from,again){var f=replyBox(),o={block:'nearest',inline:'nearest'},h=window.innerHeight;
+  if(!f||!f.scrollIntoView||(d.activeElement&&d.activeElement.id==='done-h')){return;}
+  if(again&&!from.offsetParent){again=false;}/* the sort is finished and its buttons are gone */
+  var first=again?from:f;f.style.scrollMargin='12px';nextBtn.style.scrollMargin='12px';
+  function top(){return first.getBoundingClientRect().top;}
+  if(again&&f.getBoundingClientRect().bottom-top()>h-24){return;}
+  f.scrollIntoView(f.offsetHeight>h-24?{block:'start',inline:'nearest'}:o);
+  if(!nextBtn.hidden&&!nextBtn.disabled&&nextBtn.getBoundingClientRect().bottom-top()<h-24){nextBtn.scrollIntoView(o);}}
+d.addEventListener('click',function(e){var f=replyBox();seenReply=S.step+(f?f.innerHTML:'');},true);
+d.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest(PRESS);if(!b){return;}
+  var f=replyBox(),again=b.hasAttribute('data-pep-act')||/^apply-\d+-/.test(b.id);
+  if(b===nextBtn&&!(f&&seenReply.slice(1)!==f.innerHTML&&seenReply.charAt(0)===String(S.step))){return;}
+  if(again&&f&&seenReply===S.step+f.innerHTML){return;}
+  showReply(b,again);});
+d.addEventListener('keydown',function(e){if(e.key==='Enter'&&!e.isComposing&&e.target.closest&&e.target.closest('.cmdline')){showReply(e.target,true);}});
 
 var first=fromHash();
 go(first>=1&&first<=unlocked?first:1,'replace',false);

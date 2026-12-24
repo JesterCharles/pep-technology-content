@@ -10,7 +10,7 @@ function drawTrace(){if(!TR.events||!TR.st){return;}var ev=TR.events[TR.st.k];
  [].slice.call(d.querySelectorAll('#listing-2 > li')).forEach(function(li){var on=ev&&Number(li.getAttribute('data-line'))===ev.line;li.classList.toggle('is-current',!!on);li.querySelector('.mark').textContent=on?'▶':'';if(on){li.setAttribute('aria-current','step');}else{li.removeAttribute('aria-current');}});
  var fs=ev.frames.slice().reverse(),top=ev.frames[ev.frames.length-1],vs=top?top.vars.filter(function(v){return v.name!=='args';}):[];
  $('trframes-2').innerHTML=fs.map(function(f,k){return '<li'+(k===0?' class="is-top"':'')+'>'+esc(f.name.replace(/^Main\./,''))+(k===0?' (top)':'')+'</li>';}).join('');
- $('trvars-2').innerHTML=vs.length?vs.map(function(v){return '<dt>'+esc(v.name)+'</dt><dd>'+esc(v.value)+'</dd>';}).join(''):'<dt>—</dt><dd>no local variables yet</dd>';
+ $('trvars-2').innerHTML=vs.length?vs.map(function(v){return '<dt>'+esc(v.name)+'</dt><dd>'+esc(v.value)+'</dd>';}).join(''):'<dt>—</dt><dd>'+(ev.kind==='return'?'none left: this method has finished':'no local variables yet')+'</dd>';
  $('trout-2').textContent=ev.out;$('trcount-2').textContent='Step '+(TR.st.k+1)+' of '+TR.events.length;
  var nm=top.name.replace(/^Main\./,''),what=ev.kind==='call'?'Entered '+nm+' — a new frame was pushed.':ev.kind==='return'?nm+(ev.ret?' returns '+ev.ret:' finishes')+' — its frame is popped next.':ev.kind==='exception'?'An exception was thrown on line '+ev.line+'.':'About to run line '+ev.line+'.';
  traceStatus(what+' '+vs.map(function(v){return v.name+' = '+v.value;}).join(', '));}
@@ -19,7 +19,7 @@ function setup(){if(TR.events){return;}
  $('listing-2').innerHTML=SRC2.split('\n').map(function(l,i){return '<li data-line="'+(i+1)+'"><span class="ln">'+(i+1)+'</span><span class="mark" aria-hidden="true"></span><span>'+(esc(l)||' ')+'</span></li>';}).join('');
  function on(id,fn){$(id).addEventListener('click',function(){if(TR.st){fn();}});}
  on('trback-2',function(){if(TR.st.k>0){TR.st.k--;drawTrace();}});
- on('trstep-2',function(){if(TR.st.k<TR.events.length-1){TR.st.k++;TR.st.seen=Math.max(TR.st.seen,TR.st.k);drawTrace();}else{traceStatus('End of the program: there are no more steps.');}});
+ on('trstep-2',function(){if(TR.st.k<TR.events.length-1){TR.st.k++;TR.st.seen=Math.max(TR.st.seen,TR.st.k);drawTrace();d.dispatchEvent(new CustomEvent('pep-traced',{detail:2}));}else{traceStatus('End of the program: there are no more steps.');}});
  on('trstart-2',function(){TR.st.k=0;drawTrace();});}
 /* The step where sum(1) is about to return 1. */
 function stopIndex(){for(var k=0;k<TR.events.length;k++){var ev=TR.events[k],t=ev.frames[ev.frames.length-1];if(ev.kind==='return'&&t.name==='Main.sum'&&t.vars[0]&&t.vars[0].value==='1'){return k;}}return -1;}

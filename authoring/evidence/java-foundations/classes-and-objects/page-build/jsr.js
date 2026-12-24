@@ -62,7 +62,7 @@ function parseJava(src){var Tk=lex(src),i=0,model={types:[],pkg:null,imports:[]}
     if(pk()==='<'){var d=0;do{var v=pk();if(v==='')throw new Problem('error','error: > expected',p0);if(v==='<')d++;else if(v==='>')d--;else if(v==='>>')d-=2;s+=v;i++;}while(d>0);}
     while(pk()==='['&&pk(1)===']'){s+='[]';i+=2;}return s;}
   function params(){var ps=[];eat('(');if(pk()===')'){i++;return ps;}
-    while(true){mods();var ty=type(),nm=ident();ps.push({type:ty,name:nm});if(pk()===','){i++;continue;}eat(')');return ps;}}
+    while(true){mods();var ty=type(),nm=ident();while(pk()==='['&&pk(1)===']'){ty+='[]';i+=2;}ps.push({type:ty,name:nm});if(pk()===','){i++;continue;}eat(')');return ps;}}
   function expr(stops){var start=i,d=0;while(true){var v=pk();if(v==='')throw new Problem('error',"error: ';' expected",after());
       if(d===0&&stops.indexOf(v)>=0)break;
       /* A value that ends one line followed by a name on the next line means the ';' is missing after the value */

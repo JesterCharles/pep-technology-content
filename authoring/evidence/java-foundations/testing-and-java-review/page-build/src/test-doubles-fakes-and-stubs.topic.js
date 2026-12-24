@@ -55,9 +55,9 @@ code:{
     are main's without their Correct / Not quite lead. */
  3:{mcq:{name:'a-3',key:'a',why:{
   a:'The service only calls the interface, so any implementation works, including an in-memory fake.',
-  b:'JUnit does not swap dependencies; the test passed in the fake itself.',
+  b:'JUnit does not swap dependencies; the test passes in the fake itself.',
   c:'Private fields still run. What matters is that the field’s type is an interface supplied from outside.',
-  d:'The test used no database; a real one needs setup and can make tests slow or flaky.'}}},
+  d:'The test uses no database; a real one needs setup and can make tests slow or flaky.'}}},
  /* Main's checker intent: every test passes, and a checker-owned test on a fresh store signs up two names, then each again. */
  4:{file:'SignupServiceTest.java',cls:'SignupServiceTest',goals:['save','exists'],check:function(x){var C=x.C,g=x.g;
   if(x.stage!=='ran'){return null;}

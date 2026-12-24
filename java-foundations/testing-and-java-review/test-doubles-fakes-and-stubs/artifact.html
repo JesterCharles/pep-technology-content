@@ -13,7 +13,7 @@
 <meta name="jt-engine" content="editor.css sha256:67e74e9edf8527e7562bec724d90ea624fd876527e5404e01d1bd8814f19e17a">
 <meta name="jt-engine" content="pepjunit.js sha256:7617ab866e9b8ecd5363ad1141e65dd3f36fc00ba472fa3f7a02eae6c8da3202">
 <meta name="jt-engine" content="pepjunit-shell.js sha256:4484e681962588c79a37bccd68d2fde2e96f0d6ef761633a6500f2d943c4a1d8">
-<meta name="jt-engine" content="engine.js sha256:bac55a4d135998bcbe34ca27028fb87e4fd455fc40b1c1f4a5f28462e4d07169">
+<meta name="jt-engine" content="engine.js sha256:22e1da382a4f47c7cfe463d11bf29cedace4168de5d8a0f6bf3e31b7956943e0">
 <title>Test doubles: fakes and stubs · Testing and Java Review</title>
 <script>document.documentElement.classList.add('pep-js');</script>
 <style>
@@ -693,14 +693,14 @@ class GreetingServiceTest {
     <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
       <h2 class="pep-activity-heading" id="teach-3-h" tabindex="-1">Explain what makes a class testable</h2>
       <div data-pep-teaching>
-        <p>Both doubles work because each service depends on an <strong>interface</strong> it receives, not on a class it creates with <code>new</code>. It cannot tell a stub or fake from the real thing, so the test chooses what to pass in. A class that creates its own dependency, like the first <code>greet()</code> reading the system clock, gives a test no way to swap it.</p>
+        <p>A stub or a fake can stand in because the service depends on an <strong>interface</strong> it receives, not on a class it creates with <code>new</code>. It cannot tell a stub or fake from the real thing, so the test chooses what to pass in. A class that creates its own dependency, like the first <code>greet()</code> reading the system clock, gives a test no way to swap it.</p>
       </div>
     </div></div></div>
     <div class="pep-region pep-region--workspace" data-pep-workspace="activity">
       <div id="task-3" class="task" data-pep-task>
         <h3>Your task</h3>
-        <p class="pep-task-lead" id="task-3-lead">Choose the best explanation of why <code>SignupService</code> could be tested without a database.</p>
-        <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="answer"><span>You chose an explanation, and you can say what would stop a test from swapping a dependency</span><span class="st"></span></li></ul></section>
+        <p class="pep-task-lead" id="task-3-lead">Next you test <code>SignupService</code>, shown below, with a fake store. Choose why no database is needed.</p>
+        <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="answer"><span>You chose the explanation that is right</span><span class="st"></span></li></ul></section>
         <details class="pep-hint" data-pep-hint data-pep-hint-for="task-3" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 1 for Activity 3</span></summary><div class="pep-hint__body"><span data-pep-hint-target>The constructor of <code>SignupService</code> in the production code.</span> <span data-pep-hint-step>Look at the type of the parameter it receives, and ask who decides which object is passed in.</span></div></details>
       </div>
       <pre class="ex"><code>interface UserStore {
@@ -724,8 +724,8 @@ class SignupService {
     }
 }</code></pre>
       <div class="pep-js-only control" data-restore="3">
-        <fieldset id="mf-3" data-interaction="mcq" aria-labelledby="task-3-lead" data-static-alt="Why could SignupService be tested without a database? Options: it receives the UserStore interface in its constructor, so the test can pass in a fake; JUnit swaps database classes for in-memory ones automatically; its store field is private, and tests skip private fields; a database is fast enough that no double is needed. Answer: it receives the UserStore interface in its constructor, so the test can pass in a fake. The service only calls the interface, so any implementation works, including an in-memory fake.">
-          <legend class="vh">Why could SignupService be tested without a database?</legend>
+        <fieldset id="mf-3" data-interaction="mcq" aria-labelledby="task-3-lead" data-static-alt="Why can SignupService be tested without a database? Options: it receives the UserStore interface in its constructor, so the test can pass in a fake; JUnit swaps database classes for in-memory ones automatically; its store field is private, and tests skip private fields; a database is fast enough that no double is needed. Answer: it receives the UserStore interface in its constructor, so the test can pass in a fake. The service only calls the interface, so any implementation works, including an in-memory fake.">
+          <legend class="vh">Why can SignupService be tested without a database?</legend>
           <div class="opts" id="g-3-1"><label class="opt"><input type="radio" name="a-3" value="a" aria-describedby="task-3-lead"><span class="ot">It receives the <code>UserStore</code> interface in its constructor, so the test can pass in a fake</span></label><label class="opt"><input type="radio" name="a-3" value="b" aria-describedby="task-3-lead"><span class="ot">JUnit swaps database classes for in-memory ones automatically</span></label><label class="opt"><input type="radio" name="a-3" value="c" aria-describedby="task-3-lead"><span class="ot">Its <code>store</code> field is <code>private</code>, and tests skip private fields</span></label><label class="opt"><input type="radio" name="a-3" value="d" aria-describedby="task-3-lead"><span class="ot">A database is fast enough that no double is needed</span></label></div>
         </fieldset>
         <p><button type="button" class="pep-btn primary" id="apply-3">Check answer</button></p>
@@ -2195,9 +2195,9 @@ code:{
     are main's without their Correct / Not quite lead. */
  3:{mcq:{name:'a-3',key:'a',why:{
   a:'The service only calls the interface, so any implementation works, including an in-memory fake.',
-  b:'JUnit does not swap dependencies; the test passed in the fake itself.',
+  b:'JUnit does not swap dependencies; the test passes in the fake itself.',
   c:'Private fields still run. What matters is that the field’s type is an interface supplied from outside.',
-  d:'The test used no database; a real one needs setup and can make tests slow or flaky.'}}},
+  d:'The test uses no database; a real one needs setup and can make tests slow or flaky.'}}},
  /* Main's checker intent: every test passes, and a checker-owned test on a fresh store signs up two names, then each again. */
  4:{file:'SignupServiceTest.java',cls:'SignupServiceTest',goals:['save','exists'],check:function(x){var C=x.C,g=x.g;
   if(x.stage!=='ran'){return null;}
@@ -2471,8 +2471,8 @@ function api(E,x){x.E=E;x.g=E.g;x.cfg=E.cfg;x.src=E.ta.value;x.C=C;x.esc=esc;x.p
     var right=ins.filter(function(i){return i.value===key;})[0];
     ins.forEach(function(i){i.disabled=true;var l=optLabel(i);if(i.value===key){l.classList.remove('wrong');l.classList.add('right');}else if(i.value===v){l.classList.add('wrong');}
       if(i.value===key||i.value===v){var w=d.createElement('span');w.className='why';w.innerHTML=badges(i.value===key,i.value===v);l.appendChild(w);}});
-    var html='<p class="verdict">'+(v===key?(st.tries>1?'Correct on your second try.':'Correct.'):'Not quite. Here is the answer.')+'</p><p><strong>Correct answer:</strong> '+optHtml(right)+(v===key?' (your answer). ':'. ')+why[key]+'</p><p><strong>Why each other option is wrong:</strong></p><ul>';
-    ins.forEach(function(i){if(i.value===key){return;}html+='<li><span class="on">'+optHtml(i)+'</span>'+(i.value===v?' (your answer)':'')+': '+why[i.value]+'</li>';});
+    var html='<p class="verdict">'+(v===key?(st.tries>1?'Correct on your second try.':'Correct.'):'Not quite. Here is the answer.')+'</p><p><strong>Correct answer:</strong> '+optHtml(right)+(v===key?' (your answer). ':/pep-optcode/.test(optHtml(right))?' ':'. ')+why[key]+'</p><p><strong>Why each other option is wrong:</strong></p><ul>';
+    ins.forEach(function(i){if(i.value===key){return;}html+='<li><span class="on">'+optHtml(i)+'</span>'+(i.value===v?' (your answer)':'')+(i.value!==v&&/pep-optcode/.test(optHtml(i))?' ':': ')+why[i.value]+'</li>';});
     return {state:st.state,html:html+'</ul>'};};
   /* Rerun the learner's file: opts.blank {'Cls.method':1} empties production methods (the red check), opts.prelude swaps
      the read-only files (a deliberately broken version), opts.extra appends a checker-owned test class. */
@@ -2606,6 +2606,26 @@ if(qrOpen&&qr&&typeof qr.showModal==='function'){var qrClose=qr.querySelector('[
 var printOpened=[];
 addEventListener('beforeprint',function(){printOpened=qa('details:not([open])',main);printOpened.forEach(function(x){x.open=true;});});
 addEventListener('afterprint',function(){printOpened.forEach(function(x){x.open=false;});printOpened=[];});
+
+/* After Run, Check or a widget button: bring the reply into view, and Continue with it when both fit (e2e C1). A button
+   the learner may press again (a sort, an explorer) must stay in view too, so the page does not move when it cannot. */
+var PRESS='.runbtn,button[id^="run-"],button[id^="apply-"],button[id^="check-"],[data-pep-act],#next-activity',seenReply='';
+function replyBox(){var f=fbFor(S.step);return f&&f.textContent.trim()?f:null;}
+function showReply(from,again){var f=replyBox(),o={block:'nearest',inline:'nearest'},h=window.innerHeight;
+  if(!f||!f.scrollIntoView||(d.activeElement&&d.activeElement.id==='done-h')){return;}
+  if(again&&!from.offsetParent){again=false;}/* the sort is finished and its buttons are gone */
+  var first=again?from:f;f.style.scrollMargin='12px';nextBtn.style.scrollMargin='12px';
+  function top(){return first.getBoundingClientRect().top;}
+  if(again&&f.getBoundingClientRect().bottom-top()>h-24){return;}
+  f.scrollIntoView(f.offsetHeight>h-24?{block:'start',inline:'nearest'}:o);
+  if(!nextBtn.hidden&&!nextBtn.disabled&&nextBtn.getBoundingClientRect().bottom-top()<h-24){nextBtn.scrollIntoView(o);}}
+d.addEventListener('click',function(e){var f=replyBox();seenReply=S.step+(f?f.innerHTML:'');},true);
+d.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest(PRESS);if(!b){return;}
+  var f=replyBox(),again=b.hasAttribute('data-pep-act')||/^apply-\d+-/.test(b.id);
+  if(b===nextBtn&&!(f&&seenReply.slice(1)!==f.innerHTML&&seenReply.charAt(0)===String(S.step))){return;}
+  if(again&&f&&seenReply===S.step+f.innerHTML){return;}
+  showReply(b,again);});
+d.addEventListener('keydown',function(e){if(e.key==='Enter'&&!e.isComposing&&e.target.closest&&e.target.closest('.cmdline')){showReply(e.target,true);}});
 
 var first=fromHash();
 go(first>=1&&first<=unlocked?first:1,'replace',false);

@@ -33,7 +33,6 @@ code:{
    emptyHint:'Reset code to get the starter back.',
    ctx:'class Animal {\n    protected String name;\n    Animal(String name) {\n        this.name = name;\n        System.out.println("Animal constructor");\n    }\n    String describe() { return name + " the animal"; }\n}',
    main:'Dog d = new Dog("Rex");\nSystem.out.println(d.describe());\nSystem.out.println(d.bark());',
-   keep:[{of:'Dog.bark',msg:'keep the bark() method exactly as in the starter.',note:'Keep the rest of the starter as it is; this practice editor runs the Dog class with the Animal class and the three lines of main shown beside the task.'}],
    need:[{if:{ext:['Dog','Animal']},note:'This prints the target, but `Dog` copies what `Animal` already has instead of inheriting it. The task asks `Dog` to extend `Animal` and pass `name` up to the `Animal` constructor.'},
     {if:{not:{declares:'Dog.name'}},note:'The output matches, but `Dog` declares a second `name` field that hides the one it inherits from `Animal`, so `bark()` and `describe()` read different fields that only happen to hold the same text. Remove the field from `Dog`: it already inherits `name`.'}],
    probe:[{main:'Dog d = new Dog("Max");\nSystem.out.println(d.describe());\nSystem.out.println(d.bark());',out:'Animal constructor\nDog constructor\nMax the animal\nMax says woof',note:'This compiles, but the text you passed becomes every dog\'s name. Pass the constructor\'s own parameter so each `Dog` keeps the name it was given.'}],

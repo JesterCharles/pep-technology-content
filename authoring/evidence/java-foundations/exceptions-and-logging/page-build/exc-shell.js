@@ -309,7 +309,7 @@ var MJ = (function () {
     var fr = spec.fields ? fields(src) : { src: src };
     if (fr.problem) { var fm = String(fr.problem.msg), lim = fr.problem.kind === 'limit'; fm = fm.replace(LIMIT, '').replace(/^error:\s*/, ''); return lim ? { stage: 'limit', message: fm.charAt(0).toUpperCase() + fm.slice(1) + '.' } : { stage: 'invalid', message: 'Compile error: ' + fm + '.' }; }
     var r = spec.construct(fr.src);
-    if (r.ok) { return { stage: 'ok', message: 'The construction passes the bounded checks.' }; }
+    if (r.ok) { return { stage: 'ok', message: 'Your method is built the way the task asks.' }; }
     return { stage: r.kind === 'unsupported' ? 'limit' : 'invalid', message: String(r.message).replace(/^Not supported in this practice editor:\s*/, ''), raw: r };
   }
 
@@ -332,12 +332,12 @@ var MJ = (function () {
       if (v === it.lane) { st.ok[i] = 1; fresh++; lock(i); return; }
       st.tries[i] = (st.tries[i] || 0) + 1;
       if (st.tries[i] >= 2) { st.shown[i] = 1; lock(i, it.lane); notes.push(it.n + ': shown after two tries, <strong>' + label[it.lane] + '</strong>. ' + it.ok); }
-      else { notes.push(it.n + ': not <strong>' + label[v] + '</strong>. ' + it.w[v] + ' Choose another lane for it.'); }
+      else { notes.push(it.n + ': not <strong>' + label[v] + '</strong>. ' + it.w[v] + ' Choose another option for it.'); }
     });
     o.lanes.forEach(function (l) { g[l.id] = o.items.every(function (it, i) { return it.lane !== l.id || !!st.ok[i]; }) ? 1 : 0; });
     var shown = Object.keys(st.shown).length, placed = Object.keys(st.ok).length, all = placed + shown === o.items.length;
     var head = all ? (shown ? 'All sorted, but ' + shown + (shown > 1 ? ' items were' : ' item was') + ' shown after two tries, so this activity stays open. Restart activity to sort them again.' : 'All sorted. ' + o.done)
-      : placed + ' of ' + o.items.length + ' placed' + (fresh ? ' (' + fresh + ' new)' : '') + '.' + (blank ? ' Choose a lane for every row that is still open.' : '');
+      : placed + ' of ' + o.items.length + ' placed' + (fresh ? ' (' + fresh + ' new)' : '') + '.' + (blank ? ' Choose an option for every row that is still open.' : '');
     return head + (notes.length ? '</p><ul><li>' + notes.join('</li><li>') + '</li></ul><p>' : '');
   }
   /* One multiple-choice check with main's retry in a second form. o: {goal, n1, n2, q1, q2, r1, r2} where q1/q2 are the
@@ -349,7 +349,7 @@ var MJ = (function () {
     if (v === r.ok) { x.g[o.goal] = 1; return (second ? 'Correct on your second try. ' : 'Correct. ') + r.expl[v]; }
     if (!second) {
       st.retry = 1; d.getElementById(o.q1).hidden = true; d.getElementById(o.q2).hidden = false;
-      return 'Not yet. ' + r.mis[v] + ' Try again with the question below: same idea, different form.';
+      return 'Not yet. ' + r.mis[v] + ' Now answer the new question above: same idea, different form.';
     }
     st.locked = 1; x.settled = true;
     Array.prototype.forEach.call(d.querySelectorAll('input[name="' + o.n2 + '"]'), function (inp) { inp.disabled = true; if (inp.value === r.ok) { inp.closest('label').classList.add('right'); } });

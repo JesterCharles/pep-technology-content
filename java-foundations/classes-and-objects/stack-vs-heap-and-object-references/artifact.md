@@ -33,7 +33,7 @@ The Quick reference keeps these terms handy.
 
 ## Cheat sheet
 
-The scenario card, just above the three lane buttons. Trace the program line by line. A variable declared in `main` goes in the frame, a field goes in the object its variable refers to, and an arrow ends at the object whose reference the variable was given. For a line with no `new`, ask where that reference came from.
+The scenario card, just above the three buttons. Trace the program line by line. A variable declared in `main` goes in the frame, a field goes in the object its variable refers to, and an arrow ends at the object whose reference the variable was given. For a line with no `new`, ask where that reference came from.
 
 Balloons at a fair are tied to strings that children hold. A child may let go of one string, but the balloon stays as long as anyone still holds a string tied to it. A balloon with no string held by anyone drifts off and is gone for good, whenever the wind happens to take it.
 

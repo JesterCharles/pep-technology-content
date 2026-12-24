@@ -12,7 +12,7 @@ The fix: let the class receive what it depends on. `GreetingService` now asks a 
 
 A test can pass a stub: a tiny class written for the test that returns a fixed, canned answer and has no real logic. With a stub that always says hour 9, the test gives the same result at any time of day.
 
-Both doubles work because each service depends on an interface it receives, not on a class it creates with `new`. It cannot tell a stub or fake from the real thing, so the test chooses what to pass in. A class that creates its own dependency, like the first `greet()` reading the system clock, gives a test no way to swap it.
+A stub or a fake can stand in because the service depends on an interface it receives, not on a class it creates with `new`. It cannot tell a stub or fake from the real thing, so the test chooses what to pass in. A class that creates its own dependency, like the first `greet()` reading the system clock, gives a test no way to swap it.
 
 A canned answer is not enough when the code saves something and later asks about it, as with a store of users.
 
@@ -75,7 +75,7 @@ Practice JUnit editor. Read-only production code, GreetingService.java: interfac
 
 ### mcq
 
-Why could SignupService be tested without a database? Options: it receives the UserStore interface in its constructor, so the test can pass in a fake; JUnit swaps database classes for in-memory ones automatically; its store field is private, and tests skip private fields; a database is fast enough that no double is needed. Answer: it receives the UserStore interface in its constructor, so the test can pass in a fake. The service only calls the interface, so any implementation works, including an in-memory fake.
+Why can SignupService be tested without a database? Options: it receives the UserStore interface in its constructor, so the test can pass in a fake; JUnit swaps database classes for in-memory ones automatically; its store field is private, and tests skip private fields; a database is fast enough that no double is needed. Answer: it receives the UserStore interface in its constructor, so the test can pass in a fake. The service only calls the interface, so any implementation works, including an in-memory fake.
 
 ### explore
 

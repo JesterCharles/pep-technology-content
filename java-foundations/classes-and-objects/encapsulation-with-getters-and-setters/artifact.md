@@ -48,7 +48,7 @@ The Quick reference keeps this syntax handy.
 
 ## Cheat sheet
 
-The scenario card, just above the three lane buttons. Ask two questions: may the value change after the object is created at all, and if so, may a caller set it to any new value or only move it by a rule?
+The scenario card, just above the three buttons. Ask two questions: may the value change after the object is created at all, and if so, may a caller set it to any new value or only move it by a rule?
 
 A hotel keeps guest keys behind the front desk instead of on an open hook board. A guest who asks gets their key handed over. Someone who asks for a key to a room that does not exist is turned away, and the board stays exactly as it was.
 

@@ -61,9 +61,14 @@ function check(src,lib){var Tk=lib.lex(src),i=0,X=lib.x;
       types.forEach(function(t){catches.forEach(function(c){c.types.forEach(function(p){if(isA(t,p))F('error','error: exception '+t+' has already been caught',cl);});});
         if(t==='IOException')F('error','error: exception IOException is never thrown in body of corresponding try statement',cl);});
       catches.push({types:types,h:h});}
-    if(pk()==='finally')F('limit','not supported in this practice editor: a finally block in this method');
+    /* An optional finally block of println calls and locals: it prints on every way out, before the result (e2e B3). */
+    var fin=null;if(pk()==='finally'){i++;eat('{');fin=[];
+      while(pk()!=='}'){if(X.isLocal(P))fin.push(X.parseLocal(P));else if(X.isPrint(P))fin.push(X.parsePrint(P));else F('limit','not supported in this practice editor: this statement in the finally block; it reads println calls there');}
+      eat('}');if(/^(catch|finally)$/.test(pk()))F('error',"error: '"+pk()+"' without 'try'");}
     eat('}');
-    return {pv:pv,catches:catches};}
+    return {pv:pv,catches:catches,fin:fin};}
+  function runFin(f,pv,c,out){var env={vars:Object.create(null),$F:F,$methods:methods,$isA:isA,$fq:fq,$sig:'ratio(String)'};env.vars[pv]={t:'String',v:c?c.s:undefined};
+    f.forEach(function(st){if(st.k==='local')X.local(st,env);else X.runPrint(st,env,out);});}
   try{
     if(!Tk.length)F('error','error: the editor is empty; write the ratio method',1);
     X.imports(P);
@@ -75,11 +80,12 @@ function check(src,lib){var Tk=lib.lex(src),i=0,X=lib.x;
       var hp=X.helper(P,mods,env0);methods[hp.name]=hp;}
     if(!rm)F('limit','not supported in this practice editor: keep static String ratio(String input) { try {',1);
     Object.keys(methods).forEach(function(k){X.checkHelper(methods[k],env0);});
-    rm.catches.forEach(function(c){run(c.h,rm.pv,undefined);});
+    rm.catches.forEach(function(c){run(c.h,rm.pv,undefined);});if(rm.fin)runFin(rm.fin,rm.pv,undefined);
     var printed=[];
     var outs=INPUTS.map(function(c,j){printed[j]=[];if(!c.ex)return c.val;
       for(var q=0;q<rm.catches.length;q++){if(rm.catches[q].types.some(function(t){return isA(c.ex,t);}))return run(rm.catches[q].h,rm.pv,c,printed[j]);}
       return 'Exception in thread "main" java.lang.'+c.ex+': '+c.msg;});
+    if(rm.fin)INPUTS.forEach(function(c,j){runFin(rm.fin,rm.pv,c,printed[j]);});
     var hint=null;
     if(outs[1]!=='Enter digits only'&&outs[1]==='Something went wrong')hint='For `"12a"`, the broad block still answers first. Which block should Java meet first?';
     else if(/^Exception in thread/.test(outs[2]))hint='For `"0"`, `100 / n` throws `ArithmeticException`, and no block catches it.';
@@ -256,7 +262,7 @@ code: {
   check: function (x) { var g = x.g, ok = x.stage === 'ok';
    g.open = ok || (x.r && x.r.raw && x.r.raw.open) || ((x.stage === 'invalid' || x.stage === 'limit') && TCF_BODY.test(x.msg)) ? 1 : 0;
    g.use = ok ? 1 : 0;
-   if (ok) { document.getElementById('q-4').hidden = false; return 'The construction passes the bounded checks: both resources open in one header, in order, and the body prints ' + x.C('use') + ' once while both are open.' + (g.order ? '' : ' Now answer the question below: which lines does it print?'); }
+   if (ok) { document.getElementById('q-4').hidden = false; return 'Your code passes: both resources open in one header, in order, and the body prints ' + x.C('use') + ' once while both are open.' + (g.order ? '' : ' Now answer the question above: which lines does it print?'); }
    if (x.stage === 'limit') { return 'That is outside what this practice checker reads (see the check result): ' + x.esc(x.msg) + ' This is its limit, not your mistake.'; }
    if (g.open) { return 'The header opens both resources in order. ' + x.esc(x.msg); }
    return null; } }

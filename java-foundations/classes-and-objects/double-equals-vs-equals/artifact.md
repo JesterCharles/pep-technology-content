@@ -42,7 +42,7 @@ The Quick reference keeps this syntax handy.
 
 ## Cheat sheet
 
-The scenario card, just above the two lane buttons. Ask whether the two sides are primitives or references. For references, decide whether `==` or an `equals` is used, and whether that class overrides `equals`.
+The scenario card, just above the two buttons. Ask whether the two sides are primitives or references. For references, decide whether `==` or an `equals` is used, and whether that class overrides `equals`.
 
 Optional time: about 4 minutes, in addition to this topic's time.
 

@@ -134,7 +134,10 @@ function problems(E,r){var box=$('prob-'+E.n);box.textContent='';
   if(lim){var b=d.createElement('button');b.type='button';b.className='pep-editor__problem';var ln=MJ.lineCol(E.ta.value,lim.pos||0).line;
     b.innerHTML='<span class="kind-limit">Not supported here</span>, line '+ln+': '+esc(lim.msg)+'. This is a limit of the practice compiler, not a mistake.'+(lim.note?' '+lim.note:'');/* ji: runner note */b.addEventListener('click',function(){goLine(E,ln);});box.appendChild(b);return 1;}
   if(!ds||!ds.length){var p=d.createElement('p');p.className='pep-editor__empty';p.textContent=r?'No problems: it compiles.':'Not run yet.';box.appendChild(p);return 0;}
-  var ul=d.createElement('ul');ds.forEach(function(x){var ln=MJ.lineCol(E.ta.value,x.pos).line,li=d.createElement('li'),bt=d.createElement('button');bt.type='button';bt.className='pep-editor__problem';
+  var ul=d.createElement('ul');ds.forEach(function(x){
+    /* ji: an error in main's own lines is not in the editor, so it is text, not a link to a line */
+    if(x.main){var lm=d.createElement('li');lm.className='pep-editor__problem';lm.innerHTML='<span class="kind-error">Error</span>, in '+C('main')+': '+C(x.msg)+(x.note?' '+x.note:'');ul.appendChild(lm);return;}
+    var ln=MJ.lineCol(E.ta.value,x.pos).line,li=d.createElement('li'),bt=d.createElement('button');bt.type='button';bt.className='pep-editor__problem';
     bt.innerHTML='<span class="kind-error">Error</span>, line '+ln+': '+C(x.msg)+(E.cfg.plain===false?'':' '+(x.note||plain(x.msg)));/* ji: runner note */bt.addEventListener('click',function(){goLine(E,ln);});li.appendChild(bt);ul.appendChild(li);});
   box.appendChild(ul);return ds.length;}
 function goLine(E,l){var ls=E.ta.value.split('\n'),pos=0;for(var k=0;k<l-1&&k<ls.length;k++){pos+=ls[k].length+1;}E.ta.focus();E.ta.setSelectionRange(pos,pos+(ls[l-1]||'').length);}
@@ -222,6 +225,7 @@ function runEditor(n){var E=ED[n],cfg=E.cfg,src=E.ta.value;attempt(n);
     /* When the practice compiler stopped before the end of the file it does not know javac's full count, so it gives none. */
     st.textContent=(r1.compile.partial?'':ds.length+' error'+(ds.length>1?'s':'')+': ')+'javac wrote no class file, so nothing ran';
     msg=/is public, should be declared/.test(first.msg)?'It did not compile: a '+C('public')+' class needs the same name as its file, '+C(cfg.file)+'.':
+      first.main?'It did not compile. A line in '+C('main')+' has the error '+C(first.msg)+': '+C(first.main)+' '+(first.note||plain(first.msg)):
       'It did not compile. Line '+x.lineOf(first.pos)+': '+C(first.msg)+'. '+(first.note||plain(first.msg))+/* ji: runner note */(ds.length>1?' Fix that, then run again.':'');}
   else if(!r2.ran){x.stage='norun';st.textContent=r2.thrown?'Compiled, then stopped with a run-time error':r2.stopped?'Compiled, then stopped: it ran too long':'Compiled, but did not run';
     msg=!r1.compile.unit.classes.length?C(cfg.file)+' has no class yet, so there is nothing to run. Start with the class line, named after the file.':r2.launch&&r2.launch.nomain?'It compiled, but '+C('java')+' found no '+C('main')+' method to start from. Add '+C('main')+' inside the class.':r2.thrown?'It compiled, but stopped with an error while running (see Output).':r2.stopped?'It compiled, but it ran too long and was stopped: a loop may never end. Check that each loop\'s condition can become false.':'It compiled, but there is no class named '+C(cfg.cls)+' to run. Name the class after the file.';}
@@ -290,6 +294,26 @@ if(qrOpen&&qr&&typeof qr.showModal==='function'){var qrClose=qr.querySelector('[
 var printOpened=[];
 addEventListener('beforeprint',function(){printOpened=qa('details:not([open])',main);printOpened.forEach(function(x){x.open=true;});});
 addEventListener('afterprint',function(){printOpened.forEach(function(x){x.open=false;});printOpened=[];});
+
+/* After Run, Check or a widget button: bring the reply into view, and Continue with it when both fit (e2e C1). A button
+   the learner may press again (a sort, an explorer) must stay in view too, so the page does not move when it cannot. */
+var PRESS='.runbtn,button[id^="run-"],button[id^="apply-"],button[id^="check-"],[data-pep-act],#next-activity',seenReply='';
+function replyBox(){var f=fbFor(S.step);return f&&f.textContent.trim()?f:null;}
+function showReply(from,again){var f=replyBox(),o={block:'nearest',inline:'nearest'},h=window.innerHeight;
+  if(!f||!f.scrollIntoView||(d.activeElement&&d.activeElement.id==='done-h')){return;}
+  if(again&&!from.offsetParent){again=false;}/* the sort is finished and its buttons are gone */
+  var first=again?from:f;f.style.scrollMargin='12px';nextBtn.style.scrollMargin='12px';
+  function top(){return first.getBoundingClientRect().top;}
+  if(again&&f.getBoundingClientRect().bottom-top()>h-24){return;}
+  f.scrollIntoView(f.offsetHeight>h-24?{block:'start',inline:'nearest'}:o);
+  if(!nextBtn.hidden&&!nextBtn.disabled&&nextBtn.getBoundingClientRect().bottom-top()<h-24){nextBtn.scrollIntoView(o);}}
+d.addEventListener('click',function(e){var f=replyBox();seenReply=S.step+(f?f.innerHTML:'');},true);
+d.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest(PRESS);if(!b){return;}
+  var f=replyBox(),again=b.hasAttribute('data-pep-act')||/^apply-\d+-/.test(b.id);
+  if(b===nextBtn&&!(f&&seenReply.slice(1)!==f.innerHTML&&seenReply.charAt(0)===String(S.step))){return;}
+  if(again&&f&&seenReply===S.step+f.innerHTML){return;}
+  showReply(b,again);});
+d.addEventListener('keydown',function(e){if(e.key==='Enter'&&!e.isComposing&&e.target.closest&&e.target.closest('.cmdline')){showReply(e.target,true);}});
 
 var first=fromHash();
 go(first>=1&&first<=unlocked?first:1,'replace',false);

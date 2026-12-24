@@ -57,7 +57,7 @@ The Quick reference keeps this syntax handy.
 
 ## Cheat sheet
 
-Each class below, one at a time. Walk up its parent classes toward `Throwable`. Meeting `RuntimeException` or `Error` on the way makes it unchecked; reaching `Exception` without meeting `RuntimeException` makes it checked. A name ending in `Error` is a strong clue for the third lane.
+Each class below, one at a time. Walk up its parent classes toward `Throwable`. Meeting `RuntimeException` or `Error` on the way makes it unchecked; reaching `Exception` without meeting `RuntimeException` makes it checked. A name ending in `Error` is a strong clue for Unchecked: under Error.
 
 A courier's booking form asks what to do if nobody is home: leave the parcel with a neighbour, or bring it back tomorrow. You must tick one box before the booking is accepted, because an empty house is a normal risk you can plan for. The form has no box for writing the wrong street yourself; that mistake is fixed by correcting the address.
 

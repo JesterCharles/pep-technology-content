@@ -43,7 +43,7 @@ The Quick reference keeps these rules handy.
 
 ## Cheat sheet
 
-The scenario card, just above the two lane buttons. Find the member's modifier, then ask two questions in order: is the using class in the same package, and is it inside the same class?
+The scenario card, just above the two buttons. Find the member's modifier, then ask two questions in order: is the using class in the same package, and is it inside the same class?
 
 Each member of `Thermostat`, starting with the two methods `Room` calls. For each member, list its users from the task: only `Thermostat`, `Room` in the same package, a subclass in another package, or any class in another package.
 

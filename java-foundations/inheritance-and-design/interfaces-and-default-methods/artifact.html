@@ -12,9 +12,9 @@
 <meta name="ji-engine" content="base.css sha256:cd8358864f35dd39b70f4223c41d3d84baa3a44496281c62a4f2495a6a623804">
 <meta name="ji-engine" content="editor.css sha256:2e1c18ae36984c4f6a585c2f0254bbb21038805f796e3833310d91147eb8d5ea">
 <meta name="ji-engine" content="ji-runner.js sha256:19c874318b73f6c21d1d1614df65450eeb9de87079052e4888ac75cb8c6f1052">
-<meta name="ji-engine" content="ji-shell.js sha256:c832b24e3d81fb5310150e3eef8e6e50baaee27476c837bb2f06cd18c8aa1a33">
-<meta name="ji-engine" content="ji-tasks.js sha256:e710c910c3ddec30960224352c12042d42a51cd6ef094ddd3811614cc0f9d3ab">
-<meta name="ji-engine" content="engine.js sha256:4e87c6cb6d51b95515bb13b11e9f87b8ffbcfff84ad851bc88c751748e6bf9b3">
+<meta name="ji-engine" content="ji-shell.js sha256:6c90b428d6cfac3b981686de6a00d743f7a1b7f1e5127500e563a649be7967ff">
+<meta name="ji-engine" content="ji-tasks.js sha256:27a2f960fee899c74586b4f23a142de6792446cc7fbd72f261fa7009e1513e5e">
+<meta name="ji-engine" content="engine.js sha256:e32bb88070ca7db0456560397bb731fd7367b95b586c4bdb6956c55488ffb273">
 <title>Interfaces and default methods · Inheritance, Interfaces and Design</title>
 <script>document.documentElement.classList.add('pep-js');</script>
 <style>
@@ -637,7 +637,7 @@ class Pen implements Priced {
       <div id="task-2" class="task" data-pep-task data-pep-may-stall>
         <h3>Your task</h3>
         <p class="pep-task-lead" id="task-2-lead">Sort each design need: does an interface or an abstract class fit it better?</p>
-        <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="sorted"><span>All six needs sit in the right lanes</span><span class="st"></span></li></ul></section>
+        <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="sorted"><span>All six needs are in the right groups</span><span class="st"></span></li></ul></section>
         <details class="pep-hint" data-pep-hint data-pep-hint-for="task-2" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 1 for Activity 2</span></summary><div class="pep-hint__body"><span data-pep-hint-target>The design need shown above the two buttons.</span> <span data-pep-hint-step>Ask whether the classes must share instance fields or a constructor, which only an abstract class can hold, or only promise methods, which unrelated classes can do through an interface.</span></div></details>
       </div>
       <div class="pep-js-only control">
@@ -798,7 +798,7 @@ class Tube {
     // a Tube has size 50
 }
 </textarea></div>
-            <p class="pep-editor__scope" id="scope-4">Run does <code>javac Main.java</code>, which also compiles <code>Sized.java</code> and the classes shown beside the task, then <code>java Main</code>. A practice compiler models the Java this task uses.</p>
+            <p class="pep-editor__scope" id="scope-4">Run does <code>javac Main.java</code>, which also compiles <code>Sized.java</code> and any other class the task uses, then <code>java Main</code>. A practice compiler models the Java this task uses.</p>
             <div class="pep-editor__tabs" role="tablist" aria-label="Results"><button type="button" role="tab" id="tabp-4" aria-controls="prob-4" aria-selected="false" tabindex="-1">Problems</button><button type="button" role="tab" id="tabo-4" aria-controls="out-4" aria-selected="true">Output</button></div>
             <div class="pep-editor__panel" id="prob-4" role="tabpanel" aria-labelledby="tabp-4" tabindex="0" hidden></div>
             <div class="pep-editor__panel" id="out-4" role="tabpanel" aria-labelledby="tabo-4" tabindex="0" aria-live="polite"></div>
@@ -1737,10 +1737,23 @@ var MJ = (function () {
       I.keep(C.mode === 'stmt' ? M.main.filter(function (s) { return s.u; }) : M.user, tk, st, C.st);
       if (M.errs.length) {
         var e = M.errs.filter(function (x) { return x.pos >= 0; }).sort(function (a, b) { return a.pos - b.pos; })[0] || M.errs[0];
-        throw staticOverride(I, M, e) || new I.Problem('error', 'error: ' + e.msg, e.pos >= 0 ? e.pos : tk[0].p, I.note(e.code));
+        var pb = staticOverride(I, M, e) || new I.Problem('error', 'error: ' + e.msg, e.pos >= 0 ? e.pos : tk[0].p, I.note(e.code));
+        /* The runner gives no position for an error in main's own lines, which the learner cannot edit: name that line. */
+        if (e.pos < 0) { pb.main = mainLine(C.main, e.code); }
+        throw pb;
       }
       return M;
     } catch (x) { if (x instanceof I.Problem) { throw x; } throw I.NS('this code', tk[0].p); }
+  }
+  /* the first line of main that uses the name an error code is about ('priv:count', 'static:ofDollars'); null if none does */
+  function mainLine(main, code) {
+    var names = String(code || '').split(':').slice(1).reverse(), ls = String(main || '').split('\n');
+    for (var i = 0; i < names.length; i++) {
+      if (!/^[A-Za-z_$][\w$]*$/.test(names[i]) || /^(method|variable|class)$/.test(names[i])) { continue; }
+      var re = new RegExp('(^|[^\\w$"])' + names[i].replace(/\$/g, '\\$') + '(?![\\w$])');
+      for (var k = 0; k < ls.length; k++) { if (re.test(ls[k].replace(/"(?:[^"\\]|\\.)*"/g, '""'))) { return ls[k].trim(); } }
+    }
+    return null;
   }
   function javac(files, fs, opts) {
     var cfg = opts && opts.cfg, lines = [];
@@ -1760,6 +1773,10 @@ var MJ = (function () {
         return { compiled: false, limit: { pos: at, msg: lm, note: html(pr.note) }, lines: lines, compile: { ok: false, diags: [], limit: { pos: at, msg: lm } } };
       }
       var msg = String(pr.msg).replace(/^error: /, '');
+      if (pr.main) {
+        lines.push(['e', 'Main.java: error: ' + msg]); lines.push(['e', '    ' + pr.main]);
+        return { compiled: false, lines: lines, compile: { ok: false, diags: [{ pos: 0, line: 1, msg: msg, note: html(pr.note), main: pr.main }], partial: true } };
+      }
       lines.push(['e', cfg.file + ':' + ln + ': error: ' + msg]); lines.push(['e', srcLine(src, ln)]);
       return { compiled: false, lines: lines, compile: { ok: false, diags: [{ pos: at, line: ln, msg: msg, note: html(pr.note) }], partial: true } };
     }
@@ -1889,7 +1906,7 @@ var JT = (function () {
         if (lane === it.lane) { st.placed[i] = lane; st.idx++; msg = '<span class="verdict ok">Yes: ' + name(lane) + '.</span> ' + it.ok; }
         else {
           st.tries[i] = (st.tries[i] || 0) + 1;
-          if (st.tries[i] < 2) { draw(st); return '<span class="verdict no">Not ' + name(lane) + '.</span> ' + it.w[lane] + ' Try another button for the same item.'; }
+          if (st.tries[i] < 2) { draw(st); return '<span class="verdict no">Not this one: ' + name(lane) + '.</span> ' + it.w[lane] + ' Try another button for the same item.'; }
           st.placed[i] = it.lane; st.revealed[i] = true; st.idx++;
           msg = '<span class="verdict no">Shown after two tries: ' + name(it.lane) + '.</span> ' + it.w[lane] + ' ' + it.ok;
         }
@@ -2116,7 +2133,10 @@ function problems(E,r){var box=$('prob-'+E.n);box.textContent='';
   if(lim){var b=d.createElement('button');b.type='button';b.className='pep-editor__problem';var ln=MJ.lineCol(E.ta.value,lim.pos||0).line;
     b.innerHTML='<span class="kind-limit">Not supported here</span>, line '+ln+': '+esc(lim.msg)+'. This is a limit of the practice compiler, not a mistake.'+(lim.note?' '+lim.note:'');/* ji: runner note */b.addEventListener('click',function(){goLine(E,ln);});box.appendChild(b);return 1;}
   if(!ds||!ds.length){var p=d.createElement('p');p.className='pep-editor__empty';p.textContent=r?'No problems: it compiles.':'Not run yet.';box.appendChild(p);return 0;}
-  var ul=d.createElement('ul');ds.forEach(function(x){var ln=MJ.lineCol(E.ta.value,x.pos).line,li=d.createElement('li'),bt=d.createElement('button');bt.type='button';bt.className='pep-editor__problem';
+  var ul=d.createElement('ul');ds.forEach(function(x){
+    /* ji: an error in main's own lines is not in the editor, so it is text, not a link to a line */
+    if(x.main){var lm=d.createElement('li');lm.className='pep-editor__problem';lm.innerHTML='<span class="kind-error">Error</span>, in '+C('main')+': '+C(x.msg)+(x.note?' '+x.note:'');ul.appendChild(lm);return;}
+    var ln=MJ.lineCol(E.ta.value,x.pos).line,li=d.createElement('li'),bt=d.createElement('button');bt.type='button';bt.className='pep-editor__problem';
     bt.innerHTML='<span class="kind-error">Error</span>, line '+ln+': '+C(x.msg)+(E.cfg.plain===false?'':' '+(x.note||plain(x.msg)));/* ji: runner note */bt.addEventListener('click',function(){goLine(E,ln);});li.appendChild(bt);ul.appendChild(li);});
   box.appendChild(ul);return ds.length;}
 function goLine(E,l){var ls=E.ta.value.split('\n'),pos=0;for(var k=0;k<l-1&&k<ls.length;k++){pos+=ls[k].length+1;}E.ta.focus();E.ta.setSelectionRange(pos,pos+(ls[l-1]||'').length);}
@@ -2204,6 +2224,7 @@ function runEditor(n){var E=ED[n],cfg=E.cfg,src=E.ta.value;attempt(n);
     /* When the practice compiler stopped before the end of the file it does not know javac's full count, so it gives none. */
     st.textContent=(r1.compile.partial?'':ds.length+' error'+(ds.length>1?'s':'')+': ')+'javac wrote no class file, so nothing ran';
     msg=/is public, should be declared/.test(first.msg)?'It did not compile: a '+C('public')+' class needs the same name as its file, '+C(cfg.file)+'.':
+      first.main?'It did not compile. A line in '+C('main')+' has the error '+C(first.msg)+': '+C(first.main)+' '+(first.note||plain(first.msg)):
       'It did not compile. Line '+x.lineOf(first.pos)+': '+C(first.msg)+'. '+(first.note||plain(first.msg))+/* ji: runner note */(ds.length>1?' Fix that, then run again.':'');}
   else if(!r2.ran){x.stage='norun';st.textContent=r2.thrown?'Compiled, then stopped with a run-time error':r2.stopped?'Compiled, then stopped: it ran too long':'Compiled, but did not run';
     msg=!r1.compile.unit.classes.length?C(cfg.file)+' has no class yet, so there is nothing to run. Start with the class line, named after the file.':r2.launch&&r2.launch.nomain?'It compiled, but '+C('java')+' found no '+C('main')+' method to start from. Add '+C('main')+' inside the class.':r2.thrown?'It compiled, but stopped with an error while running (see Output).':r2.stopped?'It compiled, but it ran too long and was stopped: a loop may never end. Check that each loop\'s condition can become false.':'It compiled, but there is no class named '+C(cfg.cls)+' to run. Name the class after the file.';}
@@ -2272,6 +2293,26 @@ if(qrOpen&&qr&&typeof qr.showModal==='function'){var qrClose=qr.querySelector('[
 var printOpened=[];
 addEventListener('beforeprint',function(){printOpened=qa('details:not([open])',main);printOpened.forEach(function(x){x.open=true;});});
 addEventListener('afterprint',function(){printOpened.forEach(function(x){x.open=false;});printOpened=[];});
+
+/* After Run, Check or a widget button: bring the reply into view, and Continue with it when both fit (e2e C1). A button
+   the learner may press again (a sort, an explorer) must stay in view too, so the page does not move when it cannot. */
+var PRESS='.runbtn,button[id^="run-"],button[id^="apply-"],button[id^="check-"],[data-pep-act],#next-activity',seenReply='';
+function replyBox(){var f=fbFor(S.step);return f&&f.textContent.trim()?f:null;}
+function showReply(from,again){var f=replyBox(),o={block:'nearest',inline:'nearest'},h=window.innerHeight;
+  if(!f||!f.scrollIntoView||(d.activeElement&&d.activeElement.id==='done-h')){return;}
+  if(again&&!from.offsetParent){again=false;}/* the sort is finished and its buttons are gone */
+  var first=again?from:f;f.style.scrollMargin='12px';nextBtn.style.scrollMargin='12px';
+  function top(){return first.getBoundingClientRect().top;}
+  if(again&&f.getBoundingClientRect().bottom-top()>h-24){return;}
+  f.scrollIntoView(f.offsetHeight>h-24?{block:'start',inline:'nearest'}:o);
+  if(!nextBtn.hidden&&!nextBtn.disabled&&nextBtn.getBoundingClientRect().bottom-top()<h-24){nextBtn.scrollIntoView(o);}}
+d.addEventListener('click',function(e){var f=replyBox();seenReply=S.step+(f?f.innerHTML:'');},true);
+d.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest(PRESS);if(!b){return;}
+  var f=replyBox(),again=b.hasAttribute('data-pep-act')||/^apply-\d+-/.test(b.id);
+  if(b===nextBtn&&!(f&&seenReply.slice(1)!==f.innerHTML&&seenReply.charAt(0)===String(S.step))){return;}
+  if(again&&f&&seenReply===S.step+f.innerHTML){return;}
+  showReply(b,again);});
+d.addEventListener('keydown',function(e){if(e.key==='Enter'&&!e.isComposing&&e.target.closest&&e.target.closest('.cmdline')){showReply(e.target,true);}});
 
 var first=fromHash();
 go(first>=1&&first<=unlocked?first:1,'replace',false);

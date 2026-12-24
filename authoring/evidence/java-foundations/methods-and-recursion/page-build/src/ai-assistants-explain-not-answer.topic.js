@@ -24,7 +24,7 @@ code:{
   if(!got.length||got.every(function(l){return l==='';})){return 'Nothing printed yet. Under the '+C('TODO')+', print '+C('7 / 2')+', then '+C('7 / 2.0')+', and run again.';}
   if(!has3){return 'Your run prints '+C(got.join(' / '))+'. Also print '+C('7 / 2')+', two '+C('int')+' values.';}
   if(!has35){return 'Your run prints '+C(got.join(' / '))+'. Now also print '+C('7 / 2.0')+' and compare the two results.';}
-  return 'Your run prints both. Compare the two results with the claim, then answer the question below.';},
+  return 'Your run prints both. Compare the two results with the claim, then answer the question above.';},
   apply:function(x){
    var m=x.mcq('a2','b',{
     a:'Not quite. Run the experiment again and read Output: the first line is 3, not 3.5.',

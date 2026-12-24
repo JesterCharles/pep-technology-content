@@ -12,9 +12,9 @@
 <meta name="jc-engine" content="base.css sha256:cd8358864f35dd39b70f4223c41d3d84baa3a44496281c62a4f2495a6a623804">
 <meta name="jc-engine" content="editor.css sha256:5c36555575b3dfe7758ea7b51e3b245487edf914759dca168365c7b1e09acce5">
 <meta name="jc-engine" content="widgets.css sha256:fb4958a4a5a3a2c44eec2cfae6761f6c159c6ab2c1bbf1620893c78ede98f80f">
-<meta name="jc-engine" content="jsr.js sha256:9f3d63ed04d4f96b952a5fb4d7601a92a3a0219bbd4e158a09323aa0bb48d089">
-<meta name="jc-engine" content="jsr-shell.js sha256:c474bc1bd8aaa923b3dfde45abb867b1aab602213098f728057edbef692cdd7d">
-<meta name="jc-engine" content="engine.js sha256:f787610536570c0f26afd5edae65439c3d139aca14967a2c0fd807c6d8e83d3e">
+<meta name="jc-engine" content="jsr.js sha256:15e151831a376bcc244a5e310d91527fa2ff76f606449094bb7a301ca35bf62f">
+<meta name="jc-engine" content="jsr-shell.js sha256:11ece8cdb84be02f1439170e099d9fc672c843ed23f58e5494cfdc69422be3ca">
+<meta name="jc-engine" content="engine.js sha256:eb8d52ca2f167eb922d7938b230ff331a43ab4b9bbd5c8be78897ccdd2b70d27">
 <meta name="jc-names" content="jsr-names.js sha256:5b7b4e1b64c34019ca433fb9b9d434f5bc329dbb1d93177aac04058104dd1416">
 <title>Constructors · Classes and Objects</title>
 <script>document.documentElement.classList.add('pep-js');</script>
@@ -643,7 +643,7 @@ new Point();     // does not compile:
         <h3>Your task</h3>
         <p class="pep-task-lead" id="task-2-lead">A teammate's build fails on some of these lines. Sort each scenario by whether it compiles.</p>
         <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="yes"><span>Every <strong>Compiles</strong> scenario goes in on the first try</span><span class="st"></span></li><li data-goal="no"><span>Every <strong>Does not compile</strong> scenario goes in on the first try</span><span class="st"></span></li></ul></section>
-        <details class="pep-hint" data-pep-hint data-pep-hint-for="task-2" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 1 for Activity 2</span></summary><div class="pep-hint__body"><span data-pep-hint-target>The scenario card, just above the two lane buttons.</span> <span data-pep-hint-step>First check whether the class declares any constructor. Then compare the number and types of arguments in the <code>new</code> expression with the constructors the class really has.</span></div></details>
+        <details class="pep-hint" data-pep-hint data-pep-hint-for="task-2" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 1 for Activity 2</span></summary><div class="pep-hint__body"><span data-pep-hint-target>The scenario card, just above the two buttons.</span> <span data-pep-hint-step>First check whether the class declares any constructor. Then compare the number and types of arguments in the <code>new</code> expression with the constructors the class really has.</span></div></details>
       </div>
       <div class="pep-js-only control" data-restore="2">
         <div class="pep-scenario">
@@ -911,7 +911,7 @@ function parseJava(src){var Tk=lex(src),i=0,model={types:[],pkg:null,imports:[]}
     if(pk()==='<'){var d=0;do{var v=pk();if(v==='')throw new Problem('error','error: > expected',p0);if(v==='<')d++;else if(v==='>')d--;else if(v==='>>')d-=2;s+=v;i++;}while(d>0);}
     while(pk()==='['&&pk(1)===']'){s+='[]';i+=2;}return s;}
   function params(){var ps=[];eat('(');if(pk()===')'){i++;return ps;}
-    while(true){mods();var ty=type(),nm=ident();ps.push({type:ty,name:nm});if(pk()===','){i++;continue;}eat(')');return ps;}}
+    while(true){mods();var ty=type(),nm=ident();while(pk()==='['&&pk(1)===']'){ty+='[]';i+=2;}ps.push({type:ty,name:nm});if(pk()===','){i++;continue;}eat(')');return ps;}}
   function expr(stops){var start=i,d=0;while(true){var v=pk();if(v==='')throw new Problem('error',"error: ';' expected",after());
       if(d===0&&stops.indexOf(v)>=0)break;
       /* A value that ends one line followed by a name on the next line means the ';' is missing after the value */
@@ -1123,7 +1123,7 @@ var MJ = (function () {
       } else {
         S.tries[i] = (S.tries[i] || 0) + 1; S.wrong[key] = 1; x.ok = false; goals(x.g);
         var left = cfg.lanes.filter(function (ln) { return !S.wrong[ln.id]; });
-        msg = '<strong>Not this lane (“' + esc(laneName(key)) + '”).</strong> ' + md(it.w[key]) + ' ' + (left.length === 1 ? 'The answer is <strong>' + esc(laneName(it.lane)) + '</strong>: press it to place this scenario and go on.' : 'Try another lane for this scenario.');
+        msg = '<strong>Not this one (“' + esc(laneName(key)) + '”).</strong> ' + md(it.w[key]) + ' ' + (left.length === 1 ? 'The answer is <strong>' + esc(laneName(it.lane)) + '</strong>: press it to place this scenario and go on.' : 'Try another button for this scenario.');
       }
       S.msg = msg; return msg;
     }
@@ -1160,7 +1160,7 @@ var MJ = (function () {
       if (ok) { x.g.answer = 1; x.ok = true; msg = '<strong>' + (S.att === 0 ? 'Correct.' : 'Correct on your second try.') + '</strong>' + list; }
       else if (S.att === 0) {
         S.att = 1; x.ok = false; $('g-' + n + '-1').hidden = true; $('g-' + n + '-2').hidden = false; $('q-' + n + '-1').hidden = true; $('q-' + n + '-2').hidden = false;
-        msg = '<strong>Not yet.</strong> ' + md(r.mis[c.value]) + ' Try again: same idea, different code.' + list;
+        msg = '<strong>Not yet.</strong> ' + md(r.mis[c.value]) + ' Now answer the new question above: same idea, different code.</p><p><strong>About the first question, which you just answered:</strong>' + list;
       } else {
         S.locked = true; x.ok = false; x.settled = true;
         ins.forEach(function (i) { if (i.value === r.ok) { i.closest('label').classList.add('right'); badges(i.closest('label'), [['✓ Correct answer', 'ok']]); } });
@@ -2070,6 +2070,26 @@ if(qrOpen&&qr&&typeof qr.showModal==='function'){var qrClose=qr.querySelector('[
 var printOpened=[];
 addEventListener('beforeprint',function(){printOpened=qa('details:not([open])',main);printOpened.forEach(function(x){x.open=true;});});
 addEventListener('afterprint',function(){printOpened.forEach(function(x){x.open=false;});printOpened=[];});
+
+/* After Run, Check or a widget button: bring the reply into view, and Continue with it when both fit (e2e C1). A button
+   the learner may press again (a sort, an explorer) must stay in view too, so the page does not move when it cannot. */
+var PRESS='.runbtn,button[id^="run-"],button[id^="apply-"],button[id^="check-"],[data-pep-act],#next-activity',seenReply='';
+function replyBox(){var f=fbFor(S.step);return f&&f.textContent.trim()?f:null;}
+function showReply(from,again){var f=replyBox(),o={block:'nearest',inline:'nearest'},h=window.innerHeight;
+  if(!f||!f.scrollIntoView||(d.activeElement&&d.activeElement.id==='done-h')){return;}
+  if(again&&!from.offsetParent){again=false;}/* the sort is finished and its buttons are gone */
+  var first=again?from:f;f.style.scrollMargin='12px';nextBtn.style.scrollMargin='12px';
+  function top(){return first.getBoundingClientRect().top;}
+  if(again&&f.getBoundingClientRect().bottom-top()>h-24){return;}
+  f.scrollIntoView(f.offsetHeight>h-24?{block:'start',inline:'nearest'}:o);
+  if(!nextBtn.hidden&&!nextBtn.disabled&&nextBtn.getBoundingClientRect().bottom-top()<h-24){nextBtn.scrollIntoView(o);}}
+d.addEventListener('click',function(e){var f=replyBox();seenReply=S.step+(f?f.innerHTML:'');},true);
+d.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest(PRESS);if(!b){return;}
+  var f=replyBox(),again=b.hasAttribute('data-pep-act')||/^apply-\d+-/.test(b.id);
+  if(b===nextBtn&&!(f&&seenReply.slice(1)!==f.innerHTML&&seenReply.charAt(0)===String(S.step))){return;}
+  if(again&&f&&seenReply===S.step+f.innerHTML){return;}
+  showReply(b,again);});
+d.addEventListener('keydown',function(e){if(e.key==='Enter'&&!e.isComposing&&e.target.closest&&e.target.closest('.cmdline')){showReply(e.target,true);}});
 
 var first=fromHash();
 go(first>=1&&first<=unlocked?first:1,'replace',false);

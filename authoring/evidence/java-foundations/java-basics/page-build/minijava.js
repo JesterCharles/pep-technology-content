@@ -23,7 +23,7 @@ function lex(src){var t=[],i=0,n=src.length;
     if(src.charAt(j)==='\r')j++;
     if(src.charAt(j)!=='\n')throw limit('a text block with text on its opening """ line; start the text on the next line',s);
     j++;var b=j;
-    for(;;){if(j>=n)throw limit('a text block with no closing """',s);
+    for(;;){if(j>=n)throw err('unclosed text block',s);
       if(src.charAt(j)==='\\'){j+=2;continue;}
       if(src.substr(j,3)==='"""')break;j++;}
     i=j+3;

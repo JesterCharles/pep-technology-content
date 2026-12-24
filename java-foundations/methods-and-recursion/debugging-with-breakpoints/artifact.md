@@ -10,6 +10,8 @@
 
 A breakpoint marks a line where the program pauses before that line runs. In IntelliJ IDEA you click the gutter next to the line number, then start the program with Debug instead of Run. While paused, the Variables view shows the current values, and the Frames view shows the call stack.
 
+In the debugger, `ref #959` is a practice label: the same number means the same array.
+
 | Control | What it does |
 | --- | --- |
 | Step Over | Runs the current line, including any method it calls, and pauses at the next line. If an enabled breakpoint inside a called method is reached first, it pauses there instead. |

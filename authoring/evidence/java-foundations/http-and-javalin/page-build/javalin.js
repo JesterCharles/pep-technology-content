@@ -18,14 +18,17 @@ function parse(src,env){var Tk=lex(src),i=0;
   function primary(){var p0=at(),v=pk();
     if(v.charAt(0)==='"'){i++;return {k:'lit',v:JSON.parse(v),p:p0};}
     if(/^\d+$/.test(v)){i++;return {k:'lit',v:Number(v),p:p0};}
+    if(v==='('){i++;var inner=expr();eat(')');inner.par=true;return inner;}
     if(v==='new')throw new Problem('limit','not supported in this practice editor: new objects inside a handler',p0);
     if(/^[A-Z]/.test(v)&&pk(1)==='.'&&pk(2)==='class'){i+=3;return {k:'class',v:v,p:p0};}
     if(v==='Map'&&pk(1)==='.'&&pk(2)==='of'){i+=3;return {k:'map',a:args(),p:p0};}
     if(/^[A-Za-z_$][\w$]*$/.test(v)){i++;return {k:'name',v:v,p:p0};}
     throw new Problem('error','error: illegal start of expression',p0);}
-  function expr(){var e=primary();
+  /* a chain of calls, or several joined with + (String concatenation) */
+  function expr(){var e=term();while(pk()==='+'&&pk(1)!=='+'&&pk(1)!=='='){var pp=at();i++;e={k:'cat',l:e,r:term(),p:pp};}return e;}
+  function term(){var e=primary();
     while(pk()==='.'){i++;var p0=at(),m=ident();if(pk()==='(')e={k:'call',o:e,m:m,a:args(),p:p0};else throw new Problem('limit','not supported in this practice editor: field access .'+m,p0);}
-    if(/^[-+*\/%?<>&|!=^]$/.test(pk()))throw new Problem('limit','not supported in this practice editor: operators such as '+pk(),at());
+    if(/^[-+*\/%?<>&|!=^]$/.test(pk())&&!(pk()==='+'&&pk(1)!=='+'&&pk(1)!=='='))throw new Problem('limit','not supported in this practice editor: operators such as '+pk(),at());
     return e;}
   function stmt(){var p0=at();
     if(pk()==='return'){i++;if(pk()===';'){i++;return {k:'return',p:p0};}throw new Problem('error','error: incompatible types: unexpected return value (a handler returns nothing)',p0);}
@@ -34,9 +37,9 @@ function parse(src,env){var Tk=lex(src),i=0;
     if(/^[A-Za-z_$][\w$]*$/.test(pk())&&(pk(1)==='<'||(pk(1)==='['&&pk(2)===']')))throw new Problem('limit','not supported in this practice editor: generic or array types for local variables; use var or a plain type such as Book',at());
     if(/^[A-Za-z_$][\w$]*$/.test(pk())&&/^[A-Za-z_$][\w$]*$/.test(pk(1))&&pk(2)!=='=')throw new Problem('limit','not supported in this practice editor: a local variable declared without = and a value',at());
     if(/^[A-Za-z_$][\w$]*$/.test(pk())&&/^[A-Za-z_$][\w$]*$/.test(pk(1))&&pk(2)==='='){var type=ident(),name=ident();i++;var e=expr();eat(';');return {k:'let',type:type,name:name,e:e,p:p0};}
-    var x=expr();eat(';');if(x.k!=='call')throw new Problem('error','error: not a statement',p0);return {k:'expr',e:x,p:p0};}
+    var x=expr();eat(';');if(x.k!=='call'||x.par)throw new Problem('error','error: not a statement',p0);return {k:'expr',e:x,p:p0};}
   function block(){eat('{');var b=[];while(pk()!=='}'){if(!pk())throw new Problem('error',"error: reached end of file while parsing: '}' expected",at());b.push(stmt());}eat('}');return b;}
-  function lambdaBody(){if(pk()==='{')return block();var p0=at(),e=expr();if(e.k!=='call')throw new Problem('error','error: bad return type in lambda expression: a handler returns nothing, so its body must be a call or a { block }',p0);return [{k:'expr',e:e,p:p0,bodyExpr:true}];}
+  function lambdaBody(){if(pk()==='{')return block();var p0=at(),e=expr();if(e.k!=='call'||e.par)throw new Problem('error','error: bad return type in lambda expression: a handler returns nothing, so its body must be a call or a { block }',p0);return [{k:'expr',e:e,p:p0,bodyExpr:true}];}
   /* handlers: a lambda, an anonymous Handler class, or a method reference */
   /* explicitly typed lambda parameters: ( [final] Type name, ... ) -> ; returns null without consuming when the shape differs */
   function typed(){var j=i+1,ps=[];if(pk()!=='(')return null;
@@ -53,13 +56,16 @@ function parse(src,env){var Tk=lex(src),i=0;
     if(/^[A-Za-z_$][\w$]*$/.test(pk())&&pk(1)==='::'){var cls=ident();i++;var mm=ident();return {form:'ref',cls:cls,m:mm,p:p0};}
     if(pk()==='('&&pk(2)===')'&&pk(3)==='->'){i++;var p1=ident();i++;i++;return {form:'lambda',param:p1,body:lambdaBody(),p:p0,parens:true};}
     if(/^[A-Za-z_$][\w$]*$/.test(pk())&&pk(1)==='->'){var p2=ident();i++;return {form:'lambda',param:p2,body:lambdaBody(),p:p0};}
+    if((pk()==='('&&pk(1)===')'&&pk(2)==='->')||(pk()==='('&&pk(2)===','&&pk(4)===')'&&pk(5)==='->'))throw new Problem('error','error: incompatible types: incompatible parameter types in lambda expression. Javalin hands the handler one Context, so the lambda needs one parameter before the arrow, such as ctx -> { ... }',p0);
     var tp=typed();if(tp){if(tp.length!==1)throw new Problem('error','error: incompatible types: a Handler lambda takes exactly one parameter, the Context',p0);
       if(tp[0].t!=='Context')throw new Problem('limit','not supported in this practice editor: a handler parameter typed '+tp[0].t+'; write (Context ctx) or ctx',tp[0].p);
       if(tp[0].n===cfg)throw new Problem('error','error: variable '+cfg+' is already defined; give the handler parameter another name, such as ctx',p0);
       return {form:'lambda',param:tp[0].n,body:lambdaBody(),p:p0,parens:true};}
     throw new Problem('limit','not supported in this practice editor: this handler form; write a lambda such as ctx -> { ... }',p0);}
   function exHandler(){var p0=at();
+    if(pk()==='('&&/^[A-Za-z_$][\w$]*$/.test(pk(1))&&pk(2)===')'&&pk(3)==='->')throw new Problem('error','error: incompatible types: incompatible parameter types in lambda expression. An exception handler takes two parameters, the exception and the Context, such as (e, ctx) -> { ... }',p0);
     if(pk()==='('&&/^[a-z_$][\w$]*$/.test(pk(1))&&pk(2)===','&&/^[a-z_$][\w$]*$/.test(pk(3))&&pk(4)===')'&&pk(5)==='->'){i++;var e=ident();i++;var c=ident();i+=2;return {form:'lambda',eparam:e,param:c,body:lambdaBody(),p:p0};}
+    if((pk()==='('&&pk(1)===')'&&pk(2)==='->')||(/^[A-Za-z_$][\w$]*$/.test(pk())&&pk(1)==='->'))throw new Problem('error','error: incompatible types: incompatible parameter types in lambda expression. An exception handler takes two parameters, the exception and the Context, such as (e, ctx) -> { ... }',p0);
     if(pk()==='new')throw new Problem('limit','not supported in this practice editor: an anonymous ExceptionHandler; write a lambda (e, ctx) -> { ... }',p0);
     var tp=typed();if(tp){if(tp.length!==2)throw new Problem('error','error: incompatible types: an exception handler lambda takes exactly two parameters, the exception and the Context',p0);
       if(tp[1].t!=='Context')throw new Problem('limit','not supported in this practice editor: a second parameter typed '+tp[1].t+'; write Context ctx',tp[1].p);
@@ -93,6 +99,9 @@ function match(path,req){var a=path.split('/'),b=req.split('?')[0].split('/'),pp
 function makeRunner(world){
   function evalE(e,sc,res,pos){
     if(e.k==='lit')return e.v;
+    if(e.k==='cat'){var cl=evalE(e.l,sc,res),cr=evalE(e.r,sc,res);if(typeof cl==='number'&&typeof cr==='number')return cl+cr;
+      if(typeof cl!=='string'&&typeof cr!=='string')throw new Problem('error','error: bad operand types for binary operator +',e.p);
+      [cl,cr].forEach(function(v){if(v===undefined||(v&&typeof v==='object'))throw new Problem('limit','not supported in this practice editor: + with a value other than a string or a number',e.p);});return String(cl)+String(cr);}
     if(e.k==='class')throw new Problem('error','error: '+e.v+'.class can only be passed to bodyAsClass or routes.exception',e.p);
     if(e.k==='map'){if(e.a.length%2)throw new Problem('error','error: Map.of needs key and value pairs',e.p);var o={};for(var k=0;k<e.a.length;k+=2){var key=evalE(e.a[k],sc,res);if(typeof key!=='string')throw new Problem('error','error: use string keys in Map.of here',e.a[k].p);o[key]=evalE(e.a[k+1],sc,res);}return o;}
     if(e.k==='name'){if(Object.prototype.hasOwnProperty.call(sc,e.v))return sc[e.v];if(world.names&&Object.prototype.hasOwnProperty.call(world.names,e.v))return world.names[e.v];throw new Problem('error','error: cannot find symbol: variable '+e.v,e.p);}

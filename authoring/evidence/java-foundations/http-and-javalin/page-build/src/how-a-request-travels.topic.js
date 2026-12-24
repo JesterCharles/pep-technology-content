@@ -29,7 +29,7 @@ function mcq(n,cfg){var S={att:0,locked:false},d=document;
      var l=c.closest('label');l.classList.add(ok?'right':'wrong');badge(l,[['Your answer','me'],ok?['✓ Correct','ok']:['✗ Not this one','no']]);
      if(ok){x.g.answer=1;return '<strong>'+(S.att===0?'Correct.':'Correct on your second try.')+'</strong>'+list;}
      if(S.att===0){S.att=1;el('g-'+n+'-1').hidden=true;el('g-'+n+'-2').hidden=false;el('q-'+n+'-1').hidden=true;el('q-'+n+'-2').hidden=false;
-       return '<strong>Not yet.</strong> '+md(r.mis[c.value])+' Try again: same idea, a new case.'+list;}
+       return '<strong>Not yet.</strong> '+md(r.mis[c.value])+' Now answer the new question above: same idea, a new case.</p><p><strong>About the first question, which you just answered:</strong>'+list;}
      S.locked=true;x.settled=true;
      ins.forEach(function(i){if(i.value===r.ok){i.closest('label').classList.add('right');badge(i.closest('label'),[['✓ Correct answer','ok']]);}});
      return '<strong>Not this time.</strong> '+md(r.mis[c.value])+'</p><p><strong>The answer:</strong> '+md(r.answer)+list;}};}
