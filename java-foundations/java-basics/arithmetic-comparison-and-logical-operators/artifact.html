@@ -11,8 +11,8 @@
 <meta name="pep:source" content="authoring/evidence/java-foundations/java-basics/arithmetic-comparison-and-logical-operators/sources.json">
 <meta name="jb-engine" content="base.css sha256:b1e16c6c088ebaa000769a96a9cb57444d7528007cff3576edd9ef502191e33b">
 <meta name="jb-engine" content="editor.css sha256:5c36555575b3dfe7758ea7b51e3b245487edf914759dca168365c7b1e09acce5">
-<meta name="jb-engine" content="minijava.js sha256:772518fd060bee9db3b009a7b13f91987e14a041c35162980fcb02f0e1cf56f2">
-<meta name="jb-engine" content="engine.js sha256:a824912f07757e282e156f723fb9ed56ad7bac33bf911b2bbda360e41bf44a3b">
+<meta name="jb-engine" content="minijava.js sha256:f56ecd742233f68e8e6477f99e9657173cf1df3435f64c10a7b2fda349e798d9">
+<meta name="jb-engine" content="engine.js sha256:dba0a826d17b8f993d8da511ae86a5fbb995931b6e699f96bf3eb9a64be446ea">
 <title>Arithmetic, comparison and logical operators · Java Basics</title>
 <script>document.documentElement.classList.add('pep-js');</script>
 <style>
@@ -894,7 +894,7 @@ function lex(src){var t=[],i=0,n=src.length;
     if(src.charAt(j)==='\r')j++;
     if(src.charAt(j)!=='\n')throw limit('a text block with text on its opening """ line; start the text on the next line',s);
     j++;var b=j;
-    for(;;){if(j>=n)throw limit('a text block with no closing """',s);
+    for(;;){if(j>=n)throw err('unclosed text block',s);
       if(src.charAt(j)==='\\'){j+=2;continue;}
       if(src.substr(j,3)==='"""')break;j++;}
     i=j+3;
@@ -2091,6 +2091,26 @@ if(qrOpen&&qr&&typeof qr.showModal==='function'){var qrClose=qr.querySelector('[
 var printOpened=[];
 addEventListener('beforeprint',function(){printOpened=qa('details:not([open])',main);printOpened.forEach(function(x){x.open=true;});});
 addEventListener('afterprint',function(){printOpened.forEach(function(x){x.open=false;});printOpened=[];});
+
+/* After Run, Check or a widget button: bring the reply into view, and Continue with it when both fit (e2e C1). A button
+   the learner may press again (a sort, an explorer) must stay in view too, so the page does not move when it cannot. */
+var PRESS='.runbtn,button[id^="run-"],button[id^="apply-"],button[id^="check-"],[data-pep-act],#next-activity',seenReply='';
+function replyBox(){var f=fbFor(S.step);return f&&f.textContent.trim()?f:null;}
+function showReply(from,again){var f=replyBox(),o={block:'nearest',inline:'nearest'},h=window.innerHeight;
+  if(!f||!f.scrollIntoView||(d.activeElement&&d.activeElement.id==='done-h')){return;}
+  if(again&&!from.offsetParent){again=false;}/* the sort is finished and its buttons are gone */
+  var first=again?from:f;f.style.scrollMargin='12px';nextBtn.style.scrollMargin='12px';
+  function top(){return first.getBoundingClientRect().top;}
+  if(again&&f.getBoundingClientRect().bottom-top()>h-24){return;}
+  f.scrollIntoView(f.offsetHeight>h-24?{block:'start',inline:'nearest'}:o);
+  if(!nextBtn.hidden&&!nextBtn.disabled&&nextBtn.getBoundingClientRect().bottom-top()<h-24){nextBtn.scrollIntoView(o);}}
+d.addEventListener('click',function(e){var f=replyBox();seenReply=S.step+(f?f.innerHTML:'');},true);
+d.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest(PRESS);if(!b){return;}
+  var f=replyBox(),again=b.hasAttribute('data-pep-act')||/^apply-\d+-/.test(b.id);
+  if(b===nextBtn&&!(f&&seenReply.slice(1)!==f.innerHTML&&seenReply.charAt(0)===String(S.step))){return;}
+  if(again&&f&&seenReply===S.step+f.innerHTML){return;}
+  showReply(b,again);});
+d.addEventListener('keydown',function(e){if(e.key==='Enter'&&!e.isComposing&&e.target.closest&&e.target.closest('.cmdline')){showReply(e.target,true);}});
 
 var first=fromHash();
 go(first>=1&&first<=unlocked?first:1,'replace',false);

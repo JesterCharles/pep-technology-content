@@ -20,6 +20,8 @@ As in the Linux course, the shell searches the `PATH` folders from left to right
 | `export JAVA_HOME=dir` | Tells Maven to use the Java in `dir/bin` |
 | `java -version` | Prints the version of the `java` found first; `javac -version` and `mvn -v` do the same |
 
+The shell looks only inside the folders `PATH` lists, not in their subfolders, so list the folder that holds the commands themselves, usually called `bin`. For a tool installed in `/opt/gradle`, that is `export PATH="/opt/gradle/bin:$PATH"`.
+
 Maven runs Java from `JAVA_HOME` if it is set, and otherwise the `java` found on `PATH`.
 
 This course uses IntelliJ IDEA. Two settings make a Maven project work:
@@ -31,7 +33,7 @@ This course uses IntelliJ IDEA. Two settings make a Maven project work:
 
 The IDE keeps its own JDK list, separate from your terminal's `PATH`. If the JDK you need is not listed, Add JDK from disk and choose its home folder.
 
-Most install problems come down to what each folder holds and which comes first. `ls /opt/tool/bin` lists the tools in a folder.
+Most install problems come down to what each folder holds and which comes first. `ls` with a folder lists the tools in it: try `ls /opt/jre-25/bin`.
 
 ### Now install on your own computer
 

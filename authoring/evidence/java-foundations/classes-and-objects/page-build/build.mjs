@@ -2,7 +2,7 @@
 // Assembles each classes-and-objects artifact.html in the context-first flow (contract §4) from the shared engine and the
 // topic's own sources in src/. Shared, embedded between jc-engine@1 markers: base.css (page styles and tokens),
 // editor.css (editor, terminal and quick-reference styles), widgets.css (lane sort), jsr.js (the module's own runner: main's Java
-// structure reader, byte-for-byte), jsr-shell.js (Check, the checks runner and the lane-sort and MCQ widgets over it), engine.js (the page engine). code-highlight@1 is embedded from components/ at its declared version. Per topic:
+// structure reader, byte-for-byte except that a parameter may be written String args[]), jsr-shell.js (Check, the checks runner and the lane-sort and MCQ widgets over it), engine.js (the page engine). code-highlight@1 is embedded from components/ at its declared version. Per topic:
 //   src/<topic>.body.html     the main element: topic bar, path, activities, quick reference
 //   src/<topic>.topic.js      TOPIC: the guess key and explanations, each code activity's goals and check
 //   src/<topic>.starters.json editor starters, keyed by activity number, as arrays of lines

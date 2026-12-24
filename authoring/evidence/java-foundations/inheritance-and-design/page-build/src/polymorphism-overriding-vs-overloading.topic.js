@@ -42,11 +42,11 @@ code:{
    keep:[{of:'Cat{',msg:'keep the class header class Cat extends Animal.',note:'Keep the class header from the starter; this practice editor runs your Cat with the Animal and Dog classes and the main loop shown beside the task.'}],
    need:[{if:{annot:['Cat.sound()','Override']},note:'This overrides `sound()` even without the annotation. Add `@Override` above it so the compiler checks that it really overrides something.'}],
    notes:{'ovr-static:sound':'`sound()` in `Animal` is an instance method, so a `static` method with the same signature in `Cat` cannot replace it. Leave out `static`: an override is an instance method too.',
-    'noovr:sound':'`sound(String s)` takes a parameter, so it is a new overload, not an override of `sound()`. `@Override` makes the compiler say so.',
+    'noovr:sound':'Your `sound` takes a parameter, so it is a new overload, not an override of `sound()`, which takes none. `@Override` makes the compiler say so.',
     'ovr-ret:sound':'An override must return the same type, or a subtype, as the method it replaces.',
     'ovr-acc:Cat:sound':'An override cannot narrow access: `Animal`\'s `sound()` is visible in the package, so `Cat`\'s cannot be `private`.',
     'dup-method:sound':'A class can declare a method with a given name and parameter list only once.'},
-   explain:[{if:{all:[{out:'Woof\n...'},{has:'Cat.sound'},{not:{has:'Cat.sound()'}}]},note:'This compiles, but `sound(String s)` is an overload with a different parameter list. The loop calls `sound()` with no argument, so `Cat` still uses `Animal`\'s version.'},
+   explain:[{if:{all:[{out:'Woof\n...'},{has:'Cat.sound'},{not:{has:'Cat.sound()'}}]},note:'This compiles, but your `sound` takes a parameter, so it is an overload with a different parameter list. The loop calls `sound()` with no argument, so `Cat` still uses `Animal`\'s version.'},
     {if:{all:[{out:'Woof\n...'},{not:{has:'Cat.sound'}}]},note:'`Cat` declares nothing, so it inherits `Animal`\'s `sound()`, which returns `...`.'}]},
   check:function(x){var g=x.g;
    if(x.stage!=='ran'){g.ovr=0;g.meow=0;return null;}

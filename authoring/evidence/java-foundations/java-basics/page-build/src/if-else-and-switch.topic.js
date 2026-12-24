@@ -18,9 +18,14 @@ code:{
   var c25=cost({got:got}),c21=cost(x.probe({kg:21})),c20=cost(x.probe({kg:20})),c10=cost(x.probe({kg:10})),c6=cost(x.probe({kg:6})),c5=cost(x.probe({kg:5})),c3=cost(x.probe({kg:3}));
   var mid=c20===8&&c10===8&&c6===8;
   g.heavy=c25===15&&c21===15&&mid&&got.length===1?1:0;g.light=c5===4&&c3===4&&mid?1:0;
-  if(c25!==15){return c25===8?'25 kg still costs 8: it passes '+C('kg > 5')+' first, and the chain stops at the first true test. Test the heaviest band first.':'25 kg costs '+(c25===null?'nothing':c25)+'. It should cost 15.';}
-  if(!mid){return 'Over 20 kg is right now, but a parcel of 10 kg costs '+(c10===null?'nothing':c10)+' and one of 20 kg costs '+(c20===null?'nothing':c20)+'. Both should cost 8.';}
-  if(!g.light){return 'A parcel of 3 kg costs '+(c3===null?'nothing':c3)+'. Every parcel of 5 kg or less should cost 4.';}
+  var bare=x.src.replace(/\/\/[^\n]*/g,''),low=bare.search(/kg\s*>=?\s*[56]\b/),high=bare.search(/kg\s*>=?\s*[12]\d\b/);
+  if(c25!==15){return c25===8&&low>=0&&(high<0||low<high)?'25 kg still costs 8: it passes '+C('kg > 5')+' first, and the chain stops at the first true test. Test the heaviest band first.':'25 kg costs '+(c25===null?'nothing':c25)+'. It should cost 15.';}
+  /* Name only the weights that are wrong (e2e D1). */
+  function wrong(ws,want){return ws.filter(function(w){return w[1]!==want;}).map(function(w){return w[0]+' kg costs '+(w[1]===null?'nothing':w[1]);}).join(' and one of ');}
+  if(c21!==15){return 'A parcel of '+wrong([[21,c21]],15)+'. Every parcel over 20 kg should cost 15.';}
+  if(!mid){return 'Over 20 kg is right now, but a parcel of '+wrong([[6,c6],[10,c10],[20,c20]],8)+'. Every parcel over 5 kg and up to 20 kg should cost 8.';}
+  if(!g.light){return 'A parcel of '+wrong([[5,c5],[3,c3]],4)+'. Every parcel of 5 kg or less should cost 4.';}
+  if(!g.heavy){return 'The costs are right. Print only the one line about the parcel.';}
   return 'Every band costs the right amount: the check tried 25, 21, 20, 10, 6, 5 and 3 kg.';}},
  3:{file:'Medal.java',cls:'Medal',goals:['p1','p2','p3'],check:function(x){var C=x.C,g=x.g,got=x.got;
   if(x.stage!=='ran'){return null;}

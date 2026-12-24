@@ -57,7 +57,7 @@ The Quick reference keeps this syntax handy.
 
 ## Cheat sheet
 
-The scenario card, just above the two lane buttons. Find what is marked `final`, then ask whether the code assigns that variable a second time, or only uses or changes the object it refers to.
+The scenario card, just above the two buttons. Find what is marked `final`, then ask whether the code assigns that variable a second time, or only uses or changes the object it refers to.
 
 At a coat check, every coat gets a ticket stamped with a number. The number lets staff find the right coat, but if a friend asks what you are wearing, reading out the ticket number is useless. You describe the coat instead: the blue wool one with brass buttons.
 

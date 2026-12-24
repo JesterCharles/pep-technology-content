@@ -63,7 +63,7 @@ var JT = (function () {
         if (lane === it.lane) { st.placed[i] = lane; st.idx++; msg = '<span class="verdict ok">Yes: ' + name(lane) + '.</span> ' + it.ok; }
         else {
           st.tries[i] = (st.tries[i] || 0) + 1;
-          if (st.tries[i] < 2) { draw(st); return '<span class="verdict no">Not ' + name(lane) + '.</span> ' + it.w[lane] + ' Try another button for the same item.'; }
+          if (st.tries[i] < 2) { draw(st); return '<span class="verdict no">Not this one: ' + name(lane) + '.</span> ' + it.w[lane] + ' Try another button for the same item.'; }
           st.placed[i] = it.lane; st.revealed[i] = true; st.idx++;
           msg = '<span class="verdict no">Shown after two tries: ' + name(it.lane) + '.</span> ' + it.w[lane] + ' ' + it.ok;
         }

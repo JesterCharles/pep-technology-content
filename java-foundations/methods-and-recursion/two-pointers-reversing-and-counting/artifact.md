@@ -12,6 +12,8 @@ A `String` cannot be changed, so a reversal builds a new one. `toCharArray()` co
 
 Put index `i` on the first character and `j` on the last. Swap the two characters, then move `i` right and `j` left. With `while (i < j)` the loop stops as soon as the indexes meet (odd length) or cross (even length), so every pair is swapped exactly once. `new String(chars)` builds the result.
 
+In the tracer, `ref #959` is a practice label: the same number means the same array.
+
 The same two indexes can count instead of swap. Here the rule is to add 1 when the character at `i` equals its mirror at `j`, then move both indexes inward. One loop visits each mirrored pair once, so there is no need for a loop inside a loop that compares every character with every other one.
 
 Keep the condition `i < j`: `i <= j` would pair the middle character of an odd-length word with itself.

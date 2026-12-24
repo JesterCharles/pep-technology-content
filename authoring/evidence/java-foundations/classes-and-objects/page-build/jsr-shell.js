@@ -136,7 +136,7 @@ var MJ = (function () {
       } else {
         S.tries[i] = (S.tries[i] || 0) + 1; S.wrong[key] = 1; x.ok = false; goals(x.g);
         var left = cfg.lanes.filter(function (ln) { return !S.wrong[ln.id]; });
-        msg = '<strong>Not this lane (“' + esc(laneName(key)) + '”).</strong> ' + md(it.w[key]) + ' ' + (left.length === 1 ? 'The answer is <strong>' + esc(laneName(it.lane)) + '</strong>: press it to place this scenario and go on.' : 'Try another lane for this scenario.');
+        msg = '<strong>Not this one (“' + esc(laneName(key)) + '”).</strong> ' + md(it.w[key]) + ' ' + (left.length === 1 ? 'The answer is <strong>' + esc(laneName(it.lane)) + '</strong>: press it to place this scenario and go on.' : 'Try another button for this scenario.');
       }
       S.msg = msg; return msg;
     }
@@ -173,7 +173,7 @@ var MJ = (function () {
       if (ok) { x.g.answer = 1; x.ok = true; msg = '<strong>' + (S.att === 0 ? 'Correct.' : 'Correct on your second try.') + '</strong>' + list; }
       else if (S.att === 0) {
         S.att = 1; x.ok = false; $('g-' + n + '-1').hidden = true; $('g-' + n + '-2').hidden = false; $('q-' + n + '-1').hidden = true; $('q-' + n + '-2').hidden = false;
-        msg = '<strong>Not yet.</strong> ' + md(r.mis[c.value]) + ' Try again: same idea, different code.' + list;
+        msg = '<strong>Not yet.</strong> ' + md(r.mis[c.value]) + ' Now answer the new question above: same idea, different code.</p><p><strong>About the first question, which you just answered:</strong>' + list;
       } else {
         S.locked = true; x.ok = false; x.settled = true;
         ins.forEach(function (i) { if (i.value === r.ok) { i.closest('label').classList.add('right'); badges(i.closest('label'), [['✓ Correct answer', 'ok']]); } });

@@ -40,7 +40,7 @@ code:{
     else{res='"'+a[1]+'"';a[1]='Bo';msg=x.C('set')+' replaced index 1 and returned the old element; the size did not change.';g.set=1;}}
    else if(x.act==='size'){call='names.size()';res=String(n);msg='The list holds '+n+' element'+(n===1?'':'s')+'.';x.ok=true;}
    else if(x.act==='get'){call='names.get('+s.i+')';if(s.i>=0&&s.i<n){res='"'+a[s.i]+'"';msg='Index '+s.i+' holds '+x.esc(a[s.i])+'.';}
-    else{res=oob(s.i);msg='Index '+s.i+' is outside 0 to '+(n-1)+', so '+x.C('get')+' throws.';g.oob=1;}}
+    else{res=oob(s.i);msg=n?'Index '+s.i+' is outside 0 to '+(n-1)+', so '+x.C('get')+' throws.':'The list is empty, so it has no index '+s.i+' and '+x.C('get')+' throws.';g.oob=1;}}
    s.log=call+'\n'+res+(/^(add|insert|remove|set)$/.test(x.act)?'\nnames is now ['+a.join(', ')+']':'');
    if(s.i>=a.length+2){s.i=a.length;}
    return msg;}},

@@ -29,8 +29,9 @@ code:{
   if(!tests.length){return 'There is no '+C('@Test')+' method in '+C('WalletTest')+' yet. Write one under the TODO, with '+C('@Test')+' on the line above its header.';}
   if(!aaa.length){return 'Your test needs the three parts in order: create a '+C('Wallet')+' (arrange), call '+C('deposit')+' (act), then '+C('assertEquals')+' or '+C('assertTrue')+' on '+C('balance()')+' (assert).';}
   if(!red){return 'Your test still passes while '+C('deposit')+' is empty, so it cannot catch the missing code. Assert the balance you expect after the deposit.';}
-  if(!green){return 'Red, as it should be: your test fails while '+C('deposit')+' does nothing, so it can catch the missing code. Now make '+C('deposit')+' add '+C('amount')+' to '+C('balance')+', and run the tests again.';}
+  if(!green){g.sawRed=1;return 'Red, as it should be: your test fails while '+C('deposit')+' does nothing, so it can catch the missing code. Now make '+C('deposit')+' add '+C('amount')+' to '+C('balance')+', and run the tests again.';}
   if(!amounts){return 'Your test is green, but the checker’s own tests are not: they deposit 7 and then 5 into one wallet and expect 12, and 30 into a fresh one. '+C('deposit')+' must add each amount to the balance.';}
+  if(!g.sawRed){return 'Green, but no run showed this test red before '+C('deposit')+' was filled in. The checker emptied '+C('deposit')+' for you, and your test failed there, so it does catch the missing code. At work, run the new test once before you write the code.';}
   return 'Red, then green: your test caught the empty '+C('deposit')+', and '+C('deposit')+' now passes it and the checker’s own tests.';}},
  /* Main's checker intent: assertThrows with IllegalStateException.class and a lambda calling withdraw; green; red if withdraw did nothing. */
  3:{file:'AccountTest.java',cls:'AccountTest',goals:['arrange','refuse'],check:function(x){var C=x.C,g=x.g;

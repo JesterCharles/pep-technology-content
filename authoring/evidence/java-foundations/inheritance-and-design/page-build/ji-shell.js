@@ -284,10 +284,23 @@ var MJ = (function () {
       I.keep(C.mode === 'stmt' ? M.main.filter(function (s) { return s.u; }) : M.user, tk, st, C.st);
       if (M.errs.length) {
         var e = M.errs.filter(function (x) { return x.pos >= 0; }).sort(function (a, b) { return a.pos - b.pos; })[0] || M.errs[0];
-        throw staticOverride(I, M, e) || new I.Problem('error', 'error: ' + e.msg, e.pos >= 0 ? e.pos : tk[0].p, I.note(e.code));
+        var pb = staticOverride(I, M, e) || new I.Problem('error', 'error: ' + e.msg, e.pos >= 0 ? e.pos : tk[0].p, I.note(e.code));
+        /* The runner gives no position for an error in main's own lines, which the learner cannot edit: name that line. */
+        if (e.pos < 0) { pb.main = mainLine(C.main, e.code); }
+        throw pb;
       }
       return M;
     } catch (x) { if (x instanceof I.Problem) { throw x; } throw I.NS('this code', tk[0].p); }
+  }
+  /* the first line of main that uses the name an error code is about ('priv:count', 'static:ofDollars'); null if none does */
+  function mainLine(main, code) {
+    var names = String(code || '').split(':').slice(1).reverse(), ls = String(main || '').split('\n');
+    for (var i = 0; i < names.length; i++) {
+      if (!/^[A-Za-z_$][\w$]*$/.test(names[i]) || /^(method|variable|class)$/.test(names[i])) { continue; }
+      var re = new RegExp('(^|[^\\w$"])' + names[i].replace(/\$/g, '\\$') + '(?![\\w$])');
+      for (var k = 0; k < ls.length; k++) { if (re.test(ls[k].replace(/"(?:[^"\\]|\\.)*"/g, '""'))) { return ls[k].trim(); } }
+    }
+    return null;
   }
   function javac(files, fs, opts) {
     var cfg = opts && opts.cfg, lines = [];
@@ -307,6 +320,10 @@ var MJ = (function () {
         return { compiled: false, limit: { pos: at, msg: lm, note: html(pr.note) }, lines: lines, compile: { ok: false, diags: [], limit: { pos: at, msg: lm } } };
       }
       var msg = String(pr.msg).replace(/^error: /, '');
+      if (pr.main) {
+        lines.push(['e', 'Main.java: error: ' + msg]); lines.push(['e', '    ' + pr.main]);
+        return { compiled: false, lines: lines, compile: { ok: false, diags: [{ pos: 0, line: 1, msg: msg, note: html(pr.note), main: pr.main }], partial: true } };
+      }
       lines.push(['e', cfg.file + ':' + ln + ': error: ' + msg]); lines.push(['e', srcLine(src, ln)]);
       return { compiled: false, lines: lines, compile: { ok: false, diags: [{ pos: at, line: ln, msg: msg, note: html(pr.note) }], partial: true } };
     }

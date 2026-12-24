@@ -154,7 +154,7 @@ var PepJava = (function () {
       this.expect('(');
       var ps = [];
       if (!this.is(')')) {
-        do { this.eat('final'); var t = this.type(false); if (this.is('.') && this.is('.', 1)) throw Limit(this.peek().line, 'varargs parameters are not supported in this practice editor'); var nm = this.ident(); ps.push({ type: t, name: nm.v, line: nm.line }); } while (this.eat(','));
+        do { this.eat('final'); var t = this.type(false); if (this.is('.') && this.is('.', 1)) throw Limit(this.peek().line, 'varargs parameters are not supported in this practice editor'); var nm = this.ident(); while (this.is('[') && this.is(']', 1)) { this.next(); this.next(); t += '[]'; } ps.push({ type: t, name: nm.v, line: nm.line }); } while (this.eat(','));
       }
       this.expect(')');
       return ps;

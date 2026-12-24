@@ -30,6 +30,16 @@ var S={step:1,guessed:false};
 var SNAP={};qa('[data-restore="1"]').forEach(function(n){SNAP['1']=n.innerHTML;});
 function section(n){return acts[n-1];}
 function nameOf(n){return NAMES[n-1];}
+/* A tracer step after a right answer: read the activity again, so stepping and answering count in either order (e2e A1).
+   It counts no attempt; the answer's explanation stays and only the "now step" line goes. */
+var stepping=false;/* finishing by stepping leaves focus on the tracer */
+function recheck(n){var E=ED[n],q=E&&E.q,k=q&&Object.keys(q).filter(function(v){return q[v].state==='right';})[0];
+  if(!k||A[n-1].completed){return;}
+  E.cfg.apply(api(E,{val:function(){return '';}}));if(left(E).length){return;}
+  qa('#activity-'+n+' .opts input[type=radio]').forEach(function(i){i.disabled=true;});var ap=$('apply-'+n);if(ap){ap.disabled=true;}
+  stepping=true;finish(E,q[k].html);stepping=false;showReply(d.activeElement,true);
+  var ts=section(n).querySelector('.pep-trace__status,#trstatus-2');if(ts){ts.textContent+=n===N?' Activity done.':' Activity done: Continue is open below.';}}
+d.addEventListener('pep-traced',function(e){recheck(e.detail);});
 function fbFor(n){return section(n).querySelector('[data-pep-feedback]');}
 function say(html,step){var f=fbFor(step||S.step);if(f){f.innerHTML=html;}}
 
@@ -101,7 +111,7 @@ function complete(n,grade){var s=A[n-1];
 function settle(n){var s=A[n-1];if(s.completed){return;}s.completed=true;s.settled=true;s.canContinue=true;s.credit=0;s.grade=0;s.missed=true;
   unlocked=Math.max(unlocked,Math.min(n+1,N));if(A.every(function(y){return y.completed;})&&!pageDone){nowDone();}}
 /* jm (rule 4): the one place the topic becomes complete. The final's "is done too" line is no longer true, so it goes. */
-function nowDone(){pageDone=true;doneFocus=true;var f=fbFor(N);if(f){qa('[data-open-line]',f).forEach(function(p){p.parentNode.removeChild(p);});}}
+function nowDone(){pageDone=true;doneFocus=!stepping;var f=fbFor(N);if(f){qa('[data-open-line]',f).forEach(function(p){p.parentNode.removeChild(p);});}}
 function attempt(n){var s=A[n-1];if(!s.completed){s.attempts++;}}
 
 /* Activity 1: an optional plain guess. One button reads Continue, then Check once an option is picked, then Continue. */
@@ -224,7 +234,7 @@ function api(E,x){x.E=E;x.g=E.g;x.cfg=E.cfg;x.src=E.ta.value;x.C=C;x.esc=esc;x.p
     var plainWhy=function(k){return String(why[k]||'').replace(/^Not quite.s*/,'');};
     var html='<p class="verdict">'+(v===key?'Correct.':'Not quite. Here is the answer.')+'</p><p><strong>Correct answer:</strong> '+optHtml(right)+(v===key?' (your answer). ':'. ')+plainWhy(key)+'</p><p><strong>Why each other option is wrong:</strong></p><ul>';
     ins.forEach(function(i){if(i.value===key){return;}html+='<li><span class="on">'+optHtml(i)+'</span>'+(i.value===v?' (your answer)':'')+': '+plainWhy(i.value)+'</li>';});
-    return {state:st.state,html:html+'</ul>'};};
+    st.html=html+'</ul>';return {state:st.state,html:st.html};};
   return x;}
 
 /* Editor Run: compiles with javac, then runs the class with java, shows the transcript in Output, then the topic's check() reads what ran. */
@@ -308,6 +318,26 @@ if(qrOpen&&qr&&typeof qr.showModal==='function'){var qrClose=qr.querySelector('[
 var printOpened=[];
 addEventListener('beforeprint',function(){printOpened=qa('details:not([open])',main);printOpened.forEach(function(x){x.open=true;});});
 addEventListener('afterprint',function(){printOpened.forEach(function(x){x.open=false;});printOpened=[];});
+
+/* After Run, Check or a widget button: bring the reply into view, and Continue with it when both fit (e2e C1). A button
+   the learner may press again (a sort, an explorer) must stay in view too, so the page does not move when it cannot. */
+var PRESS='.runbtn,button[id^="run-"],button[id^="apply-"],button[id^="check-"],[data-pep-act],#next-activity',seenReply='';
+function replyBox(){var f=fbFor(S.step);return f&&f.textContent.trim()?f:null;}
+function showReply(from,again){var f=replyBox(),o={block:'nearest',inline:'nearest'},h=window.innerHeight;
+  if(!f||!f.scrollIntoView||(d.activeElement&&d.activeElement.id==='done-h')){return;}
+  if(again&&!from.offsetParent){again=false;}/* the sort is finished and its buttons are gone */
+  var first=again?from:f;f.style.scrollMargin='12px';nextBtn.style.scrollMargin='12px';
+  function top(){return first.getBoundingClientRect().top;}
+  if(again&&f.getBoundingClientRect().bottom-top()>h-24){return;}
+  f.scrollIntoView(f.offsetHeight>h-24?{block:'start',inline:'nearest'}:o);
+  if(!nextBtn.hidden&&!nextBtn.disabled&&nextBtn.getBoundingClientRect().bottom-top()<h-24){nextBtn.scrollIntoView(o);}}
+d.addEventListener('click',function(e){var f=replyBox();seenReply=S.step+(f?f.innerHTML:'');},true);
+d.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest(PRESS);if(!b){return;}
+  var f=replyBox(),again=b.hasAttribute('data-pep-act')||/^apply-\d+-/.test(b.id);
+  if(b===nextBtn&&!(f&&seenReply.slice(1)!==f.innerHTML&&seenReply.charAt(0)===String(S.step))){return;}
+  if(again&&f&&seenReply===S.step+f.innerHTML){return;}
+  showReply(b,again);});
+d.addEventListener('keydown',function(e){if(e.key==='Enter'&&!e.isComposing&&e.target.closest&&e.target.closest('.cmdline')){showReply(e.target,true);}});
 
 var first=fromHash();
 go(first>=1&&first<=unlocked?first:1,'replace',false);

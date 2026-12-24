@@ -15,6 +15,8 @@ var PARENT={Throwable:null,Exception:'Throwable',RuntimeException:'Exception',Il
 function isA(t,anc){while(t){if(t===anc)return true;t=PARENT[t];}return false;}
 function fq(t){return 'java.lang.'+t;}
 var NFEV={name:'NumberFormatException',msg:'For input string: "ten"'};
+/* 1 > n means n < 1 */
+var FLIP={'<':'>','<=':'>=','>':'<','>=':'<=','==':'==','!=':'!='};
 function check(src,lib){var Tk=lib.lex(src),i=0,X=lib.x;
   function pk(o){var x=Tk[i+(o||0)];return x?x.v:'';}
   function ln(){return Tk[i]?lib.lineOf(src,Tk[i].p):lib.lineOf(src,src.length);}
@@ -95,8 +97,11 @@ function check(src,lib){var Tk=lib.lex(src),i=0,X=lib.x;
     var init=false,initVal;if(pk()==='='){i++;if(!/^\d+$/.test(pk()))F('limit',keepN);initVal=Number(pk());i++;init=true;}else if(isVar)F('error',"error: cannot infer type for local variable "+nv);eat(';');
     var catchVar=null;
     function scopeEnv(scope){var env={vars:Object.create(null),$F:F,$methods:methods,$isA:isA,$fq:fq,$sig:'parseQuantity(String)'};env.vars[tv]={t:'String',v:undefined};env.vars[nv]={t:'int',v:undefined};if(scope==='catch')env.vars[catchVar]={t:'exc:NumberFormatException',v:undefined};return env;}
-    function newQ(scope,pre){var tl=ln();seq(['throw','new','QuantityException'],'throw new QuantityException(...) here');
-      var as=X.args(P);eat(';');var env=scopeEnv(scope);
+    function newQ(scope,pre,bare){var tl=ln();/* throw new QuantityException(...);  or  QuantityException <q> = new QuantityException(...); throw <q>; */
+      var qv=null;if(pk()==='QuantityException'&&X.isIdent(pk(1))&&pk(2)==='='){if(bare)F('error','error: variable declaration not allowed here',tl);qv=pk(1);i+=3;if(qv===tv||qv===nv||qv===catchVar&&scope==='catch')F('error','error: variable '+qv+' is already defined in method parseQuantity(String)',tl);}
+      else seq(['throw'],'throw new QuantityException(...) here');
+      seq(['new','QuantityException'],'throw new QuantityException(...) here');
+      var as=X.args(P);eat(';');if(qv!==null){seq(['throw',qv],'throw '+qv+' right after you create it');eat(';');}var env=scopeEnv(scope);
       (pre||[]).forEach(function(d){if(scope==='catch'&&!init&&uses(d.e,nv))F('error','error: variable '+nv+' might not have been initialized',d.l);X.local(d,env);});
       var cause=null,msgE=null;
       if(as.length===2){msgE=as[0];cause=as[1];}else if(as.length===1){msgE=as[0];}
@@ -114,9 +119,11 @@ function check(src,lib){var Tk=lib.lex(src),i=0,X=lib.x;
         F('error',ctors.length===1?'error: constructor QuantityException in class QuantityException cannot be applied to given types; required: '+(ctors[0].sig||'no arguments')+', found: '+(got||'no arguments'):'error: no suitable constructor found for QuantityException('+got+')',tl);}
       if(base==='Exception'&&decl.indexOf('QuantityException')<0&&decl.indexOf('Exception')<0&&decl.indexOf('Throwable')<0)F('error','error: unreported exception QuantityException; must be caught or declared to be thrown',tl);
       return {msgE:msgE,cause:cause,ctor:ctor,pre:pre||[],scope:scope};}
-    function cond(where){var il=ln();i++;eat('(');if(pk()!==nv)F('limit','not supported in this practice editor: test '+nv+' in the if condition');
+    function cond(where){var il=ln();i++;eat('(');var flip=/^\d+$/.test(pk())?Number(pk()):null;if(flip!==null){i++;var fo=pk();i++;if(pk()!==nv||!FLIP[fo])F('limit','not supported in this practice editor: compare '+nv+' with a whole number in the if condition');}
+      if(pk()!==nv)F('limit','not supported in this practice editor: test '+nv+' in the if condition');
       if(where==='before'){if(!init)F('error','error: variable '+nv+' might not have been initialized',il);F('limit','not supported in this practice editor: test '+nv+' after the try/catch',il);}
-      i++;var op=pk();if(['<','<=','>','>=','==','!='].indexOf(op)<0)F('limit','not supported in this practice editor: compare '+nv+' with <, <=, >, >=, == or !=');i++;
+      i++;if(flip!==null){if(pk()!==')')F('limit','not supported in this practice editor: one comparison in the if condition');i++;return {op:FLIP[fo],lim:flip};}
+      var op=pk();if(['<','<=','>','>=','==','!='].indexOf(op)<0)F('limit','not supported in this practice editor: compare '+nv+' with <, <=, >, >=, == or !=');i++;
       var lim=pk();if(!/^\d+$/.test(lim))F('limit','not supported in this practice editor: compare '+nv+' with a whole number');i++;if(pk()!==')')F('limit','not supported in this practice editor: one comparison in the if condition');eat(')');return {op:op,lim:Number(lim)};}
     var rule=null,guard=false;
     if(pk()==='if')cond('before');
@@ -126,12 +133,12 @@ function check(src,lib){var Tk=lib.lex(src),i=0,X=lib.x;
     if(pk()==='final')i++;seq(['NumberFormatException'],'keep the try block and catch (NumberFormatException e) as they are');
     catchVar=ident();if(catchVar===tv||catchVar===nv)F('error','error: variable '+catchVar+' is already defined in method parseQuantity(String)',ln());eat(')');eat('{');
     var pre=[];while(X.isLocal(P))pre.push(X.parseLocal(P));
-    if(pk()!=='throw')F('limit','not supported in this practice editor: the catch block ends with throw new QuantityException(...)');
+    if(pk()!=='throw'&&pk()!=='QuantityException')F('limit','not supported in this practice editor: the catch block ends with throw new QuantityException(...)');
     var wrap=newQ('catch',pre);eat('}');
     if(pk()==='if'){var cd=cond('after'),br=pk()==='{';if(br)i++;
       if(pk()==='return'){seq(['return',nv,';'],'end the method with return '+nv+';');if(br)eat('}');guard=true;
         if(pk()==='else')F('limit','not supported in this practice editor: an else branch here');rule={op:cd.op,lim:cd.lim,neg:true,th:newQ('if')};}
-      else{rule={op:cd.op,lim:cd.lim,th:newQ('if')};if(br)eat('}');if(pk()==='else')F('limit','not supported in this practice editor: an else branch here');}}
+      else{rule={op:cd.op,lim:cd.lim,th:newQ('if',null,!br)};if(br)eat('}');if(pk()==='else')F('limit','not supported in this practice editor: an else branch here');}}
     if(!guard)seq(['return',nv,';'],'end the method with return '+nv+';');
     seq(['}'],'end the method after its return');
     return function(){

@@ -63,7 +63,7 @@ The Quick reference keeps this syntax handy.
 
 ## Cheat sheet
 
-The scenario card, just above the two lane buttons. Find the parameter type of the method being called, then ask whether the argument's type matches it exactly. A name spelled in a `String` is not a constant.
+The scenario card, just above the two buttons. Find the parameter type of the method being called, then ask whether the argument's type matches it exactly. A name spelled in a `String` is not a constant.
 
 Optional time: about 2 minutes, in addition to this topic's time.
 

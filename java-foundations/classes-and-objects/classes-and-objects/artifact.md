@@ -55,7 +55,7 @@ An architect draws one plan for a house. A builder then puts up three houses fro
 
 The plan is the class, each built house is an object, and each address note is a reference.
 
-The scenario card, just above the three lane buttons. Ask whether the highlighted part is written once as a plan, runs to make something new, or only points to something that already exists.
+The scenario card, just above the three buttons. Ask whether the highlighted part is written once as a plan, runs to make something new, or only points to something that already exists.
 
 Optional time: about 4 minutes, in addition to this topic's time.
 

@@ -41,7 +41,7 @@ function draw(n,st){var t=trace(n),b=box(n),ev=t.ev[st.pos];
     text=notYet?'Not debugging. Set a breakpoint if you like, then press Debug.':FIN;}
   else{var fs=ev.frames.slice().reverse(),top=ev.frames[ev.frames.length-1],own=top.vars.filter(function(v){return v.name!=='args';});
     frames.innerHTML=fs.map(function(f,k){return '<li'+(k===0?' class="is-top"':'')+'>'+esc(strip(f.name))+(k===0?' (top)':'')+'</li>';}).join('');
-    vars.innerHTML=own.length?own.map(function(v){return '<dt>'+esc(v.name)+'</dt><dd>'+esc(v.value)+'</dd>';}).join(''):'<dt>—</dt><dd>no local variables yet</dd>';
+    vars.innerHTML=own.length?own.map(function(v){return '<dt>'+esc(v.name)+'</dt><dd>'+esc(v.value)+'</dd>';}).join(''):'<dt>—</dt><dd>'+(ev.kind==='return'?'none left: this method has finished':'no local variables yet')+'</dd>';
     out.textContent=ev.out;if(counter){counter.textContent='Step '+(st.pos+1)+' of '+t.ev.length;}
     var what=ev.kind==='call'?'Entered '+strip(top.name)+': a new frame was pushed.':ev.kind==='return'?strip(top.name)+(ev.ret?' returns '+ev.ret:' finishes')+': its frame is popped next.':
       ev.kind==='exception'?'An exception was thrown on line '+ev.line+'.':(t.debug?'Paused before line '+ev.line+' runs.':'About to run line '+ev.line+'.');
@@ -49,7 +49,7 @@ function draw(n,st){var t=trace(n),b=box(n),ev=t.ev[st.pos];
   status.textContent=st.msg||text;}
 d.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-dbg],[data-step]');if(!b){return;}
   var f=b.closest('[id^="cf-"]'),n=f?+f.id.slice(3):0,E=EDS[n];if(!E){return;}
-  act(n,E.st,b.getAttribute('data-dbg')||b.getAttribute('data-step'));draw(n,E.st);});
+  act(n,E.st,b.getAttribute('data-dbg')||b.getAttribute('data-step'));draw(n,E.st);d.dispatchEvent(new CustomEvent('pep-traced',{detail:n}));});
 d.addEventListener('change',function(e){var i=e.target;if(!i.matches||!i.matches('input[data-bp]')){return;}
   var f=i.closest('[id^="cf-"]'),n=f?+f.id.slice(3):0,E=EDS[n];if(!E){return;}var ln=i.getAttribute('data-bp');
   if(i.checked){E.st.bps[ln]=true;}else{delete E.st.bps[ln];}
