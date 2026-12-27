@@ -61,6 +61,10 @@ function psSim(u,H,vars,db){var r={lines:[],err:null,binds:{},n:0,text:'',res:nu
       if(c.name==='executeQuery'){r.err='SQLException: No results were returned by the query.';r.lines.push('then executeQuery() -> '+r.err);return r;}}}
   if(!r.exec&&!r.err){r.lines.push('(the statement is never executed)');}
   return r;}
+/* The learner may rename the method's parameters: read them by position unless the given name is still there. */
+function psPar(u,name,at){if(u.params.indexOf(name)>=0){return name;}
+  var pc=u.calls.filter(function(c){return c.name==='prepareStatement';})[0],vals=u.params.filter(function(p){return !pc||p!==pc.recv;});return vals[at-1]||name;}
+function psVars(pairs){var o={};pairs.forEach(function(p){o[p[0]]=p[1];});return o;}
 function psLimits(u,H){var out=[],pcs=H.calls(u,'prepareStatement');if(!pcs.length){return out;}
   var inf=H.info(H.value(u,pcs[0].args[0][0],pcs[0].args[0][1]));
   if(inf.unk.length){out.push({line:inf.condLine||pcs[0].line,msg:'This practice editor follows SQL text built from text in quotes, text blocks, +, +=, local String variables, String.format and formatted. It cannot follow '+inf.unk[0]+' here, though it can be correct in your project.'});}
@@ -73,7 +77,7 @@ function psRowsText(rows){return rows.map(function(r){return r[0]+' '+r[1]+' '+r
 var TOPIC={
 predict:{correct:'b',
  why:{a:'the quote ends the string, so <code>OR \'1\'=\'1\'</code> becomes part of the WHERE clause.',
-  b:'the text becomes <code>WHERE city = \'x\' OR \'1\'=\'1\'</code>, which is true for every row. Any value pasted into SQL text can change what the statement does, which is why the rest of this topic keeps the text fixed.',
+  b:'The text becomes <code>WHERE city = \'x\' OR \'1\'=\'1\'</code>, which is true for every row. Any value pasted into SQL text can change what the statement does, which is why the rest of this topic keeps the text fixed.',
   c:'the quotes are balanced, so the text parses as valid SQL.',
   d:'string concatenation copies characters as they are; nothing is escaped.'}},
 tasks:{
@@ -97,9 +101,9 @@ code:{
   starterNote:'That is still the starting code, which pastes <code>city</code> into the SQL text. Make the changes the two TODO comments ask for, then press <em>Run</em>.',
   fallback:'Make the SQL text fixed with a ? where the city goes, and bind city to it before the query runs.',
   limits:psLimits,
-  check:function(u,H){var out=[],notes=[],done={},searches=["x' OR '1'='1",'Leeds'],want=[0,2],right=0,first=null;
+  check:function(u,H){var out=[],notes=[],done={},cityP=psPar(u,'city',1),searches=["x' OR '1'='1",'Leeds'],want=[0,2],right=0,first=null;
    if(!H.calls(u,'prepareStatement').length){return {done:done,notes:['Keep the <code>conn.prepareStatement(...)</code> call: it is the statement this method runs.'],out:['findByCity never prepares a statement.']};}
-   searches.forEach(function(city,k){var db=PS_ROWS.map(function(r){return r.slice();}),r=psSim(u,H,{city:city},db);if(!first){first=r;}
+   searches.forEach(function(city,k){var db=PS_ROWS.map(function(r){return r.slice();}),r=psSim(u,H,psVars([[cityP,city]]),db);if(!first){first=r;}
     out.push('findByCity(conn, "'+city+'")');r.lines.forEach(function(l){out.push('  '+l);});out.push('');
     if(r.unread){first.unread=true;}
     if(!r.err&&r.res&&r.res.kind==='select'&&r.res.rows.length===want[k]){right++;}});
@@ -107,7 +111,7 @@ code:{
    var inf=first.info,concat=inf.vars.length>0;
    if(concat){
     notes.push(inf.escaped?'The SQL text is still built from the value: <code>replace</code> escapes the quotes this time, but OWASP strongly discourages escaping as the defence. Keep the SQL text fixed with a <code>?</code> and bind the value instead.':'<code>'+inf.vars[0]+'</code> is still joined into the SQL text. Even inside <code>prepareStatement</code>, that text already carries the typed value as SQL. Write a <code>?</code> where the value goes and bind it instead.');
-    if(first.err&&/out of range/.test(first.err)){var db2=PS_ROWS.map(function(r){return r.slice();}),x=psExec(H.render(first.sqlV,{},{city:searches[0]}),{},db2);
+    if(first.err&&/out of range/.test(first.err)){var db2=PS_ROWS.map(function(r){return r.slice();}),x=psExec(H.render(first.sqlV,{},psVars([[cityP,searches[0]]])),{},db2);
      notes.push('Output shows the setter failing: the text has no <code>?</code>, so there is nothing to bind.'+(x&&x.kind==='select'?' Without that setter, the text sent for <code>'+H.esc(searches[0])+'</code> would return rows: '+x.rows.length+', every customer.':''));}}
    else if(first.n===0){notes.push('<code>\'?\'</code> in quotes is a literal question mark, not a parameter, so the statement has no parameter to bind. Write the <code>?</code> without quotes.');}
    var fixed=!concat&&first.n===1&&!(first.err&&/out of range: 1, number of columns: 0/.test(first.err));
@@ -116,11 +120,11 @@ code:{
    if(fixed&&right===2){done.bind=true;}
    else if(fixed){
     if(first.err&&/out of range: 0/.test(first.err)){notes.push('Parameter numbers start at 1: the first <code>?</code> is parameter 1.');}
-    else if(first.err&&/No value specified/.test(first.err)){notes.push(setters.length&&exec&&setters[0].i>exec.i?'<code>executeQuery()</code> runs before the setter: in the starter it sits in the <code>try</code> header, which runs before the body. Bind first, then open the <code>ResultSet</code> in its own <code>try</code> after the setter.':'Nothing binds a value to the <code>?</code> yet. Bind <code>city</code> to parameter 1 before the query runs.');}
+    else if(first.err&&/No value specified/.test(first.err)){notes.push(setters.length&&exec&&setters[0].i>exec.i?'<code>executeQuery()</code> runs before the setter: in the starter it sits in the <code>try</code> header, which runs before the body. Bind first, then open the <code>ResultSet</code> in its own <code>try</code> after the setter.':'Nothing binds a value to the <code>?</code> yet. Bind <code>'+cityP+'</code> to parameter 1 before the query runs.');}
     else if(first.err&&/setNString/.test(first.err)){notes.push('pgJDBC does not implement <code>setNString</code>; bind text with <code>setString</code>.');}
-    else if(first.res&&first.res.kind==='select'&&setters.some(function(c){var v=c.args[1]&&H.value(u,c.args[1][0],c.args[1][1]);return v&&H.info(v).lit;})){notes.push('The setter binds fixed text, not the <code>city</code> parameter, so every search compares against that same text. Bind the variable <code>city</code>.');}
+    else if(first.res&&first.res.kind==='select'&&setters.some(function(c){var v=c.args[1]&&H.value(u,c.args[1][0],c.args[1][1]);return v&&H.info(v).lit;})){notes.push('The setter binds fixed text, not the <code>'+cityP+'</code> parameter, so every search compares against that same text. Bind the variable <code>'+cityP+'</code>.');}
     else if(!exec){notes.push('Keep <code>executeQuery()</code>: it runs the SELECT and returns the rows.');}
-    else{notes.push('Bind <code>city</code> to the placeholder with a setter, before the query runs.');}}
+    else{notes.push('Bind <code>'+cityP+'</code> to the placeholder with a setter, before the query runs.');}}
    if(done.fixed&&done.bind&&!u.tries.some(function(T){return T.res&&H.calls(u,'executeQuery').some(function(c){return H.inside(c.i,T.res);});})){notes.push('Your <code>ResultSet</code> is not in a <code>try</code> header: closing the statement also closes its current result set, so it is still released here.');}
    return {done:done,notes:notes,near:!!done.fixed&&!done.bind&&notes.length===1,out:out};}},
  4:{file:'CustomerCommands.java',method:'moveCustomer',goals:['sql','bind','count'],language:'Java with pgJDBC',
@@ -130,7 +134,7 @@ code:{
   limits:psLimits,
   check:function(u,H){var out=[],notes=[],done={},db=PS_ROWS.map(function(r){return r.slice();}),calls=[['Chidi','Hull',1],['Dee','Hull',0]],results=[],first=null;
    if(!H.calls(u,'prepareStatement').length){return {done:done,notes:['Keep the <code>conn.prepareStatement(sql)</code> call.'],out:['moveCustomer never prepares a statement.']};}
-   calls.forEach(function(cl){var r=psSim(u,H,{name:cl[0],city:cl[1]},db);if(!first){first=r;}
+   calls.forEach(function(cl){var r=psSim(u,H,psVars([[psPar(u,'name',1),cl[0]],[psPar(u,'city',2),cl[1]]]),db);if(!first){first=r;}
     out.push('moveCustomer(conn, "'+cl[0]+'", "'+cl[1]+'")');r.lines.forEach(function(l){out.push('  '+l);});
     var ret=psReturn(u,H,r);out.push('  '+(r.err?'the exception reaches the caller; nothing is returned':(ret===null?'returns: (nothing this editor can read)':'returned '+ret)));out.push('');
     results.push({r:r,ret:ret});});

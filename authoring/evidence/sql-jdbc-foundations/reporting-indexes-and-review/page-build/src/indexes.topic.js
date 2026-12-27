@@ -65,6 +65,8 @@ sql:{
     if(o.st.unique){notes.push('<code>UNIQUE</code> would also forbid two orders with the same values, which the <code>orders</code> table allows. This task needs a plain index: remove <code>UNIQUE</code>.');}
     else if(o.st.table==='orders'&&cols.indexOf('customer_id')>=0&&cols.indexOf('created_at')>=0){done.both=true;if(r.ok){done.lead=true;}}
     if(!done.lead){near=!!done.both;notes.push('PostgreSQL would create <code>'+o.index+'</code> on '+o.st.table+' ('+cols.join(', ')+'). '+r.lines.join(' '));}
+    if(made.length>1&&!done.lead){var good=made.filter(function(x){return x.st.table==='orders'&&!x.st.unique&&x.st.cols.some(function(c){return c.name==='customer_id';})&&x.st.cols.some(function(c){return c.name==='created_at';})&&ANALYSE('orders',x.st.cols.map(function(c){return c.name;})).ok;})[0];
+      notes.push(good?'This run created '+made.length+' indexes, and <code>'+good.index+'</code> already does the job: keep that one and remove the rest.':'This run created '+made.length+' indexes, and the task asks for one that holds both columns.');}
     if(made.length>1&&done.lead){notes.push('Tip: this run created '+made.length+' indexes. Each one costs work on every write, so keep only the one the query needs.');}
     if(err&&!done.lead){notes.unshift(err);near=false;}
     return {done:done,notes:notes,near:near};}},
@@ -80,7 +82,7 @@ sql:{
     else if(!keepers.length){notes.push('The nightly report filters by <code>sensor_id</code>, and its index is gone too, so every nightly run now reads the whole table. Keep the index on <code>sensor_id</code> and drop only the others.');}
     else{notes.push(extra.length+' added index'+(extra.length===1?' that no query uses is':'es that no query uses are')+' still there: '+extra.map(function(x){return '<code>'+x.name+'</code>';}).join(', ')+'. Each one still costs work on every insert.');}
     var lastDrop=drops.length?drops[drops.length-1]:null,want=NAMES(rep,'sensor_readings').slice().sort();
-    var lists=H.selects(rep).filter(function(o){return (o.st.from||[]).some(function(f){return f.name==='pg_indexes';})&&(!lastDrop||o.line>lastDrop.line);}),L=lists[lists.length-1];
+    var lists=H.selects(rep).filter(function(o){return (o.st.from||[]).some(function(f){return f.name==='pg_indexes';})&&(!lastDrop||rep.outcomes.indexOf(o)>rep.outcomes.indexOf(lastDrop));}),L=lists[lists.length-1];
     if(L){var ci=L.res.cols.indexOf('indexname'),ti=L.res.cols.indexOf('tablename'),rows=H.rows(L.res);
       if(ci<0){notes.push('Your pg_indexes query has no <code>indexname</code> column. Select <code>indexname</code> so each index shows by name.');}
       else{var got=rows.map(function(r){return r[ci];}).slice().sort(),others=ti>=0&&rows.some(function(r){return r[ti]!=='sensor_readings';});

@@ -16,7 +16,7 @@ var TOPIC={
 predict:{correct:'c',
  why:{a:'<code>java.sql.DriverManager</code> is part of the JDK, so the code compiles.',
   b:'the JDK ships the JDBC API but no PostgreSQL driver; pgJDBC is a separate dependency.',
-  c:'nothing on the classpath accepts a <code>jdbc:postgresql</code> URL, so <code>DriverManager</code> throws at run time. Whenever a connection fails, the first words of the message tell you which setting to check.',
+  c:'Nothing on the classpath accepts a <code>jdbc:postgresql</code> URL, so <code>DriverManager</code> throws at run time. Whenever a connection fails, the first words of the message tell you which setting to check.',
   d:'JDBC talks to the server over the network itself; it never uses <code>psql</code>.'}},
 tasks:{
  2:{prompt:'$',plain:true,

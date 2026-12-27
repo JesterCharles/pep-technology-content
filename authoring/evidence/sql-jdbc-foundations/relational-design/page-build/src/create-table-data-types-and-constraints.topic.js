@@ -121,6 +121,8 @@ sql:{
     var w=col(d,'weight_kg'),wt=P([base(row,{weight_kg:'0'}),base(row,{weight_kg:'-1'}),base(row,{weight_kg:'0.25'})]);
     if(w.base==='float4'||w.base==='float8'){notes.push('<code>weight_kg</code> is '+w.label+', which stores an approximation. For an exact weight, use <code>numeric</code>, such as <code>numeric(6,2)</code>.');}
     else if(w.base!=='numeric'){notes.push('<code>weight_kg</code> is '+w.label+'. A weight with decimals stored exactly is <code>numeric</code>.');}
+    else if(!w.precision){notes.push('<code>weight_kg</code> is <code>numeric</code> with no limit on decimal places, so 2.505 would be stored as written. For two decimal places, give the size, such as <code>numeric(6,2)</code>.');}
+    else if(w.scale!==2){notes.push('<code>weight_kg</code> is '+w.label+', which keeps '+w.scale+' decimal place'+(w.scale===1?'':'s')+'. The design asks for two: the second number in the brackets is the count of decimal places.');}
     else if(!wt[2].ok){notes.push('A test parcel weighing 0.25 kg was refused: '+wt[2].error+'.');}
     else if(wt[0].ok){notes.push('A test parcel weighing 0 kg was stored. “More than zero” needs a <code>CHECK</code> with <code>&gt;</code>; <code>&gt;=</code> still allows 0.');}
     else if(wt[1].ok){notes.push('A test parcel weighing -1 kg was stored. A <code>CHECK</code> on <code>weight_kg</code> can refuse it.');}

@@ -117,7 +117,7 @@ var TOPIC={
 predict:{correct:'c',
  why:{a:'with auto-commit on, the credit was committed before the debit ran, so there is nothing left to undo.',
   b:'the <code>CHECK</code> rejects A going below zero, so the debit is not applied.',
-  c:'the credit committed on its own; the debit failed and changed nothing. Two changes that must happen together need one transaction, which this topic builds.',
+  c:'The credit committed on its own; the debit failed and changed nothing. Two changes that must happen together need one transaction, which this topic builds.',
   d:'the credit ran first and committed; the debit failed.'}},
 tasks:{
  2:{prompt:'run',plain:true,

@@ -993,6 +993,9 @@ function problem(line,col,kind,msg){return {line:line,col:col||1,kind:kind,msg:m
 function Limit(msg,line){this.msg=msg;this.line=line;}
 function PgError(msg,detail){this.msg=msg;this.detail=detail||null;}
 function lim(msg,t){throw new Limit(msg,t&&t.line);}
+/* A place where PostgreSQL would stop with a syntax error too. If the statement also uses SQL this editor leaves out
+   (see BEYOND), check() reports it as a limit instead, so correct SQL is never called wrong. */
+function syn(msg,t){var e=new Limit(msg,t.line);e.op=t.op;e.near=t.t==='end'?'at end of input':'at or near "'+(t.t==='str'?"'"+t.v+"'":t.raw||t.v)+'"';throw e;}
 function pgerr(msg,detail){throw new PgError(msg,detail);}
 /* Exact decimals for numeric columns: value = u / 10^s, with u a BigInt. */
 function Num(u,s){this.u=u;this.s=s;}
@@ -1023,6 +1026,21 @@ function sig(x){return JSON.stringify(x,function(k,v){return typeof v==='bigint'
 function show(v){if(v===null){return '';}if(v instanceof Num){return numStr(v);}if(v===true){return 't';}if(v===false){return 'f';}return String(v);}
 function isNumType(t){return t==='int'||t==='num';}
 
+/* SQL that PostgreSQL accepts and this editor does not read. */
+var BEYOND={},STARTS={};'for union intersect except window cross right full natural using collate tablesample overlaps grouping rollup cube array row unknown normalized ilike similar any some symmetric escape lateral recursive materialized ordinality only conflict default within ignore respect merge table isnull notnull'.split(' ').forEach(function(k){BEYOND[k]=1;});
+'show set reset analyze vacuum values table call do reindex cluster comment execute prepare deallocate declare savepoint release start end abort lock listen notify refresh merge checkpoint discard fetch move close load reassign security import grant revoke ('.split(' ').forEach(function(k){STARTS[k]=1;});
+function beyond(ts){if(ts[0].t!=='str'&&STARTS[ts[0].v]){return true;}
+  return ts.some(function(t,i){var n=ts[i+1]||{},k0=ts[0].v,w=t.t==='kw'||(t.t==='id'&&!t.q);if(t.t==='str'&&n.t==='str'&&n.line>t.line){return true;}
+    if(t.t==='op'&&t.v==='('&&n.t==='kw'&&(n.v==='all'||n.v==='values'||(k0==='insert'&&n.v==='select'&&!/^[(,]$/.test((ts[i-1]||{}).v)))){return true;}
+    if(t.t==='op'&&t.v==='.'&&(n.t==='kw'||(n.t==='id'&&(ts[i+2]||{}).v==='('))){return true;}/* a schema or a keyword after a dot */
+    if(k0==='select'&&t.t==='kw'&&t.v==='into'&&(ts[i-1]||{}).v!=='insert'){return true;}
+    if(!w){return false;}
+    if(BEYOND[t.v]){return true;}
+    if((t.v==='first'||t.v==='last')&&!(i&&ts[i-1].v==='nulls')){return true;}/* a column or alias with this name */
+    if(t.t==='id'&&n.t==='str'){return true;}/* a typed literal: interval '1 day', E'...' */
+    if(t.v==='at'&&n.v==='time'){return true;}
+    return n.v==='('&&/^(extract|substring|position|trim|overlay|left)$/.test(t.v);});}
+
 /* ---------- Lexer ---------- */
 var KW=('select distinct from where group by having order asc desc nulls first last join inner left outer on as and or not is null true false in exists between like case when then else end insert into values update set delete returning limit offset union intersect except with cross right full natural using all any some window over filter lateral fetch for create drop alter table truncate begin commit rollback grant revoke copy ilike similar').split(' ');
 var KWS={};KW.forEach(function(k){KWS[k]=1;});
@@ -1032,17 +1050,17 @@ function lex(src){
   while(i<n){var c=src[i],rest;
     if(/\s/.test(c)){adv(1);continue;}
     if(c==='-'&&src[i+1]==='-'){while(i<n&&src[i]!=='\n'){adv(1);}continue;}
-    if(c==='/'&&src[i+1]==='*'){var sl=line;adv(2);while(i<n&&!(src[i]==='*'&&src[i+1]==='/')){adv(1);}if(i>=n){out.push({t:'bad',v:'/*',line:sl,col:1,why:'Close the /* comment with */.'});break;}adv(2);continue;}
+    if(c==='/'&&src[i+1]==='*'){var sl=line;adv(2);while(i<n&&!(src[i]==='*'&&src[i+1]==='/')){adv(1);}if(i>=n){out.push({t:'bad',v:'/*',line:sl,col:1,syn:true,why:'Unterminated /* comment. Close it with */.'});break;}adv(2);continue;}
     var tl=line,tc=col;
     if(c==='\\'&&(col===1||/^\s*$/.test(src.slice(src.lastIndexOf('\n',i-1)+1,i)))){var e=src.indexOf('\n',i);e=e<0?n:e;out.push({t:'meta',v:src.slice(i,e).trim(),line:tl,col:tc});adv(e-i);continue;}
     if(c==="'"){var j=i+1,s='';while(j<n){if(src[j]==="'"){if(src[j+1]==="'"){s+="'";j+=2;continue;}break;}s+=src[j];j++;}
-      if(j>=n){out.push({t:'bad',v:"'",line:tl,col:tc,why:'Close the text value with a matching single quote.'});break;}
+      if(j>=n){out.push({t:'bad',v:"'",line:tl,col:tc,syn:true,why:'Unterminated quoted string. Close the text value with a matching single quote.'});break;}
       out.push({t:'str',v:s,line:tl,col:tc});adv(j+1-i);continue;}
-    if(c==='"'){var k=src.indexOf('"',i+1);if(k<0){out.push({t:'bad',v:'"',line:tl,col:tc,why:'Close the quoted name with a matching double quote.'});break;}
+    if(c==='"'){var k=src.indexOf('"',i+1);if(k<0){out.push({t:'bad',v:'"',line:tl,col:tc,syn:true,why:'Unterminated quoted identifier. Close the quoted name with a matching double quote.'});break;}
       out.push({t:'id',v:src.slice(i+1,k),q:true,line:tl,col:tc});adv(k+1-i);continue;}
     rest=src.slice(i);var m;
     if((m=/^(\d+\.\d*|\.\d+|\d+)/.exec(rest))){out.push({t:m[1].indexOf('.')>=0?'dec':'int',v:m[1],line:tl,col:tc});adv(m[1].length);continue;}
-    if((m=/^[A-Za-z_][A-Za-z_0-9$]*/.exec(rest))){var w=m[0].toLowerCase();out.push({t:KWS[w]?'kw':'id',v:w,line:tl,col:tc});adv(m[0].length);continue;}
+    if((m=/^[A-Za-z_][A-Za-z_0-9$]*/.exec(rest))){var w=m[0].toLowerCase();out.push({t:KWS[w]?'kw':'id',v:w,raw:m[0],line:tl,col:tc});adv(m[0].length);continue;}
     if((m=/^(<>|!=|<=|>=|\|\||::|[-+*\/%=<>(),.;\[\]])/.exec(rest))){out.push({t:'op',v:m[1],line:tl,col:tc});adv(m[1].length);continue;}
     out.push({t:'bad',v:c,line:tl,col:tc,why:'The character '+c+' is outside this practice editor.'});adv(1);}
   return out;}
@@ -1054,8 +1072,8 @@ Parser.prototype={
   next:function(){return this.ts[this.i++]||this.peek();},
   is:function(v,k){var p=this.peek(k);return (p.t==='kw'||p.t==='op')&&p.v===v;},
   eat:function(v){if(this.is(v)){this.i++;return true;}return false;},
-  want:function(v,msg){if(!this.eat(v)){var p=this.peek();lim(msg||('Expected '+v.toUpperCase()+(p.t==='end'?' before the end of the statement.':' near "'+p.v+'".')),p);}},
-  ident:function(what){var p=this.peek();if(p.t==='id'){this.i++;return p.v;}lim('Expected '+what+(p.t==='end'?' before the end of the statement.':' near "'+p.v+'".'),p);},
+  want:function(v,msg){if(!this.eat(v)){var p=this.peek();syn(msg||('Expected '+v.toUpperCase()+' here.'),p);}},
+  ident:function(what){var p=this.peek();if(p.t==='id'){this.i++;return p.v;}syn('Expected '+what+' here.',p);},
   /* isw: a word that may lex as a keyword or as a plain name (EXPLAIN, INDEX, PARTITION and similar are not reserved here). */
   isw:function(v,k){var p=this.peek(k);return (p.t==='kw'||p.t==='id')&&!p.q&&p.v===v;},
   eatw:function(v){if(this.isw(v)){this.i++;return true;}return false;},
@@ -1067,12 +1085,13 @@ Parser.prototype={
     else if(this.isw('explain')){st=this.explain();}
     else if(this.is('create')&&(this.isw('index',1)||this.isw('unique',1))){st=this.createIndex();}
     else if(this.is('drop')&&this.isw('index',1)){st=this.dropIndex();}
+    else if(p.t==='kw'&&/^(create|drop)$/.test(p.v)&&(this.peek(1).t==='end'||/^ind/.test(String(this.peek(1).v)))){syn('Write '+p.v.toUpperCase()+' INDEX.',this.peek(1));}
     else if(p.t==='kw'&&/^(create|drop|alter|truncate)$/.test(p.v)){lim(p.v.toUpperCase()+' '+String(this.peek(1).v||'').toUpperCase()+' is not available here: this practice editor works on the tables shown and runs CREATE INDEX and DROP INDEX only.',p);}
     else if(this.is('begin')||this.isw('start')||this.is('commit')||this.is('end')||this.is('rollback')||this.isw('abort')){st=this.txn();}
     else if(this.isw('savepoint')||this.isw('release')){lim('Savepoints are outside this practice editor; use BEGIN, then COMMIT or ROLLBACK.',p);}
     else if(p.t==='kw'&&p.v==='copy'){lim('COPY runs on the database server and reads server files, so it is not available in this practice editor.',p);}
-    else{lim('This practice editor runs SELECT (also after WITH), INSERT, UPDATE, DELETE, EXPLAIN, CREATE INDEX, DROP INDEX, BEGIN, COMMIT and ROLLBACK; it could not read a statement starting "'+p.v+'".',p);}
-    if(this.peek().t!=='end'){var q=this.peek();lim('This practice editor could not read the statement near "'+q.v+'". Check the commas, keywords and brackets.',q);}
+    else{syn('Start with SELECT, WITH, INSERT, UPDATE, DELETE, EXPLAIN, CREATE INDEX, DROP INDEX, BEGIN, COMMIT or ROLLBACK.',p);}
+    if(this.peek().t!=='end'){var q=this.peek();if(q.v==='.'&&q.t==='op'){lim('Write the table name without a schema in front in this practice editor.',q);}syn('Check the commas, keywords and brackets.',q);}
     return st;},
   /* A SELECT, optionally preceded by non-recursive WITH queries. */
   selectStmt:function(){var ctes=null,p=this.peek();
@@ -1096,6 +1115,7 @@ Parser.prototype={
   count:function(what){var p=this.peek(),neg=this.eat('-');if(this.peek().t!=='int'){lim(what+' takes a whole number in this practice editor.',this.peek());}var v=+this.next().v;return neg?-v:v;},
   select:function(){var tok=this.peek();this.want('select');var q={type:'select',line:tok.line,distinct:false,items:[],from:[],where:null,group:[],having:null,order:[],limit:null,offset:null};
     if(this.eat('distinct')){if(this.is('on')){lim('DISTINCT ON is outside this practice editor.',this.peek());}q.distinct=true;}else{this.eat('all');}
+    if(this.is('from')||this.peek().t==='end'){lim('Name at least one column after SELECT.',this.peek());}
     q.items=this.items();
     if(this.eat('from')){q.from=this.fromList();}
     if(this.eat('where')){q.where=this.expr();}
@@ -1154,14 +1174,14 @@ Parser.prototype={
     if(this.eat('values')){st.rows=[];do{this.want('(','Put each row of VALUES in parentheses.');var r=[];do{r.push(this.is('default')?lim('DEFAULT is outside this practice editor.',this.peek()):this.expr());}while(this.eat(','));this.want(')');st.rows.push(r);}while(this.eat(','));}
     else if(this.is('select')||this.is('with')){st.query=this.selectStmt();}
     else if(this.is('default')){lim('DEFAULT VALUES is outside this practice editor.',this.peek());}
-    else{lim('After the table and columns, write VALUES or a SELECT.',this.peek());}
+    else{syn('After the table and columns, write VALUES or a SELECT.',this.peek());}
     if(this.is('on')){lim('ON CONFLICT is outside this practice editor.',this.peek());}
     if(this.eat('returning')){st.returning=this.items();}
     return st;},
   update:function(){var tok=this.peek();this.want('update');var st={type:'update',line:tok.line,table:this.ident('a table name'),alias:null,sets:[],where:null,returning:null};
     if(this.eat('as')){st.alias=this.ident('a name');}else if(this.peek().t==='id'){st.alias=this.next().v;}
     this.want('set','UPDATE needs SET, then column = value.');
-    do{var c=this.ident('a column name');if(this.is('.')){lim('In SET, name the column alone, without a table prefix.',this.peek());}this.want('=','In SET, write column = value.');st.sets.push({col:c,e:this.expr()});}while(this.eat(','));
+    do{if(this.is('(')){lim('SET with a list of columns in brackets is outside this practice editor.',this.peek());}var c=this.ident('a column name');if(this.is('.')){lim('In SET, name the column alone, without a table prefix.',this.peek());}this.want('=','In SET, write column = value.');st.sets.push({col:c,e:this.expr()});}while(this.eat(','));
     if(this.is('from')){lim('UPDATE ... FROM is outside this practice editor.',this.peek());}
     if(this.eat('where')){st.where=this.expr();}
     if(this.eat('returning')){st.returning=this.items();}
@@ -1182,13 +1202,13 @@ Parser.prototype={
       if(this.eat('null')){a={op:neg?'isnotnull':'isnull',a:a};}
       else if(this.is('true')||this.is('false')){lim('IS TRUE and IS FALSE are outside this practice editor.',this.peek());}
       else if(this.is('distinct')){lim('IS DISTINCT FROM is outside this practice editor.',this.peek());}
-      else{lim('After IS, write NULL or NOT NULL.',this.peek());}}
+      else{syn('After IS, write NULL or NOT NULL.',this.peek());}}
     return a;},
   cmp:function(){var a=this.pred();var p=this.peek();
     if(p.t==='op'&&/^(=|<>|!=|<|<=|>|>=)$/.test(p.v)){this.next();
       if(this.is('any')||this.is('all')||this.is('some')){lim('ANY, ALL and SOME are outside this practice editor.',this.peek());}
       a={op:p.v==='!='?'<>':p.v,a:a,b:this.pred()};
-      var q=this.peek();if(q.t==='op'&&/^(=|<>|!=|<|<=|>|>=)$/.test(q.v)){lim('Join two comparisons with AND or OR.',q);}}
+      var q=this.peek();if(q.t==='op'&&/^(=|<>|!=|<|<=|>|>=)$/.test(q.v)){syn('Join two comparisons with AND or OR.',q);}}
     return a;},
   pred:function(){var a=this.other();
     for(;;){var neg=false,save=this.i;
@@ -1218,12 +1238,12 @@ Parser.prototype={
       if(this.is('(')){return this.call(p);}
       if(this.is('.')){this.next();var c=this.peek();if(c.t==='op'&&c.v==='*'){lim('Use table.* only directly in the select list.',c);}var cn=this.ident('a column name after the dot');return {col:cn,qual:p.v,line:p.line};}
       return {col:p.v,line:p.line};}
-    if(p.t==='end'){lim('The statement ends too early; something is missing after the last word.',p);}
-    if(p.t==='kw'){lim('This practice editor could not read the statement near "'+p.v+'". Check the keyword order, commas and brackets.',p);}
-    lim('This practice editor could not read the statement near "'+p.v+'".',p);},
+    if(p.t==='end'){syn('Something is missing after the last word.',p);}
+    if(p.t==='kw'){syn('Check the keyword order, commas and brackets.',p);}
+    var pv=this.ts[this.i-2]||{};if(p.t==='op'&&pv.t==='op'&&pv.v==='='&&(p.v==='='||p.v==='<')){syn(p.v==='='?'In SQL, one = compares two values.':'Write <= for "at most".',{t:'none',line:p.line,op:'='+p.v});}syn('Check the commas, keywords and brackets.',p);},
   caseExpr:function(){var c={op:'case',subject:null,whens:[],els:null};
     if(!this.is('when')){c.subject=this.expr();}
-    if(!this.is('when')){lim('CASE needs at least one WHEN ... THEN.',this.peek());}
+    if(!this.is('when')){syn('CASE needs at least one WHEN ... THEN.',this.peek());}
     while(this.eat('when')){var w=this.expr();this.want('then','Each WHEN needs THEN and a result.');c.whens.push({w:w,t:this.expr()});}
     if(this.eat('else')){c.els=this.expr();}
     this.want('end','Close the CASE expression with END.');return c;},
@@ -1240,7 +1260,7 @@ Parser.prototype={
     if(this.is('filter')||this.isw('within')){lim(this.peek().v.toUpperCase()+' after a function call is outside this practice editor.',this.peek());}
     if(this.eat('over')){
       if(FN[name]){lim(name+'() is not a window function, so it cannot take OVER.',p);}
-      if(this.peek().t==='id'){lim('Named windows (OVER name, with a WINDOW clause) are outside this practice editor; write the window in brackets after OVER.',this.peek());}
+      if(this.peek().t==='id'&&!(this.isw('partition')&&this.isw('by',1))){lim('Named windows (OVER name, with a WINDOW clause) are outside this practice editor; write the window in brackets after OVER.',this.peek());}
       this.want('(','Write the window in brackets after OVER, for example OVER (PARTITION BY ... ORDER BY ...).');
       var w={part:[],order:[]};
       if(this.peek().t==='id'&&!this.isw('partition')){lim('Named windows are outside this practice editor; write PARTITION BY and ORDER BY inside OVER ( ).',this.peek());}
@@ -1271,6 +1291,7 @@ Parser.prototype={
     var p=this.peek(),inner;
     if(this.is('select')||this.is('with')){inner=this.selectStmt();}
     else if(this.is('insert')){inner=this.insert();}else if(this.is('update')){inner=this.update();}else if(this.is('delete')){inner=this.del();}
+    else if(p.t==='end'||(p.t==='id'&&!p.q&&!/^(execute|declare|merge|refresh|values|table|create)$/.test(p.v))){syn('After EXPLAIN, write SELECT, INSERT, UPDATE or DELETE.',p);}
     else{lim('EXPLAIN plans SELECT, INSERT, UPDATE and DELETE in this practice editor; put one of those after EXPLAIN.',p);}
     if(findNode(inner,function(x){return x.sub||x.with||x.over||x.fn||x.op==='scalar'||x.op==='exists'||x.op==='insub';})){lim('This practice editor draws plans only for statements without subqueries, WITH queries, window functions or generate_series; EXPLAIN a simpler statement here.',p);}
     if(st.analyze&&inner.from&&inner.from.length>1){lim('EXPLAIN ANALYZE of a join is outside this practice editor; use plain EXPLAIN for a join.',p);}
@@ -1278,7 +1299,7 @@ Parser.prototype={
   /* CREATE [UNIQUE] INDEX [IF NOT EXISTS] [name] ON table [USING btree] (column [ASC|DESC] [NULLS FIRST|LAST], ...) */
   createIndex:function(){var tok=this.next(),st={type:'createindex',line:tok.line,unique:false,ifne:false,name:null,table:null,cols:[]};
     if(this.eatw('unique')){st.unique=true;}
-    if(!this.eatw('index')){lim('Write CREATE INDEX or CREATE UNIQUE INDEX.',this.peek());}
+    if(!this.eatw('index')){syn('Write CREATE INDEX or CREATE UNIQUE INDEX.',this.peek());}
     if(this.isw('concurrently')){lim('CONCURRENTLY is outside this practice editor; write CREATE INDEX [name] ON table (columns).',this.peek());}
     if(this.isw('if')){this.next();this.want('not','Write IF NOT EXISTS.');this.want('exists','Write IF NOT EXISTS.');st.ifne=true;}
     if(!this.is('on')){st.name=this.ident('an index name or ON');}
@@ -1294,7 +1315,7 @@ Parser.prototype={
       if(this.isw('collate')){lim('COLLATE in an index column is outside this practice editor.',this.peek());}
       if(this.eat('desc')){c.desc=true;}else{this.eat('asc');}
       if(this.eat('nulls')){if(this.eat('first')){c.nulls='first';}else{this.want('last','Write NULLS FIRST or NULLS LAST.');c.nulls='last';}}
-      if(this.peek().t==='id'){lim('Operator classes in an index column are outside this practice editor.',this.peek());}
+      if(this.peek().t==='id'){if(/_ops$/.test(this.peek().v)){lim('Operator classes in an index column are outside this practice editor.',this.peek());}syn('Put a comma between the columns.',this.peek());}
       st.cols.push(c);}while(this.eat(','));
     this.want(')','Close the column list with a bracket.');
     if(this.isw('include')||this.is('where')||this.is('with')||this.isw('nulls')||this.isw('tablespace')){lim(this.peek().v.toUpperCase()+' after the column list is outside this practice editor.',this.peek());}
@@ -1311,6 +1332,7 @@ Parser.prototype={
     if(p.v==='start'){if(!this.eatw('transaction')){lim('Write START TRANSACTION or BEGIN.',this.peek());}k='begin';}
     else{if(!this.eatw('transaction')){this.eatw('work');}k=p.v==='begin'?'begin':(p.v==='commit'||p.v==='end')?'commit':'rollback';}
     if(k==='rollback'&&this.isw('to')){lim('ROLLBACK TO a savepoint is outside this practice editor.',this.peek());}
+    if(this.peek().t!=='end'&&!/^(isolation|read|not|deferrable|and)$/.test(this.peek().v)){syn('End '+k.toUpperCase()+' with a semicolon.',this.peek());}
     if(this.peek().t!=='end'){lim(k==='begin'?'Transaction options such as ISOLATION LEVEL are outside this practice editor; write BEGIN alone.':'Write '+k.toUpperCase()+' alone.',this.peek());}
     return {type:k,line:p.line};}
 };
@@ -1790,17 +1812,22 @@ function table(res){var w=res.cols.map(function(c,i){return Math.max(Array.from(
 
 /* ---------- Adapter interface for the lesson-editor shell ---------- */
 function check(src){var ts=lex(String(src).replace(/\r\n?/g,'\n')),problems=[],program=[];
-  ts.forEach(function(t){if(t.t==='bad'){problems.push(problem(t.line,t.col,'limit',t.why));}});
+  ts.forEach(function(t){if(t.t==='bad'){problems.push(problem(t.line,t.col,t.syn&&!/\bE'/i.test(src)?'error':'limit',t.why));}});
   if(problems.length){return {problems:problems,program:[]};}
   split(ts).forEach(function(stmt){var first=stmt[0];
     if(first.t==='meta'){var cmd=first.v.split(/\s+/)[0];problems.push(problem(first.line,1,'limit',cmd==='\\copy'?'\\copy is a psql command that reads a file on your computer; this practice editor has no files or psql, so run it in psql itself.':cmd+' is a psql command, not SQL; it is not available in this practice editor.'));return;}
     try{var st=new Parser(stmt).statement();st.text=null;st.line=first.line;program.push(st);}
-    catch(e){if(e instanceof Limit){problems.push(problem(e.line||first.line,1,'limit',e.msg));}else{throw e;}}});
-  if(!program.length&&!problems.length){problems.push(problem(1,1,'limit','Write at least one SQL statement, ending with a semicolon.'));}
+    catch(e){if(!(e instanceof Limit)){throw e;}
+      if(!e.near){problems.push(problem(e.line||first.line,1,'limit',e.msg));}
+      else if(beyond(stmt)){problems.push(problem(e.line||first.line,1,'limit','This practice editor cannot read this statement; it stopped '+e.near+'. '+e.msg));}
+      else if(e.op){problems.push(problem(e.line||first.line,1,'error','operator does not exist: '+e.op+'. '+e.msg));}
+      else{problems.push(problem(e.line||first.line,1,'error','syntax error '+e.near+'. '+e.msg));}}});
   return {problems:problems,program:program};}
 function notRun(problems){return {status:'limit',lines:['Not run: '+problems.length+' item'+(problems.length===1?'':'s')+' under Problems to fix first.'],summary:'Not run. '+problems.length+' problem'+(problems.length===1?'':'s')+' still open.',outcomes:[]};}
 var PLAN_NOTE='(Practice plan: node types and conditions only. A real server also prints cost estimates, and timings with ANALYZE, and picks the plan with the lowest estimated cost, so on tables as small as these it often still reads every row.)';
-function run(program,schema){var db=cloneDb(schema),ev=new Evaluator(db),lines=[],outcomes=[],errors=0,tx=null,noted=false;
+/* A file with only comments is not a problem until Run is pressed. */
+function noRun(){return {status:'empty',lines:['No SQL statement to run yet.'],summary:'No statement to run yet.',outcomes:[]};}
+function run(program,schema){if(!program.length){return noRun();}var db=cloneDb(schema),ev=new Evaluator(db),lines=[],outcomes=[],errors=0,tx=null,noted=false;
   function txSnap(){var s={};Object.keys(db).forEach(function(k){s[k]={rows:db[k].rows.slice(),indexes:db[k].indexes.slice()};});return s;}
   function txRestore(s){Object.keys(s).forEach(function(k){db[k].rows=s[k].rows;db[k].indexes=s[k].indexes;});}
   function dml(st,o){var x=st.type==='insert'?execInsert(ev,st):st.type==='update'?execUpdate(ev,st):execDelete(ev,st);o.tag=x.tag;o.count=x.count;o.ret=x.ret;o.changed=x.changed||[];o.old=x.old||[];return x;}
@@ -1898,6 +1925,8 @@ sql:{
     if(o.st.unique){notes.push('<code>UNIQUE</code> would also forbid two orders with the same values, which the <code>orders</code> table allows. This task needs a plain index: remove <code>UNIQUE</code>.');}
     else if(o.st.table==='orders'&&cols.indexOf('customer_id')>=0&&cols.indexOf('created_at')>=0){done.both=true;if(r.ok){done.lead=true;}}
     if(!done.lead){near=!!done.both;notes.push('PostgreSQL would create <code>'+o.index+'</code> on '+o.st.table+' ('+cols.join(', ')+'). '+r.lines.join(' '));}
+    if(made.length>1&&!done.lead){var good=made.filter(function(x){return x.st.table==='orders'&&!x.st.unique&&x.st.cols.some(function(c){return c.name==='customer_id';})&&x.st.cols.some(function(c){return c.name==='created_at';})&&ANALYSE('orders',x.st.cols.map(function(c){return c.name;})).ok;})[0];
+      notes.push(good?'This run created '+made.length+' indexes, and <code>'+good.index+'</code> already does the job: keep that one and remove the rest.':'This run created '+made.length+' indexes, and the task asks for one that holds both columns.');}
     if(made.length>1&&done.lead){notes.push('Tip: this run created '+made.length+' indexes. Each one costs work on every write, so keep only the one the query needs.');}
     if(err&&!done.lead){notes.unshift(err);near=false;}
     return {done:done,notes:notes,near:near};}},
@@ -1913,7 +1942,7 @@ sql:{
     else if(!keepers.length){notes.push('The nightly report filters by <code>sensor_id</code>, and its index is gone too, so every nightly run now reads the whole table. Keep the index on <code>sensor_id</code> and drop only the others.');}
     else{notes.push(extra.length+' added index'+(extra.length===1?' that no query uses is':'es that no query uses are')+' still there: '+extra.map(function(x){return '<code>'+x.name+'</code>';}).join(', ')+'. Each one still costs work on every insert.');}
     var lastDrop=drops.length?drops[drops.length-1]:null,want=NAMES(rep,'sensor_readings').slice().sort();
-    var lists=H.selects(rep).filter(function(o){return (o.st.from||[]).some(function(f){return f.name==='pg_indexes';})&&(!lastDrop||o.line>lastDrop.line);}),L=lists[lists.length-1];
+    var lists=H.selects(rep).filter(function(o){return (o.st.from||[]).some(function(f){return f.name==='pg_indexes';})&&(!lastDrop||rep.outcomes.indexOf(o)>rep.outcomes.indexOf(lastDrop));}),L=lists[lists.length-1];
     if(L){var ci=L.res.cols.indexOf('indexname'),ti=L.res.cols.indexOf('tablename'),rows=H.rows(L.res);
       if(ci<0){notes.push('Your pg_indexes query has no <code>indexname</code> column. Select <code>indexname</code> so each index shows by name.');}
       else{var got=rows.map(function(r){return r[ci];}).slice().sort(),others=ti>=0&&rows.some(function(r){return r[ti]!=='sensor_readings';});
@@ -2202,6 +2231,7 @@ var editors={},EDITOR=null;
 function normal(code){return String(code).replace(/\r\n?/g,'\n').replace(/[ \t]+$/gm,'').trim();}
 function onSqlRun(n,report,code){var cfg=TOPIC.sql[n],s=A[n-1],m=[];
   if(normal(code)===normal(cfg.starter)){say(n,'<p>'+(cfg.starterNote||'That is still the starting file. Write your statements in the empty lines under the TODO comments, then run it.')+'</p>');return;}
+  if(report.status==='empty'){say(n,'<p>There is no statement to run yet: a line that starts with <code>--</code> is a comment. Write your statement on a line of its own. This run did not use up a try.</p>');return;}
   if(report.status==='limit'){say(n,'<p>Not run yet: fix what <em>Problems</em> names, then run again. The editor names the line where it noticed the problem; a missing comma or semicolon is often at the end of the line before it. This run did not use up a try.</p>');return;}
   var r=cfg.check(report,SQLCHK)||{},done=r.done||{},all=true,lead='',fresh=false,why=cfg.explain===false?'':SQLCHK.explain(report);
   if(!s.completed){s.g={};} /* ticks show the current run until the activity is completed */
@@ -2280,6 +2310,29 @@ if(TOPIC.sql&&typeof LESSON_EDITOR!=='undefined'){
   var baseCheck=EDITOR.check;EDITOR.check=function(src){var s=String(src),out='',q=null;for(var i=0;i<s.length;i++){var ch=s[i];if(q){out+=ch;if(ch===q){q=null;}continue;}if(ch==="'"||ch==='"'){q=ch;out+=ch;continue;}
     if(/^public\./i.test(s.slice(i,i+7))&&!/[A-Za-z0-9_]/.test(s[i-1]||'')){i+=6;continue;}out+=ch;}return baseCheck.call(this,out);};
   Object.keys(TOPIC.sql).forEach(function(k2){mountEditor(+k2);});}
+/* After a press, bring new feedback and an unlocked Continue into view, scrolling as little as possible. A control that is
+   pressed again and again (a terminal line, a statement button) stays in view with its result. */
+var PRESS='.le-run,.runbtn,[data-stmt],[data-live-check],[data-sort-check],[data-builder-check],button[id^="check-"],#next-activity',seenReply='';
+function replyBox(){var f=section(S.step).querySelector('[data-pep-feedback]');return f&&f.textContent.trim()?f:null;}
+function showReply(from,again){var f=replyBox(),o={block:'nearest',inline:'nearest'},h=window.innerHeight,a=d.activeElement;
+  if(!f||!f.scrollIntoView||(a&&/^H[1-6]$/.test(a.tagName))){return;}
+  if(again&&!from.offsetParent){again=false;}
+  var first=again?from:f;f.style.scrollMargin=nextBtn.style.scrollMargin='12px 12px 40px';
+  function top(){return first.getBoundingClientRect().top;}
+  if(again&&f.getBoundingClientRect().bottom-top()>h-24){return;}
+  f.scrollIntoView(f.offsetHeight>h-24?{block:'start',inline:'nearest'}:o);
+  if(!nextBtn.hidden&&!nextBtn.disabled&&nextBtn.getBoundingClientRect().bottom-top()<h-24){nextBtn.scrollIntoView(o);}}
+d.addEventListener('click',function(){var f=replyBox();seenReply=S.step+(f?f.innerHTML:'');},true);
+d.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest(PRESS);if(!b){return;}
+  var f=replyBox(),again=b.hasAttribute('data-stmt')||b.hasAttribute('data-live-check')||b.classList.contains('runbtn');
+  if(b===nextBtn&&!(f&&seenReply.charAt(0)===String(S.step)&&seenReply.slice(1)!==f.innerHTML)){return;}
+  if(again&&f&&seenReply===S.step+f.innerHTML){return;}
+  showReply(b,again);});
+d.addEventListener('keydown',function(e){if(e.key!=='Enter'||e.isComposing||!e.target.closest){return;}
+  if(e.target.closest('.cmdline')){showReply(e.target,true);}
+  else if((e.ctrlKey||e.metaKey)&&e.target.closest('.le')){showReply(e.target,false);}
+  else if(e.target.closest('[data-live]')){showReply(e.target,true);}});
+
 var start=fromHash();
 go(start>=1&&start<=S.unlocked?start:1,'replace',false);
 })();

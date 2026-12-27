@@ -88,7 +88,7 @@ Quick reference Close Cheat sheet Normalization problems and fixes, with generic
 
 ## Sources
 
-Checked against these live pages on 2026-12-02. The names update, insert and delete anomaly are common teaching vocabulary; the Microsoft article describes the same problems without those names, so they are listed as unverified in this topic's review record.
+Checked against these live pages on 2026-12-02. The names update, insert and delete anomaly are common teaching vocabulary; the Microsoft article describes the same problems without those names.
 
 - Microsoft Learn: Description of the database normalization basics
 - PostgreSQL: Constraints (primary and foreign keys)

@@ -636,6 +636,11 @@ pre.code .cm { color: var(--pep-text-muted); }
   .out { max-height: none; overflow: visible; }
   .sitem, .dtab { break-inside: avoid; }
 }
+
+/* Reference tables fit the reading column on a laptop: row headings and code wrap at spaces. */
+[data-pep-teaching] .pep-table tbody th { white-space: normal; }
+[data-pep-teaching] .pep-table td code:not(.nw), [data-pep-teaching] .pep-table th code { white-space: normal; }
+@media (min-width: 900px) { [data-pep-teaching] .datascroll .mtable.data th, [data-pep-teaching] .datascroll .mtable.data td { padding: 4px 5px; font-size: 12px; } }
 /* pep:component code-highlight@1 css */
 .pep-ch-host { position: relative; }
 .pep-ch { position: absolute; box-sizing: border-box; margin: 0; border: 0; overflow: hidden; pointer-events: none; user-select: none; background: transparent; }
@@ -915,7 +920,7 @@ void deleteById_removesTheCustomer() {
   <section class="pep-quickref__part sources" data-pep-sources aria-labelledby="sources-h">
     <h3 id="sources-h">Sources and review date</h3>
     <p>Checked against these live official sources on 2026-11-09 for PostgreSQL 18 and JUnit Jupiter. This page never runs Java, JUnit, JDBC or a database: the lifecycle, messages and test runs are simulated and shortened, and the editors read your code's text rather than compiling it.</p><ul><li><a href="https://www.postgresql.org/docs/current/sql-createdatabase.html" rel="noopener">PostgreSQL: CREATE DATABASE</a></li><li><a href="https://www.postgresql.org/docs/current/sql-dropdatabase.html" rel="noopener">PostgreSQL: DROP DATABASE (not while connected)</a></li><li><a href="https://docs.junit.org/current/user-guide/" rel="noopener">JUnit User Guide: assertions and test lifecycle</a></li></ul>
-    <p>Next: the F23 JDBC data access project, where you build and test the real JDBC repository with these steps.</p>
+    <p>Next: the JDBC data access project, where you build and test the real JDBC repository with these steps.</p>
   </section>
 </dialog>
 </main>
@@ -1443,7 +1448,7 @@ mcq:{
    hint:'Compare the actual value with the stored data: stored right but read wrong points at the mapping; no rows at all points at the WHERE value.'},
   B:{correct:'a',
    why:{a:'the setter binds the literal text "city" instead of the city variable.',
-    b:'The seed has two Leeds rows, and test 1 read one back, so the data is there.',
+    b:'The seed has two Leeds rows, and the test in the first question read one of them back, so the data is there.',
     c:'Mapping cannot turn rows into no rows: the query matched nothing. Look at the value bound to the ?.'}}},
 },
 tasks:{
@@ -1805,6 +1810,29 @@ addEventListener('afterprint',function(){printOpened.forEach(function(x){x.open=
 
 for(var k=1;k<=N;k++){freshDb(k);drawTables(k);drawDesign(k);syncPrompt(k);liveDraw(k);}
 if(TOPIC.code&&typeof LESSON_EDITOR!=='undefined'&&typeof JDBCHK!=='undefined'){Object.keys(TOPIC.code).forEach(function(k2){mountEditor(+k2);});}
+/* After a press, bring new feedback and an unlocked Continue into view, scrolling as little as possible. A control that is
+   pressed again and again (a terminal line, a statement button) stays in view with its result. */
+var PRESS='.le-run,.runbtn,[data-stmt],[data-live-check],[data-sort-check],[data-builder-check],button[id^="check-"],#next-activity',seenReply='';
+function replyBox(){var f=section(S.step).querySelector('[data-pep-feedback]');return f&&f.textContent.trim()?f:null;}
+function showReply(from,again){var f=replyBox(),o={block:'nearest',inline:'nearest'},h=window.innerHeight,a=d.activeElement;
+  if(!f||!f.scrollIntoView||(a&&/^H[1-6]$/.test(a.tagName))){return;}
+  if(again&&!from.offsetParent){again=false;}
+  var first=again?from:f;f.style.scrollMargin=nextBtn.style.scrollMargin='12px 12px 40px';
+  function top(){return first.getBoundingClientRect().top;}
+  if(again&&f.getBoundingClientRect().bottom-top()>h-24){return;}
+  f.scrollIntoView(f.offsetHeight>h-24?{block:'start',inline:'nearest'}:o);
+  if(!nextBtn.hidden&&!nextBtn.disabled&&nextBtn.getBoundingClientRect().bottom-top()<h-24){nextBtn.scrollIntoView(o);}}
+d.addEventListener('click',function(){var f=replyBox();seenReply=S.step+(f?f.innerHTML:'');},true);
+d.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest(PRESS);if(!b){return;}
+  var f=replyBox(),again=b.hasAttribute('data-stmt')||b.hasAttribute('data-live-check')||b.classList.contains('runbtn');
+  if(b===nextBtn&&!(f&&seenReply.charAt(0)===String(S.step)&&seenReply.slice(1)!==f.innerHTML)){return;}
+  if(again&&f&&seenReply===S.step+f.innerHTML){return;}
+  showReply(b,again);});
+d.addEventListener('keydown',function(e){if(e.key!=='Enter'||e.isComposing||!e.target.closest){return;}
+  if(e.target.closest('.cmdline')){showReply(e.target,true);}
+  else if((e.ctrlKey||e.metaKey)&&e.target.closest('.le')){showReply(e.target,false);}
+  else if(e.target.closest('[data-live]')){showReply(e.target,true);}});
+
 var start=fromHash();
 go(start>=1&&start<=S.unlocked?start:1,'replace',false);
 })();

@@ -636,6 +636,11 @@ pre.code .cm { color: var(--pep-text-muted); }
   .out { max-height: none; overflow: visible; }
   .sitem, .dtab { break-inside: avoid; }
 }
+
+/* Reference tables fit the reading column on a laptop: row headings and code wrap at spaces. */
+[data-pep-teaching] .pep-table tbody th { white-space: normal; }
+[data-pep-teaching] .pep-table td code:not(.nw), [data-pep-teaching] .pep-table th code { white-space: normal; }
+@media (min-width: 900px) { [data-pep-teaching] .datascroll .mtable.data th, [data-pep-teaching] .datascroll .mtable.data td { padding: 4px 5px; font-size: 12px; } }
 /* pep:component code-highlight@1 css */
 .pep-ch-host { position: relative; }
 .pep-ch { position: absolute; box-sizing: border-box; margin: 0; border: 0; overflow: hidden; pointer-events: none; user-select: none; background: transparent; }
@@ -729,15 +734,15 @@ var service = new CustomerService(new InMemoryCustomerRepository());</pre>
         <p><code>JdbcCustomerRepository</code> implements <code>CustomerRepository</code>. Callers see no difference, so only the line that constructs the repository changes.</p>
         <div class="pep-table-wrap" tabindex="0" role="region" aria-label="The in-memory and JDBC repositories compared"><table class="pep-table">
           <caption class="vh">The in-memory and JDBC repositories compared</caption>
-          <thead><tr><th scope="col"></th><th scope="col"><code>InMemoryCustomerRepository</code></th><th scope="col"><code>JdbcCustomerRepository</code></th></tr></thead>
+          <thead><tr><th scope="col"></th><th scope="col"><code>InMemory<wbr>Customer<wbr>Repository</code></th><th scope="col"><code>Jdbc<wbr>Customer<wbr>Repository</code></th></tr></thead>
           <tbody>
             <tr><th scope="row">Storage</th><td>A <code>HashMap</code> inside the running program</td><td>The <code>customers</code> table in PostgreSQL</td></tr>
             <tr><th scope="row">What <code>save</code> does</th><td>Keeps the customer in the map</td><td>Inserts a row; PostgreSQL generates its id</td></tr>
-            <tr><th scope="row">The line in <code>Main</code></th><td><code>new CustomerService(new InMemoryCustomerRepository())</code></td><td><code>new CustomerService(new JdbcCustomerRepository())</code></td></tr>
+            <tr><th scope="row">The line in <code>Main</code></th><td><code>new CustomerService(new InMemory<wbr>Customer<wbr>Repository())</code></td><td><code>new CustomerService(new Jdbc<wbr>Customer<wbr>Repository())</code></td></tr>
           </tbody>
         </table></div>
         <p>JDBC methods throw the checked <code>SQLException</code>, which the interface does not declare, and a class that implements an interface cannot add a checked exception to its methods. So catch it inside the JDBC class and rethrow an unchecked exception of your own, such as <code>RepositoryException</code>.</p>
-        <p>Mapping runs both ways. <code>save</code> binds fields to the <code>?</code> parameters in placeholder order, counted from 1; <code>findById</code> reads columns into a new object. Here <code>INSERT</code> is <code>"INSERT INTO customers (name, city) VALUES (?, ?)"</code>. Preparing it with <code>Statement.RETURN_GENERATED_KEYS</code> lets <code>ps.getGeneratedKeys()</code> return the generated key after <code>executeUpdate()</code>: move to its row with <code>next()</code>, then read the id PostgreSQL gave the new row.</p>
+        <p>Mapping runs both ways. <code>Customer</code> is a record, so <code>c.name()</code> and <code>c.city()</code> read its fields. <code>save</code> binds fields to the <code>?</code> parameters in placeholder order, counted from 1; <code>findById</code> reads columns into a new object. Here <code>INSERT</code> is <code>"INSERT INTO customers (name, city) VALUES (?, ?)"</code>. Preparing it with <code>Statement.RETURN_GENERATED_KEYS</code> lets <code>ps.getGeneratedKeys()</code> return the generated key after <code>executeUpdate()</code>: move to its row with <code>next()</code>, then read the id PostgreSQL gave the new row.</p>
       </div>
       <section data-pep-where-fits aria-labelledby="on-the-job-2"><h2 id="on-the-job-2">On the job</h2>
         <p data-pep-fit-decision><strong>Decision:</strong> Keep the repository in memory, or back it with a database through JDBC?</p>
@@ -1371,12 +1376,18 @@ function swLoopLimits(u,H,rsVar,listVar){var out=[],LP=swLoops(u,H,rsVar),msg='T
     if(inC.length>1||inC.some(function(C){return LP.loops.indexOf(C)<0;})){out.push({line:c.line,msg:msg});}});
   return out;}
 
+/* The name of the list findAll returns, also inside List.copyOf(...) or brackets; learners may rename the starter's all. */
+function swList(u){var T=u.toks,name=null;
+  T.forEach(function(t,i){if(t.v!=='return'){return;}
+    for(var j=i+1;T[j]&&T[j].v!==';';j++){if(T[j].t==='id'&&T.some(function(x,k){return x.v===T[j].v&&T[k+1]&&T[k+1].v==='=';})){name=T[j].v;}}});
+  return name||'all';}
+
 var TOPIC={
 predict:{correct:'d',
  why:{a:'the service calls the interface; the SQL lives inside <code>JdbcCustomerRepository</code>.',
   b:'the JDBC class catches <code>SQLException</code> and rethrows an unchecked exception, so the interface stays as it is.',
   c:'the constructor already takes the interface type, which the JDBC class implements.',
-  d:'the service depends on the interface, so only the object you pass in changes.'}},
+  d:'The service depends on the interface, so only the object you pass in changes.'}},
 tasks:{},
 code:{
  2:{file:'JdbcCustomerRepository.java',method:'save',goals:['bind','map'],language:'Java with pgJDBC',
@@ -1406,9 +1417,9 @@ code:{
   limits:function(u,H){var rs=swRole(u,H,'executeQuery');
     if(!swRole(u,H,'connect')&&!swRole(u,H,'prepareStatement')&&!rs){return [];}
     if(!swRole(u,H,'connect')||!swRole(u,H,'prepareStatement')||!rs){return [{line:1,msg:'This practice editor follows Db.connect(), prepareStatement(...) and executeQuery(), each assigned to a variable, as in the activity before. Add them, then run again.'}];}
-    var out=swLoopLimits(u,H,rs.name,'all');if(out.length){return out;}
+    var out=swLoopLimits(u,H,rs.name,swList(u));if(out.length){return out;}
     var c=swCatch(u,H,swRole(u,H,'connect').i);if(c){var r=swRethrow(u,H,c.c);if(r.kind==='unknown'){return [{line:r.line,msg:SW_LIM_UNCHECKED}];}}
-    var cur=swCursor(u,H,rs.name,'all');if(cur.unk){return [{line:1,msg:'This practice editor reads all.add(new Customer(...)) with getters on the result set, or a local holding the Customer. It cannot follow this code, though it can be correct in your project.'}];}
+    var cur=swCursor(u,H,rs.name,swList(u));if(cur.unk){return [{line:1,msg:'This practice editor reads '+swList(u)+'.add(new Customer(...)) with getters on the result set, or a local holding the Customer. It cannot follow this code, though it can be correct in your project.'}];}
     return [];},
   check:function(u,H){return swAll(u,H);}}}
 };
@@ -1505,7 +1516,7 @@ function swFind(u,H){var res={conn:swRole(u,H,'connect'),ps:swRole(u,H,'prepareS
 function swAll(u,H){if(!swRole(u,H,'connect')&&!swRole(u,H,'prepareStatement')&&!swRole(u,H,'executeQuery')){
     return {done:{close:false,map:false,iface:false},notes:['Nothing queries the table yet, so <code>findAll</code> returns an empty list. Open the connection, statement and result set under the first TODO.'],out:['Main: new CustomerService(new JdbcCustomerRepository())','service.listAll() -> findAll()','  nothing is queried: -> 0 customers']};}
   var res={conn:swRole(u,H,'connect'),ps:swRole(u,H,'prepareStatement'),rs:swRole(u,H,'executeQuery')},how=swClose(u,res),out=[],notes=[],done={close:false,map:false,iface:false};
-  var thr=swThrowsClause(u),cat=swCatch(u,H,res.conn.i),rt=cat?swRethrow(u,H,cat.c):null,cur=swCursor(u,H,res.rs.name,'all');
+  var thr=swThrowsClause(u),cat=swCatch(u,H,res.conn.i),rt=cat?swRethrow(u,H,cat.c):null,cur=swCursor(u,H,res.rs.name,swList(u));
   var thrBad=thr.filter(function(t){return SW_CHECKED.test(t);});
   out.push('Main: new CustomerService(new JdbcCustomerRepository())');
   out.push('service.listAll() -> findAll()');
@@ -1529,7 +1540,7 @@ function swAll(u,H){if(!swRole(u,H,'connect')&&!swRole(u,H,'prepareStatement')&&
   else if(cur.err){notes.push(/positioned/.test(cur.err.msg)?'Line '+cur.err.line+': a row is read before <code>next()</code> has moved the cursor onto one, or after the last row. Call <code>next()</code> first, and read only while it returns true.':'Line '+cur.err.line+': '+H.esc(cur.err.msg.replace(/^SQLException: /,''))+' The result set has the columns <code>id</code>, <code>name</code> and <code>city</code>, numbered 1 to 3.');}
   else if(!done.map){
     if(cur.shape==='if'){notes.push('<code>if (rs.next())</code> reads only the first row, so the list holds 1 of 3 customers. Repeat for every row.');}
-    else if(!cur.list.length&&!cur.shape){notes.push('Nothing is added to <code>all</code>: for each row, add a <code>Customer</code> built from its columns.');}
+    else if(!cur.list.length&&!cur.shape){notes.push('Nothing is added to <code>'+swList(u)+'</code>: for each row, add a <code>Customer</code> built from its columns.');}
     else if(cur.list.length!==3){notes.push('The list holds '+cur.list.length+' of 3 customers. Check how often <code>next()</code> is called for each row.');}
     else{notes.push('Each <code>Customer</code> should carry its row\'s id, name and city, in that order.');}}
   if(!done.iface){
@@ -1870,6 +1881,29 @@ addEventListener('afterprint',function(){printOpened.forEach(function(x){x.open=
 
 for(var k=1;k<=N;k++){freshDb(k);drawTables(k);drawDesign(k);syncPrompt(k);liveDraw(k);}
 if(TOPIC.code&&typeof LESSON_EDITOR!=='undefined'&&typeof JDBCHK!=='undefined'){Object.keys(TOPIC.code).forEach(function(k2){mountEditor(+k2);});}
+/* After a press, bring new feedback and an unlocked Continue into view, scrolling as little as possible. A control that is
+   pressed again and again (a terminal line, a statement button) stays in view with its result. */
+var PRESS='.le-run,.runbtn,[data-stmt],[data-live-check],[data-sort-check],[data-builder-check],button[id^="check-"],#next-activity',seenReply='';
+function replyBox(){var f=section(S.step).querySelector('[data-pep-feedback]');return f&&f.textContent.trim()?f:null;}
+function showReply(from,again){var f=replyBox(),o={block:'nearest',inline:'nearest'},h=window.innerHeight,a=d.activeElement;
+  if(!f||!f.scrollIntoView||(a&&/^H[1-6]$/.test(a.tagName))){return;}
+  if(again&&!from.offsetParent){again=false;}
+  var first=again?from:f;f.style.scrollMargin=nextBtn.style.scrollMargin='12px 12px 40px';
+  function top(){return first.getBoundingClientRect().top;}
+  if(again&&f.getBoundingClientRect().bottom-top()>h-24){return;}
+  f.scrollIntoView(f.offsetHeight>h-24?{block:'start',inline:'nearest'}:o);
+  if(!nextBtn.hidden&&!nextBtn.disabled&&nextBtn.getBoundingClientRect().bottom-top()<h-24){nextBtn.scrollIntoView(o);}}
+d.addEventListener('click',function(){var f=replyBox();seenReply=S.step+(f?f.innerHTML:'');},true);
+d.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest(PRESS);if(!b){return;}
+  var f=replyBox(),again=b.hasAttribute('data-stmt')||b.hasAttribute('data-live-check')||b.classList.contains('runbtn');
+  if(b===nextBtn&&!(f&&seenReply.charAt(0)===String(S.step)&&seenReply.slice(1)!==f.innerHTML)){return;}
+  if(again&&f&&seenReply===S.step+f.innerHTML){return;}
+  showReply(b,again);});
+d.addEventListener('keydown',function(e){if(e.key!=='Enter'||e.isComposing||!e.target.closest){return;}
+  if(e.target.closest('.cmdline')){showReply(e.target,true);}
+  else if((e.ctrlKey||e.metaKey)&&e.target.closest('.le')){showReply(e.target,false);}
+  else if(e.target.closest('[data-live]')){showReply(e.target,true);}});
+
 var start=fromHash();
 go(start>=1&&start<=S.unlocked?start:1,'replace',false);
 })();

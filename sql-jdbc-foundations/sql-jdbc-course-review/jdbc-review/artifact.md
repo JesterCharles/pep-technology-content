@@ -107,7 +107,7 @@ Quick reference Close Cheat sheet JDBC steps reviewed on this page StepSyntax Co
 
 ## Sources
 
-Claims on this page were checked against the live official documentation below on 7 November 2026 (UTC), for Java SE 25 and the PostgreSQL JDBC driver. The practice editor simulates the JDBC calls it reads; it does not run Java or a database. Links open outside this lesson.
+Claims on this page were checked against the live official documentation below on 7 November 2026 (UTC), for Java SE 25 and the PostgreSQL JDBC driver. The practice editor simulates the JDBC calls it reads; it does not run Java or a database.
 
 - Processing SQL Statements with JDBC: the steps, and closing with try-with-resources.
 - The try-with-resources Statement: resources close in the opposite order of their creation.

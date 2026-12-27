@@ -100,12 +100,18 @@ function swLoopLimits(u,H,rsVar,listVar){var out=[],LP=swLoops(u,H,rsVar),msg='T
     if(inC.length>1||inC.some(function(C){return LP.loops.indexOf(C)<0;})){out.push({line:c.line,msg:msg});}});
   return out;}
 
+/* The name of the list findAll returns, also inside List.copyOf(...) or brackets; learners may rename the starter's all. */
+function swList(u){var T=u.toks,name=null;
+  T.forEach(function(t,i){if(t.v!=='return'){return;}
+    for(var j=i+1;T[j]&&T[j].v!==';';j++){if(T[j].t==='id'&&T.some(function(x,k){return x.v===T[j].v&&T[k+1]&&T[k+1].v==='=';})){name=T[j].v;}}});
+  return name||'all';}
+
 var TOPIC={
 predict:{correct:'d',
  why:{a:'the service calls the interface; the SQL lives inside <code>JdbcCustomerRepository</code>.',
   b:'the JDBC class catches <code>SQLException</code> and rethrows an unchecked exception, so the interface stays as it is.',
   c:'the constructor already takes the interface type, which the JDBC class implements.',
-  d:'the service depends on the interface, so only the object you pass in changes.'}},
+  d:'The service depends on the interface, so only the object you pass in changes.'}},
 tasks:{},
 code:{
  2:{file:'JdbcCustomerRepository.java',method:'save',goals:['bind','map'],language:'Java with pgJDBC',
@@ -135,9 +141,9 @@ code:{
   limits:function(u,H){var rs=swRole(u,H,'executeQuery');
     if(!swRole(u,H,'connect')&&!swRole(u,H,'prepareStatement')&&!rs){return [];}
     if(!swRole(u,H,'connect')||!swRole(u,H,'prepareStatement')||!rs){return [{line:1,msg:'This practice editor follows Db.connect(), prepareStatement(...) and executeQuery(), each assigned to a variable, as in the activity before. Add them, then run again.'}];}
-    var out=swLoopLimits(u,H,rs.name,'all');if(out.length){return out;}
+    var out=swLoopLimits(u,H,rs.name,swList(u));if(out.length){return out;}
     var c=swCatch(u,H,swRole(u,H,'connect').i);if(c){var r=swRethrow(u,H,c.c);if(r.kind==='unknown'){return [{line:r.line,msg:SW_LIM_UNCHECKED}];}}
-    var cur=swCursor(u,H,rs.name,'all');if(cur.unk){return [{line:1,msg:'This practice editor reads all.add(new Customer(...)) with getters on the result set, or a local holding the Customer. It cannot follow this code, though it can be correct in your project.'}];}
+    var cur=swCursor(u,H,rs.name,swList(u));if(cur.unk){return [{line:1,msg:'This practice editor reads '+swList(u)+'.add(new Customer(...)) with getters on the result set, or a local holding the Customer. It cannot follow this code, though it can be correct in your project.'}];}
     return [];},
   check:function(u,H){return swAll(u,H);}}}
 };
@@ -234,7 +240,7 @@ function swFind(u,H){var res={conn:swRole(u,H,'connect'),ps:swRole(u,H,'prepareS
 function swAll(u,H){if(!swRole(u,H,'connect')&&!swRole(u,H,'prepareStatement')&&!swRole(u,H,'executeQuery')){
     return {done:{close:false,map:false,iface:false},notes:['Nothing queries the table yet, so <code>findAll</code> returns an empty list. Open the connection, statement and result set under the first TODO.'],out:['Main: new CustomerService(new JdbcCustomerRepository())','service.listAll() -> findAll()','  nothing is queried: -> 0 customers']};}
   var res={conn:swRole(u,H,'connect'),ps:swRole(u,H,'prepareStatement'),rs:swRole(u,H,'executeQuery')},how=swClose(u,res),out=[],notes=[],done={close:false,map:false,iface:false};
-  var thr=swThrowsClause(u),cat=swCatch(u,H,res.conn.i),rt=cat?swRethrow(u,H,cat.c):null,cur=swCursor(u,H,res.rs.name,'all');
+  var thr=swThrowsClause(u),cat=swCatch(u,H,res.conn.i),rt=cat?swRethrow(u,H,cat.c):null,cur=swCursor(u,H,res.rs.name,swList(u));
   var thrBad=thr.filter(function(t){return SW_CHECKED.test(t);});
   out.push('Main: new CustomerService(new JdbcCustomerRepository())');
   out.push('service.listAll() -> findAll()');
@@ -258,7 +264,7 @@ function swAll(u,H){if(!swRole(u,H,'connect')&&!swRole(u,H,'prepareStatement')&&
   else if(cur.err){notes.push(/positioned/.test(cur.err.msg)?'Line '+cur.err.line+': a row is read before <code>next()</code> has moved the cursor onto one, or after the last row. Call <code>next()</code> first, and read only while it returns true.':'Line '+cur.err.line+': '+H.esc(cur.err.msg.replace(/^SQLException: /,''))+' The result set has the columns <code>id</code>, <code>name</code> and <code>city</code>, numbered 1 to 3.');}
   else if(!done.map){
     if(cur.shape==='if'){notes.push('<code>if (rs.next())</code> reads only the first row, so the list holds 1 of 3 customers. Repeat for every row.');}
-    else if(!cur.list.length&&!cur.shape){notes.push('Nothing is added to <code>all</code>: for each row, add a <code>Customer</code> built from its columns.');}
+    else if(!cur.list.length&&!cur.shape){notes.push('Nothing is added to <code>'+swList(u)+'</code>: for each row, add a <code>Customer</code> built from its columns.');}
     else if(cur.list.length!==3){notes.push('The list holds '+cur.list.length+' of 3 customers. Check how often <code>next()</code> is called for each row.');}
     else{notes.push('Each <code>Customer</code> should carry its row\'s id, name and city, in that order.');}}
   if(!done.iface){

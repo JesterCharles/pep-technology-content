@@ -35,7 +35,7 @@ sql:{
     else if(!o.analyze){notes.push('Plain <code>EXPLAIN</code> only plans: the plan has no actual row counts, and nothing was deleted. Add <code>ANALYZE</code> so the <code>DELETE</code> really runs and is measured.');}
     else if(!mine(o)){notes.push('The measured <code>DELETE</code> removed '+o.count+' row'+(o.count===1?'':'s')+'. Measure the clean-up job\'s own statement, which removes exactly the '+EXPIRED+' expired rows: <code>WHERE expired</code>.');}
     else{done.measure=true;}
-    var rb=o?outs.filter(function(x){return x.type==='rollback'&&x.rolledBack&&x.line>o.line;}).length>0:false;
+    var rb=o?outs.some(function(x,i){return x.type==='rollback'&&x.rolledBack&&i>outs.indexOf(o);}):false;
     if(o&&o.analyze){
       if(rb&&left===6){done.kept=true;}
       else if(rep.openTx){notes.push('The file ends with the transaction still open. psql would undo it when it disconnects, but in a session that carries on, the deleted rows stay deleted inside it. End the transaction yourself, at the second TODO, with the statement that undoes it.');}

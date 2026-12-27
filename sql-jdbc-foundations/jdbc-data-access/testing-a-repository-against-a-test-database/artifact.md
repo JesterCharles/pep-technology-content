@@ -85,7 +85,7 @@ Checked against these live official sources on 2026-11-09 for PostgreSQL 18 and 
 - PostgreSQL: DROP DATABASE (not while connected)
 - JUnit User Guide: assertions and test lifecycle
 
-Next: the F23 JDBC data access project, where you build and test the real JDBC repository with these steps.
+Next: the JDBC data access project, where you build and test the real JDBC repository with these steps.
 
 ## Static interaction alternatives
 
