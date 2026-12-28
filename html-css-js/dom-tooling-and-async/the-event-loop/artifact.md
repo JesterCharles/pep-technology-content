@@ -22,7 +22,13 @@ Because one thread does everything, long synchronous work blocks the event loop.
 
 Splitting work into small pieces with `setTimeout` lets the loop breathe between chunks. Heavy calculations can also move to a Web Worker: a separate background thread that runs a script but cannot touch the page. `async` alone does not help: code with no `await` still runs without a break.
 
-An `async` function runs normally until its first `await`, and `await` alone only waits on a promise, whose callback is a microtask. Every microtask runs before the next task, so a timer callback still has to wait. To give the loop a turn, make the function wait on something that finishes in a later task.
+An `async` function runs normally until its first `await`, and `await` alone only waits on a promise, whose callback is a microtask. Every microtask runs before the next task, so a timer callback still has to wait. To give the loop a turn, make the function wait on something that finishes in a later task, such as a promise that a timer resolves. This one, for a loading message, is settled after 300 ms:
+
+```
+const shownLongEnough = new Promise((resolve) => {
+  setTimeout(resolve, 300);
+});
+```
 
 ## Recap
 

@@ -29,7 +29,12 @@ In a row, centring horizontally is `justify-content` and centring vertically is 
 Worked example, a loading spinner centred in a 200px-tall box:
 
 ```
-.box { display: flex; height: 200px; justify-content: center; align-items: center; }
+.box {
+  display: flex;
+  height: 200px;
+  justify-content: center;
+  align-items: center;
+}
 ```
 
 Each item starts at its `flex-basis`. In the simple case used here, with no padding, border, gap, margins or min and max sizes, leftover space is the container's width minus all the bases.

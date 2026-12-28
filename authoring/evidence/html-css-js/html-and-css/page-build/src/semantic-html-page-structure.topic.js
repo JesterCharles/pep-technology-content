@@ -72,7 +72,7 @@ render:function(S,api){var t=S.t,st=S.step;
 act:function(a,b,S,api){var t=S.t,p=a.split(':');
  if(p[0]==='el'){if(t.ri>=RK.length){return;}var k=RK[t.ri],v=p[1];
   if(v===REG[k]){t.placed[k]=v;t.ri++;var msg='<p class="verdict ok">'+api.esc(REGN[k])+': '+v+'.</p><p>Yes: '+REGOK[k]+'</p>';
-   if(t.ri>=RK.length){msg+='<p>All six regions fit. Each element names the job of its content, which is what lets a screen reader list them as landmarks.</p>';api.qa('#el-btns button').forEach(function(x){x.disabled=true;});if(!S.done.regions){api.complete('regions');}}
+   if(t.ri>=RK.length){msg+='<p>All six regions fit. Each element names the job of its content. A screen reader can list five of them as landmarks; <code>article</code> is not one, because it marks a self-contained item.</p>';api.qa('#el-btns button').forEach(function(x){x.disabled=true;});if(!S.done.regions){api.complete('regions');}}
    api.say(msg);}
   else{api.say('<p class="verdict no">Not '+api.esc(v)+' for '+api.esc(REGN[k])+'.</p><p>'+ELWHY[v]+' Choose another element.</p>');}
   this.render(S,api);var nb=api.$('el-btns').querySelector('button:not(:disabled)');if(nb&&t.ri<RK.length){b.focus();}}

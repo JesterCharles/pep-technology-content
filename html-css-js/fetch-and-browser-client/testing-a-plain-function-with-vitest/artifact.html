@@ -916,7 +916,7 @@ setup: (ctx) => {
     toEqual: (want) => { if (!deep(received, want)) fail(`expected ${show(received)} to deeply equal ${show(want)}`, want, received); },
     toStrictEqual: (want) => { if (!deep(received, want)) fail(`expected ${show(received)} to strictly equal ${show(want)}`, want, received); },
     toThrow: () => { let threw = false; try { received(); } catch { threw = true; } if (!threw) fail('expected [Function] to throw an error'); },
-  }); const known = Object.fromEntries(Object.entries(m).map(([k, f]) => [k, (...a) => { ctx.r.asserts = (ctx.r.asserts || 0) + 1; return f(...a); }])); return new Proxy(known, { get: (o, k) => { if (k in o || typeof k === 'symbol' || k === 'then') return o[k]; throw Object.assign(new Error('expect(...).' + String(k) + ' is not supported in this practice editor. Use toBe, toEqual, toStrictEqual or toThrow.'), { pepLimit: true }); } }); };
+  }); const known = Object.fromEntries(Object.entries(m).map(([k, f]) => [k, (...a) => { ctx.r.asserts = (ctx.r.asserts || 0) + 1; (ctx.r.compared = ctx.r.compared || []).push([k, received]); return f(...a); }])); return new Proxy(known, { get: (o, k) => { if (k in o || typeof k === 'symbol' || k === 'then') return o[k]; throw Object.assign(new Error('expect(...).' + String(k) + ' is not supported in this practice editor. Use toBe, toEqual, toStrictEqual or toThrow.'), { pepLimit: true }); } }); };
   const file = () => Object.keys(ctx.r.sources).find((n) => n.endsWith('.test.js'));
   const test = (name, fn) => {
     try {
@@ -963,7 +963,7 @@ setup: (ctx) => {
     toEqual: (want) => { if (!deep(received, want)) fail(`expected ${show(received)} to deeply equal ${show(want)}`, want, received); },
     toStrictEqual: (want) => { if (!deep(received, want)) fail(`expected ${show(received)} to strictly equal ${show(want)}`, want, received); },
     toThrow: () => { let threw = false; try { received(); } catch { threw = true; } if (!threw) fail('expected [Function] to throw an error'); },
-  }); const known = Object.fromEntries(Object.entries(m).map(([k, f]) => [k, (...a) => { ctx.r.asserts = (ctx.r.asserts || 0) + 1; return f(...a); }])); return new Proxy(known, { get: (o, k) => { if (k in o || typeof k === 'symbol' || k === 'then') return o[k]; throw Object.assign(new Error('expect(...).' + String(k) + ' is not supported in this practice editor. Use toBe, toEqual, toStrictEqual or toThrow.'), { pepLimit: true }); } }); };
+  }); const known = Object.fromEntries(Object.entries(m).map(([k, f]) => [k, (...a) => { ctx.r.asserts = (ctx.r.asserts || 0) + 1; (ctx.r.compared = ctx.r.compared || []).push([k, received]); return f(...a); }])); return new Proxy(known, { get: (o, k) => { if (k in o || typeof k === 'symbol' || k === 'then') return o[k]; throw Object.assign(new Error('expect(...).' + String(k) + ' is not supported in this practice editor. Use toBe, toEqual, toStrictEqual or toThrow.'), { pepLimit: true }); } }); };
   const file = () => Object.keys(ctx.r.sources).find((n) => n.endsWith('.test.js'));
   const test = (name, fn) => {
     try {
@@ -1011,7 +1011,7 @@ setup: (ctx) => {
     toEqual: (want) => { if (!deep(received, want)) fail(`expected ${show(received)} to deeply equal ${show(want)}`, want, received); },
     toStrictEqual: (want) => { if (!deep(received, want)) fail(`expected ${show(received)} to strictly equal ${show(want)}`, want, received); },
     toThrow: () => { let threw = false; try { received(); } catch { threw = true; } if (!threw) fail('expected [Function] to throw an error'); },
-  }); const known = Object.fromEntries(Object.entries(m).map(([k, f]) => [k, (...a) => { ctx.r.asserts = (ctx.r.asserts || 0) + 1; return f(...a); }])); return new Proxy(known, { get: (o, k) => { if (k in o || typeof k === 'symbol' || k === 'then') return o[k]; throw Object.assign(new Error('expect(...).' + String(k) + ' is not supported in this practice editor. Use toBe, toEqual, toStrictEqual or toThrow.'), { pepLimit: true }); } }); };
+  }); const known = Object.fromEntries(Object.entries(m).map(([k, f]) => [k, (...a) => { ctx.r.asserts = (ctx.r.asserts || 0) + 1; (ctx.r.compared = ctx.r.compared || []).push([k, received]); return f(...a); }])); return new Proxy(known, { get: (o, k) => { if (k in o || typeof k === 'symbol' || k === 'then') return o[k]; throw Object.assign(new Error('expect(...).' + String(k) + ' is not supported in this practice editor. Use toBe, toEqual, toStrictEqual or toThrow.'), { pepLimit: true }); } }); };
   const file = () => Object.keys(ctx.r.sources).find((n) => n.endsWith('.test.js'));
   const test = (name, fn) => {
     try {
@@ -1076,7 +1076,8 @@ window.PEP_FN = (() => {
         const passing = tests.every((t) => t.ok);
         goals.out = passing;
         if (!passing) return { ok: false, goals, msg: `${tests.filter((t) => !t.ok).length} test still failing. In the failure, the comment on the first line names the comparison that was used. Pick the matcher that compares contents instead.` };
-        if (!/expect\(\s*summarize\(\s*\[\s*4\s*,\s*6\s*\]\s*\)\s*\)\s*\.\s*to(?:Strict)?Equal\s*\(/.test(r.code('order.test.js'))) return { ok: false, near: true, goals, msg: 'Both tests pass, but the second one no longer compares the whole summary. Keep `expect(summarize([4, 6]))` and change only its matcher.' };
+        const whole = (r.compared || []).some(([k, v]) => /^to(?:Strict)?Equal$/.test(k) && r.same(v, { count: 2, total: 10 }));
+        if (!whole) return { ok: false, near: true, goals, msg: 'Both tests pass, but the second one no longer compares the whole summary. Keep `expect(summarize([4, 6]))` and change only its matcher.' };
         return { ok: true, goals: { out: true, same: true }, msg: 'The test now compares contents, so the new object matches, and the function stayed untouched.' };
       },
     },
@@ -1424,6 +1425,11 @@ window.PEP_FN = (() => {
     return ka.length === kb.length && ka.every((k) => same(a[k], b[k]));
   }
   const BLOCKED = /(?<![.\w$])(window|globalThis|self|parent|top|frames|eval|Function|XMLHttpRequest|WebSocket|Worker|localStorage|sessionStorage|indexedDB|alert|confirm|prompt|location|navigator|setInterval|requestAnimationFrame)\b(?!\s*:)|\bconstructor\b|\b__proto__\b|(?<![.\w$])import\s*\(/;
+  /* A blocked browser name is fine as the learner's own variable, parameter, function or import. */
+  const OWNABLE = /^(?:self|parent|top|frames|alert|confirm|prompt|location|navigator)$/;
+  const ownName = (name, code) => new RegExp(`\\b(?:const|let|var|function|class)\\s+${name}\\b|\\b(?:const|let|var|import)\\s*[{[][^=;]*\\b${name}\\b|\\b(?:const|let|var)\\s[^;\\n]*,\\s*${name}\\s*=|\\b${name}\\s*=>`).test(code)
+    || new RegExp(`\\([^()]*\\b${name}\\b[^()]*\\)\\s*(?:=>|\\{)`).test(code.replace(/\b(?:if|while|for|switch)\s*\([^()]*\)/g, ' '));
+  const findBlocked = (code) => [...code.matchAll(new RegExp(BLOCKED.source, 'g'))].find((m) => !(m[1] && OWNABLE.test(m[1]) && ownName(m[1], code)));
   const TOKENS = /\/\*[\s\S]*?\*\/|\/\/[^\n]*|'(?:\\.|[^'\\\n])*'|"(?:\\.|[^"\\\n])*"|`(?:\\[\s\S]|[^`\\])*`/g;
   const blank = (m) => m.replace(/[^\n]/g, ' ');
   /* strip: comments and string contents blanked (r.code); bare: comments blanked, strings kept (r.bare).
@@ -1516,9 +1522,10 @@ window.PEP_FN = (() => {
     const tick = () => { ticks += 1; if (ticks > 100000) throw Object.assign(new Error('Stopped after 100000 loop passes. Check that the loop can end.'), { pepLimit: true }); };
     const fail = (error) => { if (!r.err) r.err = error; write('error', [`Uncaught ${fmt(error)}`]); };
     const pageSetTimeout = (fn, ms = 0, ...args) => {
+      if (typeof fn === 'string') r.limit = 'Pass setTimeout a function: a string of code is not supported in this practice editor.';
       if (Number(ms) > 2500) { r.limit = 'Timers longer than 2500 ms are not supported in this practice editor.'; ms = 2500; }
       pending += 1;
-      const id = realSetTimeout(() => { pending -= 1; timers.delete(id); try { fn(...args); } catch (error) { fail(error); } }, ms);
+      const id = realSetTimeout(() => { pending -= 1; timers.delete(id); try { if (typeof fn === 'function') fn(...args); } catch (error) { fail(error); } }, ms);
       timers.add(id);
       return id;
     };
@@ -1547,7 +1554,7 @@ window.PEP_FN = (() => {
     const problems = [];
     const cleanCode = (code, file) => {
       const clean = strip(code);
-      const blocked = BLOCKED.exec(clean);
+      const blocked = findBlocked(clean);
       if (blocked) {
         const line = clean.slice(0, blocked.index).split('\n').length;
         problems.push({ kind: 'limit', file, line, text: `${(blocked[1] || blocked[0]).trim()} is not supported in this practice editor.` });
@@ -1740,7 +1747,7 @@ window.PEP_FN = (() => {
         if (!unchanged && s.soft >= 3 && !s.completed) {
           s.soft = 0;
           handsOn(i, false, '', 'Three runs have stopped on a problem, so this counts as a check that did not pass. Read the Problems row, then open the hint.');
-        } else setFeedback(i, 'info', `The code did not run, so this did not use a try. ${(FN.explainProblem && FN.explainProblem(r.problems[0], def.key)) || 'Read the Problems tab.'}`, 'Not run');
+        } else setFeedback(i, 'info', `The code did not run, so this does not count as an attempt. ${(FN.explainProblem && FN.explainProblem(r.problems[0], def.key)) || 'Read the Problems tab.'}`, 'Not run');
         return;
       }
       const list = [...r.problems];
@@ -1759,7 +1766,7 @@ window.PEP_FN = (() => {
       showTab(list.length ? 'problems' : 'output');
       if (unchanged && !verdict.ok) {
         status.textContent = 'Ran the unchanged starter.';
-        setFeedback(i, 'info', 'That was the starter as written, so this did not use a try. Now make your edit and run again.', 'Starter');
+        setFeedback(i, 'info', 'That was the starter as written, so this does not count as an attempt. Now make your edit and run again.', 'Starter');
         return;
       }
       const s = state[i];
@@ -1817,7 +1824,8 @@ window.PEP_FN = (() => {
       if (res.note) setFeedback(i, res.kind || 'info', res.note, res.word || 'Note');
       if (state[i].completed) return;
       if (verdict) { state[i].attempts += 1; complete(i, 1, 'success', verdict); return; }
-      if (res.unsupported) return;
+      /* Looking around and finishing one step are not failed checks: only a command that fails, or one marked miss, is. */
+      if (res.unsupported || !(res.miss ?? Boolean(res.err))) return;
       const before = state[i].canContinue;
       failCheck(i);
       if (!before && state[i].canContinue) setFeedback(i, 'info', `${res.note ? `${res.note} ` : ''}${openText(i, 'its checklist is done')}`, res.word || 'Note');
@@ -1889,6 +1897,25 @@ window.PEP_FN = (() => {
     if (def.type === 'terminal') impl[i] = setupTerminal(i, a, def);
     if (def.type === 'lab') impl[i] = setupLab(i, a, def);
   });
+
+  /* Bring a new reply into view, and Continue with it when both fit (same rule as the other courses). A control the
+     learner may use again (a simulator button or choice, the practice terminal) must stay in view too, so the page does
+     not move when it cannot. */
+  let lastControl = null;
+  ['click', 'change', 'keydown'].forEach((type) => document.addEventListener(type, (e) => { if (type !== 'keydown' || e.key === 'Enter') lastControl = e.target.closest?.('button, input, textarea, select, label') || null; }, true));
+  function showReply(box) {
+    if (box !== $('[data-pep-feedback]', activities[current - 1]) || !box.textContent.trim() || !box.scrollIntoView || document.activeElement?.id === 'done-h') return;
+    const again = Boolean(lastControl?.isConnected && lastControl.offsetParent && lastControl.closest('.pep-lab, .cmdline') && !lastControl.matches('[data-pep-submit]'));
+    const room = window.innerHeight - 24;
+    const first = again ? lastControl : box;
+    const top = () => first.getBoundingClientRect().top;
+    box.style.scrollMargin = '12px'; next.style.scrollMargin = '12px';
+    if (again && box.getBoundingClientRect().bottom - top() > room) return;
+    box.scrollIntoView({ block: box.offsetHeight > room ? 'start' : 'nearest', inline: 'nearest' });
+    if (!next.hidden && !next.disabled && next.getBoundingClientRect().bottom - top() < room) next.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  }
+  const replies = new MutationObserver((list) => showReply(list[list.length - 1].target));
+  activities.forEach((a) => replies.observe($('[data-pep-feedback]', a), { childList: true }));
 
   /* ---------- navigation, restart, disclosures, print ---------- */
   const activityNumber = (hash) => Number(/^#activity-(\d+)$/.exec(hash)?.[1] || 1);

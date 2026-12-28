@@ -646,7 +646,6 @@ textarea.pep-ch-on.pep-ch-ime { -webkit-text-fill-color: currentColor !important
       <div class="control q pep-guess" data-restore="1">
         <fieldset data-interaction="predict" data-pep-predict id="predict-fs" aria-describedby="guess-q" data-static-alt="Question: a page at http://localhost:5173 calls http://localhost:8080/api/books with a plain GET, Spring has no CORS configuration, and the console shows a CORS error. What really happened? Options: the server rejected the request as unsafe; the request never left the browser; the server answered but the browser hid the response from your code; localhost cannot call itself. Answer: the server answered, but the browser hid the response. CORS is enforced by the browser, and the response lacked an allowing header.">
           <legend class="pep-task-lead" id="guess-q">Your page at <code>http://localhost:5173</code> calls <code>http://localhost:8080/api/books</code> with a plain GET. Spring has no CORS configuration, and the console shows a CORS error. What really happened behind it?</legend>
-          <pre class="pep-code" aria-label="Code for the question"><code>null</code></pre>
           <div class="opts"><label class="opt"><input type="radio" name="predict" value="server-rejected"><span class="ot">The server rejected the request as unsafe</span></label><label class="opt"><input type="radio" name="predict" value="never-left"><span class="ot">The request never left the browser</span></label><label class="opt"><input type="radio" name="predict" value="answered-hidden"><span class="ot">The server answered, but the browser hid the response from your code</span></label><label class="opt"><input type="radio" name="predict" value="localhost-self"><span class="ot">It failed because both run on localhost, and localhost cannot call itself</span></label></div>
         </fieldset>
       </div>
@@ -930,6 +929,7 @@ window.PEP_FN = {
             }
           }
           tally.textContent = `Seen: blocked GET ${sawBlocked ? 'yes' : 'no'}, failed preflight ${sawPreflight ? 'yes' : 'no'}, origin allowed ${sawAllowed ? 'yes' : 'no'}, proxy ${sawProxy ? 'yes' : 'no'}.`;
+          api.goals({ blocked: sawBlocked && sawPreflight, fixed: sawAllowed && sawProxy });
           if (sawBlocked && sawPreflight && sawAllowed && sawProxy) api.complete('You saw that the browser enforces CORS, that preflights block before sending, and that there are two ways through.');
         };
         [req, allow, proxy].forEach((c) => c.addEventListener('change', render));
@@ -962,10 +962,12 @@ window.PEP_FN = (() => {
           fetch: (url, init = {}) => new Promise((resolve, reject) => {
             const done = ctx.pend();
             const u = String(url);
-            ctx.r.calls.push({ url: u, method: String(init.method || 'GET').toUpperCase(), mode: init.mode });
+            const isJson = /^application\/json\b/i.test(new Headers(init.headers || {}).get('content-type') || '');
+            ctx.r.calls.push({ url: u, method: String(init.method || 'GET').toUpperCase(), mode: init.mode, isJson });
             ctx.wait(20).then(() => {
               const sameOrigin = u.startsWith('/') || u.startsWith('http://localhost:5173/');
-              if (sameOrigin && /\/api\/records$/.test(u)) resolve(json({ id: 2, title: JSON.parse(init.body || '{}').title }, 201));
+              if (sameOrigin && !isJson && String(init.method || 'GET').toUpperCase() === 'POST' && /\/api\/records$/.test(u)) resolve(json({ title: 'Unsupported Media Type', status: 415 }, 415));
+              else if (sameOrigin && /\/api\/records$/.test(u)) resolve(json({ id: 2, title: JSON.parse(init.body || '{}').title }, 201));
               else if (sameOrigin) resolve(json({ title: 'Not Found', status: 404 }, 404));
               else if (init.mode === 'no-cors') resolve({ type: 'opaque', status: 0, ok: false, json: () => Promise.reject(new SyntaxError('Unexpected end of JSON input')) });
               else reject(new TypeError('Failed to fetch'));
@@ -980,9 +982,11 @@ window.PEP_FN = (() => {
         goals.origin = calls.length > 0 && calls.every((c) => c.url.startsWith('/') || c.url.startsWith('http://localhost:5173/'));
         goals.out = r.lines[0] === '201 New';
         if (calls.some((c) => c.mode === 'no-cors')) return { ok: false, goals, msg: '`no-cors` makes the response opaque, so your code cannot read it. It hides the error instead of fixing it.' };
+        if (r.err && /Failed to fetch/.test(String(r.err.message)) && !calls.some((c) => c.isJson)) return { ok: false, goals, msg: '`fetch` still rejected with `Failed to fetch`. Without the JSON header there is no preflight and the POST reaches Spring, but Spring refuses the type and the browser hides the answer from your code. Put the header back, and send the POST to the page\'s own origin so the dev proxy forwards it.' };
         if (r.err && /Failed to fetch/.test(String(r.err.message))) return { ok: false, goals, msg: '`fetch` rejected with `Failed to fetch`: the preflight to another origin failed, so the POST never left the browser. Send it to the page\'s own origin so the dev proxy forwards it.' };
         if (r.err) return { ok: false, goals, msg: `The run stopped: ${r.fmt(r.err)}.` };
         if (!goals.origin) return { ok: false, goals, msg: 'The POST still goes to another origin. Use a path on the page\'s own origin, with no host.' };
+        if (calls.some((c) => c.method === 'POST' && !c.isJson)) return { ok: false, near: true, goals, msg: 'The address is right now, but the POST has no JSON `Content-Type`, so Spring answers 415. Put the `headers` line back.' };
         if (!goals.out) return { ok: false, goals, msg: `Output shows \`${r.lines[0] || 'nothing'}\`. Expected \`201 New\`: keep the path \`/api/records\`.` };
         return { ok: true, goals, msg: 'The request stays on the page origin, so there is no preflight, and the proxy forwards it to Spring.' };
       },
@@ -1331,6 +1335,11 @@ window.PEP_FN = (() => {
     return ka.length === kb.length && ka.every((k) => same(a[k], b[k]));
   }
   const BLOCKED = /(?<![.\w$])(window|globalThis|self|parent|top|frames|eval|Function|XMLHttpRequest|WebSocket|Worker|localStorage|sessionStorage|indexedDB|alert|confirm|prompt|location|navigator|setInterval|requestAnimationFrame)\b(?!\s*:)|\bconstructor\b|\b__proto__\b|(?<![.\w$])import\s*\(/;
+  /* A blocked browser name is fine as the learner's own variable, parameter, function or import. */
+  const OWNABLE = /^(?:self|parent|top|frames|alert|confirm|prompt|location|navigator)$/;
+  const ownName = (name, code) => new RegExp(`\\b(?:const|let|var|function|class)\\s+${name}\\b|\\b(?:const|let|var|import)\\s*[{[][^=;]*\\b${name}\\b|\\b(?:const|let|var)\\s[^;\\n]*,\\s*${name}\\s*=|\\b${name}\\s*=>`).test(code)
+    || new RegExp(`\\([^()]*\\b${name}\\b[^()]*\\)\\s*(?:=>|\\{)`).test(code.replace(/\b(?:if|while|for|switch)\s*\([^()]*\)/g, ' '));
+  const findBlocked = (code) => [...code.matchAll(new RegExp(BLOCKED.source, 'g'))].find((m) => !(m[1] && OWNABLE.test(m[1]) && ownName(m[1], code)));
   const TOKENS = /\/\*[\s\S]*?\*\/|\/\/[^\n]*|'(?:\\.|[^'\\\n])*'|"(?:\\.|[^"\\\n])*"|`(?:\\[\s\S]|[^`\\])*`/g;
   const blank = (m) => m.replace(/[^\n]/g, ' ');
   /* strip: comments and string contents blanked (r.code); bare: comments blanked, strings kept (r.bare).
@@ -1423,9 +1432,10 @@ window.PEP_FN = (() => {
     const tick = () => { ticks += 1; if (ticks > 100000) throw Object.assign(new Error('Stopped after 100000 loop passes. Check that the loop can end.'), { pepLimit: true }); };
     const fail = (error) => { if (!r.err) r.err = error; write('error', [`Uncaught ${fmt(error)}`]); };
     const pageSetTimeout = (fn, ms = 0, ...args) => {
+      if (typeof fn === 'string') r.limit = 'Pass setTimeout a function: a string of code is not supported in this practice editor.';
       if (Number(ms) > 2500) { r.limit = 'Timers longer than 2500 ms are not supported in this practice editor.'; ms = 2500; }
       pending += 1;
-      const id = realSetTimeout(() => { pending -= 1; timers.delete(id); try { fn(...args); } catch (error) { fail(error); } }, ms);
+      const id = realSetTimeout(() => { pending -= 1; timers.delete(id); try { if (typeof fn === 'function') fn(...args); } catch (error) { fail(error); } }, ms);
       timers.add(id);
       return id;
     };
@@ -1454,7 +1464,7 @@ window.PEP_FN = (() => {
     const problems = [];
     const cleanCode = (code, file) => {
       const clean = strip(code);
-      const blocked = BLOCKED.exec(clean);
+      const blocked = findBlocked(clean);
       if (blocked) {
         const line = clean.slice(0, blocked.index).split('\n').length;
         problems.push({ kind: 'limit', file, line, text: `${(blocked[1] || blocked[0]).trim()} is not supported in this practice editor.` });
@@ -1647,7 +1657,7 @@ window.PEP_FN = (() => {
         if (!unchanged && s.soft >= 3 && !s.completed) {
           s.soft = 0;
           handsOn(i, false, '', 'Three runs have stopped on a problem, so this counts as a check that did not pass. Read the Problems row, then open the hint.');
-        } else setFeedback(i, 'info', `The code did not run, so this did not use a try. ${(FN.explainProblem && FN.explainProblem(r.problems[0], def.key)) || 'Read the Problems tab.'}`, 'Not run');
+        } else setFeedback(i, 'info', `The code did not run, so this does not count as an attempt. ${(FN.explainProblem && FN.explainProblem(r.problems[0], def.key)) || 'Read the Problems tab.'}`, 'Not run');
         return;
       }
       const list = [...r.problems];
@@ -1666,7 +1676,7 @@ window.PEP_FN = (() => {
       showTab(list.length ? 'problems' : 'output');
       if (unchanged && !verdict.ok) {
         status.textContent = 'Ran the unchanged starter.';
-        setFeedback(i, 'info', 'That was the starter as written, so this did not use a try. Now make your edit and run again.', 'Starter');
+        setFeedback(i, 'info', 'That was the starter as written, so this does not count as an attempt. Now make your edit and run again.', 'Starter');
         return;
       }
       const s = state[i];
@@ -1724,7 +1734,8 @@ window.PEP_FN = (() => {
       if (res.note) setFeedback(i, res.kind || 'info', res.note, res.word || 'Note');
       if (state[i].completed) return;
       if (verdict) { state[i].attempts += 1; complete(i, 1, 'success', verdict); return; }
-      if (res.unsupported) return;
+      /* Looking around and finishing one step are not failed checks: only a command that fails, or one marked miss, is. */
+      if (res.unsupported || !(res.miss ?? Boolean(res.err))) return;
       const before = state[i].canContinue;
       failCheck(i);
       if (!before && state[i].canContinue) setFeedback(i, 'info', `${res.note ? `${res.note} ` : ''}${openText(i, 'its checklist is done')}`, res.word || 'Note');
@@ -1796,6 +1807,25 @@ window.PEP_FN = (() => {
     if (def.type === 'terminal') impl[i] = setupTerminal(i, a, def);
     if (def.type === 'lab') impl[i] = setupLab(i, a, def);
   });
+
+  /* Bring a new reply into view, and Continue with it when both fit (same rule as the other courses). A control the
+     learner may use again (a simulator button or choice, the practice terminal) must stay in view too, so the page does
+     not move when it cannot. */
+  let lastControl = null;
+  ['click', 'change', 'keydown'].forEach((type) => document.addEventListener(type, (e) => { if (type !== 'keydown' || e.key === 'Enter') lastControl = e.target.closest?.('button, input, textarea, select, label') || null; }, true));
+  function showReply(box) {
+    if (box !== $('[data-pep-feedback]', activities[current - 1]) || !box.textContent.trim() || !box.scrollIntoView || document.activeElement?.id === 'done-h') return;
+    const again = Boolean(lastControl?.isConnected && lastControl.offsetParent && lastControl.closest('.pep-lab, .cmdline') && !lastControl.matches('[data-pep-submit]'));
+    const room = window.innerHeight - 24;
+    const first = again ? lastControl : box;
+    const top = () => first.getBoundingClientRect().top;
+    box.style.scrollMargin = '12px'; next.style.scrollMargin = '12px';
+    if (again && box.getBoundingClientRect().bottom - top() > room) return;
+    box.scrollIntoView({ block: box.offsetHeight > room ? 'start' : 'nearest', inline: 'nearest' });
+    if (!next.hidden && !next.disabled && next.getBoundingClientRect().bottom - top() < room) next.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  }
+  const replies = new MutationObserver((list) => showReply(list[list.length - 1].target));
+  activities.forEach((a) => replies.observe($('[data-pep-feedback]', a), { childList: true }));
 
   /* ---------- navigation, restart, disclosures, print ---------- */
   const activityNumber = (hash) => Number(/^#activity-(\d+)$/.exec(hash)?.[1] || 1);
