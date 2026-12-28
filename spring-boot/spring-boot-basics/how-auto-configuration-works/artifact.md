@@ -14,7 +14,7 @@ Auto-configuration classes are ordinary configuration classes guarded by conditi
 | --- | --- | --- |
 | `@ConditionalOnClass` | A class is on the classpath | It did not find the required class, and names it. |
 | `@ConditionalOnMissingBean` | You have not defined a bean of that type | It found a bean of that type already. |
-| `@ConditionalOnProperty` | A property has the expected value, as the boolean form does for true or false | It did not find the property, or found a different value. |
+| `@ConditionalOnProperty` | A property has the expected value. `@ConditionalOnBooleanProperty` does the same for true or false. | It did not find the property, or found a different value. |
 
 Your own bean usually wins: the auto-configured one backs off when it finds yours.
 

@@ -35,9 +35,10 @@ code:{
    {goal:'srv',diag:true,re:'MockRestServiceServer\\b',msg:'No <code>MockRestServiceServer</code> is used yet.'},
    {goal:'srv',diag:true,re:'MockRestServiceServer\\s*\\.\\s*bindTo\\s*\\(',msg:'The mock server is not bound with <code>bindTo</code> yet.'},
    {goal:'srv',diag:true,re:'bindTo\\s*\\(\\s*builder\\s*\\)',msg:'<code>bindTo</code> is not given <code>builder</code> yet, so the client would not talk to the mock server.'},
+   {goal:"srv",no:true,re:"new\\s+PartnerClient\\s*\\([\\s\\S]*\\bbindTo\\s*\\(\\s*builder\\b",msg:"The client is built before the mock server is bound to its builder, so its calls would go to the real address."},
    {goal:'srv',re:'(MockRestServiceServer|var)\\s+\\w+\\s*=\\s*MockRestServiceServer\\s*\\.\\s*bindTo\\s*\\(\\s*builder\\s*\\)\\s*\\.\\s*build\\s*\\(\\s*\\)\\s*;',msg:'The mock server is not bound to the builder and built yet.'},
    {goal:'exp',diag:true,re:'\\.\\s*expect\\s*\\(',msg:'The server does not expect a request yet.'},
-   {goal:'exp',diag:true,re:'requestTo\\s*\\(\\s*"[^"]*\\/quote"\\s*\\)',msg:'The expected request is not to the <code>/quote</code> URL yet.'},
+   {goal:'exp',diag:true,re:"requestTo\\s*\\(\\s*\"https:\\/\\/partner\\.example\\/quote\"\\s*\\)",msg:'The expected request does not name the full address of the quote yet; the mock server compares the whole URL.'},
    {goal:'exp',diag:true,re:'\\.\\s*andRespond\\s*\\(',msg:'The expected request has no canned answer yet.'},
-   {goal:'exp',re:'\\b\\w+\\s*\\.\\s*expect\\s*\\(\\s*(MockRestRequestMatchers\\s*\\.\\s*)?requestTo\\s*\\(\\s*"[^"]*\\/quote"\\s*\\)\\s*\\)[^;]*?\\.\\s*andRespond\\s*\\(\\s*(MockRestResponseCreators\\s*\\.\\s*)?withSuccess\\s*\\(',msg:'The server does not expect the quote request and answer it with a success response yet.'}]}}
+   {goal:'exp',re:"\\b\\w+\\s*\\.\\s*expect\\s*\\(\\s*(MockRestRequestMatchers\\s*\\.\\s*)?requestTo\\s*\\(\\s*\"https:\\/\\/partner\\.example\\/quote\"\\s*\\)\\s*\\)[^;]*?\\.\\s*andRespond\\s*\\(\\s*(MockRestResponseCreators\\s*\\.\\s*)?withSuccess\\s*\\(",msg:'The server does not expect the quote request and answer it with a success response yet.'}]}}
 };

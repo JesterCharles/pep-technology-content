@@ -44,7 +44,7 @@ void duplicateEmailReturns409() throws Exception {
 }
 ```
 
-Run it, see the failure, fix the code, and run it again.
+Run it, see the failure, fix the code, and run it again. When the bug is in the real service, start the whole app with `@SpringBootTest`; `@AutoConfigureMockMvc` adds `MockMvc` to it.
 
 ## Recap
 
@@ -86,4 +86,4 @@ Question: the log shows a ConstraintViolationException on the bookings.email_uni
 
 ### explore
 
-Practice editor. Starter, BookingWebTest.java: a @WebMvcTest class for BookingController with an autowired MockMvc and a comment that BODY is the JSON that books workshop 99. The unknownWorkshopIsNotFound test posts BODY to /bookings as JSON, then a TODO above the last line asks for the status the ticket asks for, written as andExpect with a ___ placeholder. Run checks the code against the one checklist item; it does not compile or run it.
+Practice editor. Starter, BookingWebTest.java: a @SpringBootTest class with @AutoConfigureMockMvc, an autowired MockMvc and a comment that BODY is the JSON that books workshop 99. The unknownWorkshopIsNotFound test posts BODY to /bookings as JSON, then a TODO above the last line asks for the status the ticket asks for, written as andExpect with a ___ placeholder. Run checks the code against the one checklist item; it does not compile or run it.

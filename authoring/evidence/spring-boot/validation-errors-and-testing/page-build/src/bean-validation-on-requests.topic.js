@@ -22,7 +22,7 @@ code:{
    {goal:'valid',diag:true,re:'@(Valid|Validated)\\b',msg:'Nothing tells Spring to check the body against its constraints yet.'},
    {goal:'valid',re:'@(Valid|Validated)\\s+@RequestBody\\s+(final\\s+)?NewBooking\\s+\\w+|@RequestBody\\s+@(Valid|Validated)\\s+(final\\s+)?NewBooking\\s+\\w+',msg:'The validation trigger is not on the request body parameter yet.'}],
   example:{title:'Once this runs in a Spring Boot app, a client would see (an example, not run here):',
-   lines:['POST /bookings {"email":"x","seats":0}  400  email must be a well-formed email address; seats must be greater than 0']}},
+   lines:['POST /bookings {"email":"x","seats":0}  400  {"timestamp":"...","status":400,"error":"Bad Request","path":"/bookings"}','The messages, such as "must be a well-formed email address", are in the exception; an error handler has to add them.']}},
  /* Activity 3: five rows, one radio group each (r1..r5). A wrong row says what to test, never the result. */
  3:{goals:['r1','r2','r3','r4','r5'],
   apply:function(x){

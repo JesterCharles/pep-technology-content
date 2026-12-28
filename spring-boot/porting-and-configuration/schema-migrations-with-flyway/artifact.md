@@ -32,10 +32,13 @@ A later migration changes a table like this, here on another table:
 
 ```
 -- V2__add_floor_to_room.sql
-ALTER TABLE room ADD COLUMN floor INT NOT NULL DEFAULT 1;
+ALTER TABLE room
+  ADD COLUMN floor INT NOT NULL DEFAULT 1;
 ```
 
 A team has Flyway migrations but leaves `spring.jpa.hibernate.ddl-auto=update` turned on in every environment.
+
+Hibernate is the library that maps Java classes to tables (next module). With `update`, it changes the tables itself to fit the classes. With `validate` it only compares the two and stops the startup when they differ, and with `none` it does neither.
 
 At startup Flyway compares the files with its history table, `flyway_schema_history`:
 

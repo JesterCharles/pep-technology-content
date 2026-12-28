@@ -30,5 +30,6 @@ code:{
    {"goal":"miss","diag":true,"re":"\"\\/workshops\\/99\"[\\s\\S]*\\bstatus\\s*\\(\\s*\\)\\s*\\.\\s*(isBadRequest|isInternalServerError|is4xxClientError|is5xxServerError)","no":true,"msg":"That is not the status for a missing workshop: <code>WorkshopNotFound</code> is answered with 404."},
    {"goal":"miss","diag":true,"re":"\"\\/workshops\\/99\"","msg":"There is no test for <code>GET /workshops/99</code> yet."},
    {"goal":"miss","re":"\\bperform\\s*\\(\\s*(MockMvcRequestBuilders\\s*\\.\\s*)?get\\s*\\(\\s*\"\\/workshops\\/(99\"|\\{\\w+\\}\"\\s*,\\s*99L?\\s*\\))","msg":"The second test does not perform <code>GET /workshops/99</code> yet."},
+   {goal:"miss",no:true,re:"[};]\\s*(?:public\\s+|private\\s+)?void\\s+\\w+\\s*\\([^)]*\\)[^{;]*\\{(?:(?!\\bvoid\\b)[\\s\\S])*\"\\/workshops\\/(?:99\"|\\{)",msg:"The method with the request for 99 is not marked as a test, so JUnit would never run it."},
    {"goal":"miss","re":"\\.andExpect\\s*\\(\\s*(MockMvcResultMatchers\\s*\\.\\s*)?status\\s*\\(\\s*\\)\\s*\\.\\s*(isNotFound\\s*\\(\\s*\\)|is\\s*\\(\\s*(404|HttpStatus\\s*\\.\\s*NOT_FOUND\\s*\\.\\s*value\\s*\\(\\s*\\))\\s*\\))\\s*\\)","msg":"The second test does not assert status 404 yet."}]}}
 };

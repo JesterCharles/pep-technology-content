@@ -103,7 +103,7 @@ private List&lt;OrderLine&gt; lines = new ArrayList&lt;&gt;();</code></pre>
         <p>Java objects do not update each other. After <code>w.getSessions().add(s)</code>, <code>s.getWorkshop()</code> is still <code>null</code>, and code that reads either side in the same transaction can see stale data. What each call changes:</p>
         <div class="pep-table-wrap"><table class="pep-table">
           <caption class="vh">What each call changes in the database and in Java</caption>
-          <thead><tr><th scope="col">The code calls</th><th scope="col">Saved in <code>workshop_id</code></th><th scope="col">The Java sides</th></tr></thead>
+          <thead><tr><th scope="col">The code calls</th><th scope="col">Foreign key saved</th><th scope="col">The Java sides</th></tr></thead>
           <tbody>
             <tr><th scope="row">Only <code>w.getSessions().add(s)</code></th><td><code>NULL</code></td><td>The collection has <code>s</code>; <code>s.getWorkshop()</code> is <code>null</code>.</td></tr>
             <tr><th scope="row">Only <code>s.setWorkshop(w)</code></th><td><code>1</code></td><td><code>s.getWorkshop()</code> is <code>w</code>; a collection already loaded on <code>w</code> is stale.</td></tr>
@@ -111,7 +111,10 @@ private List&lt;OrderLine&gt; lines = new ArrayList&lt;&gt;();</code></pre>
           </tbody>
         </table></div>
         <p>A helper on the parent keeps both sides right in one place, as on <code>Order</code>:</p>
-        <pre class="ex"><code>void addLine(OrderLine line) { lines.add(line); line.setOrder(this); }</code></pre>
+        <pre class="ex"><code>void addLine(OrderLine line) {
+  lines.add(line);
+  line.setOrder(this);
+}</code></pre>
       </div>
     </div></div></div>
     <div class="pep-region pep-region--workspace" data-pep-workspace="code">

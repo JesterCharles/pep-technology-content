@@ -62,7 +62,7 @@ b = repository.save(b);   // the insert sets the id
 set.contains(b);          // false: the hash changed
 ```
 
-The set stored the entity in the bucket for its old hash, so the lookup after saving looks in a different bucket and misses it. Base `equals` and `hashCode` on a stable business key, a field that is set before saving and does not change afterwards. (Some projects instead keep the id in `equals` and return a constant from `hashCode`; this task uses the business key.)
+The set stored the entity in the bucket for its old hash, so the lookup after saving looks in a different bucket and misses it. Base `equals` and `hashCode` on a stable business key: a field that is unique, set before saving and never changed afterwards. Here each person has one booking, so the email is that key. (Some projects instead keep the id in `equals` and return a constant from `hashCode`; this task uses the business key.)
 
 ## Recap
 
@@ -103,7 +103,7 @@ Practice editor. Starter, Booking.java: a TODO above the class to make it an ent
 
 ### mcq
 
-Question: a Booking with the id of an existing row (7) has a changed email, and repository.save(booking) is called. What does Hibernate do? Options: inserts a second row; does nothing; treats it as existing and updates row 7; throws because the id is taken. Answer: it updates row 7. An existing id means the entity is not new, so save merges it and an update follows because a field changed.
+Question: a Booking with the id of an existing row (7) has a changed number of seats, and repository.save(booking) is called. What does Hibernate do? Options: inserts a second row; does nothing; treats it as existing and updates row 7; throws because the id is taken. Answer: it updates row 7. An existing id means the entity is not new, so save merges it and an update follows because a field changed.
 
 ### explore
 

@@ -37,8 +37,10 @@ A `JwtDecoder` validates the signature and the expiry on each request. For a sha
 
 ```
 @Bean
-JwtDecoder jwtDecoder(@Value("${app.jwt.secret-key}") String key) {
-  var secret = new SecretKeySpec(key.getBytes(UTF_8), "HmacSHA256");
+JwtDecoder jwtDecoder(
+    @Value("${app.jwt.secret-key}") String key) {
+  var secret = new SecretKeySpec(
+      key.getBytes(UTF_8), "HmacSHA256");
   return NimbusJwtDecoder.withSecretKey(secret).build();
 }
 ```
@@ -55,10 +57,13 @@ var claims = JwtClaimsSet.builder()
     .expiresAt(at.plus(5, ChronoUnit.MINUTES))
     .claim("tier", account.tier())
     .build();
-return encoder.encode(JwtEncoderParameters.from(header, claims)).getTokenValue();
+var header = JwsHeader.with(MacAlgorithm.HS256).build();
+return encoder
+    .encode(JwtEncoderParameters.from(header, claims))
+    .getTokenValue();
 ```
 
-The encoder signs the header and claims, and `getTokenValue()` returns the finished token as a string.
+HS256 signs with the shared secret; `getTokenValue()` returns the token as a string.
 
 ## Recap
 

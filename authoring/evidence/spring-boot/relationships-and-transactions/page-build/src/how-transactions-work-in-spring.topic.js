@@ -30,6 +30,6 @@ code:{
    {goal:'read',re:'\\blong\\s+countOpen\\s*\\(\\s*\\)\\s*\\{\\s*return\\s+(this\\s*\\.\\s*)?repository\\s*\\.\\s*countByOpenTrue\\s*\\(\\s*\\)\\s*;\\s*\\}',msg:'Keep <code>countOpen()</code> and its repository read.'},
    {goal:'read',diag:true,re:'readOnly\\s*=\\s*true',msg:'Nothing states that a method only reads yet; the transaction annotation has an attribute for that.'},
    {goal:'read',re:'@Transactional\\s*\\([^)]*\\breadOnly\\s*=\\s*true\\b[^)]*\\)\\s+(public\\s+)?long\\s+countOpen\\b|@Transactional\\s*\\([^)]*\\breadOnly\\s*=\\s*true\\b[^)]*\\)\\s+(@Service\\s+)?(public\\s+)?class\\s+SeatService\\b|@Service\\s+@Transactional\\s*\\([^)]*\\breadOnly\\s*=\\s*true\\b[^)]*\\)\\s+(public\\s+)?class\\s+SeatService\\b',msg:'<code>countOpen</code> is not the method marked read-only yet.'}],
-  example:{title:'Once this runs in a Spring Boot app, the log would show (an example, not run here):',
+  example:{title:'Once this runs in a Spring Boot app with transaction logging at DEBUG, the log would show (an example, not run here):',
    lines:['Creating new transaction with name [com.example.SeatService.move]: PROPAGATION_REQUIRED,ISOLATION_DEFAULT','Committing JPA transaction on EntityManager [SessionImpl(...)]']}}}
 };

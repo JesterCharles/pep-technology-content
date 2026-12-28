@@ -24,7 +24,7 @@ code:{
    {goal:'req',re:'record\\s+NewAttendee\\s*\\(([^()]|\\([^()]*\\))*\\bString\\s+email\\b',msg:'<code>NewAttendee</code> does not have a <code>String email</code> yet.'},
    {goal:'resp',diag:true,re:'\\brecord\\s+AttendeeResponse\\b',msg:'<code>AttendeeResponse</code> is not declared as a record yet.'},
    {goal:'resp',re:'record\\s+AttendeeResponse\\s*\\([^)]*___',no:true,msg:'The <code>___</code> placeholder is still in <code>AttendeeResponse</code>.'},
-   {goal:'resp',re:'record\\s+AttendeeResponse\\s*\\([^)]*\\b(staffNotes|vip)\\b',no:true,msg:'<code>AttendeeResponse</code> carries an internal field; a response may expose only what the contract promises.'},
+   {goal:'resp',re:"record\\s+AttendeeResponse\\s*\\([^)]*\\b(staffNotes|vip|[pP]assword\\w*)\\b",no:true,msg:'<code>AttendeeResponse</code> carries an internal field; a response may expose only what the contract promises.'},
    {goal:'resp',re:'record\\s+AttendeeResponse\\s*\\(([^()]|\\([^()]*\\))*\\b(long|Long)\\s+id\\b',msg:'<code>AttendeeResponse</code> does not have a <code>long id</code> yet.'},
    {goal:'resp',re:'record\\s+AttendeeResponse\\s*\\(([^()]|\\([^()]*\\))*\\bString\\s+email\\b',msg:'<code>AttendeeResponse</code> does not have a <code>String email</code> yet.'}]},
  /* Activity 4, the final: the handler stops returning the entity. */

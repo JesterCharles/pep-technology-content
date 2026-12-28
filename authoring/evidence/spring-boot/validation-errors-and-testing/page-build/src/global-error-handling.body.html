@@ -35,13 +35,17 @@
           <pre class="ex" tabindex="0" aria-label="A controller with its own handler and a global advice class"><code>@RestController
 class SeatController {
   @ExceptionHandler(SeatTaken.class)
-  ResponseEntity&lt;String&gt; local(SeatTaken e) { return ResponseEntity.status(409).body("local"); }
+  ResponseEntity&lt;String&gt; local(SeatTaken e) {
+    return ResponseEntity.status(409).body("local");
+  }
 }
 
 @RestControllerAdvice
 class ApiErrors {
   @ExceptionHandler(SeatTaken.class)
-  ResponseEntity&lt;String&gt; global(SeatTaken e) { return ResponseEntity.status(409).body("global"); }
+  ResponseEntity&lt;String&gt; global(SeatTaken e) {
+    return ResponseEntity.status(409).body("global");
+  }
 }</code></pre>
           <div class="opts"><label class="opt"><input type="radio" name="predict" value="global"><span class="ot">The global one, because advice is always checked first</span></label><label class="opt"><input type="radio" name="predict" value="both"><span class="ot">Both, and their bodies are joined</span></label><label class="opt"><input type="radio" name="predict" value="fail"><span class="ot">Neither, and startup fails because of the duplicate</span></label><label class="opt"><input type="radio" name="predict" value="local"><span class="ot">The local one in the controller</span></label></div>
         </fieldset>
@@ -96,7 +100,7 @@ class BillingErrors {
     <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
       <h2 class="pep-activity-heading" id="teach-3-h" tabindex="-1">Find the handler that answers</h2>
       <div data-pep-teaching>
-        <p>Spring checks the throwing controller first, then advice classes. Within those, it prefers the closest exception match, so a handler for <code>WorkshopNotFound</code> beats one for <code>RuntimeException</code>.</p>
+        <p>Spring checks the throwing controller first, then one advice class after the other. Inside one class it prefers the closest exception match, so a handler for <code>WorkshopNotFound</code> beats one for <code>RuntimeException</code>. Across classes, the first class with any match answers. So keep the handlers in one class, or mark the class with the specific ones <code>@Order(1)</code> so that it is asked first.</p>
         <p>A catch-all handler for <code>Exception</code> protects clients from stack traces. It also catches Spring's own errors, such as a validation 400, so give those their own handlers first. Log the details on the server, and return a generic message:</p>
         <pre class="ex" tabindex="0"><code>log.error("Unhandled error", e);
 return new ErrorBody("Something went wrong");</code></pre>
@@ -158,7 +162,7 @@ return new ErrorBody("Something went wrong");</code></pre>
       <h3 id="recap-h" tabindex="-1">What you can now do</h3>
       <ul>
         <li><code>@RestControllerAdvice</code> shares handlers across all controllers.</li>
-        <li>A local handler outranks advice, and the closest exception type wins.</li>
+        <li>A local handler outranks advice. Inside one advice class the closest exception type wins; between classes, <code>@Order</code> decides which is asked first.</li>
         <li>Log details on the server; never send stack traces to clients.</li>
       </ul>
       <p>The Quick reference keeps this syntax handy.</p>
@@ -207,7 +211,7 @@ return new ErrorBody("Something went wrong");</code></pre>
             <tr><th scope="row"><code>@ExceptionHandler(<var>X</var>.class)</code></th><td>Marks the method that answers that exception</td><td><code>@ExceptionHandler(OrderMissing.class)</code></td></tr>
             <tr><th scope="row"><code>@ResponseStatus(HttpStatus.<var>X</var>)</code></th><td>Sets the status of a handler's response</td><td><code>@ResponseStatus(HttpStatus.GONE)</code></td></tr>
             <tr><th scope="row"><code>ResponseEntity.status(<var>n</var>).body(<var>x</var>)</code></th><td>Sets the status and body in code</td><td><code>ResponseEntity.status(409).body(msg)</code></td></tr>
-            <tr><th scope="row">Order of handlers</th><td>A controller's own handler first, then advice; the closest exception type wins</td><td>A handler for <code>OrderMissing</code> beats one for <code>RuntimeException</code></td></tr>
+            <tr><th scope="row">Order of handlers</th><td>A controller's own handler first, then the advice classes by <code>@Order</code>; inside one class, the closest exception type wins</td><td>A handler for <code>OrderMissing</code> beats one for <code>RuntimeException</code></td></tr>
             <tr><th scope="row">Catch-all for <code>Exception</code></th><td>Protects clients from internals; also catches Spring's own errors</td><td>Give framework errors their own handlers first</td></tr>
           </tbody>
         </table></div>

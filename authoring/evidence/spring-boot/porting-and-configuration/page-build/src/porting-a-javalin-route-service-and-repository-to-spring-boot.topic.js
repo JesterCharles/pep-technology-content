@@ -20,12 +20,14 @@ code:{
    {goal:'inject',diag:true,re:'\\bToolService\\s*\\(\\s*(final\\s+)?InMemoryToolRepository\\s+\\w+\\s*\\)',no:true,msg:'The constructor asks for the in-memory class; ask for the <code>ToolRepository</code> interface the field holds.'},
    {goal:'inject',diag:true,re:'\\bToolService\\s*\\(\\s*(final\\s+)?ToolRepository\\s+\\w+\\s*\\)',msg:'<code>ToolService</code> has no constructor that takes a <code>ToolRepository</code> yet.'},
    {goal:'inject',diag:true,re:'new\\s+InMemoryToolRepository\\s*\\(',no:true,msg:'The service still builds its own repository with <code>new</code>, so Spring\'s repository bean is never used.'},
+   {goal:"inject",no:true,re:"\\bToolService\\s*\\(\\s*(?:final\\s+)?ToolRepository\\s+(\\w+)\\s*\\)\\s*\\{\\s*\\1\\s*=\\s*\\1\\s*;",msg:"The constructor assigns its parameter to itself, so the field is never set: say which of the two equal names is the field."},
    {goal:'inject',re:'\\bToolService\\s*\\(\\s*(final\\s+)?ToolRepository\\s+(\\w+)\\s*\\)\\s*\\{\\s*(this\\s*\\.\\s*)?repo\\s*=\\s*\\2\\s*;',msg:'The constructor does not store the repository in the <code>final</code> field yet.'},
    {goal:'get',diag:true,re:'\\bContext\\s+\\w+\\s*[,)]',no:true,msg:'The route still takes Javalin\'s <code>Context</code>; in Spring the id arrives as a method parameter.'},
    {goal:'get',diag:true,re:'@GetMapping|@RequestMapping',msg:'No method handles GET requests yet.'},
    {goal:'get',diag:true,re:'@RequestParam',no:true,msg:'The id is read from the query string; in <code>/tools/{id}</code> it is part of the path.'},
    {goal:'get',diag:true,re:'@GetMapping\\s*\\(\\s*((value|path)\\s*=\\s*)?"\\/?tools\\/\\{\\w+\\}"\\s*\\)|@RequestMapping\\s*\\(\\s*((value|path)\\s*=\\s*)?"\\/?tools"\\s*\\)[\\s\\S]*@GetMapping\\s*\\(\\s*((value|path)\\s*=\\s*)?"\\/?\\{\\w+\\}"\\s*\\)|@RequestMapping\\s*\\([^)]*"\\/?tools\\/\\{\\w+\\}"[^)]*RequestMethod\\s*\\.\\s*GET',msg:'No method is mapped to <code>GET /tools/{id}</code> yet.'},
    {goal:'get',diag:true,re:'@PathVariable',msg:'The id parameter is not bound to the <code>{id}</code> part of the path.'},
+   {goal:"get",no:true,re:"\"[^\"]*\\{(\\w+)\\}\"\\s*\\)(?:(?!@PathVariable)[^{])*@PathVariable(?:\\s*\\(\\s*(?:(?:name|value)\\s*=\\s*)?\"(?!\\1\")\\w*\"|\\s+(?:final\\s+)?(?:long|Long)\\s+(?!\\1\\b)\\w+)",msg:"The part of the path in braces and the parameter have different names, so Spring could not match them when a request arrives."},
    {goal:'get',re:'(@GetMapping|@RequestMapping)\\s*(\\([^)]*\\))?\\s*'+ANN()+'(public\\s+)?(Tool|ResponseEntity<Tool>)\\s+\\w+\\s*\\(\\s*(final\\s+)?@PathVariable(\\s*\\([^)]*\\))?\\s+(final\\s+)?(long|Long)\\s+\\w+\\s*\\)',msg:'The GET method does not match the checklist item yet: check its return type and its path-variable parameter.'},
    {goal:'get',re:'\\{\\s*return\\s+(ResponseEntity\\s*\\.\\s*ok\\s*\\(\\s*)?(this\\s*\\.\\s*)?service\\s*\\.\\s*get\\s*\\(\\s*\\w+\\s*\\)\\s*\\)?\\s*;\\s*\\}|\\{\\s*(final\\s+)?(Tool|var)\\s+(\\w+)\\s*=\\s*(this\\s*\\.\\s*)?service\\s*\\.\\s*get\\s*\\(\\s*\\w+\\s*\\)\\s*;\\s*return\\s+\\5\\s*;\\s*\\}',msg:'The GET method does not return the tool the service finds for that id.'}],
   example:{title:'Once this runs in a Spring Boot app, a client would see (an example, not run here):',
@@ -38,7 +40,7 @@ code:{
   next:{missing:'Request an id the service does not know, on both ports.',bad:'Now an id that is not a number, on both ports.'},
   commands:[{re:'^curl\\b',out:curlOut}]}},
  /* Activity 4, the final: the two exception handlers. Rules need a mention; check() reads each handler on its own. */
- 4:{mode:'rules',file:'ToolController.java',goals:['nf','bad'],flags:'',
+ 4:{norm:function(s,H){return H.inlineVar(s,'\\w+ ?\\. ?getMessage ?\\( ?\\)|"id must be a number"');},mode:'rules',file:'ToolController.java',goals:['nf','bad'],flags:'',
   success:'Done: the Spring port answers both errors as Javalin did.',
   rules:[
    {goal:'nf',re:'@ExceptionHandler[\\s\\S]*ToolNotFound',msg:'Nothing handles <code>ToolNotFound</code> yet.'},
@@ -85,7 +87,7 @@ function curlOut(l){
  var goal=false,msg;
  if(r.kind==='missing'||r.kind==='bad'){SEEN[r.kind+port]=1;
   if(SEEN[r.kind+'7070']&&SEEN[r.kind+'8080']){goal=r.kind;}}
- if(r.kind==='found'){msg=who+' answered 200 with the tool. Now ask for ids that go wrong.';}
+ if(r.kind==='found'){msg=who+' answered 200 with the tool.'+(SEEN.missing7070&&SEEN.missing8080&&SEEN.bad7070&&SEEN.bad8080?'':' Now ask for ids that go wrong.');}
  else if(r.kind==='missing'){msg=who+' answered '+r.c+(port==='7070'?' with its own error body.':' with Spring Boot\'s default error body.');}
  else if(r.kind==='bad'){msg=who+' answered 400'+(port==='7070'?' with its own error body.':' with Spring Boot\'s default error body.');}
  if(goal==='missing'){msg+=' Compared: Javalin gave a 404 where the port gave a 500.';}

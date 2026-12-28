@@ -22,7 +22,7 @@ code:{
    {goal:'inv',diag:true,re:R(/@OneToMany\s*\([^)]*\bmappedBy\s*=\s*"workshop"/),msg:'<code>mappedBy</code> does not name the field on <code>Session</code> that owns the link. It takes a Java field name, not a column.'},
    {goal:'inv',re:R(/class\s+Workshop\s*\{[^}]*@OneToMany\s*\([^)]*\bmappedBy\s*=\s*"workshop"[^)]*\)(\s+@\w+(\s*\([^)]*\))?)*\s+(private\s+)?(final\s+)?List<Session>\s+sessions\s*=\s*new\s+ArrayList<\s*(Session)?\s*>\s*\(\s*\)\s*;/),msg:'<code>Workshop.sessions</code> is not the inverse side yet: check its annotation and that the field keeps its list.'}],
   example:{title:'In a real Hibernate app, the schema this mapping describes would be (an example, not run here):',
-   lines:['sessions.workshop_id  references  workshops.id','no join table']}},
+   lines:['session.workshop_id  references  workshop.id','no join table']}},
  /* Activity 3: the helper's rules, unchanged, with a diag for the common one-sided helper. */
  3:{mode:'rules',file:'Workshop.java',goals:['coll','back'],flags:'',
   success:'Done: the helper keeps both sides in sync.',

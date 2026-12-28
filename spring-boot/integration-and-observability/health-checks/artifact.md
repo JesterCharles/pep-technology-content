@@ -31,6 +31,12 @@ A platform (the system that starts, restarts and routes traffic to your service)
 
 Since Spring Boot 4.0 both are on by default, in any environment. Set `management.endpoint.health.probes.enabled=false` to turn them off.
 
+By default, readiness checks only the state of the app itself, not the database. This setting adds the database:
+
+```
+management.endpoint.health.group.readiness.include=readinessState,db
+```
+
 When readiness goes `DOWN`, you want to know which part is down. Turn on component visibility:
 
 ```

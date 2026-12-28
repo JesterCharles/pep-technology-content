@@ -34,7 +34,7 @@ The container matches each constructor parameter to a bean by type at startup, s
 | --- | --- |
 | None | Fails: `Parameter 0 of constructor in com.acme.workshops.WorkshopService required a bean of type 'com.acme.workshops.WorkshopRepository' that could not be found.` |
 | One | Succeeds: that bean is injected. |
-| Two | Fails: `Parameter 0 of constructor in com.acme.workshops.WorkshopService required a single bean, but 2 were found:` followed by both bean names, unless the parameter is named after one of the beans (Spring 6.1+ falls back to the parameter name). |
+| Two | Fails: `Parameter 0 of constructor in com.acme.workshops.WorkshopService required a single bean, but 2 were found:` followed by both bean names, unless the parameter is named after one of the beans. Spring then picks that bean. |
 
 A scanned class's bean name is its class name starting lowercase. Two ways to settle a tie:
 

@@ -29,7 +29,8 @@ a record binds the whole group, and a parameter reads one key:
 record ReportProperties(String title, int rows) {}
 
 // reads one key into the parameter
-ReportController(@Value("${app.report.title}") String title) {
+ReportController(
+    @Value("${app.report.title}") String title) {
   this.title = title;
 }
 ```
@@ -44,6 +45,8 @@ app:
 ```
 
 The jar has `app.limit=10`. Production sets `APP_LIMIT=50` in the environment and starts with `java -jar app.jar --app.limit=75`.
+
+When several places set the same key, Spring Boot uses one value. The more directly a value belongs to this one run of the app, the more weight it has; the file packed in the jar has the least.
 
 One jar runs everywhere because each place overrides only what differs. Later sources override earlier ones:
 

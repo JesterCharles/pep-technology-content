@@ -18,18 +18,29 @@ A `SecurityFilterChain` bean states the rules. Each rule says who gets through:
 
 ```
 @Bean
-SecurityFilterChain api(HttpSecurity http) throws Exception {
+SecurityFilterChain api(HttpSecurity http)
+    throws Exception {
   http.csrf(c -> c.disable())
       .oauth2ResourceServer(o -> o.jwt(withDefaults()))
       .authorizeHttpRequests(a -> a
-          .requestMatchers(HttpMethod.GET, "/reports/**").permitAll()
-          .requestMatchers(HttpMethod.POST, "/reports/**").hasRole("MANAGER")
+          .requestMatchers(HttpMethod.GET, "/reports/**")
+              .permitAll()
+          .requestMatchers(HttpMethod.POST, "/reports/**")
+              .hasRole("MANAGER")
           .anyRequest().authenticated());
   return http.build();
 }
 ```
 
-The rules are read in order and the first match wins, so put specific rules first and `anyRequest()` last. `hasRole("MANAGER")` checks the authority (a permission string) `ROLE_MANAGER`; a `JwtAuthenticationConverter` maps your `roles` claim to such authorities. Each request carries its own token, so CSRF protection is off, and a missing token gets 401.
+The rules are read in order and the first match wins, so put specific rules first and `anyRequest()` last. `hasRole("MANAGER")` checks the authority (a permission string) `ROLE_MANAGER`; a token's `roles` claim does not become such an authority by itself. Two settings in `application.yaml` map it; without them, `hasRole` refuses every token with 403:
+
+```
+spring.security.oauth2.resourceserver.jwt:
+  authorities-claim-name: roles
+  authority-prefix: ROLE_
+```
+
+Each request carries its own token, so CSRF protection is off, and a missing token gets 401.
 
 `anyRequest()` matches every request, so a rule written after it could never match. Spring checks the list when the app starts and refuses to start, rather than quietly ignore a rule.
 
@@ -39,10 +50,12 @@ With `MockMvc` (from Web-layer tests with MockMvc), Spring Security's test suppo
 mvc.perform(post("/reports"))
    .andExpect(status().isUnauthorized());
 
-mvc.perform(post("/reports").with(user("g").roles("GUEST")))
+mvc.perform(post("/reports")
+        .with(user("g").roles("GUEST")))
    .andExpect(status().isForbidden());
 
-mvc.perform(post("/reports").with(user("m").roles("MANAGER")))
+mvc.perform(post("/reports")
+        .with(user("m").roles("MANAGER")))
    .andExpect(status().isCreated());
 ```
 
@@ -64,7 +77,7 @@ Rules are matched from the top, and one rule matches every request. What can the
 
 Each TODO is one test, and the reading shows both kinds of caller. Which status means "we do not know who you are", and which means "we know you, but no"? Only the second test needs a user attached.
 
-Quick reference Close Cheat sheet Access rules, roles and test helpers from this topic, with generic examples Command or syntaxWhat it doesExample `requestMatchers(method, "/path/**")`Selects requests by HTTP method and path`requestMatchers(HttpMethod.PUT, "/reports/**")` `permitAll()`, `authenticated()`Open to anyone, or to any signed-in caller`.requestMatchers("/health").permitAll()` `hasRole("NAME")`Checks the authority `ROLE_NAME`; do not write the prefix`hasRole("MANAGER")` `anyRequest()`Matches whatever no earlier rule matched, so it goes lastThe final rule in the list `JwtAuthenticationConverter`Maps your `roles` claim to authorities; by default the `scope` claim maps to `SCOPE_*`Needed before `hasRole` sees a JWT's roles `.with(user("name").roles("ROLE"))`Runs a MockMvc request as that user`.with(user("kim").roles("GUEST"))` 401 and 403401: not authenticated. 403: authenticated, but not allowedNo token, then the wrong role The practice editors on this page check code against each task's checklist; they do not compile or run it.
+Quick reference Close Cheat sheet Access rules, roles and test helpers from this topic, with generic examples Command or syntaxWhat it doesExample `requestMatchers(method, "/path/**")`Selects requests by HTTP method and path`requestMatchers(HttpMethod.PUT, "/reports/**")` `permitAll()`, `authenticated()`Open to anyone, or to any signed-in caller`.requestMatchers("/health").permitAll()` `hasRole("NAME")`Checks the authority `ROLE_NAME`; do not write the prefix`hasRole("MANAGER")` `anyRequest()`Matches whatever no earlier rule matched, so it goes lastThe final rule in the list `authorities-claim-name`, `authority-prefix`Settings that map your `roles` claim to authorities; by default the `scope` claim maps to `SCOPE_*`Needed before `hasRole` sees a JWT's roles `.with(user("name").roles("ROLE"))`Runs a MockMvc request as that user`.with(user("kim").roles("GUEST"))` 401 and 403401: not authenticated. 403: authenticated, but not allowedNo token, then the wrong role The practice editors on this page check code against each task's checklist; they do not compile or run it.
 
 ## Sources
 

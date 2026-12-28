@@ -42,6 +42,7 @@ code:{
    {goal:'q',diag:true,re:R(/___/),no:true,msg:'The query text still has its <code>___</code> blank to fill in.'},
    {goal:'q',diag:true,re:R(/@Query\s*\(\s*(value\s*=\s*)?"\s*([Ss][Ee][Ll][Ee][Cc][Tt]\s+\w+\s+)?[Ff][Rr][Oo][Mm]\s+Workshop\b/),msg:'The query does not select from the <code>Workshop</code> entity yet. JPQL names the entity class, not a table.'},
    {goal:'q',diag:true,re:R(/@Query\s*\(\s*(value\s*=\s*)?"[^"]*\b\w+\.open\s*(=\s*[Tt][Rr][Uu][Ee]\b|\s+[Ii][Ss]\s+[Tt][Rr][Uu][Ee]\b|\s+[Aa][Nn][Dd]\b|\s*")/),msg:'The query does not keep only the open workshops yet.'},
+   {goal:"q",no:true,re:"@Query\\s*\\(\\s*(value\\s*=\\s*)?\"[^\"]*\\s[Oo][Rr]\\s",msg:"With <code>or</code>, one true condition is enough, so closed workshops of the city and open ones elsewhere come back too."},
    {goal:'q',re:R(/@Query\s*\(\s*(value\s*=\s*)?"\s*([Ss][Ee][Ll][Ee][Cc][Tt]\s+\w+\s+)?[Ff][Rr][Oo][Mm]\s+Workshop\s+([Aa][Ss]\s+)?\w+\s+[Ww][Hh][Ee][Rr][Ee]\b[^"]*\b\w+\.open\s*(=\s*[Tt][Rr][Uu][Ee]\b|\s+[Ii][Ss]\s+[Tt][Rr][Uu][Ee]\b|\s+[Aa][Nn][Dd]\b|\s*")/),msg:'The query does not select the open workshops yet.'},
    {goal:'q',re:R(/@Query\s*\(\s*(value\s*=\s*)?"[^"]*(\b\w+\.city\s*=\s*:city\b|:city\s*=\s*\w+\.city\b)/),msg:'The query does not match the city with <code>:city</code> yet.'},
    {goal:'p',diag:true,re:R(/\bfindOpenIn\s*\(\s*\)/),no:true,msg:'<code>findOpenIn</code> takes no parameter, so nothing can fill <code>:city</code>.'},

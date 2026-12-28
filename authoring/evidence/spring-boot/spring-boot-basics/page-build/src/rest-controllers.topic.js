@@ -81,4 +81,7 @@ function posted(l){var m=/ (?:-d|--data|--data-raw) (?:'([^']*)'|"((?:[^"\\]|\\.
   msg:'400 Bad Request: <code>seats</code> is an <code>int</code>, so Spring cannot set it to <code>null</code>. Send a number.'};}
  if(!o||typeof o!=='object'||Array.isArray(o)){return {goal:false,cls:'e',text:head(l,'400')+errBody(400,'Bad Request','/workshops'),
   msg:'400 Bad Request: the body is not a JSON object, so Spring could not read it. Single quotes around the JSON keep its double quotes intact.'};}
- return head(l,'200')+JSON.stringify({code:typeof o.code==='string'?o.code:null,seats:typeof o.seats==='number'?Math.trunc(o.seats):0});}
+ var n=typeof o.seats==='string'&&/^\s*-?\d+\s*$/.test(o.seats)?+o.seats:o.seats;
+ if(typeof n!=='number'){return {goal:false,cls:'e',text:head(l,'400')+errBody(400,'Bad Request','/workshops'),
+  msg:o.seats===undefined?'400 Bad Request: the JSON has no <code>seats</code>. It is an <code>int</code>, so Spring needs a number for it.':'400 Bad Request: <code>seats</code> is an <code>int</code>, and Spring cannot read this value as a number.'};}
+ return head(l,'200')+JSON.stringify({code:typeof o.code==='string'?o.code:null,seats:Math.trunc(n)});}

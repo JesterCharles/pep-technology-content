@@ -12,8 +12,9 @@ Verify by counting statements before and after. N+1 is fixed when the count stop
 
 ```
 before: select ... from workshops
-before: select ... from sessions where workshop_id=?   (10 times, one per workshop)
-after:  select ... from workshops left join sessions ...
+before: select ... from sessions where workshop_id=?
+        (10 times, one per workshop)
+after:  select ... from workshops join sessions ...
 ```
 
 `join fetch` in JPQL tells Hibernate to load an association in the same query. An `@EntityGraph` says the same on a method without writing the join:

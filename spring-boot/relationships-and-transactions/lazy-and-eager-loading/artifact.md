@@ -30,7 +30,7 @@ Boot enables Open EntityManager in View by default for web apps, which keeps the
 
 The fix is to fetch what the use case needs inside the service, and map to a DTO before returning, as in DTOs and mapping. Switching to EAGER only moves the cost everywhere.
 
-An endpoint throws `LazyInitializationException` when it reads `workshop.getSessions()` in a controller. A teammate suggests adding `fetch = FetchType.EAGER` to the mapping to make the error go away.
+With `open-in-view` off, an endpoint throws `LazyInitializationException` when it reads `workshop.getSessions()` in a controller. A teammate suggests adding `fetch = FetchType.EAGER` to the mapping to make the error go away.
 
 ## Recap
 

@@ -53,14 +53,15 @@ List&lt;Workshop&gt; findAllWithSessions();
       <div data-pep-teaching>
         <p>Verify by counting statements before and after. N+1 is fixed when the count stops growing with the rows. The same listing of 10 workshops, before and after a <code>join fetch</code> (simulated logs):</p>
         <pre class="ex"><code>before: select ... from workshops
-before: select ... from sessions where workshop_id=?   (10 times, one per workshop)
-after:  select ... from workshops left join sessions ...</code></pre>
+before: select ... from sessions where workshop_id=?
+        (10 times, one per workshop)
+after:  select ... from workshops join sessions ...</code></pre>
         <p><code>join fetch</code> in JPQL tells Hibernate to load an association in the same query. An <code>@EntityGraph</code> says the same on a method without writing the join:</p>
         <pre class="ex"><code>@EntityGraph(attributePaths = "sessions")
 List&lt;Workshop&gt; findByOpenTrue();</code></pre>
         <p>Both give the one use case what it needs while the mapping stays <code>LAZY</code> (loaded only when first read) for everyone else.</p>
         <p>Paging needs care. A collection fetch join multiplies rows, so a plain database <code>LIMIT</code> would cut through a parent's children. Hibernate 7.4, which Spring Boot 4.1 manages, pages the parents in a subquery on databases that support limits and offsets in subqueries. On a database that does not, it warns and applies the limit in memory.</p>
-        <p>The portable choice for paged lists, which pages in the database on any database, is to page the parents, then load the children with a second query, or set <code>spring.jpa.properties.hibernate.default_batch_fetch_size</code> so lazy loads run in batches. For a page of 20 workshops:</p>
+        <p>The portable choice for paged lists, which pages in the database on any database, is to page the parents, then load the children with a second query, or set <code>spring.jpa.properties.hibernate.<wbr>default_batch_fetch_size</code> so lazy loads run in batches. For a page of 20 workshops:</p>
         <div class="pep-table-wrap"><table class="pep-table">
           <caption class="vh">What each fix does for a paged listing of 20 workshops</caption>
           <thead><tr><th scope="col">Fix</th><th scope="col">Statements</th><th scope="col">Where paging happens</th></tr></thead>
@@ -119,7 +120,7 @@ List&lt;Workshop&gt; findByOpenTrue();</code></pre>
       <div class="pep-js-only control" data-restore="3">
         <fieldset data-interaction="mcq" id="cf-3" data-static-alt="Question: your application runs on a database that does not support limits in subqueries. After adding join fetch w.sessions and Pageable to the same query, staging logs: firstResult/maxResults specified with collection fetch; applying in memory. What does the warning mean? Options: Hibernate loads every matching row and pages in memory, the cost you meant to avoid; nothing important, the warning can be ignored; the database cannot run this SQL; pagination is switched off for this table from now on, for every query that reads it. Answer: Hibernate loads every matching row and pages in memory. With real data that loads the whole result into memory, so use a separate query or batching for paged lists. The SQL runs, and the warning concerns only this query.">
           <legend class="pep-task-lead">What does the paging warning mean?</legend>
-          <pre class="ex" aria-label="The warning in the staging log"><code>// The database does not support limits in subqueries.
+          <pre class="ex is-wrapped" aria-label="The warning in the staging log"><code>// The database does not support limits in subqueries.
 // After adding join fetch w.sessions and Pageable to one query:
 firstResult/maxResults specified with collection fetch; applying in memory</code></pre>
           <div class="opts"><label class="opt"><input type="radio" name="choice-3" value="memory"><span class="ot">Hibernate loads every matching row and pages in memory: the cost you meant to avoid</span></label><label class="opt"><input type="radio" name="choice-3" value="ignore"><span class="ot">Nothing important; the warning can be ignored</span></label><label class="opt"><input type="radio" name="choice-3" value="sql"><span class="ot">The database cannot run this SQL</span></label><label class="opt"><input type="radio" name="choice-3" value="off"><span class="ot">Pagination is switched off for this table from now on, for every query that reads it</span></label></div>

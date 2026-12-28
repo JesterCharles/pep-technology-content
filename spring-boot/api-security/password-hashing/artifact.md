@@ -35,7 +35,8 @@ Spring Security provides a delegating encoder whose default algorithm is bcrypt.
 ```
 @Bean
 PasswordEncoder passwordEncoder() {
-  return PasswordEncoderFactories.createDelegatingPasswordEncoder();
+  return PasswordEncoderFactories
+      .createDelegatingPasswordEncoder();
 }
 
 String hash = encoder.encode(raw);

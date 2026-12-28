@@ -68,7 +68,7 @@ log.error("Payment failed for booking {}", id, ex);</code></pre>
         <p>Set levels per package:</p>
         <pre class="ex"><code>logging.level.com.acme=debug
 logging.level.org.hibernate.SQL=debug</code></pre>
-        <p>Like any property, a level can also be set at startup with an environment variable or a <code>--logging.level...</code> argument, as in Configuration files and profiles.</p>
+        <p>Like any property, a level can also be set at startup with a <code>--logging.level...</code> argument, as in Configuration files and profiles. An environment variable works for packages such as <code>com.acme</code>, but not for <code>org.hibernate.SQL</code>, because the variable cannot carry its capital letters.</p>
       </div>
       <section data-pep-where-fits aria-labelledby="on-the-job-2"><h2 id="on-the-job-2">On the job</h2>
         <p data-pep-fit-decision><strong>Decision:</strong> Which level should this message use?</p>
@@ -112,7 +112,7 @@ logging.level.org.hibernate.SQL=debug</code></pre>
       <h2 class="pep-activity-heading" id="teach-3-h" tabindex="-1">Spot log lines that leak data</h2>
       <div data-pep-teaching>
         <p>A default console line has fixed parts:</p>
-        <pre class="ex"><code>2026-11-04T09:14:03.218Z  INFO 4312 --- [shop] [nio-8080-exec-1] c.acme.BookingService : Booking 42 created</code></pre>
+        <pre class="ex is-wrapped"><code>2026-11-04T09:14:03.218Z  INFO 4312 --- [shop] [nio-8080-exec-1] c.acme.BookingService : Booking 42 created</code></pre>
         <div class="pep-table-wrap"><table class="pep-table">
           <caption class="vh">The parts of a default console log line</caption>
           <thead><tr><th scope="col">Part</th><th scope="col">In the line above</th><th scope="col">What it tells you</th></tr></thead>
@@ -120,9 +120,9 @@ logging.level.org.hibernate.SQL=debug</code></pre>
             <tr><th scope="row">Time</th><td><code>2026-11-04T09:14:03.218Z</code></td><td>When the line was written</td></tr>
             <tr><th scope="row">Level</th><td><code>INFO</code></td><td>How serious the message is</td></tr>
             <tr><th scope="row">Process id</th><td><code>4312</code></td><td>Which process wrote it</td></tr>
-            <tr><th scope="row">Application name</th><td><code>[shop]</code></td><td>Shown when <code>spring.application.name</code> is set</td></tr>
-            <tr><th scope="row">Thread</th><td><code>[nio-8080-exec-1]</code></td><td>Which thread ran the code, which helps you follow one request among concurrent ones</td></tr>
-            <tr><th scope="row">Logger</th><td><code>c.acme.BookingService</code></td><td>The class that wrote the line</td></tr>
+            <tr><th scope="row">Application name</th><td><code>[shop]</code></td><td>Shown when <code>spring.application.<wbr>name</code> is set</td></tr>
+            <tr><th scope="row">Thread</th><td><code>[nio-8080-<wbr>exec-1]</code></td><td>Which thread ran the code, which helps you follow one request among concurrent ones</td></tr>
+            <tr><th scope="row">Logger</th><td><code>c.acme.<wbr>BookingService</code></td><td>The class that wrote the line</td></tr>
             <tr><th scope="row">Message</th><td><code>Booking 42 created</code></td><td>What the code chose to say</td></tr>
           </tbody>
         </table></div>
@@ -139,7 +139,7 @@ logging.level.org.hibernate.SQL=debug</code></pre>
       <div class="pep-js-only control" data-restore="3">
         <fieldset data-interaction="mcq" id="cf-3" aria-labelledby="task-3-lead" data-static-alt="Question: which of four log lines should never have been written? Line 1: INFO c.acme.BookingService, Booking 42 created. Line 2: DEBUG c.acme.AuthService, Login for ana@example.com with password winter2026. Line 3: WARN c.acme.PartnerClient, Partner replied in 2400 ms. Line 4: INFO c.acme.TokenFilter, a Bearer token. Options: lines 2 and 4; line 2 only; lines 1 and 3; all four. Answer: lines 2 and 4. Line 2 logs a password and an email address, and line 4 logs a bearer token, which works as a credential. Lines 1 and 3 hold only an id and a timing.">
           <legend class="vh">Which lines expose a secret or personal data?</legend>
-          <pre class="ex" aria-label="Four log lines"><code>1  INFO  c.acme.BookingService : Booking 42 created
+          <pre class="ex is-wrapped" aria-label="Four log lines"><code>1  INFO  c.acme.BookingService : Booking 42 created
 2  DEBUG c.acme.AuthService : Login for ana@example.com with password winter2026
 3  WARN  c.acme.PartnerClient : Partner replied in 2400 ms
 4  INFO  c.acme.TokenFilter : Bearer eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJhbmEifQ.sig</code></pre>
@@ -183,7 +183,7 @@ logging.level.org.hibernate.SQL=debug</code></pre>
       <div class="pep-js-only control" data-restore="4">
         <fieldset data-interaction="mcq" id="cf-4" aria-labelledby="task-4-lead" data-static-alt="Question: you need debug detail from one package in production, briefly, without changing code. What do you change? Options: change every log.debug call to log.error so the detail always prints; set logging.level.com.acme.booking=debug in config, then remove it; set the root level to TRACE permanently; add System.out.println lines. Answer: set logging.level.com.acme.booking=debug in config. A property sets the level for one package, and an environment variable or argument can supply it. It takes effect when the app restarts with the new setting. Changing calls to error makes normal detail look like failures, a permanent TRACE root floods the logs and may expose data, and println bypasses levels and structure and needs a rebuild.">
           <legend class="vh">What do you change?</legend>
-          <div class="opts"><label class="opt"><input type="radio" name="choice-4" value="b"><span class="ot">Change every <code>log.debug</code> call to <code>log.error</code> so that the detail always prints.</span></label><label class="opt"><input type="radio" name="choice-4" value="a"><span class="ot">Set <code>logging.level.com.acme.booking=debug</code> in config, then remove it.</span></label><label class="opt"><input type="radio" name="choice-4" value="c"><span class="ot">Set the root level to TRACE permanently.</span></label><label class="opt"><input type="radio" name="choice-4" value="d"><span class="ot">Add <code>System.out.println</code> lines.</span></label></div>
+          <div class="opts"><label class="opt"><input type="radio" name="choice-4" value="b"><span class="ot">Change every <code>log.debug</code> call to <code>log.error</code> so that the detail always prints.</span></label><label class="opt"><input type="radio" name="choice-4" value="a"><span class="ot">Set <code>logging.level.com.<wbr>acme.booking=debug</code> in config, then remove it.</span></label><label class="opt"><input type="radio" name="choice-4" value="c"><span class="ot">Set the root level to TRACE permanently.</span></label><label class="opt"><input type="radio" name="choice-4" value="d"><span class="ot">Add <code>System.out.println</code> lines.</span></label></div>
           <button type="button" class="primary" id="check-4">Check</button>
         </fieldset>
       </div>
@@ -221,7 +221,6 @@ logging.level.org.hibernate.SQL=debug</code></pre>
         <tr><th scope="row"><code>ERROR</code> · <code>WARN</code> · <code>INFO</code> · <code>DEBUG</code></th><td>From most to least serious; the default level is INFO, so DEBUG lines are dropped</td><td>A <code>log.debug</code> line does not print by default</td></tr>
       </tbody>
     </table></div>
-    <p class="pep-quickref__note">The practice editor on this page checks the file against the task's checklist; it does not start an app.</p>
   </section>
   <section class="pep-quickref__part sources" data-pep-sources aria-labelledby="sources-h">
     <h3 id="sources-h">Sources and review date</h3>

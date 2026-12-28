@@ -8,7 +8,7 @@ predict:{correct:'local',
  local:'A controller\'s own <code>@ExceptionHandler</code> is checked before any advice.'}},
 code:{
  /* Activity 2: main's four rules; the diag rules first only name the gap, the strict rules decide each tick. */
- 2:{mode:'rules',file:'ApiErrors.java',goals:['advice','handle','status','body'],flags:'',
+ 2:{norm:function(s,H){return H.inlineVar(s,'\\w+ ?\\. ?getMessage ?\\( ?\\)');},mode:'rules',file:'ApiErrors.java',goals:['advice','handle','status','body'],flags:'',
   success:'Done: all controllers share one mapping for this error.',
   example:{title:'Once this runs in a Spring Boot app, a client would see (an example, not run here):',lines:['GET /workshops/99  404  {"message":"workshop 99 not found"}']},
   rules:[
@@ -36,7 +36,7 @@ code:{
    x.g.answer=0;
    return out+' That is not the specific global handler yet: read which handler answered, then ask what outranks the one you want, and whether it exists.';}},
  /* Activity 4, the final: diag rules name the true gap; the strict rules decide each tick. */
- 4:{mode:'rules',file:'CatchAll.java',goals:['log','msg','status'],flags:'',
+ 4:{norm:function(s,H){return H.inlineVar(s,'"[^"]+"');},mode:'rules',file:'CatchAll.java',goals:['log','msg','status'],flags:'',
   success:'Done: the handler logs the details and tells the client only what it needs.',
   example:{title:'Once this runs in a Spring Boot app, a failing request would give (an example, not run here):',lines:['client: 500  {"message":"Something went wrong"}','server log: the exception with its stack trace']},
   rules:[

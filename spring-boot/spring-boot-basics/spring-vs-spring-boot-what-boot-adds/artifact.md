@@ -27,7 +27,8 @@ A Boot application's entry point is a normal main class:
 @SpringBootApplication
 public class InventoryApplication {
   public static void main(String[] args) {
-    SpringApplication.run(InventoryApplication.class, args);
+    SpringApplication.run(
+        InventoryApplication.class, args);
   }
 }
 ```
@@ -54,7 +55,7 @@ The Spring Boot Maven plugin repackages your build into an executable jar that h
 | `unzip -p jar entry` | Prints one file from the jar. |
 | `java -jar jar` | Starts the app from the jar. No Maven and no installed server are needed. |
 
-For example, `unzip -p target/inventory-1.0.jar META-INF/MANIFEST.MF` prints the manifest of an inventory jar. Inside, the files sit in fixed places:
+For example, `unzip -p target/inventory-1.0.jar META-INF/MANIFEST.MF` prints the manifest of an inventory jar. The practice terminal has another project, whose jar is `target/demo-0.0.1-SNAPSHOT.jar`. Inside a jar, the files sit in fixed places:
 
 | Entry | What it holds |
 | --- | --- |
