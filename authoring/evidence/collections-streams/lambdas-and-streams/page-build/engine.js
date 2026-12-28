@@ -180,13 +180,15 @@ function semiLine(src,n){var ls=String(src).split('\n'),strip=function(x){return
   while(k>=0&&!strip(ls[k]))k--;if(k<0)return 0;var prev=strip(ls[k]);
   if(!/[\w)\]"']$/.test(prev)||/^(\}\s*)?(if|for|while|else|do|switch|try|catch|finally)\b/.test(prev)||/^(public|private|protected|static|class|interface|record|import|package)\b/.test(prev))return 0;
   return /^[A-Za-z_$}]/.test(cur)?k+1:0;}
+/* The advice "at the end of line N" is only true where that line does not already end in ; { or }. */
+function semiAtEnd(src,n){var x=String(src).split('\n')[n-1]||'';return !/[;{}]$/.test(x.replace(/\/\/.*$|\/\*.*?\*\//g,'').trim());}
 function portedProblem(src,p){var m=String(p.msg).replace(/^(error|not supported in this practice editor): /,''),ex=/^expected '([^']+)'$/.exec(m),L;
-  if(ex&&ex[1]===';'&&(p.kind==='error'||(L=semiLine(src,p.line))))return {kind:'error',line:L||p.line,message:"';' expected: add it at the end of line "+(L||p.line),file:p.file};
+  if(ex&&ex[1]===';'&&(p.kind==='error'||(L=semiLine(src,p.line))))return {kind:'error',line:L||p.line,message:"';' expected"+(semiAtEnd(src,L||p.line)?': add it at the end of line '+(L||p.line):''),file:p.file};
   if(ex)return {kind:'limit',line:p.line,message:'it stopped reading here',file:p.file};
   return {kind:p.kind==='error'?'error':'limit',line:p.line,message:m,file:p.file};}
 function runPorted(n){var E=ED[n],cfg=E.cfg,src=E.ta.value,st=$('st-'+n),s=A[n-1],wasDone=pageDone;
   if(shape(src)===shape(E.starter)){problems(E,[]);transcript(E,[['w','Not run: the starter is unchanged.']]);tab(E,'out');st.textContent='Not assessed: edit the starter first';
-    say('<p>That is the starter code: edit it, then run again. This run did not use a try.</p>',n);render();return;}
+    say('<p>That is the starter code: edit it, then run again. This run does not count as an attempt.</p>',n);render();return;}
   var r=cfg.runner(src);
   var P=(r.problems||[]).map(function(p){return portedProblem(src,p);});problems(E,P,true);
   if(r.unsupported&&P.some(function(p){return p.kind==='error'&&/^';' expected/.test(p.message);})){r.status='1 compiler diagnostic: not assessed';r.msg=[{s:'Not assessed: the Java source has a compiler diagnostic. Read the Error problem under the editor.'}];}
@@ -195,7 +197,7 @@ function runPorted(n){var E=ED[n],cfg=E.cfg,src=E.ta.value,st=$('st-'+n),s=A[n-1
   st.textContent=r.status||'';
   if(cfg.goalsFrom){cfg.goalsFrom(r,E.g,src);}
   var html=(r.msg||[]).map(function(m){return '<p>'+md(m.s)+'</p>';}).join('');
-  if(r.unsupported||r.unassessed){ticks();say(html+'<p>This run did not use a try.</p>',n);render();return;}
+  if(r.unsupported||r.unassessed){ticks();say(html+'<p>This run does not count as an attempt.</p>',n);render();return;}
   if(!s.completed){s.attempts++;}
   if(r.ok){cfg.goals.forEach(function(g){E.g[g]=1;});ticks();if(!s.completed){complete(n,s.attempts<=1?1:0);}else{render();}say(html+doneLine(n),n);
     if(pageDone&&!wasDone&&S.step===N){var dh=$('done-h');if(dh){dh.focus();}}return;}
@@ -214,7 +216,7 @@ function runEditor(n){if(ED[n].cfg.runner){runPorted(n);return;}var E=ED[n],cfg=
   if(errs.length||lims.length){E.g={};}
   if(errs.length){errs.forEach(function(p){L.push(['e',cfg.file+':'+p.line+': error: '+p.message]);});L.push(['e',errs.length+' error'+(errs.length>1?'s':'')]);transcript(E,L);tab(E,'prob');
     st.textContent=errs.length+' error'+(errs.length>1?'s':'')+': it did not compile, so nothing ran';
-    var tip=cfg.errorTip?cfg.errorTip(errs[0],src):'';finish(E,'It did not compile. Line '+errs[0].line+': '+C(errs[0].message)+'. '+(tip?tip+' ':'')+'Fix that line, then run again. Code that does not compile does not use a try.',false);return;}
+    var tip=cfg.errorTip?cfg.errorTip(errs[0],src):'';finish(E,'It did not compile. Line '+errs[0].line+': '+C(errs[0].message)+'. '+(tip?tip+' ':errs[0].hint?md(errs[0].hint)+' ':'')+(!tip&&errs[0].hint?'Then run again. ':'Fix that line, then run again. ')+'This run does not count as an attempt.',false);return;}
   if(lims.length&&cfg.boxedEqFails&&/^(==|!=) on two wrapper objects/.test(lims[0].message)){E.g={};problems(E,[]);L.push(['c','java '+cfg.cls]);r.output.forEach(function(x){L.push(['o',x]);});transcript(E,L);tab(E,'out');st.textContent='Compiled and ran';
     finish(E,cfg.boxedEqFails,true);return;}
   if(lims.length){L.push(['w','Not run: the practice compiler cannot read line '+lims[0].line+'.']);transcript(E,L);tab(E,'prob');st.textContent='Not run: outside what this practice compiler reads';
@@ -241,7 +243,7 @@ function runEditor(n){if(ED[n].cfg.runner){runPorted(n);return;}var E=ED[n],cfg=
     var eq=r.jEquals(o.value.value,o.value.expected);return {ok:eq,detail:eq?'':'it gives '+C(r.jStr(o.value.value))};};
   R.shape=function(rule){return PepJava.structure(rule,r.program,r.context);};
   var res=cfg.check(R,E.g)||'';
-  if(same&&left(E).length){finish(E,res+(res?' ':'')+'That is the starter code: edit it, then run again. This run did not use a try.',false);return;}
+  if(same&&left(E).length){finish(E,res+(res?' ':'')+'That is the starter code: edit it, then run again. This run does not count as an attempt.',false);return;}
   finish(E,res,true);}
 
 /* Restart: only the current activity returns to its authored start. */
@@ -297,6 +299,25 @@ if(qrOpen&&qr&&typeof qr.showModal==='function'){var qrClose=qr.querySelector('[
 var printOpened=[];
 addEventListener('beforeprint',function(){printOpened=qa('details:not([open])',main);printOpened.forEach(function(x){x.open=true;});});
 addEventListener('afterprint',function(){printOpened.forEach(function(x){x.open=false;});printOpened=[];});
+
+/* After Run, Check or a widget button: bring the reply into view, and Continue with it when both fit (e2e C1). A button
+   the learner may press again (a sort, an explorer) must stay in view too, so the page does not move when it cannot. */
+var PRESS='.runbtn,button[id^="run-"],button[id^="apply-"],button[id^="check-"],[data-pep-act],#next-activity',seenReply='';
+function replyBox(){var f=fbFor(S.step);return f&&f.textContent.trim()?f:null;}
+function showReply(from,again){var f=replyBox(),o={block:'nearest',inline:'nearest'},h=window.innerHeight;
+  if(!f||!f.scrollIntoView||(d.activeElement&&d.activeElement.id==='done-h')){return;}
+  if(again&&!from.offsetParent){again=false;}/* the sort is finished and its buttons are gone */
+  var first=again?from:f;f.style.scrollMargin='12px';nextBtn.style.scrollMargin='12px';
+  function top(){return first.getBoundingClientRect().top;}
+  if(again&&f.getBoundingClientRect().bottom-top()>h-24){return;}
+  f.scrollIntoView(f.offsetHeight>h-24?{block:'start',inline:'nearest'}:o);
+  if(!nextBtn.hidden&&!nextBtn.disabled&&nextBtn.getBoundingClientRect().bottom-top()<h-24){nextBtn.scrollIntoView(o);}}
+d.addEventListener('click',function(e){var f=replyBox();seenReply=S.step+(f?f.innerHTML:'');},true);
+d.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest(PRESS);if(!b){return;}
+  var f=replyBox(),again=b.hasAttribute('data-pep-act')||/^apply-\d+-/.test(b.id);
+  if(b===nextBtn&&!(f&&seenReply.slice(1)!==f.innerHTML&&seenReply.charAt(0)===String(S.step))){return;}
+  if(again&&f&&seenReply===S.step+f.innerHTML){return;}
+  showReply(b,again);});
 
 var first=fromHash();
 go(first>=1&&first<=unlocked?first:1,'replace',false);

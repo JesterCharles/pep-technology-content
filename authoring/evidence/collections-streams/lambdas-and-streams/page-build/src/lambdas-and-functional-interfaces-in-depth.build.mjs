@@ -9,7 +9,7 @@ export default {
   timingNote: "Activity 2 is costed at two edit-and-run cycles, where main costed its six declarations at four; the four placeholder lambdas here are one short expression each, written in one pass and fixed in a second.",
   choices: {
     4: [
-      { value: "fee", name: "Fee", html: "<pre class=\"ex\"><code>@FunctionalInterface\ninterface Fee {\n    double fee(int days);\n    double fee(int days, int rate);\n}</code></pre>" },
+      { value: "fee", name: "Fee", html: "<pre class=\"ex pep-fold\"><code>@FunctionalInterface\ninterface Fee {\n    double fee(int days);\n    double fee(int days, int rate);\n}</code></pre>" },
       { value: "score", name: "Score", html: "<pre class=\"ex\"><code>@FunctionalInterface\ninterface Score {\n    int of(String s);\n    String toString();\n}</code></pre>" },
       { value: "same", name: "Same", html: "<pre class=\"ex\"><code>@FunctionalInterface\ninterface Same {\n    boolean equals(Object o);\n}</code></pre>" },
     ],
