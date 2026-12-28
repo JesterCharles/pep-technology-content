@@ -198,8 +198,8 @@ function Editor(n,ws,cfg){
       if(last.err){say('<p class="verdict no">Not checked.</p><p>'+esc(last.err)+'</p>',n);if(status){status.textContent='Not checked.';}return;}
       var v=cfg.grade(last,sr);goals(n,v.goals||{});
       if(s.completed){say(v.ok?'<p class="verdict ok">Still correct.</p><p>'+v.msg+'</p>':'<p class="verdict no">Not met now.</p><p>'+v.msg+' This activity is already finished, so you can keep practising.</p>',n);if(status){status.textContent=v.ok?'Checks passed.':'Checks not met.';}return;}
-      if(unchanged&&!v.ok){say('<p class="verdict">Starter.</p><p>That is the starter code as written, so it did not use a try. '+v.msg+'</p>',n);if(status){status.textContent='Checked the unchanged starter.';}return;}
-      if(now===lastFailed&&!v.ok){say('<p class="verdict no">Not yet.</p><p>'+v.msg+' Nothing changed since the last check, so this did not use a try.</p>',n);if(status){status.textContent='Checks not met yet.';}return;}
+      if(unchanged&&!v.ok){say('<p class="verdict">Starter.</p><p>That is the starter code as written, so it does not count as an attempt. '+v.msg+'</p>',n);if(status){status.textContent='Checked the unchanged starter.';}return;}
+      if(now===lastFailed&&!v.ok){say('<p class="verdict no">Not yet.</p><p>'+v.msg+' Nothing changed since the last check, so this does not count as an attempt.</p>',n);if(status){status.textContent='Checks not met yet.';}return;}
       s.attempts++;
       if(v.ok){say('<p class="verdict ok">Correct.</p><p>'+v.msg+'</p>',n);if(status){status.textContent='Checks passed.';}complete(n,1,false);return;}
       lastFailed=now;var opened=s.attempts>=2&&openContinue(n);
@@ -241,6 +241,20 @@ d.addEventListener('click',function(e){
 d.addEventListener('change',function(e){if(e.target.name==='predict'){syncNext();}syncMcq();if(TOPIC.change){tracked(function(){TOPIC.change(e.target,S,api);});reflect();}});
 d.addEventListener('input',function(e){if(TOPIC.input){tracked(function(){TOPIC.input(e.target,S,api);});}});
 d.addEventListener('keydown',function(e){var t=e.target;if(e.key==='Enter'&&!e.isComposing&&t.tagName==='INPUT'&&t.type!=='radio'&&t.type!=='checkbox'&&t.hasAttribute('data-enter')){e.preventDefault();var b=$(t.getAttribute('data-enter'));if(b&&!b.disabled){b.click();}}});
+
+/* Bring a new reply into view, and Continue with it when both fit (same rule as the other courses). A control the
+   learner may press again (an explorer button) must stay in view too, so the page does not move when it cannot. */
+var lastControl=null;
+['click','change','keydown'].forEach(function(type){d.addEventListener(type,function(e){if(type!=='keydown'||e.key==='Enter'){lastControl=e.target.closest?e.target.closest('button,input,select,label'):null;}},true);});
+function showReply(f){if(f!==fbFor(S.step)||!f.textContent.trim()||!f.scrollIntoView||(d.activeElement&&d.activeElement.id==='done-h')){return;}
+  var again=!!(lastControl&&lastControl.isConnected&&lastControl.offsetParent&&!lastControl.disabled&&lastControl!==nextBtn&&!lastControl.matches('.primary,[data-pep-run]')),
+    room=window.innerHeight-24,first=again?lastControl:f;f.style.scrollMargin='12px';nextBtn.style.scrollMargin='12px';
+  function top(){return first.getBoundingClientRect().top;}
+  if(again&&f.getBoundingClientRect().bottom-top()>room){return;}
+  f.scrollIntoView({block:f.offsetHeight>room?'start':'nearest',inline:'nearest'});
+  if(!nextBtn.hidden&&!nextBtn.disabled&&nextBtn.getBoundingClientRect().bottom-top()<room){nextBtn.scrollIntoView({block:'nearest',inline:'nearest'});}}
+var replies=new MutationObserver(function(list){showReply(list[list.length-1].target);});
+acts.forEach(function(a){var f=a.querySelector('[data-pep-feedback]');if(f){replies.observe(f,{childList:true});}});
 
 /* Objectives: a native disclosure; a fine pointer may also open it on hover. Escape and an outside click close it. */
 var obj=d.querySelector('[data-pep-objectives]'),objSum=obj.querySelector('summary'),hoverOpened=false;

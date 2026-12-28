@@ -33,7 +33,7 @@ The ticker from the opening question, now adding a chosen amount:
 
 ```
 function makeStepper(by) {
-  let count = 0; // one private count per makeCounter call
+  let count = 0; // one private count per makeStepper call
   return () => {
     count += by;
     return count;

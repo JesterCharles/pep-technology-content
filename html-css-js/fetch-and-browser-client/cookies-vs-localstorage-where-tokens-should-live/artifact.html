@@ -644,7 +644,6 @@ textarea.pep-ch-on.pep-ch-ime { -webkit-text-fill-color: currentColor !important
       <div class="control q pep-guess" data-restore="1">
         <fieldset data-interaction="predict" data-pep-predict id="predict-fs" aria-describedby="guess-q" data-static-alt="Question: injected script runs in your page; the token is in localStorage or in an HttpOnly cookie. What can the script read? Options: the localStorage token but not the cookie; the cookie but not localStorage; both; neither. Answer: the localStorage token, but not the HttpOnly cookie. All script on the origin can read localStorage, while HttpOnly hides a cookie from script.">
           <legend class="pep-task-lead" id="guess-q">An attacker's script is running in your page through an XSS bug. Your login token sits either in <code>localStorage</code> or in a cookie marked <code>HttpOnly</code>. What can the injected script read?</legend>
-          <pre class="pep-code" aria-label="Code for the question"><code>null</code></pre>
           <div class="opts"><label class="opt"><input type="radio" name="predict" value="script-reads-local"><span class="ot">The <code>localStorage</code> token, but not the <code>HttpOnly</code> cookie</span></label><label class="opt"><input type="radio" name="predict" value="script-reads-cookie"><span class="ot">The cookie, but not <code>localStorage</code></span></label><label class="opt"><input type="radio" name="predict" value="script-reads-both"><span class="ot">Both, because script can read anything in the browser</span></label><label class="opt"><input type="radio" name="predict" value="script-reads-neither"><span class="ot">Neither, because both are private to your site</span></label></div>
         </fieldset>
       </div>
@@ -674,7 +673,7 @@ textarea.pep-ch-on.pep-ch-ime { -webkit-text-fill-color: currentColor !important
     <div class="pep-region pep-region--workspace" data-pep-workspace="model">
       <div id="task-2" class="task" data-pep-task data-pep-may-stall>
         <h3>Your task</h3>
-        <p class="pep-task-lead" id="task-2-lead">Switch the token store and the cookie attributes, then run each attack and read what it gets.</p>
+        <p class="pep-task-lead" id="task-2-lead">Switch the token store and the cookie attributes, then run each attack and read what it gets. Try the cross-site POST with <code>SameSite=None</code> and <code>Secure</code> ticked, and with another <code>SameSite</code> value.</p>
         <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="stolen"><span>See a token stolen from <code>localStorage</code> and hidden by <code>HttpOnly</code></span><span class="st"></span></li><li data-goal="acts"><span>See that injected script can still act as the user, and that <code>SameSite</code> limits cross-site sending</span><span class="st"></span></li></ul></section>
         <details class="pep-hint" data-pep-hint data-pep-hint-for="task-2" data-pep-hint-order="1" data-section-skip><summary><span>Need a hint?</span><span class="pep-hint__ordinal">Hint 1 of 1 for Activity 2</span></summary><div class="pep-hint__body"><p data-pep-hint-target>The <strong>Cookie attributes</strong> section.</p><p data-pep-hint-step>Change one attribute at a time and rerun the same attack, so you can tie the result to that attribute.</p></div></details>
       </div>
@@ -819,7 +818,7 @@ window.PEP_FN = {
   a2: { lab: (api) => {
         const store = api.$('fieldset[id$="-store"]'); const http = api.$('input[id$="-http"]'); const sec = api.$('input[id$="-sec"]'); const site = api.$('fieldset[id$="-site"]'); const out = api.$('[id$="-out"]');
         let s = {};
-        const say = (t) => { out.textContent = t; if (s.stolen && s.hidden && s.acted && s.crossSent && s.crossBlocked) api.complete('You saw what each choice protects, and what it does not.'); };
+        const say = (t) => { out.textContent = t; api.goals({ stolen: s.stolen && s.hidden, acts: s.acted && s.crossSent && s.crossBlocked }); if (s.stolen && s.hidden && s.acted && s.crossSent && s.crossBlocked) api.complete('You saw what each choice protects, and what it does not.'); };
         api.$('[id$="-read"]').addEventListener('click', () => {
           if (store.value === 'ls') { s.stolen = true; say('localStorage.getItem("token") returns the token.\nThe attacker can send it anywhere and use it later from any machine.'); } else if (http.checked) { s.hidden = true; say('document.cookie does not show an HttpOnly cookie.\nThe token cannot be copied out by script.'); } else { s.stolen = true; say('document.cookie shows the token, because HttpOnly is off.\nThe attacker can copy it.'); }
         });
@@ -1183,6 +1182,11 @@ window.PEP_FN = window.PEP_FN;
     return ka.length === kb.length && ka.every((k) => same(a[k], b[k]));
   }
   const BLOCKED = /(?<![.\w$])(window|globalThis|self|parent|top|frames|eval|Function|XMLHttpRequest|WebSocket|Worker|localStorage|sessionStorage|indexedDB|alert|confirm|prompt|location|navigator|setInterval|requestAnimationFrame)\b(?!\s*:)|\bconstructor\b|\b__proto__\b|(?<![.\w$])import\s*\(/;
+  /* A blocked browser name is fine as the learner's own variable, parameter, function or import. */
+  const OWNABLE = /^(?:self|parent|top|frames|alert|confirm|prompt|location|navigator)$/;
+  const ownName = (name, code) => new RegExp(`\\b(?:const|let|var|function|class)\\s+${name}\\b|\\b(?:const|let|var|import)\\s*[{[][^=;]*\\b${name}\\b|\\b(?:const|let|var)\\s[^;\\n]*,\\s*${name}\\s*=|\\b${name}\\s*=>`).test(code)
+    || new RegExp(`\\([^()]*\\b${name}\\b[^()]*\\)\\s*(?:=>|\\{)`).test(code.replace(/\b(?:if|while|for|switch)\s*\([^()]*\)/g, ' '));
+  const findBlocked = (code) => [...code.matchAll(new RegExp(BLOCKED.source, 'g'))].find((m) => !(m[1] && OWNABLE.test(m[1]) && ownName(m[1], code)));
   const TOKENS = /\/\*[\s\S]*?\*\/|\/\/[^\n]*|'(?:\\.|[^'\\\n])*'|"(?:\\.|[^"\\\n])*"|`(?:\\[\s\S]|[^`\\])*`/g;
   const blank = (m) => m.replace(/[^\n]/g, ' ');
   /* strip: comments and string contents blanked (r.code); bare: comments blanked, strings kept (r.bare).
@@ -1275,9 +1279,10 @@ window.PEP_FN = window.PEP_FN;
     const tick = () => { ticks += 1; if (ticks > 100000) throw Object.assign(new Error('Stopped after 100000 loop passes. Check that the loop can end.'), { pepLimit: true }); };
     const fail = (error) => { if (!r.err) r.err = error; write('error', [`Uncaught ${fmt(error)}`]); };
     const pageSetTimeout = (fn, ms = 0, ...args) => {
+      if (typeof fn === 'string') r.limit = 'Pass setTimeout a function: a string of code is not supported in this practice editor.';
       if (Number(ms) > 2500) { r.limit = 'Timers longer than 2500 ms are not supported in this practice editor.'; ms = 2500; }
       pending += 1;
-      const id = realSetTimeout(() => { pending -= 1; timers.delete(id); try { fn(...args); } catch (error) { fail(error); } }, ms);
+      const id = realSetTimeout(() => { pending -= 1; timers.delete(id); try { if (typeof fn === 'function') fn(...args); } catch (error) { fail(error); } }, ms);
       timers.add(id);
       return id;
     };
@@ -1306,7 +1311,7 @@ window.PEP_FN = window.PEP_FN;
     const problems = [];
     const cleanCode = (code, file) => {
       const clean = strip(code);
-      const blocked = BLOCKED.exec(clean);
+      const blocked = findBlocked(clean);
       if (blocked) {
         const line = clean.slice(0, blocked.index).split('\n').length;
         problems.push({ kind: 'limit', file, line, text: `${(blocked[1] || blocked[0]).trim()} is not supported in this practice editor.` });
@@ -1499,7 +1504,7 @@ window.PEP_FN = window.PEP_FN;
         if (!unchanged && s.soft >= 3 && !s.completed) {
           s.soft = 0;
           handsOn(i, false, '', 'Three runs have stopped on a problem, so this counts as a check that did not pass. Read the Problems row, then open the hint.');
-        } else setFeedback(i, 'info', `The code did not run, so this did not use a try. ${(FN.explainProblem && FN.explainProblem(r.problems[0], def.key)) || 'Read the Problems tab.'}`, 'Not run');
+        } else setFeedback(i, 'info', `The code did not run, so this does not count as an attempt. ${(FN.explainProblem && FN.explainProblem(r.problems[0], def.key)) || 'Read the Problems tab.'}`, 'Not run');
         return;
       }
       const list = [...r.problems];
@@ -1518,7 +1523,7 @@ window.PEP_FN = window.PEP_FN;
       showTab(list.length ? 'problems' : 'output');
       if (unchanged && !verdict.ok) {
         status.textContent = 'Ran the unchanged starter.';
-        setFeedback(i, 'info', 'That was the starter as written, so this did not use a try. Now make your edit and run again.', 'Starter');
+        setFeedback(i, 'info', 'That was the starter as written, so this does not count as an attempt. Now make your edit and run again.', 'Starter');
         return;
       }
       const s = state[i];
@@ -1576,7 +1581,8 @@ window.PEP_FN = window.PEP_FN;
       if (res.note) setFeedback(i, res.kind || 'info', res.note, res.word || 'Note');
       if (state[i].completed) return;
       if (verdict) { state[i].attempts += 1; complete(i, 1, 'success', verdict); return; }
-      if (res.unsupported) return;
+      /* Looking around and finishing one step are not failed checks: only a command that fails, or one marked miss, is. */
+      if (res.unsupported || !(res.miss ?? Boolean(res.err))) return;
       const before = state[i].canContinue;
       failCheck(i);
       if (!before && state[i].canContinue) setFeedback(i, 'info', `${res.note ? `${res.note} ` : ''}${openText(i, 'its checklist is done')}`, res.word || 'Note');
@@ -1648,6 +1654,25 @@ window.PEP_FN = window.PEP_FN;
     if (def.type === 'terminal') impl[i] = setupTerminal(i, a, def);
     if (def.type === 'lab') impl[i] = setupLab(i, a, def);
   });
+
+  /* Bring a new reply into view, and Continue with it when both fit (same rule as the other courses). A control the
+     learner may use again (a simulator button or choice, the practice terminal) must stay in view too, so the page does
+     not move when it cannot. */
+  let lastControl = null;
+  ['click', 'change', 'keydown'].forEach((type) => document.addEventListener(type, (e) => { if (type !== 'keydown' || e.key === 'Enter') lastControl = e.target.closest?.('button, input, textarea, select, label') || null; }, true));
+  function showReply(box) {
+    if (box !== $('[data-pep-feedback]', activities[current - 1]) || !box.textContent.trim() || !box.scrollIntoView || document.activeElement?.id === 'done-h') return;
+    const again = Boolean(lastControl?.isConnected && lastControl.offsetParent && lastControl.closest('.pep-lab, .cmdline') && !lastControl.matches('[data-pep-submit]'));
+    const room = window.innerHeight - 24;
+    const first = again ? lastControl : box;
+    const top = () => first.getBoundingClientRect().top;
+    box.style.scrollMargin = '12px'; next.style.scrollMargin = '12px';
+    if (again && box.getBoundingClientRect().bottom - top() > room) return;
+    box.scrollIntoView({ block: box.offsetHeight > room ? 'start' : 'nearest', inline: 'nearest' });
+    if (!next.hidden && !next.disabled && next.getBoundingClientRect().bottom - top() < room) next.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  }
+  const replies = new MutationObserver((list) => showReply(list[list.length - 1].target));
+  activities.forEach((a) => replies.observe($('[data-pep-feedback]', a), { childList: true }));
 
   /* ---------- navigation, restart, disclosures, print ---------- */
   const activityNumber = (hash) => Number(/^#activity-(\d+)$/.exec(hash)?.[1] || 1);

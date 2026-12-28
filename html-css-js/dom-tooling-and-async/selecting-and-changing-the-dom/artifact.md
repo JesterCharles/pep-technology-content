@@ -85,7 +85,7 @@ The list starts as Milk, Eggs, Bread. Line 2 changes the first item to Tea. Line
 
 The selector string on line 3.
 
-Compare it, letter by letter, with the id of the span in the preview.
+Compare it, letter by letter, with the id of the span in the HTML above.
 
 Another hint Hint 2 of 2 for Activity 5
 
