@@ -104,7 +104,7 @@ Quick reference Close Cheat sheet From a user story to a table design, with gene
 
 ## Sources
 
-Checked against the official PostgreSQL 18 documentation on 2026-12-02. The user story format and the words entity and attribute are common design vocabulary, not PostgreSQL documentation terms; they are listed as unverified in this topic's review record.
+Checked against the official PostgreSQL 18 documentation on 2026-12-02. The user story format and the words entity and attribute are common design vocabulary, not PostgreSQL documentation terms.
 
 - PostgreSQL: Table Basics
 - PostgreSQL: Constraints (primary and foreign keys, many-to-many example)

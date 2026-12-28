@@ -59,15 +59,15 @@ var service = new CustomerService(new InMemoryCustomerRepository());</pre>
         <p><code>JdbcCustomerRepository</code> implements <code>CustomerRepository</code>. Callers see no difference, so only the line that constructs the repository changes.</p>
         <div class="pep-table-wrap"><table class="pep-table">
           <caption class="vh">The in-memory and JDBC repositories compared</caption>
-          <thead><tr><th scope="col"></th><th scope="col"><code>InMemoryCustomerRepository</code></th><th scope="col"><code>JdbcCustomerRepository</code></th></tr></thead>
+          <thead><tr><th scope="col"></th><th scope="col"><code>InMemory<wbr>Customer<wbr>Repository</code></th><th scope="col"><code>Jdbc<wbr>Customer<wbr>Repository</code></th></tr></thead>
           <tbody>
             <tr><th scope="row">Storage</th><td>A <code>HashMap</code> inside the running program</td><td>The <code>customers</code> table in PostgreSQL</td></tr>
             <tr><th scope="row">What <code>save</code> does</th><td>Keeps the customer in the map</td><td>Inserts a row; PostgreSQL generates its id</td></tr>
-            <tr><th scope="row">The line in <code>Main</code></th><td><code>new CustomerService(new InMemoryCustomerRepository())</code></td><td><code>new CustomerService(new JdbcCustomerRepository())</code></td></tr>
+            <tr><th scope="row">The line in <code>Main</code></th><td><code>new CustomerService(new InMemory<wbr>Customer<wbr>Repository())</code></td><td><code>new CustomerService(new Jdbc<wbr>Customer<wbr>Repository())</code></td></tr>
           </tbody>
         </table></div>
         <p>JDBC methods throw the checked <code>SQLException</code>, which the interface does not declare, and a class that implements an interface cannot add a checked exception to its methods. So catch it inside the JDBC class and rethrow an unchecked exception of your own, such as <code>RepositoryException</code>.</p>
-        <p>Mapping runs both ways. <code>save</code> binds fields to the <code>?</code> parameters in placeholder order, counted from 1; <code>findById</code> reads columns into a new object. Here <code>INSERT</code> is <code>"INSERT INTO customers (name, city) VALUES (?, ?)"</code>. Preparing it with <code>Statement.RETURN_GENERATED_KEYS</code> lets <code>ps.getGeneratedKeys()</code> return the generated key after <code>executeUpdate()</code>: move to its row with <code>next()</code>, then read the id PostgreSQL gave the new row.</p>
+        <p>Mapping runs both ways. <code>Customer</code> is a record, so <code>c.name()</code> and <code>c.city()</code> read its fields. <code>save</code> binds fields to the <code>?</code> parameters in placeholder order, counted from 1; <code>findById</code> reads columns into a new object. Here <code>INSERT</code> is <code>"INSERT INTO customers (name, city) VALUES (?, ?)"</code>. Preparing it with <code>Statement.RETURN_GENERATED_KEYS</code> lets <code>ps.getGeneratedKeys()</code> return the generated key after <code>executeUpdate()</code>: move to its row with <code>next()</code>, then read the id PostgreSQL gave the new row.</p>
       </div>
       <section data-pep-where-fits aria-labelledby="on-the-job-2"><h2 id="on-the-job-2">On the job</h2>
         <p data-pep-fit-decision><strong>Decision:</strong> Keep the repository in memory, or back it with a database through JDBC?</p>

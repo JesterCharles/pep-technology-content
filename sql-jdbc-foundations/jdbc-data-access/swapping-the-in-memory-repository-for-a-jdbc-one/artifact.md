@@ -18,7 +18,7 @@
 
 JDBC methods throw the checked `SQLException`, which the interface does not declare, and a class that implements an interface cannot add a checked exception to its methods. So catch it inside the JDBC class and rethrow an unchecked exception of your own, such as `RepositoryException`.
 
-Mapping runs both ways. `save` binds fields to the `?` parameters in placeholder order, counted from 1; `findById` reads columns into a new object. Here `INSERT` is `"INSERT INTO customers (name, city) VALUES (?, ?)"`. Preparing it with `Statement.RETURN_GENERATED_KEYS` lets `ps.getGeneratedKeys()` return the generated key after `executeUpdate()`: move to its row with `next()`, then read the id PostgreSQL gave the new row.
+Mapping runs both ways. `Customer` is a record, so `c.name()` and `c.city()` read its fields. `save` binds fields to the `?` parameters in placeholder order, counted from 1; `findById` reads columns into a new object. Here `INSERT` is `"INSERT INTO customers (name, city) VALUES (?, ?)"`. Preparing it with `Statement.RETURN_GENERATED_KEYS` lets `ps.getGeneratedKeys()` return the generated key after `executeUpdate()`: move to its row with `next()`, then read the id PostgreSQL gave the new row.
 
 | Resource | Holds until it is closed |
 | --- | --- |

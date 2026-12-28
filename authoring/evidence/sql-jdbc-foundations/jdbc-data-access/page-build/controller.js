@@ -328,6 +328,29 @@ addEventListener('afterprint',function(){printOpened.forEach(function(x){x.open=
 
 for(var k=1;k<=N;k++){freshDb(k);drawTables(k);drawDesign(k);syncPrompt(k);liveDraw(k);}
 if(TOPIC.code&&typeof LESSON_EDITOR!=='undefined'&&typeof JDBCHK!=='undefined'){Object.keys(TOPIC.code).forEach(function(k2){mountEditor(+k2);});}
+/* After a press, bring new feedback and an unlocked Continue into view, scrolling as little as possible. A control that is
+   pressed again and again (a terminal line, a statement button) stays in view with its result. */
+var PRESS='.le-run,.runbtn,[data-stmt],[data-live-check],[data-sort-check],[data-builder-check],button[id^="check-"],#next-activity',seenReply='';
+function replyBox(){var f=section(S.step).querySelector('[data-pep-feedback]');return f&&f.textContent.trim()?f:null;}
+function showReply(from,again){var f=replyBox(),o={block:'nearest',inline:'nearest'},h=window.innerHeight,a=d.activeElement;
+  if(!f||!f.scrollIntoView||(a&&/^H[1-6]$/.test(a.tagName))){return;}
+  if(again&&!from.offsetParent){again=false;}
+  var first=again?from:f;f.style.scrollMargin=nextBtn.style.scrollMargin='12px 12px 40px';
+  function top(){return first.getBoundingClientRect().top;}
+  if(again&&f.getBoundingClientRect().bottom-top()>h-24){return;}
+  f.scrollIntoView(f.offsetHeight>h-24?{block:'start',inline:'nearest'}:o);
+  if(!nextBtn.hidden&&!nextBtn.disabled&&nextBtn.getBoundingClientRect().bottom-top()<h-24){nextBtn.scrollIntoView(o);}}
+d.addEventListener('click',function(){var f=replyBox();seenReply=S.step+(f?f.innerHTML:'');},true);
+d.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest(PRESS);if(!b){return;}
+  var f=replyBox(),again=b.hasAttribute('data-stmt')||b.hasAttribute('data-live-check')||b.classList.contains('runbtn');
+  if(b===nextBtn&&!(f&&seenReply.charAt(0)===String(S.step)&&seenReply.slice(1)!==f.innerHTML)){return;}
+  if(again&&f&&seenReply===S.step+f.innerHTML){return;}
+  showReply(b,again);});
+d.addEventListener('keydown',function(e){if(e.key!=='Enter'||e.isComposing||!e.target.closest){return;}
+  if(e.target.closest('.cmdline')){showReply(e.target,true);}
+  else if((e.ctrlKey||e.metaKey)&&e.target.closest('.le')){showReply(e.target,false);}
+  else if(e.target.closest('[data-live]')){showReply(e.target,true);}});
+
 var start=fromHash();
 go(start>=1&&start<=S.unlocked?start:1,'replace',false);
 })();

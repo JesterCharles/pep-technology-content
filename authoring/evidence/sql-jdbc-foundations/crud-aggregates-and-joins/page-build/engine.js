@@ -76,6 +76,9 @@ function problem(line,col,kind,msg){return {line:line,col:col||1,kind:kind,msg:m
 function Limit(msg,line){this.msg=msg;this.line=line;}
 function PgError(msg,detail){this.msg=msg;this.detail=detail||null;}
 function lim(msg,t){throw new Limit(msg,t&&t.line);}
+/* A place where PostgreSQL would stop with a syntax error too. If the statement also uses SQL this editor leaves out
+   (see BEYOND), check() reports it as a limit instead, so correct SQL is never called wrong. */
+function syn(msg,t){var e=new Limit(msg,t.line);e.op=t.op;e.near=t.t==='end'?'at end of input':'at or near "'+(t.t==='str'?"'"+t.v+"'":t.raw||t.v)+'"';throw e;}
 function pgerr(msg,detail){throw new PgError(msg,detail);}
 /* Exact decimals for numeric columns: value = u / 10^s, with u a BigInt. */
 function Num(u,s){this.u=u;this.s=s;}
@@ -106,6 +109,21 @@ function sig(x){return JSON.stringify(x,function(k,v){return typeof v==='bigint'
 function show(v){if(v===null){return '';}if(v instanceof Num){return numStr(v);}if(v===true){return 't';}if(v===false){return 'f';}return String(v);}
 function isNumType(t){return t==='int'||t==='num';}
 
+/* SQL that PostgreSQL accepts and this editor does not read. */
+var BEYOND={},STARTS={};'limit offset fetch for union intersect except window cross right full natural using with collate tablesample overlaps grouping rollup cube array row unknown normalized ilike similar any some symmetric escape lateral recursive materialized ordinality only conflict default within ignore respect merge table isnull notnull'.split(' ').forEach(function(k){BEYOND[k]=1;});
+'show set reset explain analyze vacuum values table call do reindex cluster comment execute prepare deallocate declare savepoint release start end abort lock listen notify refresh merge checkpoint discard fetch move close load reassign security import grant revoke ('.split(' ').forEach(function(k){STARTS[k]=1;});
+function beyond(ts){if(ts[0].t!=='str'&&STARTS[ts[0].v]){return true;}
+  return ts.some(function(t,i){var n=ts[i+1]||{},k0=ts[0].v,w=t.t==='kw'||(t.t==='id'&&!t.q);if(t.t==='str'&&n.t==='str'&&n.line>t.line){return true;}
+    if(t.t==='op'&&t.v==='('&&n.t==='kw'&&(n.v==='all'||n.v==='values'||(k0==='insert'&&n.v==='select'&&!/^[(,]$/.test((ts[i-1]||{}).v)))){return true;}
+    if(t.t==='op'&&t.v==='.'&&(n.t==='kw'||(n.t==='id'&&(ts[i+2]||{}).v==='('))){return true;}/* a schema or a keyword after a dot */
+    if(k0==='select'&&t.t==='kw'&&t.v==='into'&&(ts[i-1]||{}).v!=='insert'){return true;}
+    if(!w){return false;}
+    if(BEYOND[t.v]){return true;}
+    if((t.v==='first'||t.v==='last')&&!(i&&ts[i-1].v==='nulls')){return true;}/* a column or alias with this name */
+    if(t.t==='id'&&n.t==='str'){return true;}/* a typed literal: interval '1 day', E'...' */
+    if(t.v==='at'&&n.v==='time'){return true;}
+    return n.v==='('&&/^(extract|substring|position|trim|overlay|left)$/.test(t.v);});}
+
 /* ---------- Lexer ---------- */
 var KW=('select distinct from where group by having order asc desc nulls first last join inner left outer on as and or not is null true false in exists between like case when then else end insert into values update set delete returning limit offset union intersect except with cross right full natural using all any some window over filter lateral fetch for create drop alter table truncate begin commit rollback grant revoke copy ilike similar').split(' ');
 var KWS={};KW.forEach(function(k){KWS[k]=1;});
@@ -115,17 +133,17 @@ function lex(src){
   while(i<n){var c=src[i],rest;
     if(/\s/.test(c)){adv(1);continue;}
     if(c==='-'&&src[i+1]==='-'){while(i<n&&src[i]!=='\n'){adv(1);}continue;}
-    if(c==='/'&&src[i+1]==='*'){var sl=line;adv(2);while(i<n&&!(src[i]==='*'&&src[i+1]==='/')){adv(1);}if(i>=n){out.push({t:'bad',v:'/*',line:sl,col:1,why:'Close the /* comment with */.'});break;}adv(2);continue;}
+    if(c==='/'&&src[i+1]==='*'){var sl=line;adv(2);while(i<n&&!(src[i]==='*'&&src[i+1]==='/')){adv(1);}if(i>=n){out.push({t:'bad',v:'/*',line:sl,col:1,syn:true,why:'Unterminated /* comment. Close it with */.'});break;}adv(2);continue;}
     var tl=line,tc=col;
     if(c==='\\'&&(col===1||/^\s*$/.test(src.slice(src.lastIndexOf('\n',i-1)+1,i)))){var e=src.indexOf('\n',i);e=e<0?n:e;out.push({t:'meta',v:src.slice(i,e).trim(),line:tl,col:tc});adv(e-i);continue;}
     if(c==="'"){var j=i+1,s='';while(j<n){if(src[j]==="'"){if(src[j+1]==="'"){s+="'";j+=2;continue;}break;}s+=src[j];j++;}
-      if(j>=n){out.push({t:'bad',v:"'",line:tl,col:tc,why:'Close the text value with a matching single quote.'});break;}
+      if(j>=n){out.push({t:'bad',v:"'",line:tl,col:tc,syn:true,why:'Unterminated quoted string. Close the text value with a matching single quote.'});break;}
       out.push({t:'str',v:s,line:tl,col:tc});adv(j+1-i);continue;}
-    if(c==='"'){var k=src.indexOf('"',i+1);if(k<0){out.push({t:'bad',v:'"',line:tl,col:tc,why:'Close the quoted name with a matching double quote.'});break;}
+    if(c==='"'){var k=src.indexOf('"',i+1);if(k<0){out.push({t:'bad',v:'"',line:tl,col:tc,syn:true,why:'Unterminated quoted identifier. Close the quoted name with a matching double quote.'});break;}
       out.push({t:'id',v:src.slice(i+1,k),q:true,line:tl,col:tc});adv(k+1-i);continue;}
     rest=src.slice(i);var m;
     if((m=/^(\d+\.\d*|\.\d+|\d+)/.exec(rest))){out.push({t:m[1].indexOf('.')>=0?'dec':'int',v:m[1],line:tl,col:tc});adv(m[1].length);continue;}
-    if((m=/^[A-Za-z_][A-Za-z_0-9$]*/.exec(rest))){var w=m[0].toLowerCase();out.push({t:KWS[w]?'kw':'id',v:w,line:tl,col:tc});adv(m[0].length);continue;}
+    if((m=/^[A-Za-z_][A-Za-z_0-9$]*/.exec(rest))){var w=m[0].toLowerCase();out.push({t:KWS[w]?'kw':'id',v:w,raw:m[0],line:tl,col:tc});adv(m[0].length);continue;}
     if((m=/^(<>|!=|<=|>=|\|\||::|[-+*\/%=<>(),.;\[\]])/.exec(rest))){out.push({t:'op',v:m[1],line:tl,col:tc});adv(m[1].length);continue;}
     out.push({t:'bad',v:c,line:tl,col:tc,why:'The character '+c+' is outside this practice editor.'});adv(1);}
   return out;}
@@ -137,8 +155,8 @@ Parser.prototype={
   next:function(){return this.ts[this.i++]||this.peek();},
   is:function(v,k){var p=this.peek(k);return (p.t==='kw'||p.t==='op')&&p.v===v;},
   eat:function(v){if(this.is(v)){this.i++;return true;}return false;},
-  want:function(v,msg){if(!this.eat(v)){var p=this.peek();lim(msg||('Expected '+v.toUpperCase()+(p.t==='end'?' before the end of the statement.':' near "'+p.v+'".')),p);}},
-  ident:function(what){var p=this.peek();if(p.t==='id'){this.i++;return p.v;}lim('Expected '+what+(p.t==='end'?' before the end of the statement.':' near "'+p.v+'".'),p);},
+  want:function(v,msg){if(!this.eat(v)){var p=this.peek();syn(msg||('Expected '+v.toUpperCase()+' here.'),p);}},
+  ident:function(what){var p=this.peek();if(p.t==='id'){this.i++;return p.v;}syn('Expected '+what+' here.',p);},
   statement:function(){var p=this.peek(),st;
     if(this.is('select')){st=this.select();}
     else if(this.is('insert')){st=this.insert();}
@@ -148,11 +166,12 @@ Parser.prototype={
     else if(p.t==='kw'&&/^(create|drop|alter|truncate)$/.test(p.v)){lim(p.v.toUpperCase()+' is not available here: this practice editor works only on the tables shown.',p);}
     else if(p.t==='kw'&&/^(begin|commit|rollback)$/.test(p.v)){lim('Transactions are outside this practice editor; each statement here runs on its own.',p);}
     else if(p.t==='kw'&&p.v==='copy'){lim('COPY runs on the database server and reads server files, so it is not available in this practice editor.',p);}
-    else{lim('This practice editor runs SELECT, INSERT, UPDATE and DELETE statements; it could not read one starting "'+p.v+'".',p);}
-    if(this.peek().t!=='end'){var q=this.peek();lim('This practice editor could not read the statement near "'+q.v+'". Check the commas, keywords and brackets.',q);}
+    else{syn('Start with SELECT, INSERT, UPDATE or DELETE.',p);}
+    if(this.peek().t!=='end'){var q=this.peek();if(q.v==='.'&&q.t==='op'){lim('Write the table name without a schema in front in this practice editor.',q);}syn('Check the commas, keywords and brackets.',q);}
     return st;},
   select:function(){var tok=this.peek();this.want('select');var q={type:'select',line:tok.line,distinct:false,items:[],from:[],where:null,group:[],having:null,order:[]};
     if(this.eat('distinct')){if(this.is('on')){lim('DISTINCT ON is outside this practice editor.',this.peek());}q.distinct=true;}else{this.eat('all');}
+    if(this.is('from')||this.peek().t==='end'){lim('Name at least one column after SELECT.',this.peek());}
     q.items=this.items();
     if(this.eat('from')){q.from=this.fromList();}
     if(this.eat('where')){q.where=this.expr();}
@@ -200,14 +219,14 @@ Parser.prototype={
     if(this.eat('values')){st.rows=[];do{this.want('(','Put each row of VALUES in parentheses.');var r=[];do{r.push(this.is('default')?lim('DEFAULT is outside this practice editor.',this.peek()):this.expr());}while(this.eat(','));this.want(')');st.rows.push(r);}while(this.eat(','));}
     else if(this.is('select')){st.query=this.select();}
     else if(this.is('default')){lim('DEFAULT VALUES is outside this practice editor.',this.peek());}
-    else{lim('After the table and columns, write VALUES or a SELECT.',this.peek());}
+    else{syn('After the table and columns, write VALUES or a SELECT.',this.peek());}
     if(this.is('on')){lim('ON CONFLICT is outside this practice editor.',this.peek());}
     if(this.eat('returning')){st.returning=this.items();}
     return st;},
   update:function(){var tok=this.peek();this.want('update');var st={type:'update',line:tok.line,table:this.ident('a table name'),alias:null,sets:[],where:null,returning:null};
     if(this.eat('as')){st.alias=this.ident('a name');}else if(this.peek().t==='id'){st.alias=this.next().v;}
     this.want('set','UPDATE needs SET, then column = value.');
-    do{var c=this.ident('a column name');if(this.is('.')){lim('In SET, name the column alone, without a table prefix.',this.peek());}this.want('=','In SET, write column = value.');st.sets.push({col:c,e:this.expr()});}while(this.eat(','));
+    do{if(this.is('(')){lim('SET with a list of columns in brackets is outside this practice editor.',this.peek());}var c=this.ident('a column name');if(this.is('.')){lim('In SET, name the column alone, without a table prefix.',this.peek());}this.want('=','In SET, write column = value.');st.sets.push({col:c,e:this.expr()});}while(this.eat(','));
     if(this.is('from')){lim('UPDATE ... FROM is outside this practice editor.',this.peek());}
     if(this.eat('where')){st.where=this.expr();}
     if(this.eat('returning')){st.returning=this.items();}
@@ -228,13 +247,13 @@ Parser.prototype={
       if(this.eat('null')){a={op:neg?'isnotnull':'isnull',a:a};}
       else if(this.is('true')||this.is('false')){lim('IS TRUE and IS FALSE are outside this practice editor.',this.peek());}
       else if(this.is('distinct')){lim('IS DISTINCT FROM is outside this practice editor.',this.peek());}
-      else{lim('After IS, write NULL or NOT NULL.',this.peek());}}
+      else{syn('After IS, write NULL or NOT NULL.',this.peek());}}
     return a;},
   cmp:function(){var a=this.pred();var p=this.peek();
     if(p.t==='op'&&/^(=|<>|!=|<|<=|>|>=)$/.test(p.v)){this.next();
       if(this.is('any')||this.is('all')||this.is('some')){lim('ANY, ALL and SOME are outside this practice editor.',this.peek());}
       a={op:p.v==='!='?'<>':p.v,a:a,b:this.pred()};
-      var q=this.peek();if(q.t==='op'&&/^(=|<>|!=|<|<=|>|>=)$/.test(q.v)){lim('Join two comparisons with AND or OR.',q);}}
+      var q=this.peek();if(q.t==='op'&&/^(=|<>|!=|<|<=|>|>=)$/.test(q.v)){syn('Join two comparisons with AND or OR.',q);}}
     return a;},
   pred:function(){var a=this.other();
     for(;;){var neg=false,save=this.i;
@@ -264,12 +283,12 @@ Parser.prototype={
       if(this.is('(')){return this.call(p);}
       if(this.is('.')){this.next();var c=this.peek();if(c.t==='op'&&c.v==='*'){lim('Use table.* only directly in the select list.',c);}var cn=this.ident('a column name after the dot');return {col:cn,qual:p.v,line:p.line};}
       return {col:p.v,line:p.line};}
-    if(p.t==='end'){lim('The statement ends too early; something is missing after the last word.',p);}
-    if(p.t==='kw'){lim('This practice editor could not read the statement near "'+p.v+'". Check the keyword order, commas and brackets.',p);}
-    lim('This practice editor could not read the statement near "'+p.v+'".',p);},
+    if(p.t==='end'){syn('Something is missing after the last word.',p);}
+    if(p.t==='kw'){syn('Check the keyword order, commas and brackets.',p);}
+    var pv=this.ts[this.i-2]||{};if(p.t==='op'&&pv.t==='op'&&pv.v==='='&&(p.v==='='||p.v==='<')){syn(p.v==='='?'In SQL, one = compares two values.':'Write <= for "at most".',{t:'none',line:p.line,op:'='+p.v});}syn('Check the commas, keywords and brackets.',p);},
   caseExpr:function(){var c={op:'case',subject:null,whens:[],els:null};
     if(!this.is('when')){c.subject=this.expr();}
-    if(!this.is('when')){lim('CASE needs at least one WHEN ... THEN.',this.peek());}
+    if(!this.is('when')){syn('CASE needs at least one WHEN ... THEN.',this.peek());}
     while(this.eat('when')){var w=this.expr();this.want('then','Each WHEN needs THEN and a result.');c.whens.push({w:w,t:this.expr()});}
     if(this.eat('else')){c.els=this.expr();}
     this.want('end','Close the CASE expression with END.');return c;},
@@ -547,16 +566,21 @@ function table(res){var w=res.cols.map(function(c,i){return Math.max(Array.from(
 
 /* ---------- Adapter interface for the lesson-editor shell ---------- */
 function check(src){var ts=lex(String(src).replace(/\r\n?/g,'\n')),problems=[],program=[];
-  ts.forEach(function(t){if(t.t==='bad'){problems.push(problem(t.line,t.col,'limit',t.why));}});
+  ts.forEach(function(t){if(t.t==='bad'){problems.push(problem(t.line,t.col,t.syn&&!/\bE'/i.test(src)?'error':'limit',t.why));}});
   if(problems.length){return {problems:problems,program:[]};}
   split(ts).forEach(function(stmt){var first=stmt[0];
     if(first.t==='meta'){var cmd=first.v.split(/\s+/)[0];problems.push(problem(first.line,1,'limit',cmd==='\\copy'?'\\copy is a psql command that reads a file on your computer; this practice editor has no files or psql, so run it in psql itself.':cmd+' is a psql command, not SQL; it is not available in this practice editor.'));return;}
     try{var st=new Parser(stmt).statement();st.text=null;st.line=first.line;program.push(st);}
-    catch(e){if(e instanceof Limit){problems.push(problem(e.line||first.line,1,'limit',e.msg));}else{throw e;}}});
-  if(!program.length&&!problems.length){problems.push(problem(1,1,'limit','Write at least one SQL statement, ending with a semicolon.'));}
+    catch(e){if(!(e instanceof Limit)){throw e;}
+      if(!e.near){problems.push(problem(e.line||first.line,1,'limit',e.msg));}
+      else if(beyond(stmt)){problems.push(problem(e.line||first.line,1,'limit','This practice editor cannot read this statement; it stopped '+e.near+'. '+e.msg));}
+      else if(e.op){problems.push(problem(e.line||first.line,1,'error','operator does not exist: '+e.op+'. '+e.msg));}
+      else{problems.push(problem(e.line||first.line,1,'error','syntax error '+e.near+'. '+e.msg));}}});
   return {problems:problems,program:program};}
 function notRun(problems){return {status:'limit',lines:['Not run: '+problems.length+' item'+(problems.length===1?'':'s')+' under Problems to fix first.'],summary:'Not run. '+problems.length+' problem'+(problems.length===1?'':'s')+' still open.',outcomes:[]};}
-function run(program,schema){var db=cloneDb(schema),ev=new Evaluator(db),lines=[],outcomes=[],errors=0;
+/* A file with only comments is not a problem until Run is pressed. */
+function noRun(){return {status:'empty',lines:['No SQL statement to run yet.'],summary:'No statement to run yet.',outcomes:[]};}
+function run(program,schema){if(!program.length){return noRun();}var db=cloneDb(schema),ev=new Evaluator(db),lines=[],outcomes=[],errors=0;
   program.forEach(function(st){var o={type:st.type,line:st.line,st:st};
     try{if(st.type==='select'){var r=ev.select(st,new Ctx(db,null));o.res=r;lines=lines.concat(table(r));if(!r.ordered&&r.rows.length>1){lines.splice(lines.length-1,0,'(no ORDER BY: PostgreSQL does not promise this row order)');}}
       else{var x=st.type==='insert'?execInsert(ev,st):st.type==='update'?execUpdate(ev,st):execDelete(ev,st);o.tag=x.tag;o.count=x.count;o.ret=x.ret;o.changed=x.changed||[];o.old=x.old||[];

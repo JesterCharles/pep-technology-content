@@ -21,6 +21,8 @@ FROM scores
 WINDOW w AS (PARTITION BY team ORDER BY points DESC);
 ```
 
+`WINDOW w AS (…)` names a window once so several functions can share it. The practice editor leaves this out: there, write the brackets after each `OVER`.
+
 | Function | Tied rows | The row after a tie |
 | --- | --- | --- |
 | `ROW_NUMBER` | Different numbers, in an order PostgreSQL does not promise | Counts on 1, 2, 3 and never repeats |

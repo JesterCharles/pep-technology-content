@@ -63,6 +63,7 @@ sql:{
     if(femi&&fromData){done.anti=true;}
     else if(femi){notes.push('The row is right, but find it by checking <code>enrollments</code>, under the second TODO: a LEFT JOIN with an IS NULL test, or NOT EXISTS, as in the reading.');}
     else if(rows.length>6){notes.push('Output shows every enrollment, so nothing removes the matched rows yet. After the join, add a WHERE line with an IS NULL test on the enrollments key.');}
+    else if(rows.length===6&&o.st.from.some(function(f){return f.on&&H.nodes(f.on,function(x){return x.op==='isnull';}).length;})){notes.push('Output shows every student: the IS NULL test sits in <code>ON</code>, which only decides what matches, and a LEFT JOIN keeps every student either way. Move that test to a <code>WHERE</code> line after the join.');}
     else if(rows.length===6){notes.push('Output shows every student, so nothing removes the students who have an enrollment yet. Under the second TODO, add a LEFT JOIN with an IS NULL test, or a NOT EXISTS test.');}
     else if(!rows.length){notes.push('No rows came back. With LEFT JOIN, check that students is on the left and that IS NULL tests a column from enrollments. With NOT EXISTS, check that the inner WHERE compares the enrollment\'s student_id with the outer student\'s.');}
     else if(H.nodes(o.st.where,function(x){return x.op==='isnull'&&x.a&&x.a.col==='grade';}).length){notes.push('A real enrollment can have a NULL grade, so a NULL there does not mean “no match”. In your WHERE line, test the enrollments key with IS NULL instead.');}

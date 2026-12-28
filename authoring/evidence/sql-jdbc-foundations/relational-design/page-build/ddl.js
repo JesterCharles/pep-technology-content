@@ -375,13 +375,14 @@ function check(src){var ts=lex(String(src).replace(/\r\n?/g,'\n')),problems=[],p
   ts.forEach(function(t){if(t.t==='bad'){problems.push(problem(t.line,t.col,t.syn?'error':'limit',t.why));}});
   if(problems.length){return {problems:problems,program:[]};}
   split(ts).forEach(function(stmt){var first=stmt[0];
-    try{var st=new P(stmt).statement();st.line=first.line;if(stmt.open){problems.push(problem(stmt[stmt.length-1].line,1,'error','syntax error at end of input. End this statement with a semicolon.'));return;}program.push(st);
+    try{var st=new P(stmt).statement();st.line=first.line;program.push(st);
       if(st.empty){problems.push(problem(st.line,1,'hint','The table '+st.table+' has no columns yet: write its columns inside the brackets.'));}}
     catch(e){if(e instanceof Limit){problems.push(problem(e.line||first.line,1,'limit',e.msg));}
       else if(e instanceof Syntax){problems.push(problem(e.line||first.line,1,'error',(e.near?'syntax error at or near "'+e.near+'". ':'syntax error at end of input. ')+e.msg));}else{throw e;}}});
-  if(!program.length&&!problems.length){problems.push(problem(1,1,'limit','Write at least one SQL statement, ending with a semicolon.'));}
   return {problems:problems,program:program};}
-function run(program,schema){var db=cloneDb(schema),lines=[],outcomes=[],errors=0;
+/* A file with only comments is not a problem until Run is pressed. */
+function noRun(){return {status:'empty',lines:['No SQL statement to run yet.'],summary:'No statement to run yet.',outcomes:[]};}
+function run(program,schema){if(!program.length){return noRun();}var db=cloneDb(schema),lines=[],outcomes=[],errors=0;
   program.forEach(function(st){var o={type:st.type,line:st.line,st:st};
     try{if(st.type==='create'){o.table=st.table;var note=createTable(db,st);if(note){lines.push(note);}else{o.tag='CREATE TABLE';lines.push('CREATE TABLE');}}
       else if(st.type==='insert'){var x=execInsert(db,st);o.tag=x.tag;o.table=st.table;lines.push(x.tag);}

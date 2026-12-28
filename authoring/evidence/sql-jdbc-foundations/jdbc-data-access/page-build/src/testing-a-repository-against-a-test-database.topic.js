@@ -207,7 +207,7 @@ mcq:{
    hint:'Compare the actual value with the stored data: stored right but read wrong points at the mapping; no rows at all points at the WHERE value.'},
   B:{correct:'a',
    why:{a:'the setter binds the literal text "city" instead of the city variable.',
-    b:'The seed has two Leeds rows, and test 1 read one back, so the data is there.',
+    b:'The seed has two Leeds rows, and the test in the first question read one of them back, so the data is there.',
     c:'Mapping cannot turn rows into no rows: the query matched nothing. Look at the value bound to the ?.'}}},
 },
 tasks:{

@@ -141,7 +141,7 @@ Quick reference Close Cheat sheet CREATE TABLE syntax, types and constraints, wi
 
 ## Sources
 
-Checked against the official PostgreSQL 18 documentation on 2026-12-02. The error lines quoted in activity 4 follow messages recorded from a real PostgreSQL 18 server; the card-number line uses the same wording for its own column. The practice editor uses PostgreSQL's wording and default constraint names, and leaves out psql's LINE and caret lines. The manual says only that the system chooses a constraint's name, so the naming pattern is listed as unverified in this topic's review record.
+Checked against the official PostgreSQL 18 documentation on 2026-12-02. The error lines quoted in activity 4 follow messages recorded from a real PostgreSQL 18 server; the card-number line uses the same wording for its own column. The practice editor uses PostgreSQL's wording and default constraint names, and leaves out psql's LINE and caret lines. The manual says only that the system chooses a constraint's name, so read the naming pattern as what the server does today, not as a promise.
 
 - PostgreSQL reference: CREATE TABLE
 - PostgreSQL: Data Types
