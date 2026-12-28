@@ -25,7 +25,7 @@ choice:{
  "3":{"goal":["picked"],
   "retry":"Check which tool estimates before building and which one looks back by tag, then what joins several accounts into one bill.",
   "groups":[{"name":"a3-choice","label":"Tools","want":"d","why":{
-   "a":"Budgets warns about spend against an amount you set. To see what a tag spent last quarter, activate the tag and filter Cost Explorer.",
+   "a":"Budgets warns about spend against an amount you set. To see what a tag spent last quarter, activate the tag and filter Cost Explorer. If the tag was not active then, also request a backfill, which covers up to 12 months.",
    "b":"Cost Explorer shows costs that already exist, so it cannot price a staging setup no one has built. Pricing Calculator does that, and it does not produce line items for finance.",
    "c":"A Savings Plan is a way to pay less for compute, not a way to join bills. Consolidated billing in AWS Organizations gives one bill for several accounts.",
    "d":"Pricing Calculator estimates before building, activated tags let Cost Explorer show the checkout team's spend, consolidated billing joins the accounts, and Cost and Usage Reports deliver detailed line items."}}]},

@@ -11,6 +11,8 @@
 
 Your team plans to move the shop stack from two rented servers to AWS. Step one: run the same Spring Boot jar on Amazon EC2 virtual servers, with no code changes, to get out of the old data center fast. Later steps would move PostgreSQL to a managed database.
 
+Four common migration strategies: rehost moves an application as it is, replatform swaps a part for a managed service, refactor changes the code to use cloud features, and repurchase replaces the application with a product you buy.
+
 An architect reviews the plan against the AWS Well-Architected Framework, whose six pillars are operational excellence, security, reliability, performance efficiency, cost optimization and sustainability. One comment reads:
 
 “Stop the staging servers at night and size the production servers from measured CPU, not guesses, so the monthly bill stops paying for idle capacity.”

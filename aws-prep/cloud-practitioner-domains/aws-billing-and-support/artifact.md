@@ -92,7 +92,7 @@ Close
 | Pricing Calculator / Budgets / Cost Explorer | Estimate before building / alert ahead / analyze past and forecast |
 | Tags / Cost and Usage Reports | Activated tags sort costs / most detailed line items, as files in S3 |
 | Support plans | Basic, Business Support+ (production), Enterprise (business-critical), Unified Operations (mission-critical) |
-| SQS / SNS | Queue for one consumer / one message pushed to many subscribers |
+| SQS / SNS | Queue, each message handled by one consumer / one message pushed to many subscribers |
 
 ## Static interaction alternatives
 
