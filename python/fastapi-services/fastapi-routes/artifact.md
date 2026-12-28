@@ -24,7 +24,9 @@ class ParcelIn(BaseModel):
     qty: int
 
 @app.get("/parcels/{parcel_id}")
-def read_parcel(parcel_id: int, size: int = 10): ...
+def read_parcel(
+    parcel_id: int, size: int = 10,
+): ...
 
 @app.post("/parcels", status_code=201)
 def create_parcel(parcel: ParcelIn): ...
@@ -41,7 +43,8 @@ client = TestClient(app)
 def test_rejects_non_integer_id():
     response = client.get("/boxes/abc")
     assert response.status_code == 422
-    assert response.json()["detail"][0]["loc"] == ["path", "box_id"]
+    error = response.json()["detail"][0]
+    assert error["loc"] == ["path", "box_id"]
 ```
 
 Write the decorator, then the signature; FastAPI builds the validation from them. Set the success code on the decorator with `status_code=201` when a route creates something.

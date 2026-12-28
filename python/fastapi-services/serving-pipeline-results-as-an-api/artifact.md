@@ -15,9 +15,12 @@ In Spring Boot, a DTO kept internal columns out and `Pageable` carried page and 
 Page with `limit` and `offset` query parameters, and bound them with `Query` (`ge=1` means at least 1, `le=50` at most 50; a value outside gets 422), so one request cannot ask for everything. Pass them to SQL as parameters: `LIMIT %s OFFSET %s`. For one record that does not exist, the route stops with an HTTP error: a 404 status and a clear detail.
 
 ```
-@app.get("/results", response_model=list[ResultOut])
-def list_results(limit: int = Query(25, ge=1, le=50),
-                 offset: int = Query(0, ge=0)):
+@app.get("/results",
+         response_model=list[ResultOut])
+def list_results(
+    limit: int = Query(25, ge=1, le=50),
+    offset: int = Query(0, ge=0),
+):
     ...
 ```
 
@@ -27,28 +30,33 @@ In tests, `app.dependency_overrides[get_db] = fake_db` replaces it, so no databa
 
 ```
 def get_db():
-    with psycopg.connect(os.environ["DATABASE_URL"]) as conn:
+    url = os.environ["DATABASE_URL"]
+    with psycopg.connect(url) as conn:
         yield conn
 
-app.dependency_overrides[get_db] = lambda: FakeDb()
+app.dependency_overrides[get_db] = (
+    lambda: FakeDb())
 try:
-    assert client.get("/results/9").status_code == 404
+    response = client.get("/results/9")
+    assert response.status_code == 404
 finally:
     app.dependency_overrides.clear()
 ```
 
 A missing record is a normal outcome, and the client should learn it clearly. An `HTTPException` stops the function and sends its status code and detail as the response. Returning `None` would instead attempt a validation of nothing against your response model.
 
-Fetch with a parameter, not a formatted string. The `db` argument below comes from a dependency, covered next. This example limits the fields; the exception line shows the form for a different case.
+Fetch with a parameter, not a formatted string. The `db` argument below comes from a dependency, covered in activity 3. This example limits the fields; the exception line shows the form for a different case.
 
 ```
-@app.get("/users/{user_id}", response_model=UserOut)
+@app.get("/users/{user_id}",
+         response_model=UserOut)
 def read_user(user_id: int, db=Depends(get_db)):
     row = db.fetch_user(user_id)
     return row
 
 if account.frozen:
-    raise HTTPException(status_code=409, detail="Account is frozen")
+    raise HTTPException(
+        status_code=409, detail="Account frozen")
 ```
 
 ## Recap

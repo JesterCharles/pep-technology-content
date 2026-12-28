@@ -30,7 +30,8 @@ class FakeClient:
 
 def test_retry_then_valid():
     client = FakeClient(["not json", GOOD_JSON])
-    assert enrich_one(client, "tag this") is not None
+    tag = enrich_one(client, "tag this")
+    assert tag is not None
 ```
 
 The enrichment step calls the model, validates the text, and returns on the first valid result. A `for` loop with `range` bounds the attempts. `model_validate_json` raises `ValidationError` for invalid JSON as well as for a wrong shape, so one `except` covers both.

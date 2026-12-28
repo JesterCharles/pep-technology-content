@@ -550,7 +550,9 @@ pre.code .cm { color: var(--pep-text-muted); }
 [data-pep-teaching] > pre.code, [data-pep-teaching] > .pep-table-wrap { margin: 0 0 12px; }
 .pep-hint__body details[data-pep-hint] { margin-top: 8px; background: var(--pep-page); }
 #lesson summary { min-height: 44px; }
-[data-pep-teaching] .pep-table td code { white-space: normal; }
+[data-pep-teaching] .pep-table td code { white-space: normal; overflow-wrap: break-word; }
+[data-pep-teaching] .pep-table tbody th { white-space: normal; }
+[data-pep-teaching] .pep-table tbody th code { white-space: nowrap; overflow-wrap: normal; }
 .model.positions-fig { padding: 0; }
 .datascroll { max-width: 100%; overflow-x: auto; }
 .pep-mcq .row { margin-top: 12px; }
@@ -570,6 +572,7 @@ pre.code .hl { background: var(--pep-accent-soft); outline: 2px solid var(--pep-
 .out .e { color: var(--pep-danger); }
 .pair { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; }
 .pair > div { min-width: 0; }
+.pair--stack { grid-template-columns: minmax(0, 1fr); }
 .pair p { margin: 0 0 4px; font: 600 13px/20px var(--pep-font-sans); color: var(--pep-text-muted); }
 .pair pre.code { overflow-x: auto; }
 @media (max-width: 760px) { .pair { grid-template-columns: minmax(0, 1fr); } }
@@ -748,7 +751,7 @@ print(qty)</code></legend>
         <section class="pep-checklist" data-pep-activity-checks><ul class="goals"><li data-goal="drop"><span>A run where lower-level messages are dropped</span><span class="st"></span></li><li data-goal="all"><span>A run that shows every message</span><span class="st"></span></li><li data-goal="tb"><span>A caught exception logged with its traceback</span><span class="st"></span></li></ul></section>
       </div>
       <figure class="model" data-pep-model aria-labelledby="a3-model"><figcaption id="a3-model">The two files; the threshold is set by <code>basicConfig</code> in <code>app.py</code></figcaption>
-      <div class="pair"><div><p>inventory.py</p><pre class="code">import logging
+      <div class="pair pair--stack"><div><p>inventory.py</p><pre class="code">import logging
 logger = logging.getLogger(__name__)
 def parse_qty(text):
     try:
@@ -1121,7 +1124,7 @@ return {id:'python-scaffold',version:'3',make:make,validate:validate};
 })();
 /* /lesson-editor scaffold-adapter.js */
 /* Topic data */
-var TOPIC={"predict":{"correct":"b","why":{"a":"Python never turns bad text into <code>0</code>; it raises an error.","b":"Calling <code>int()</code> on text that is not a whole number raises <code>ValueError</code>, and the program stops there.","c":"That is Java's name; Python's <code>int()</code> raises <code>ValueError</code>.","d":"Nothing is printed: the error stops the program before <code>print</code> runs."}},"editors":{},"mcq":{"4":{"correct":"b","why":{"a":"Python has no <code>throws</code> clause; this is a <code>SyntaxError</code>.","b":"A custom exception class, raised with a clear message.","c":"A string is not an exception: <code>TypeError: exceptions must derive from BaseException</code>.","d":"Returning the object does not raise it; the caller carries on as if nothing went wrong."},"miss":{"a":"There is no <code>throws</code> in Python; the line is a <code>SyntaxError</code>.","c":"Only exception objects can be raised; a string gives a <code>TypeError</code>.","d":"<code>return</code> hands back an object quietly; only <code>raise</code> signals the error."},"hint":"Which option defines an exception type and actually raises it?","okNote":"<p>Subclass <code>Exception</code> and <code>raise</code> an instance with a clear message; no <code>throws</code> clause is needed.</p>","retry":{"correct":"b","why":{"a":"Python checks nothing about catching when a module loads.","b":"There are no checked exceptions; uncaught ones propagate.","c":"Python has no <code>throws</code> clause.","d":"Any class derived from <code>Exception</code> can be raised."},"reveal":"Nothing forces a caller to catch: an uncaught exception travels up and stops the program with a traceback."}}},"custom":{}};
+var TOPIC={"predict":{"correct":"b","why":{"a":"Python never turns bad text into <code>0</code>; it raises an error.","b":"Calling <code>int()</code> on text that is not a whole number raises <code>ValueError</code>, and the program stops there.","c":"That is Java's name; Python's <code>int()</code> raises <code>ValueError</code>.","d":"Nothing is printed: the error stops the program before <code>print</code> runs."}},"editors":{},"mcq":{"4":{"correct":"b","why":{"a":"Python has no <code>throws</code> clause; this is a <code>SyntaxError</code>.","b":"A custom exception class, raised with a clear message.","c":"A string is not an exception: <code>TypeError: exceptions must derive from BaseException</code>.","d":"Returning the object does not raise it; the caller carries on as if nothing went wrong."},"miss":{"a":"There is no <code>throws</code> in Python; the line is a <code>SyntaxError</code>.","c":"Only exception objects can be raised; a string gives a <code>TypeError</code>.","d":"<code>return</code> hands back an object quietly; only <code>raise</code> signals the error."},"hint":"Python has no checked exceptions. What happens to an exception that no caller catches?","okNote":"<p>Subclass <code>Exception</code> and <code>raise</code> an instance with a clear message; no <code>throws</code> clause is needed.</p>","retry":{"correct":"b","why":{"a":"Python checks nothing about catching when a module loads.","b":"There are no checked exceptions; uncaught ones propagate.","c":"Python has no <code>throws</code> clause.","d":"Any class derived from <code>Exception</code> can be raised."},"reveal":"Nothing forces a caller to catch: an uncaught exception travels up and stops the program with a traceback."}}},"custom":{}};
 TOPIC.editors[5]={"root":"iled","file":"inventory.py","starter":"import logging\nlogger = logging.getLogger(__name__)\nclass OutOfStock(Exception):\n    pass\n\ndef reserve(requested, left):\n    try:\n        if requested > left:\n            # TODO: Raise OutOfStock with a message.\n            ___\n    # TODO: Handle OutOfStock and log its traceback.\n    ___\n    # TODO: Add else (log INFO) and finally (log DEBUG).\n    ___\n","fallback":"Coding activity: complete inventory.py. Keep the supplied lines. When stock is short, raise the custom OutOfStock error with a message; handle that error and log it with its traceback; then add a branch that logs at INFO when nothing was raised and a branch that always logs at DEBUG. Run checks only the structure of these parts.","passMsg":"Every check is met.","missMsg":null,"calls":{"successLines":["Found OutOfStock raised with a message when stock is short.","Found a handler for OutOfStock that logs the traceback.","Found else and finally logging at INFO and DEBUG."],"summary":"Exception flow and module logging found in their supplied structure."},"messages":[["^Expected here: the logging import\\.[\\s\\S]*$","This line differs from the starter's own line. Reset code restores the starter."],["^Still needed after this line: the logging import\\.$","A line the starter supplies is missing after this line. Reset code restores the starter."],["^Expected here: the module logger at top level\\.[\\s\\S]*$","This line differs from the starter's own line. Reset code restores the starter."],["^Still needed after this line: the module logger at top level\\.$","A line the starter supplies is missing after this line. Reset code restores the starter."],["^Expected here: the supplied OutOfStock class\\.[\\s\\S]*$","This line differs from the starter's own line. Reset code restores the starter."],["^Still needed after this line: the supplied OutOfStock class\\.$","A line the starter supplies is missing after this line. Reset code restores the starter."],["^Expected here: the OutOfStock class body\\.[\\s\\S]*$","This line differs from the starter's own line. Reset code restores the starter."],["^Still needed after this line: the OutOfStock class body\\.$","A line the starter supplies is missing after this line. Reset code restores the starter."],["^Expected here: the supplied reserve function\\.[\\s\\S]*$","This line differs from the starter's own line. Reset code restores the starter."],["^Still needed after this line: the supplied reserve function\\.$","A line the starter supplies is missing after this line. Reset code restores the starter."],["^Expected here: try inside reserve\\.[\\s\\S]*$","This line differs from the starter's own line. Reset code restores the starter."],["^Still needed after this line: try inside reserve\\.$","A line the starter supplies is missing after this line. Reset code restores the starter."],["^Expected here: the stock check inside try\\.[\\s\\S]*$","This line differs from the starter's own line. Reset code restores the starter."],["^Still needed after this line: the stock check inside try\\.$","A line the starter supplies is missing after this line. Reset code restores the starter."],["^Expected here: raise OutOfStock with a message\\.[\\s\\S]*$","Expected here: the first TODO, raising the custom error with a message. If this line already does that another valid way, this practice editor does not recognise that form."],["^Still needed after this line: raise OutOfStock with a message\\.$","Still needed after this line: the first TODO, raising the custom error with a message."],["^Expected here: except OutOfStock aligned with try\\.[\\s\\S]*$","Expected here: the second TODO, a handler for the custom error, lined up with try. If this line already does that another valid way, this practice editor does not recognise that form."],["^Still needed after this line: except OutOfStock aligned with try\\.$","Still needed after this line: the second TODO, a handler for the custom error, lined up with try."],["^Expected here: logger\\.exception inside the handler\\.[\\s\\S]*$","Expected here: inside the handler, a log call that records the traceback. If this line already does that another valid way, this practice editor does not recognise that form."],["^Still needed after this line: logger\\.exception inside the handler\\.$","Still needed after this line: inside the handler, a log call that records the traceback."],["^Expected here: else aligned with try\\.[\\s\\S]*$","Expected here: the third TODO's branch that runs only when try raised nothing, lined up with try. If this line already does that another valid way, this practice editor does not recognise that form."],["^Still needed after this line: else aligned with try\\.$","Still needed after this line: the third TODO's branch that runs only when try raised nothing, lined up with try."],["^Expected here: the supplied success action inside else\\.[\\s\\S]*$","Expected here: inside that branch, a log message at INFO level. If this line already does that another valid way, this practice editor does not recognise that form."],["^Still needed after this line: the supplied success action inside else\\.$","Still needed after this line: inside that branch, a log message at INFO level."],["^Expected here: finally aligned with try\\.[\\s\\S]*$","Expected here: the third TODO's branch that always runs, lined up with try. If this line already does that another valid way, this practice editor does not recognise that form."],["^Still needed after this line: finally aligned with try\\.$","Still needed after this line: the third TODO's branch that always runs, lined up with try."],["^Expected here: the supplied cleanup action inside finally\\.[\\s\\S]*$","Expected here: inside that branch, a log message at DEBUG level. If this line already does that another valid way, this practice editor does not recognise that form."],["^Still needed after this line: the supplied cleanup action inside finally\\.$","Still needed after this line: inside that branch, a log message at DEBUG level."],["^Catch OutOfStock by name here:[\\s\\S]*$","This handler catches every error, so it would also hide unrelated bugs. Catch only the error this code raises."],["^logger\\.error on its own leaves out the traceback:[\\s\\S]*$","This log call leaves out the traceback. Use the logger call from activity 3 that records it."],["^This practice editor reads inventory\\.py as the supplied lines only and does not recognise this extra line\\.$","This practice editor reads only the starter's lines plus the three TODO parts, and does not recognise this extra line."]]};TOPIC.editors[5].adapter=LESSON_EDITOR_SCAFFOLD.make({"lesson":"exceptions"});
 /* Activity 2: the parse_qty flow tracer (carried from main). An exploration: each input that shows a path ticks it,
    and the activity completes once all three are done. */
@@ -1151,7 +1154,7 @@ TOPIC.custom[3]={
   draw:function(api){var ac=api.$('app-code');if(ac){ac.textContent=this.app(api.checked('lv')||'INFO');}},
   run:function(api){var lv=api.checked('lv'),s=api.A[2],esc=api.esc;if(!lv){api.say(3,'<p>Choose a level first.</p>');return;}var L=[];
     if(lv==='DEBUG'){L.push(['','DEBUG:inventory:starting']);}if(lv!=='WARNING'){L.push(['','INFO:inventory:loading stock']);}
-    L.push(['','WARNING:inventory:low stock: pen']);L.push(['e',"ERROR:inventory:could not parse 'abc'\nTraceback (most recent call last):\n  File \"/home/sam/shop/inventory.py\", line 7, in parse_qty\n    return int(text)\nValueError: invalid literal for int() with base 10: 'abc'"]);
+    L.push(['','WARNING:inventory:low stock: pen']);L.push(['e',"ERROR:inventory:could not parse 'abc'\nTraceback (most recent call last):\n  File \"/home/sam/shop/inventory.py\", line 5, in parse_qty\n    return int(text)\nValueError: invalid literal for int() with base 10: 'abc'"]);
     api.$('out-lg').innerHTML=L.map(function(l){return l[0]?'<span class="'+l[0]+'">'+esc(l[1])+'</span>':esc(l[1]);}).join('\n');
     s.g.tb=1;var m='At '+lv+', ';
     if(lv==='WARNING'){s.g.drop=1;m+='the DEBUG and INFO messages were dropped. ';}else if(lv==='INFO'){s.g.drop=1;m+='only the DEBUG message was dropped. ';}else{s.g.all=1;m+='every message appears. ';}
@@ -1164,11 +1167,31 @@ TOPIC.custom[3]={
 /* Activity 5 (final): python-scaffold@3 "exceptions". The adapter checks structure only. The Problems text is
    rewritten page-side (topic.mjs MESSAGES); here the raw first problem sets which checklist items are met, in shape
    order: the supplied lines and the raise, then the handler and its log call, then else/finally and their logs. */
+/* A page-side normaliser: in the handler and the else branch, extra simple lines beside the needed log call are blanked
+   before the adapter reads the file (same line count; scaffold-adapter.js is unchanged). A log call with exc_info=True
+   records the traceback at any level. */
+TOPIC.exNorm=function(src){var L=String(src).replace(/\r\n?/g,'\n').split('\n'),i,j,part='',G=[],g=null,depth=0;
+  L=L.map(function(l){return /\bexc_info\s*=\s*True\b/.test(l)?l.replace(/^(\s*logger\.)(?:warning|critical)(\s*\()/,'$1error$2'):l;});
+  for(i=0;i<L.length;i++){var bare=L[i].replace(/"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'/g,'S').replace(/#.*$/,''),ind=/^\s*/.exec(L[i])[0].length;
+    if(g&&depth>0){g.to=i;}
+    else if(bare.trim()){g=null;if(ind<=4){part=(/^\s*(except|else)\b[^:]*:\s*$/.exec(bare)||['',''])[1];if(part){G.push({part:part,rows:[]});}}
+      else if(part&&ind===8){g={from:i,to:i,text:bare.trim()};G[G.length-1].rows.push(g);}else if(part){G[G.length-1].deep=true;}}
+    for(j=0;j<bare.length;j++){if('([{'.indexOf(bare.charAt(j))>=0){depth++;}else if(')]}'.indexOf(bare.charAt(j))>=0){depth--;}}}
+  G.forEach(function(b){var need=b.part==='else'?/^logger\.info\s*\(/:/^logger\.(?:exception\s*\(|error\s*\(.*exc_info)/,at=-1;
+    b.rows.forEach(function(x,n){if(at<0&&need.test(L.slice(x.from,x.to+1).join(' ').trim())){at=n;}});if(at<0||b.deep){return;}
+    b.rows.forEach(function(x,n){var out=/^(?:return|raise)\b/.test(x.text);if(n===at||(out&&n<at)||(out&&/^raise\b/.test(x.text)&&b.part==='else')){return;}
+      if(out||/^(?:print|logger\.\w+)\s*\(|^[A-Za-z_]\w*\s*[-+]?=[^=]/.test(x.text)){for(var q=x.from;q<=x.to;q++){L[q]='';}}});});
+  return L.join('\n');};
+/* Java joins text and numbers with +; Python raises a TypeError there. */
+TOPIC.exPlus=function(src){var L=String(src).replace(/\r\n?/g,'\n').split('\n'),i=L.findIndex(function(l){return /^\s*raise\s+OutOfStock\s*\(/.test(l)&&/["']\s*\+\s*(?:left|requested)\b(?!\s*\()|(?:^|[^\w.)])(?:left|requested)\s*\+\s*[A-Za-z]?["']/.test(l.replace(/#.*$/,''));});
+  return i<0?null:{line:i+1,col:1,kind:'error',msg:'Python does not join text and a number with +: this line raises TypeError. Use an f-string, or wrap the number in str().'};};
+(function(){var E=TOPIC.editors[5],ad=E.adapter,w=Object.create(ad);w.check=function(src){var x=TOPIC.exPlus(src),r=ad.check(TOPIC.exNorm(src));if(x&&!r.problems.some(function(p){return p.line<x.line||/___/.test(p.msg);})){r.problems=[x].concat(r.problems);}return r;};E.adapter=w;})();
 TOPIC.editors[5].grade=function(report,code,api){
   var E=TOPIC.editors[5],all={raise:true,handle:true,branches:true};
   if(api.normal(code)===api.normal(E.starter)){return {skip:'<p>That is still the starting file. Replace the three <code>___</code> lines, then run it.</p>'};}
   if(report.status==='pass'){return {goals:all,msgs:[],pass:true};}
-  var p=LESSON_EDITOR_SCAFFOLD.validate(code,'exceptions'),first=p[0]||{msg:''},msg=first.msg,open='Not yet: <em>Problems</em> names the line to change.';
+  if(!/___/.test(code)&&TOPIC.exPlus(code)){return {goals:null,msgs:['Not yet: <em>Problems</em> names the line to change.'],pass:false};}
+  var p=LESSON_EDITOR_SCAFFOLD.validate(TOPIC.exNorm(code),'exceptions'),first=p[0]||{msg:''},msg=first.msg,open='Not yet: <em>Problems</em> names the line to change.';
   if(p.some(function(x){return /^Replace every ___ placeholder\.$/.test(x.msg);})){return {goals:null,msgs:['The checklist ticks once every <code>___</code> is filled.'],pass:false};}
   var m=/^(?:Expected here|Still needed after this line): (.+?)\.(?: If |$)/.exec(msg),label=m?m[1]:'';
   var none={raise:false,handle:false,branches:false},one={raise:true,handle:false,branches:false},two={raise:true,handle:true,branches:false};
@@ -1291,9 +1314,12 @@ var api={A:A,S:S,N:N,$:$,qa:qa,esc:esc,say:say,checked:checked,normal:normal,sec
 /* The guess: Continue while nothing is picked, Check once an option is picked, then Continue after feedback. */
 function optHtml(inp){var sp=optLabel(inp).querySelector('.ot');return sp?sp.innerHTML:esc(inp.value);}
 function badges(ok,mine){return '<span class="badges">'+(mine?'<span class="badge me">Your answer</span>':'')+(ok?'<span class="badge ok">✓ Correct answer</span>':'<span class="badge no">✗ Not this one</span>')+'</span>';}
+/* Joins an option and its reason with one mark only. */
+function bare(html){return html.replace(/([^.\s])\.\s*$/,'$1');}
+function stop(html){return /[!?]\s*$/.test(html.replace(/<[^>]+>/g,''))?' ':'. ';}
 function explain(name,P,ch){var ins=qa('input[name="'+name+'"]'),right=ins.filter(function(i){return i.value===P.correct;})[0];
-  var html='<p><strong>Correct answer:</strong> '+optHtml(right)+(ch===P.correct?' (your answer). ':'. ')+P.why[P.correct]+'</p><p><strong>Why each other option is wrong:</strong></p><ul>';
-  ins.forEach(function(i){if(i.value===P.correct){return;}html+='<li><span class="on">'+optHtml(i)+'</span>'+(i.value===ch?' (your answer)':'')+': '+P.why[i.value]+'</li>';});
+  var html='<p><strong>Correct answer:</strong> '+bare(optHtml(right))+(ch===P.correct?' (your answer). ':stop(optHtml(right)))+P.why[P.correct]+'</p><p><strong>Why each other option is wrong:</strong></p><ul>';
+  ins.forEach(function(i){if(i.value===P.correct){return;}html+='<li><span class="on">'+bare(optHtml(i))+'</span>'+(i.value===ch?' (your answer)':'')+': '+P.why[i.value]+'</li>';});
   return html+'</ul>';}
 function reveal(name,P,ch){qa('input[name="'+name+'"]').forEach(function(i){i.disabled=true;var l=optLabel(i);if(i.value===P.correct){l.classList.add('right');}else if(i.value===ch){l.classList.add('wrong');}
     if((i.value===P.correct||i.value===ch)&&!l.querySelector('.why')){var w=d.createElement('span');w.className='why';w.innerHTML=badges(i.value===P.correct,i.value===ch);l.appendChild(w);}});}
@@ -1369,7 +1395,7 @@ function checkMcq(n){var Q=MQ[n],s=A[n-1],name=mcqName(n),ch=checked(name),P=nam
   else if(first){var l=optLabel(qa('input[name="'+name+'"][value="'+ch+'"]')[0]);
     if(Q.retry){qa('[data-mcq-first]',sec).forEach(function(x){x.hidden=true;});qa('[data-mcq-retry]',sec).forEach(function(x){x.hidden=false;});}
     else{l.classList.add('wrong');qa('input[name="'+name+'"][value="'+ch+'"]')[0].disabled=true;qa('input[name="'+name+'"]').forEach(function(i){i.checked=false;});}
-    say(n,'<p class="verdict no">Not yet. '+(Q.retry?'Try once more with the same idea shown a different way.':'One more try.')+'</p><p>Your answer, <span class="on">'+optHtml(qa('input[name="'+name+'"][value="'+ch+'"]')[0])+'</span>: '+(Q.miss&&Q.miss[ch]||Q.why[ch])+'</p>'+(Q.hint?'<p>'+Q.hint+'</p>':''));
+    say(n,'<p class="verdict no">Not yet. '+(Q.retry?'Try once more with the same idea shown a different way.':'One more try.')+'</p><p>Your answer, <span class="on">'+bare(optHtml(qa('input[name="'+name+'"][value="'+ch+'"]')[0]))+'</span>: '+(Q.miss&&Q.miss[ch]||Q.why[ch])+'</p>'+(Q.hint?'<p>'+Q.hint+'</p>':''));
     render();var fq=sec.querySelector(Q.retry?'[data-mcq-retry] legend, [data-mcq-retry] [tabindex]':'[data-pep-feedback] .verdict');if(fq){fq.setAttribute('tabindex','-1');fq.focus();}}
   else{reveal(name,P,ch);settle(n);
     say(n,'<p class="verdict">Not this time, and that is fine: the answer is marked above.'+(n===N?' To finish this activity, choose Restart activity and try again.':'')+'</p>'+(P.reveal?'<p>'+P.reveal+'</p>':'')+explain(name,P,ch));}
@@ -1427,6 +1453,36 @@ function mountEditor(n,E,owner){
   catch(e){say(n,'<p>The editor could not start; the static exercise text still describes the task.</p>');}}
 Object.keys(ED).forEach(function(k){mountEditor(+k,ED[k],ED[k]);});
 Object.keys(CE).forEach(function(k){if(!CU[k]||!CU[k].adapter||!CU[k].grade){say(+k,'<p>The editor could not start; the static exercise text still describes the task.</p>');return;}mountEditor(+k,CE[k],CU[k]);});
+
+/* After Check, Run, a widget button or a terminal command: bring the reply into view, and Continue with it when both fit.
+   A widget or a terminal is used again and again, so it stays in view next to its reply until the activity is complete. */
+var seenReply='',wasOpen=false;
+/* The reply is the feedback; a widget that has not led to feedback yet answers in its own log. */
+function replyBox(){var s=section(S.step),f=s.querySelector('[data-pep-feedback]');if(f&&f.textContent.trim()){return f;}
+  return [].filter.call(s.querySelectorAll('pre.out[aria-live]'),function(x){return x.offsetParent&&x.textContent.trim();})[0]||null;}
+function markReply(){var f=replyBox();seenReply=S.step+(f?f.innerHTML:'');wasOpen=!A[S.step-1].completed;}
+function showReply(from,again){var f=replyBox(),o={block:'nearest',inline:'nearest'},h=window.innerHeight;
+  if(!f||!f.scrollIntoView){return;}
+  /* The topic is complete and focus is on that heading: if a long reply starts above the window, begin at its top. */
+  if(d.activeElement&&d.activeElement.id==='done-h'){if(f.getBoundingClientRect().top<0){f.style.scrollMargin='12px';f.scrollIntoView({block:'start',inline:'nearest'});}return;}
+  if(again&&!from.offsetParent){again=false;}
+  var first=again?from:f;f.style.scrollMargin='12px';nextBtn.style.scrollMargin='12px';from.style.scrollMargin='12px';
+  function top(){return first.getBoundingClientRect().top;}
+  if(again&&f.getBoundingClientRect().bottom-top()>h-24){from.scrollIntoView(o);return;}
+  f.scrollIntoView(f.offsetHeight>h-24?{block:'start',inline:'nearest'}:o);
+  if(!nextBtn.hidden&&!nextBtn.disabled&&nextBtn.getBoundingClientRect().bottom-top()<h-24){nextBtn.scrollIntoView(o);}}
+function replied(from,again){var f=replyBox();if(!f||seenReply.charAt(0)!==String(S.step)||(again&&seenReply===S.step+f.innerHTML)){return;}
+  showReply(from,again&&!(wasOpen&&A[S.step-1].completed));}
+['click','change','keydown'].forEach(function(t){d.addEventListener(t,markReply,true);});
+d.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('button');
+  if(!b||b===resetBtn||b===prevBtn||!section(S.step).contains(b)&&b!==nextBtn){return;}
+  if(b===nextBtn){var f=replyBox();if(f&&seenReply!==S.step+f.innerHTML){replied(b,false);}return;}
+  if(/^(?:mcq-\d+-check|for-run)$/.test(b.id)||/-run$/.test(b.id)&&b.closest('.le')){replied(b,false);return;}
+  replied(b.closest('.cmdline')||b,true);});
+d.addEventListener('change',function(e){if(e.target.closest){replied(e.target.closest('label')||e.target,true);}});
+d.addEventListener('keydown',function(e){if(e.key!=='Enter'||e.isComposing||!e.target.closest){return;}
+  if(e.target.closest('.cmdline')){replied(e.target.closest('.cmdline'),true);}
+  else if((e.ctrlKey||e.metaKey)&&e.target.closest('.le')){replied(e.target,false);}});
 
 var start=fromHash();
 go(start>=1&&start<=S.unlocked?start:1,'replace',false);

@@ -43,9 +43,9 @@ SELECT id, city FROM trimmed;
 
 | To | Write |
 | --- | --- |
-| Drop spaces and capitals | `lower(trim(x))`Example: `lower(trim(city))` |
-| Turn text into a whole number | `x::int` or `CAST(x AS int)`Example: `age::int` |
-| Keep some rows | `WHERE` with a conditionExample: `WHERE city IS NOT NULL` |
+| Drop spaces and capitals | `lower(trim(x))` Example: `lower(trim(city))` |
+| Turn text into a whole number | `x::int` or `CAST(x AS int)` Example: `age::int` |
+| Keep some rows | `WHERE` with a condition Example: `WHERE city IS NOT NULL` |
 
 Your task cleans these three `staging_orders` rows. Every column is text; the quotes show the spaces.
 

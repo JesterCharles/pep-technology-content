@@ -37,7 +37,8 @@ Minimizing the prompt is not enough if your logs keep the original. Log files ar
 The same goes for exceptions: an error message built from a record copies it into every log and alert it reaches.
 
 ```
-logger.info("loaded batch=%s rows=%s", batch_id, row_count)
+logger.info("loaded batch=%s rows=%s",
+            batch_id, row_count)
 ```
 
 | What you log about an error | What ends up in the log |

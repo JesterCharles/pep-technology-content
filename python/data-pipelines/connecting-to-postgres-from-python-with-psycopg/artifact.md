@@ -16,7 +16,11 @@ Then run a query with `%s` placeholders and a separate sequence of values. psyco
 conninfo = os.environ["DATABASE_URL"]
 with psycopg.connect(conninfo) as conn:
     with conn.cursor() as cur:
-        cur.execute("SELECT id FROM users WHERE city = %s", (city,))
+        cur.execute(
+            "SELECT id FROM users "
+            "WHERE city = %s",
+            (city,),
+        )
         rows = cur.fetchall()
 ```
 
@@ -44,7 +48,11 @@ This lookup of users by city has that shape. Your task uses orders by customer. 
 conninfo = os.environ["DATABASE_URL"]
 with psycopg.connect(conninfo) as conn:
     with conn.cursor() as cur:
-        cur.execute("SELECT id FROM users WHERE city = %s", (city,))
+        cur.execute(
+            "SELECT id FROM users "
+            "WHERE city = %s",
+            (city,),
+        )
         rows = cur.fetchall()
 ```
 

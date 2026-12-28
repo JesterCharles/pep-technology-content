@@ -550,7 +550,9 @@ pre.code .cm { color: var(--pep-text-muted); }
 [data-pep-teaching] > pre.code, [data-pep-teaching] > .pep-table-wrap { margin: 0 0 12px; }
 .pep-hint__body details[data-pep-hint] { margin-top: 8px; background: var(--pep-page); }
 #lesson summary { min-height: 44px; }
-[data-pep-teaching] .pep-table td code { white-space: normal; }
+[data-pep-teaching] .pep-table td code { white-space: normal; overflow-wrap: break-word; }
+[data-pep-teaching] .pep-table tbody th { white-space: normal; }
+[data-pep-teaching] .pep-table tbody th code { white-space: nowrap; overflow-wrap: normal; }
 .model.positions-fig { padding: 0; }
 .datascroll { max-width: 100%; overflow-x: auto; }
 .pep-mcq .row { margin-top: 12px; }
@@ -763,7 +765,8 @@ def test_overbooked():
         <p>Sam is extending <code>test_seats.py</code> with an error case, shared setup and many inputs, and <code>test_some_taken</code> needs a check for a room with nothing taken. The code under test, <code>seats.py</code>:</p>
         <pre class="code">def seats_left(capacity, taken):
     if taken &lt; 0:
-        raise ValueError("taken must not be negative")
+        raise ValueError(
+            "taken must not be negative")
     return capacity - taken</pre>
         <div class="pep-table-wrap"><table class="pep-table">
           <caption class="vh">pytest tools for checks, errors, setup and many inputs, shown on other tests</caption>
@@ -1101,9 +1104,11 @@ var PTERM=(function(){var H={},on=false;
   function log(n,api,rows){var lg=api.$('log-'+n);if(!lg){return;}
     rows.forEach(function(x){var dv=document.createElement('div');dv.className=x[0];if(x[0]==='c'){dv.setAttribute('data-p','$');}dv.textContent=x[1];lg.appendChild(dv);});
     lg.scrollTop=lg.scrollHeight;}
-  function words(line){var w=line.trim().split(/\s+/).filter(Boolean),bad=false;
-    w=w.map(function(x){var m=/^(["'])(.*)\1$/.exec(x);if(m){return m[2];}if(/["']/.test(x)){bad=true;}return x;});
-    return {w:w,bad:bad};}
+  /* Split like the shell: quotes keep spaces together and are then removed. */
+  function words(line){var w=[],cur=null,q='',i,c;for(i=0;i<line.length;i++){c=line.charAt(i);
+      if(q){if(c===q){q='';}else{cur+=c;}}else if(c==='"'||c==="'"){q=c;cur=cur||'';}
+      else if(/\s/.test(c)){if(cur!==null){w.push(cur);cur=null;}}else{cur=(cur||'')+c;}}
+    if(cur!==null){w.push(cur);}return {w:w,bad:!!q};}
   function complete(n,v){var C=TOPIC.custom[n],names=(C.files||[]).concat(C.commands||[]),m=/(\S*)$/.exec(v),part=m[1];
     if(!part){return null;}var hit=names.filter(function(x){return x.indexOf(part)===0&&x!==part;});
     return hit.length===1?v.slice(0,v.length-part.length)+hit[0]+(/\s/.test(v.trim())||C.commands&&C.commands.indexOf(hit[0])>=0?' ':''):null;}
@@ -1186,16 +1191,105 @@ TOPIC.custom[3]={
     if(!s.completed&&s.g.name&&s.g.line&&s.g.vals){api.complete(3,1);}else{api.render();}}
 };
 
+/* Common slips that Python refuses: an open quote or bracket, a missing colon or comma, indentation, try without except.
+   One problem per line of code; anything else is left to the checks below. */
+function pySyntax(text){var P=[],L=[],cur=null,st=[],i=0,n=1,N=text.length,m;
+  function bad(line,msg){if(!P.some(function(p){return p.line===line;})){P.push({line:line,kind:'error',msg:msg});}}
+  function tok(t,v){if(!cur){var ls=text.lastIndexOf('\n',i-1)+1;cur={line:n,ind:text.slice(ls,i).replace(/\t/g,'        ').length,t:[]};L.push(cur);}cur.t.push({t:t,v:v,d:st.length,n:n});}
+  function str(p){var q=text.charAt(p),s=p,tri=text.substr(p,3)===q+q+q,f=/f/i.test((text.slice(0,p).match(/[A-Za-z]*$/)||[''])[0]),deep=0;p+=tri?3:1;
+    for(;p<N;p++){var c=text.charAt(p);if(c==='\\'){if(!f||!/[{}]/.test(text.charAt(p+1))){p++;}continue;}if(c==='\n'&&!tri){return -1;}
+      if(f&&c==='{'){if(text.charAt(p+1)==='{'){p++;}else{deep++;}continue;}if(f&&c==='}'){if(deep){deep--;}continue;}
+      if(deep&&(c==='"'||c==="'")){var e=text.indexOf(c,p+1),nl=text.indexOf('\n',p),close=e>0?text.indexOf('}',e):-1;if(close>0&&(nl<0||close<nl||tri)&&(nl<0||e<nl)){p=e;continue;}}
+      if(tri?text.substr(p,3)===q+q+q:c===q){return p+(tri?3:1);}}
+    return -1;}
+  while(i<N){var c=text.charAt(i);
+    if(c==='\n'){n++;i++;if(!st.length){cur=null;}continue;}
+    if(/\s/.test(c)){i++;continue;}
+    if(c==='#'){while(i<N&&text.charAt(i)!=='\n'){i++;}continue;}
+    if(c==='\\'&&text.charAt(i+1)==='\n'){n++;i+=2;continue;}
+    m=/^(?:[rRbBfFuUtT]{0,2})(?=["'])/.exec(text.substr(i,3));
+    if(m){var e=str(i+m[0].length);if(e<0){bad(n,'A quote opened on this line is never closed.');return P;}tok('v',text.slice(i,e));n+=text.slice(i,e).split('\n').length-1;i=e;continue;}
+    m=/^(?:[A-Za-z_]\w*|\d[\w.]*)/.exec(text.slice(i,i+80));if(m){tok(/^\d/.test(m[0])?'v':'w',m[0]);i+=m[0].length;continue;}
+    if('([{'.indexOf(c)>=0){tok('o',c);st.push({c:c,n:n});i++;continue;}
+    if(')]}'.indexOf(c)>=0){var top=st.pop();if(!top||'([{'.indexOf(top.c)!==')]}'.indexOf(c)){bad(n,top?'The '+top.c+' opened on line '+top.n+' is not closed before this '+c+'.':'This '+c+' closes nothing: its opening bracket is missing.');return P;}tok('c',c);i++;continue;}
+    m=/^(?::=|->|==|!=|<=|>=|\*\*|\/\/)/.exec(text.substr(i,2));tok('p',m?m[0]:c);i+=m?2:1;}
+  if(st.length){bad(st[st.length-1].n,'The '+st[st.length-1].c+' opened on this line is never closed.');return P;}
+  var KW=/^(and|or|not|in|is|if|else|for|async|await|lambda|as|from|import|return|raise|yield|assert|del|global|nonlocal)$/;
+  function val(t){return t.t==='v'||t.t==='c'||(t.t==='w'&&!KW.test(t.v));}
+  L.forEach(function(l){for(var k=1;k<l.t.length;k++){var a=l.t[k-1],b=l.t[k];if(!b.d||a.d!==b.d&&a.t!=='c'){continue;}
+      if(val(a)&&(b.t==='v'||(b.t==='w'&&!KW.test(b.v)))&&!(a.t==='v'&&b.t==='v'&&/["']$/.test(a.v)&&/["']$/.test(b.v))){bad(a.n,'A comma is missing after '+(a.v.length>24?'the value':a.v)+' on this line.');}}
+    var w=l.t[0].v,w2=w==='async'&&l.t[1]?l.t[1].v:w;l.word=w2;l.open=/^(def|with|for|while|if|elif|else|try|except|finally|class)$/.test(w2)&&l.t[0].t==='w'||/^(match|case)$/.test(w)&&l.t[l.t.length-1].v===':';
+    if(l.open){var at=-1,lam=0;l.t.forEach(function(t,k){if(t.d||at>=0){return;}if(t.v==='lambda'){lam++;}else if(t.v===':'){if(lam){lam--;}else{at=k;}}});
+      if(at<0){l.open=false;l.lost=true;bad(l.t[l.t.length-1].n,'This '+w2+' line needs a colon at its end.');}else if(at<l.t.length-1){l.open=false;}}});
+  var levels=[L.length?L[0].ind:0];
+  L.forEach(function(l,k){var p=L[k-1],top=levels[levels.length-1];if(!p){return;}
+    if(p.open){if(l.ind<=p.ind){bad(l.line,'Indent this line: it belongs inside the '+p.word+' block above.');}else{levels.push(l.ind);}return;}
+    if(l.ind>top){if(!p.lost){bad(l.line,'This line is indented more than the lines around it.');}levels.push(l.ind);return;}
+    while(levels.length>1&&l.ind<levels[levels.length-1]){levels.pop();}
+    if(l.ind!==levels[levels.length-1]){bad(l.line,'This indentation matches none of the blocks above.');}});
+  if(L.length&&L[L.length-1].open){bad(L[L.length-1].line,'This '+L[L.length-1].word+' block is empty: add an indented line under it.');}
+  if(!P.length){L.forEach(function(l,k){var j;
+    if(l.word==='try'){for(j=k+1;j<L.length&&L[j].ind>l.ind;j++){}if(!L[j]||L[j].ind!==l.ind||!/^(except|finally)$/.test(L[j].word)){bad(l.line,'This try has no except at the same indentation.');}}
+    if(l.word==='except'||l.word==='finally'){for(j=k-1;j>=0&&L[j].ind>l.ind;j--){}if(!L[j]||L[j].ind!==l.ind||!/^(try|except|else)$/.test(L[j].word)){bad(l.line,'This '+l.word+' has no try above it at the same indentation.');}}});}
+  return P;}
+/* Small readers for the check below. pyTries: the code inside each try block. pyCall: the arguments of the first call
+   whose name matches. pySplit: text split at its top-level commas; commas in quotes and brackets stay. */
+function pyTries(c){var L=c.split('\n'),out=[];L.forEach(function(l,i){var m=/^(\s*)try\s*:(.*)$/.exec(l),b,j;if(!m){return;}b=[m[2]];
+  for(j=i+1;j<L.length;j++){if(L[j].trim()&&/^\s*/.exec(L[j])[0].length<=m[1].length){break;}b.push(L[j]);}out.push(b.join('\n'));});return out;}
+function pySplit(s){var out=[],cur='',d=0,q='',i,ch;for(i=0;i<s.length;i++){ch=s.charAt(i);
+    if(q){cur+=ch;if(ch==='\\'){cur+=s.charAt(++i);}else if(ch===q){q='';}continue;}
+    if(ch==='"'||ch==="'"){q=ch;}else if('([{'.indexOf(ch)>=0){d++;}else if(')]}'.indexOf(ch)>=0){d--;if(d<0){break;}}
+    if(ch===','&&!d){out.push(cur.trim());cur='';}else{cur+=ch;}}
+  out.push(cur.trim());return out.filter(function(x){return x;});}
+function pyCall(c,re){var m=re.exec(c);return m?pySplit(c.slice(m.index+m[0].length)):null;}
+/* Two slips of place: a return outside every function, and a decorator that does not line up with its def. */
+function pyPlace(t){var L=t.split('\n'),P=[];if(/"""|'''|\\\n/.test(t)){return P;}
+  function ind(l){return /^\s*/.exec(l)[0].length;}
+  L.forEach(function(l,i){var j,n,x;if(/^\s*return\b/.test(l)){for(j=i,n=ind(l),x=n>0;j--&&x;){if(!L[j].trim()||/^\s*#/.test(L[j])||ind(L[j])>=n){continue;}n=ind(L[j]);
+        if(/^\s*(?:async\s+def|def)\b|^\s*[)\]}]/.test(L[j])){return;}x=n>0;}
+      P.push({line:i+1,kind:'error',msg:'This return is outside the function. Check the indentation above it.'});}
+    else if(/^\s*@[\w.]+(?:\(.*\))?\s*$/.test(l)){for(j=i+1;j<L.length&&(!L[j].trim()||/^\s*#/.test(L[j]));){j++;}
+      if(j<L.length&&/^\s*(?:@|def\b|async\b|class\b)/.test(L[j])&&ind(L[j])!==ind(l)){P.push({line:i+1,kind:'error',msg:'Start this decorator at the same place as the def below it.'});}}});
+  return P;}
 /* Activity 4: the scaffold editor. A page-side normaliser drops "as <name>" from a with pytest.raises(...) line before
    the adapter reads it (same line count; scaffold-adapter.js is unchanged). Ticks are ordinal, because the adapter
    reports only its first mismatch: assert from rule 4, raises from 7, fixture from 10, param only on a pass. */
-TOPIC.ptNorm=function(src){return String(src).replace(/^([ \t]*with[ \t]+pytest\.raises[ \t]*\(.*\))[ \t]+as[ \t]+[A-Za-z_]\w*([ \t]*:)/gm,'$1$2');};
-(function(){var E=TOPIC.editors[4],ad=E.adapter,w=Object.create(ad);w.check=function(src){return ad.check(TOPIC.ptNorm(src));};E.adapter=w;})();
+TOPIC.ptNorm=function(src){var s=String(src).replace(/\r\n?/g,'\n').replace(/^([ \t]*with[ \t]+pytest\.raises[ \t]*\(.*\))[ \t]+as[ \t]+[A-Za-z_]\w*([ \t]*:)/gm,'$1$2');
+  /* A list of cases that has a name first is read as if it were written in the decorator; the line count stays. */
+  var use=/^(@pytest\.mark\.parametrize\s*\([^\n]*,\s*)([A-Za-z_]\w*)(\s*,?\s*\)[ \t]*(?:#.*)?)$/m.exec(s);
+  if(use){var def=new RegExp('^'+use[2]+'[ \\t]*=[ \\t]*([\\[(][\\s\\S]*?[\\])])[ \\t]*(?:#.*)?$','m'),m,at=0,out='';
+    while((m=def.exec(s.slice(at)))&&pySyntax(m[1]).length){at+=m.index+1;if(at>2000){m=null;break;}}
+    if(m){var i=at+m.index;out=s.slice(0,i)+m[0].replace(/[^\n]/g,'')+s.slice(i+m[0].length);s=out.replace(use[0],function(){return use[1]+m[1].replace(/#[^\n]*/g,'').replace(/\s*\n\s*/g,' ')+use[3];});}}
+  return s;};
+/* The structure is right: now read the numbers. Only plain whole numbers are judged, with seats_left from the page. */
+TOPIC.ptNumbers=function(src){var first=0,out=[],L=src.split('\n'),inSome=false,all=0,none=0;
+  function bad(i,msg){out.push({line:i+1,col:1,kind:'error',msg:msg});}
+  L.forEach(function(raw,i){var l=raw.replace(/#.*$/,''),m;if(/^def\s/.test(l)){inSome=/^def\s+test_some_taken\b/.test(l);}
+    if(!inSome||!/^\s+assert\s/.test(l)){return;}
+    m=/^\s+assert\s+(?:seats_left\s*\(\s*(?:capacity\s*=\s*)?(\d+)\s*,\s*(?:taken\s*=\s*)?(-?\d+)\s*\)\s*==\s*(-?\d+)|(-?\d+)\s*==\s*seats_left\s*\(\s*(?:capacity\s*=\s*)?(\d+)\s*,\s*(?:taken\s*=\s*)?(-?\d+)\s*\))\s*$/.exec(l);
+    if(!m){all=-1e6;return;}var c=+(m[1]||m[5]),t=+(m[2]||m[6]),w=+(m[3]||m[4]);all++;if(t===0){none++;}
+    if(t<0){bad(i,'This test would stop with an error: a negative count raises ValueError.');}
+    else if(c-t!==w){bad(i,'This test would fail: check the expected number against seats.py.');}
+    else if(all===1){first=i;}});
+  if(all>0&&!none&&!out.length){bad(first,'This assert passes, but the task asks for a room with nothing taken.');}
+  var p=/^@pytest\.mark\.parametrize\s*\(/m.exec(src);
+  if(p){var a=pySplit(src.slice(p.index+p[0].length)),li=src.slice(0,p.index).split('\n').length-1,cases=(a[a.length-1]||'').trim();if(a.length>1&&/^[\[(]/.test(cases)){
+    pySplit(cases.slice(1,-1).replace(/#[^\n]*/g,'')).forEach(function(x){if(!/^[\[(]/.test(x)){if(/^-?\d+$/.test(x)){bad(li,'Each case needs two values: taken and left.');}return;}
+      var v=pySplit(x.slice(1,-1));if(v.length!==2){bad(li,'Each case needs exactly two values, taken and left: '+x+' has '+v.length+'.');return;}
+      if(/^-?\d+$/.test(v[0])&&/^-?\d+$/.test(v[1])&&(+v[0]<0||10-v[0]!==+v[1])){bad(li,'The case '+x+' would fail: capacity is 10, so check its two numbers.');}});}}
+  return out.filter(function(x,i){return i===0||x.line!==out[i-1].line;});};
+(function(){var E=TOPIC.editors[4],ad=E.adapter,w=Object.create(ad);w.check=function(src){var slip=/___/.test(src)?[]:pySyntax(String(src).replace(/\r\n?/g,'\n')).map(function(p){return {line:p.line,col:1,kind:'error',msg:p.msg};});
+  if(slip.length){return {problems:slip,program:String(src)};}
+  var n=TOPIC.ptNorm(src),r=ad.check(n);if(!r.problems.length){r.problems=TOPIC.ptNumbers(n);}return r;};E.adapter=w;})();
 TOPIC.ptLabels=['the pytest import','the supplied seats_left import','test_some_taken at top level','a plain assert inside test_some_taken','test_bad_input at top level','pytest.raises(ValueError) inside test_bad_input','the supplied bad-input call inside pytest.raises','@pytest.fixture directly above capacity','the capacity fixture function at top level','the supplied fixture value','@pytest.mark.parametrize directly above test_left','the parametrized test signature','the supplied assertion inside test_left'];
 TOPIC.editors[4].grade=function(report,code,api){var E=TOPIC.editors[4];
   if(api.normal(code)===api.normal(E.starter)){return {skip:'<p>Not run yet: replace the four <code>___</code> placeholders first. This did not use a try.</p>'};}
   if(report.status==='pass'){return {goals:{assert:true,raises:true,fixture:true,param:true},msgs:[],pass:true};}
-  var src=TOPIC.ptNorm(code),p=LESSON_EDITOR_SCAFFOLD.validate(src,'pytest')[0]||{msg:'',line:1,kind:'limit'},msg=p.msg,idx=-1,m,
+  if(!/___/.test(code)&&pySyntax(String(code).replace(/\r\n?/g,'\n')).length){return {goals:{},msgs:['Not run yet: <em>Problems</em> shows where Python could not read the file.'],pass:false};}
+  var src=TOPIC.ptNorm(code),raw=LESSON_EDITOR_SCAFFOLD.validate(src,'pytest');
+  if(!raw.length){var wrong=TOPIC.ptNumbers(src),some=src.split('\n').findIndex(function(l){return /^def\s+test_bad_input\b/.test(l);})+1;
+    return {goals:{assert:!wrong.some(function(x){return x.line<some;}),raises:true,fixture:true,param:!wrong.some(function(x){return x.line>some;})},msgs:['Not yet: the parts are in place, but a number in a test is wrong. <em>Problems</em> names the line.'],pass:false};}
+  var p=raw[0]||{msg:'',line:1,kind:'limit'},msg=p.msg,idx=-1,m,
       L=src.replace(/\r\n?/g,'\n').split('\n'),ln=(L[p.line-1]||'').trim(),msgs=[];
   if(/^Replace every ___/.test(msg)){msgs.push('Not run yet: <em>Problems</em> shows what to change. Checklist ticks appear once every <code>___</code> is replaced.');return {goals:{},msgs:msgs,pass:false};}
   if(p.kind==='error'){msgs.push('Not run yet: <em>Problems</em> shows where Python could not read the file.');return {goals:{},msgs:msgs,pass:false};}
@@ -1316,9 +1410,12 @@ var api={A:A,S:S,N:N,$:$,qa:qa,esc:esc,say:say,checked:checked,normal:normal,sec
 /* The guess: Continue while nothing is picked, Check once an option is picked, then Continue after feedback. */
 function optHtml(inp){var sp=optLabel(inp).querySelector('.ot');return sp?sp.innerHTML:esc(inp.value);}
 function badges(ok,mine){return '<span class="badges">'+(mine?'<span class="badge me">Your answer</span>':'')+(ok?'<span class="badge ok">✓ Correct answer</span>':'<span class="badge no">✗ Not this one</span>')+'</span>';}
+/* Joins an option and its reason with one mark only. */
+function bare(html){return html.replace(/([^.\s])\.\s*$/,'$1');}
+function stop(html){return /[!?]\s*$/.test(html.replace(/<[^>]+>/g,''))?' ':'. ';}
 function explain(name,P,ch){var ins=qa('input[name="'+name+'"]'),right=ins.filter(function(i){return i.value===P.correct;})[0];
-  var html='<p><strong>Correct answer:</strong> '+optHtml(right)+(ch===P.correct?' (your answer). ':'. ')+P.why[P.correct]+'</p><p><strong>Why each other option is wrong:</strong></p><ul>';
-  ins.forEach(function(i){if(i.value===P.correct){return;}html+='<li><span class="on">'+optHtml(i)+'</span>'+(i.value===ch?' (your answer)':'')+': '+P.why[i.value]+'</li>';});
+  var html='<p><strong>Correct answer:</strong> '+bare(optHtml(right))+(ch===P.correct?' (your answer). ':stop(optHtml(right)))+P.why[P.correct]+'</p><p><strong>Why each other option is wrong:</strong></p><ul>';
+  ins.forEach(function(i){if(i.value===P.correct){return;}html+='<li><span class="on">'+bare(optHtml(i))+'</span>'+(i.value===ch?' (your answer)':'')+': '+P.why[i.value]+'</li>';});
   return html+'</ul>';}
 function reveal(name,P,ch){qa('input[name="'+name+'"]').forEach(function(i){i.disabled=true;var l=optLabel(i);if(i.value===P.correct){l.classList.add('right');}else if(i.value===ch){l.classList.add('wrong');}
     if((i.value===P.correct||i.value===ch)&&!l.querySelector('.why')){var w=d.createElement('span');w.className='why';w.innerHTML=badges(i.value===P.correct,i.value===ch);l.appendChild(w);}});}
@@ -1394,7 +1491,7 @@ function checkMcq(n){var Q=MQ[n],s=A[n-1],name=mcqName(n),ch=checked(name),P=nam
   else if(first){var l=optLabel(qa('input[name="'+name+'"][value="'+ch+'"]')[0]);
     if(Q.retry){qa('[data-mcq-first]',sec).forEach(function(x){x.hidden=true;});qa('[data-mcq-retry]',sec).forEach(function(x){x.hidden=false;});}
     else{l.classList.add('wrong');qa('input[name="'+name+'"][value="'+ch+'"]')[0].disabled=true;qa('input[name="'+name+'"]').forEach(function(i){i.checked=false;});}
-    say(n,'<p class="verdict no">Not yet. '+(Q.retry?'Try once more with the same idea shown a different way.':'One more try.')+'</p><p>Your answer, <span class="on">'+optHtml(qa('input[name="'+name+'"][value="'+ch+'"]')[0])+'</span>: '+(Q.miss&&Q.miss[ch]||Q.why[ch])+'</p>'+(Q.hint?'<p>'+Q.hint+'</p>':''));
+    say(n,'<p class="verdict no">Not yet. '+(Q.retry?'Try once more with the same idea shown a different way.':'One more try.')+'</p><p>Your answer, <span class="on">'+bare(optHtml(qa('input[name="'+name+'"][value="'+ch+'"]')[0]))+'</span>: '+(Q.miss&&Q.miss[ch]||Q.why[ch])+'</p>'+(Q.hint?'<p>'+Q.hint+'</p>':''));
     render();var fq=sec.querySelector(Q.retry?'[data-mcq-retry] legend, [data-mcq-retry] [tabindex]':'[data-pep-feedback] .verdict');if(fq){fq.setAttribute('tabindex','-1');fq.focus();}}
   else{reveal(name,P,ch);settle(n);
     say(n,'<p class="verdict">Not this time, and that is fine: the answer is marked above.'+(n===N?' To finish this activity, choose Restart activity and try again.':'')+'</p>'+(P.reveal?'<p>'+P.reveal+'</p>':'')+explain(name,P,ch));}
@@ -1452,6 +1549,36 @@ function mountEditor(n,E,owner){
   catch(e){say(n,'<p>The editor could not start; the static exercise text still describes the task.</p>');}}
 Object.keys(ED).forEach(function(k){mountEditor(+k,ED[k],ED[k]);});
 Object.keys(CE).forEach(function(k){if(!CU[k]||!CU[k].adapter||!CU[k].grade){say(+k,'<p>The editor could not start; the static exercise text still describes the task.</p>');return;}mountEditor(+k,CE[k],CU[k]);});
+
+/* After Check, Run, a widget button or a terminal command: bring the reply into view, and Continue with it when both fit.
+   A widget or a terminal is used again and again, so it stays in view next to its reply until the activity is complete. */
+var seenReply='',wasOpen=false;
+/* The reply is the feedback; a widget that has not led to feedback yet answers in its own log. */
+function replyBox(){var s=section(S.step),f=s.querySelector('[data-pep-feedback]');if(f&&f.textContent.trim()){return f;}
+  return [].filter.call(s.querySelectorAll('pre.out[aria-live]'),function(x){return x.offsetParent&&x.textContent.trim();})[0]||null;}
+function markReply(){var f=replyBox();seenReply=S.step+(f?f.innerHTML:'');wasOpen=!A[S.step-1].completed;}
+function showReply(from,again){var f=replyBox(),o={block:'nearest',inline:'nearest'},h=window.innerHeight;
+  if(!f||!f.scrollIntoView){return;}
+  /* The topic is complete and focus is on that heading: if a long reply starts above the window, begin at its top. */
+  if(d.activeElement&&d.activeElement.id==='done-h'){if(f.getBoundingClientRect().top<0){f.style.scrollMargin='12px';f.scrollIntoView({block:'start',inline:'nearest'});}return;}
+  if(again&&!from.offsetParent){again=false;}
+  var first=again?from:f;f.style.scrollMargin='12px';nextBtn.style.scrollMargin='12px';from.style.scrollMargin='12px';
+  function top(){return first.getBoundingClientRect().top;}
+  if(again&&f.getBoundingClientRect().bottom-top()>h-24){from.scrollIntoView(o);return;}
+  f.scrollIntoView(f.offsetHeight>h-24?{block:'start',inline:'nearest'}:o);
+  if(!nextBtn.hidden&&!nextBtn.disabled&&nextBtn.getBoundingClientRect().bottom-top()<h-24){nextBtn.scrollIntoView(o);}}
+function replied(from,again){var f=replyBox();if(!f||seenReply.charAt(0)!==String(S.step)||(again&&seenReply===S.step+f.innerHTML)){return;}
+  showReply(from,again&&!(wasOpen&&A[S.step-1].completed));}
+['click','change','keydown'].forEach(function(t){d.addEventListener(t,markReply,true);});
+d.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('button');
+  if(!b||b===resetBtn||b===prevBtn||!section(S.step).contains(b)&&b!==nextBtn){return;}
+  if(b===nextBtn){var f=replyBox();if(f&&seenReply!==S.step+f.innerHTML){replied(b,false);}return;}
+  if(/^(?:mcq-\d+-check|for-run)$/.test(b.id)||/-run$/.test(b.id)&&b.closest('.le')){replied(b,false);return;}
+  replied(b.closest('.cmdline')||b,true);});
+d.addEventListener('change',function(e){if(e.target.closest){replied(e.target.closest('label')||e.target,true);}});
+d.addEventListener('keydown',function(e){if(e.key!=='Enter'||e.isComposing||!e.target.closest){return;}
+  if(e.target.closest('.cmdline')){replied(e.target.closest('.cmdline'),true);}
+  else if((e.ctrlKey||e.metaKey)&&e.target.closest('.le')){replied(e.target,false);}});
 
 var start=fromHash();
 go(start>=1&&start<=S.unlocked?start:1,'replace',false);

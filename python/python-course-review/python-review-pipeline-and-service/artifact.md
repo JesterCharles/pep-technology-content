@@ -38,11 +38,13 @@ replies = read_lines("replies.jsonl")
 accepted, rejected = [], []
 for text in replies:
     try:
-        accepted.append(Tag.model_validate_json(text))
+        tag = Tag.model_validate_json(text)
+        accepted.append(tag)
     except ValidationError:
         rejected.append(text)
 
-print(len(accepted), len(rejected), len(list(replies)))
+print(len(accepted), len(rejected),
+      len(list(replies)))
 ```
 
 Revisit: Reading files with generators; Validating records with Pydantic.
@@ -54,13 +56,14 @@ Accepted customer records are loaded into PostgreSQL. The `customers` table has 
 - update a customer's plan when the file has a new one;
 - keep personal data, such as emails, out of the logs.
 
-The load starts from this code. `rows` is a list of `(email, plan)` tuples, `batch_id` names the file, and each option changes the SQL, the log line or the loop.
+The load starts from this code. `rows` is a list of `(email, plan)` tuples, `batch_id` names the file, `DATABASE_URL` is the connection string, and each option changes the SQL, the log line or the loop.
 
 ```
-with psycopg.connect(os.environ["DATABASE_URL"]) as conn:
+with psycopg.connect(DATABASE_URL) as conn:
     with conn.cursor() as cur:
         cur.executemany(SQL, rows)
-logger.info("loaded batch=%s rows=%s", batch_id, len(rows))
+logger.info("loaded batch=%s rows=%s",
+            batch_id, len(rows))
 ```
 
 Revisit: Loading with upserts; Keeping sensitive data out of prompts.
@@ -70,30 +73,35 @@ The FastAPI service serves the loaded customers and asks the Spring Boot API for
 ```
 spring = httpx.Client(
     base_url=settings.spring_base_url,
-    headers={"Authorization": f"Bearer {settings.spring_token}"},
-    timeout=httpx.Timeout(5.0, connect=2.0),
-)
+    headers={"Authorization":
+             f"Bearer {settings.spring_token}"},
+    timeout=httpx.Timeout(5.0, connect=2.0))
 
 
-@app.get("/customers/{customer_id}", response_model=CustomerOut)
-def read_customer(customer_id: int, db=Depends(get_db)):
+@app.get("/customers/{customer_id}",
+         response_model=CustomerOut)
+def read_customer(customer_id: int,
+                  db=Depends(get_db)):
     row = db.fetch_customer(customer_id)
     if row is None:
-        raise HTTPException(status_code=404, detail="Customer not found")
+        raise HTTPException(
+            status_code=404, detail="Not found")
     return row
 
 
 @app.get("/customers/{customer_id}/orders")
 def customer_orders(customer_id: int):
     try:
-        response = spring.get(f"/api/customers/{customer_id}/orders")
+        url = f"/customers/{customer_id}/orders"
+        response = spring.get(url)
         response.raise_for_status()
     except httpx.TimeoutException:
-        raise HTTPException(status_code=504, detail="Orders service timed out")
-    except httpx.TransportError:
-        raise HTTPException(status_code=502, detail="Orders service unavailable")
-    except httpx.HTTPStatusError:
-        raise HTTPException(status_code=502, detail="Orders service error")
+        raise HTTPException(
+            status_code=504, detail="Timed out")
+    except (httpx.TransportError,
+            httpx.HTTPStatusError):
+        raise HTTPException(
+            status_code=502, detail="Failed")
     return response.json()
 ```
 

@@ -38,7 +38,8 @@ Round brackets around a comprehension make a generator expression: like a genera
 ```
 lines = read_events("a.jsonl")
 paid = (e for e in lines if e["paid"])
-total = sum(e["amount"] for e in paid)  # pulls here
+# sum pulls the rows
+total = sum(e["amount"] for e in paid)
 ```
 
 Activity 2's `read_events` shows the pattern. The `with` block keeps the file open while the generator is paused and closes it when the generator finishes.

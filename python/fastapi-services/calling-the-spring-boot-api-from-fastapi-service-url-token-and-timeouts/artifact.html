@@ -548,7 +548,9 @@ pre.code .cm { color: var(--pep-text-muted); }
 [data-pep-teaching] > pre.code, [data-pep-teaching] > .pep-table-wrap { margin: 0 0 12px; }
 .pep-hint__body details[data-pep-hint] { margin-top: 8px; background: var(--pep-page); }
 #lesson summary { min-height: 44px; }
-[data-pep-teaching] .pep-table td code { white-space: normal; }
+[data-pep-teaching] .pep-table td code { white-space: normal; overflow-wrap: break-word; }
+[data-pep-teaching] .pep-table tbody th { white-space: normal; }
+[data-pep-teaching] .pep-table tbody th code { white-space: nowrap; overflow-wrap: normal; }
 .model.positions-fig { padding: 0; }
 .datascroll { max-width: 100%; overflow-x: auto; }
 .pep-mcq .row { margin-top: 12px; }
@@ -666,7 +668,7 @@ def read_customer(customer_id: int):
           <tbody>
             <tr><th scope="row">Upstream slower than the read timeout</th><td><code>httpx.TimeoutException</code></td><td>504</td></tr>
             <tr><th scope="row">Connection refused</th><td><code>httpx.ConnectError</code></td><td>502</td></tr>
-            <tr><th scope="row">Non-2xx response, after <code>raise_for_status()</code></th><td><code>httpx.HTTPStatusError</code>; nothing is raised until you call it</td><td>502</td></tr>
+            <tr><th scope="row">Non-2xx response, after <code>raise_for_status</code></th><td><code>httpx.HTTPStatusError</code>; nothing is raised until you call it</td><td>502</td></tr>
           </tbody>
         </table></div>
         <pre class="code">class Settings(BaseSettings):
@@ -675,7 +677,10 @@ def read_customer(customer_id: int):
 settings = Settings()
 client = httpx.Client(
     base_url=settings.spring_base_url,
-    headers={&quot;Authorization&quot;: f&quot;Bearer {settings.spring_token}&quot;},
+    headers={
+        &quot;Authorization&quot;:
+            f&quot;Bearer {settings.spring_token}&quot;,
+    },
     timeout=httpx.Timeout(5.0, connect=2.0),
 )</pre>
       </div>
@@ -731,8 +736,10 @@ client = httpx.Client(
       <div data-pep-teaching>
         <p><code>httpx.MockTransport(handler)</code> routes requests to your Python function instead of the network. The handler receives the request, so a test can check the URL and token, then return a fixed <code>httpx.Response</code> or raise a timeout.</p>
         <pre class="code">def handler(request):
-    assert request.headers[&quot;Authorization&quot;] == &quot;Bearer test&quot;
-    raise httpx.ReadTimeout(&quot;slow&quot;, request=request)
+    sent = request.headers[&quot;Authorization&quot;]
+    assert sent == &quot;Bearer test&quot;
+    raise httpx.ReadTimeout(
+        &quot;slow&quot;, request=request)
 client = httpx.Client(
     transport=httpx.MockTransport(handler),
     base_url=&quot;http://spring.test&quot;,
@@ -748,7 +755,7 @@ client = httpx.Client(
       </div>
       <div class="pep-js-only pep-mcq" data-restore="m3">
         <fieldset data-interaction="mcq" id="mcq-3-fs" aria-describedby="task-3-lead" data-mcq-first data-static-alt="Question: a test calls fetch_customer with a client that uses httpx.MockTransport and expects a 504. What does a pass prove? Options: the real Spring Boot API responds within 5 seconds; your code maps a timeout to 504; the real token is valid; the network between the services is healthy. Answer: your code maps a timeout to 504. The handler raises the timeout, so no real service, token or network is involved.">
-          <legend class="pep-task-lead">A test calls <code>fetch_customer</code> with this client and expects a 504. What does a pass prove?</legend>
+          <legend class="pep-task-lead"><code>fetch_customer</code> is the function that calls the Spring Boot API. A test calls it with this client and expects a 504. What does a pass prove?</legend>
           <div class="opts"><label class="opt"><input type="radio" name="mcq-3" value="a"><span class="ot">The real Spring Boot API responds within 5 seconds</span></label><label class="opt"><input type="radio" name="mcq-3" value="b"><span class="ot">Your code maps a timeout to 504</span></label><label class="opt"><input type="radio" name="mcq-3" value="c"><span class="ot">The real token is valid</span></label><label class="opt"><input type="radio" name="mcq-3" value="d"><span class="ot">The network between the services is healthy</span></label></div>
         </fieldset>
         <div class="row"><button type="button" class="primary" id="mcq-3-check" disabled>Check answer</button></div>
@@ -771,7 +778,10 @@ client = httpx.Client(
         <pre class="code">try:
     stock = lookup(sku)
 except KeyError:
-    raise HTTPException(status_code=404, detail=&quot;Unknown SKU&quot;)</pre>
+    raise HTTPException(
+        status_code=404,
+        detail=&quot;Unknown SKU&quot;,
+    )</pre>
       </div>
     </div>
     <section class="recap is-pending" id="recap" data-pep-recap aria-labelledby="recap-h">
@@ -967,6 +977,13 @@ return (code) => {
         const got = /([A-Za-z_]\w*)\s*(?::[^=\n]*)?=\s*client\.get\s*\(/.exec(c), rn = got ? got[1] : 'response';
         if (!got) T.bad('Call client.get(...) and keep the response in a variable.', /try/);
         else if (!/\/customers\//.test(c)) T.bad('Request the /customers/{customer_id} path.', /client\.get/);
+        /* The braces are filled in only in an f-string (or by .format). */
+        else if ([...c.replace(/("""|''')[\s\S]*?\1/g, '').matchAll(/([A-Za-z]*)("(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*')(\s*\.format)?/g)].some(m => /^["'](?:https?:[^"'\s]*)?\/customers\/\{\s*customer_id\b/.test(m[2]) && !/f/i.test(m[1]) && !m[3])) T.bad('This path is plain text, so the braces are sent as they are. Make it an f-string.', /\{\s*customer_id/);
+        /* Only code inside a try block can reach the handlers below it, and the status exists only after the request. */
+        const tries = pyTries(c), rfs = /\.raise_for_status\s*\(/;
+        if (got && tries.length && !tries.some(b => /client\.get\s*\(/.test(b))) T.bad('Move the request into the try block: a timeout raised outside it is never caught.', /client\.get/);
+        else if (got && rfs.test(c) && c.search(rfs) < got.index) T.bad('Check the status after the request: ' + rn + ' does not exist yet on this line.', /raise_for_status/);
+        else if (got && rfs.test(c) && tries.length && !tries.some(b => rfs.test(b))) T.bad('Move the status check into a try block too, so a non-2xx answer reaches its handler.', /raise_for_status/);
         if (!new RegExp('\\b' + rn + '\\.raise_for_status\\s*\\(\\s*\\)').test(c) && !/client\.get\s*\([\s\S]*?\)\s*\.raise_for_status\s*\(\s*\)/.test(c)) T.bad('Call ' + rn + '.raise_for_status() so a non-2xx response raises.', /client\.get|try/);
         /* Parse every except clause with its body, then decide each outcome the way Python does: the first clause, in source
            order, whose exception types include the raised exception or one of its bases handles it. */
@@ -992,7 +1009,9 @@ return (code) => {
         const handler = kind => clauses.find(cl => cl.names.some(n => chains[kind].includes(n)));
         const at = (msg, line) => T.problems.push({ kind: 'error', line: line || T.lineOf(/except|try/), msg });
         const ht = handler('timeout'), hr = handler('refused'), hu = handler('upstream');
-        if (!ht) at('Add except httpx.TimeoutException and raise HTTPException with 504.');
+        const alias = clauses.find(cl => cl.names.includes('TimeoutError') && !cl.names.some(x => /TimeoutException$/.test(x)));
+        if (alias) at('httpx never raises TimeoutError. The table in Activity 2 shows the name of its timeout exception.', alias.line);
+        else if (!ht) at('Add except httpx.TimeoutException and raise HTTPException with 504.');
         else if (!ht.names.some(n => n === 'TimeoutException' || n === 'ReadTimeout')) at('TransportError would also catch timeouts, since TimeoutException is a kind of TransportError. Catch the timeout first.', ht.line);
         else if (ht.status !== 504) at('Use 504 for a timeout.', ht.line);
         if (!hr) at('Add except httpx.TransportError for connection failures, and raise HTTPException with 502.');
@@ -1045,12 +1064,78 @@ TOPIC.custom[4].grade=function(report,code,api){
   if(/___/.test(code)){return {goals:{},msgs:['Not yet: the checklist ticks once the <code>___</code> is filled.'],pass:false};}
   var r=FA_CHECK(String(code).replace(/\r\n?/g,'\n')),m=r.problems.filter(function(p){return p.kind!=='hint';}).map(function(p){return p.msg;});
   var has=function(re){return m.some(function(x){return re.test(x);});};
-  var call=!has(/^Call client\.get|^Request the \/customers|raise_for_status\(\) so a non-2xx/);
+  var call=!has(/^Call client\.get|^Request the \/customers|raise_for_status\(\) so a non-2xx|^This path is plain text|^Move the |^Check the status after/);
   var timeout=!has(/TimeoutException|timeout|Use 504|TransportError would also/i);
   var transport=!has(/Add except httpx\.TransportError|Use 502 for a connection failure/);
   var status=!has(/Add except httpx\.HTTPStatusError|Use 502 for an upstream error status/);
   return {goals:{call:call,timeout:timeout,transport:transport,status:status},
     msgs:r.pass?[]:['Not yet: <em>Problems</em> names the next step.'],pass:!!r.pass};};
+/* Common slips that Python refuses: an open quote or bracket, a missing colon or comma, indentation, try without except.
+   One problem per line of code; anything else is left to the checks below. */
+function pySyntax(text){var P=[],L=[],cur=null,st=[],i=0,n=1,N=text.length,m;
+  function bad(line,msg){if(!P.some(function(p){return p.line===line;})){P.push({line:line,kind:'error',msg:msg});}}
+  function tok(t,v){if(!cur){var ls=text.lastIndexOf('\n',i-1)+1;cur={line:n,ind:text.slice(ls,i).replace(/\t/g,'        ').length,t:[]};L.push(cur);}cur.t.push({t:t,v:v,d:st.length,n:n});}
+  function str(p){var q=text.charAt(p),s=p,tri=text.substr(p,3)===q+q+q,f=/f/i.test((text.slice(0,p).match(/[A-Za-z]*$/)||[''])[0]),deep=0;p+=tri?3:1;
+    for(;p<N;p++){var c=text.charAt(p);if(c==='\\'){if(!f||!/[{}]/.test(text.charAt(p+1))){p++;}continue;}if(c==='\n'&&!tri){return -1;}
+      if(f&&c==='{'){if(text.charAt(p+1)==='{'){p++;}else{deep++;}continue;}if(f&&c==='}'){if(deep){deep--;}continue;}
+      if(deep&&(c==='"'||c==="'")){var e=text.indexOf(c,p+1),nl=text.indexOf('\n',p),close=e>0?text.indexOf('}',e):-1;if(close>0&&(nl<0||close<nl||tri)&&(nl<0||e<nl)){p=e;continue;}}
+      if(tri?text.substr(p,3)===q+q+q:c===q){return p+(tri?3:1);}}
+    return -1;}
+  while(i<N){var c=text.charAt(i);
+    if(c==='\n'){n++;i++;if(!st.length){cur=null;}continue;}
+    if(/\s/.test(c)){i++;continue;}
+    if(c==='#'){while(i<N&&text.charAt(i)!=='\n'){i++;}continue;}
+    if(c==='\\'&&text.charAt(i+1)==='\n'){n++;i+=2;continue;}
+    m=/^(?:[rRbBfFuUtT]{0,2})(?=["'])/.exec(text.substr(i,3));
+    if(m){var e=str(i+m[0].length);if(e<0){bad(n,'A quote opened on this line is never closed.');return P;}tok('v',text.slice(i,e));n+=text.slice(i,e).split('\n').length-1;i=e;continue;}
+    m=/^(?:[A-Za-z_]\w*|\d[\w.]*)/.exec(text.slice(i,i+80));if(m){tok(/^\d/.test(m[0])?'v':'w',m[0]);i+=m[0].length;continue;}
+    if('([{'.indexOf(c)>=0){tok('o',c);st.push({c:c,n:n});i++;continue;}
+    if(')]}'.indexOf(c)>=0){var top=st.pop();if(!top||'([{'.indexOf(top.c)!==')]}'.indexOf(c)){bad(n,top?'The '+top.c+' opened on line '+top.n+' is not closed before this '+c+'.':'This '+c+' closes nothing: its opening bracket is missing.');return P;}tok('c',c);i++;continue;}
+    m=/^(?::=|->|==|!=|<=|>=|\*\*|\/\/)/.exec(text.substr(i,2));tok('p',m?m[0]:c);i+=m?2:1;}
+  if(st.length){bad(st[st.length-1].n,'The '+st[st.length-1].c+' opened on this line is never closed.');return P;}
+  var KW=/^(and|or|not|in|is|if|else|for|async|await|lambda|as|from|import|return|raise|yield|assert|del|global|nonlocal)$/;
+  function val(t){return t.t==='v'||t.t==='c'||(t.t==='w'&&!KW.test(t.v));}
+  L.forEach(function(l){for(var k=1;k<l.t.length;k++){var a=l.t[k-1],b=l.t[k];if(!b.d||a.d!==b.d&&a.t!=='c'){continue;}
+      if(val(a)&&(b.t==='v'||(b.t==='w'&&!KW.test(b.v)))&&!(a.t==='v'&&b.t==='v'&&/["']$/.test(a.v)&&/["']$/.test(b.v))){bad(a.n,'A comma is missing after '+(a.v.length>24?'the value':a.v)+' on this line.');}}
+    var w=l.t[0].v,w2=w==='async'&&l.t[1]?l.t[1].v:w;l.word=w2;l.open=/^(def|with|for|while|if|elif|else|try|except|finally|class)$/.test(w2)&&l.t[0].t==='w'||/^(match|case)$/.test(w)&&l.t[l.t.length-1].v===':';
+    if(l.open){var at=-1,lam=0;l.t.forEach(function(t,k){if(t.d||at>=0){return;}if(t.v==='lambda'){lam++;}else if(t.v===':'){if(lam){lam--;}else{at=k;}}});
+      if(at<0){l.open=false;l.lost=true;bad(l.t[l.t.length-1].n,'This '+w2+' line needs a colon at its end.');}else if(at<l.t.length-1){l.open=false;}}});
+  var levels=[L.length?L[0].ind:0];
+  L.forEach(function(l,k){var p=L[k-1],top=levels[levels.length-1];if(!p){return;}
+    if(p.open){if(l.ind<=p.ind){bad(l.line,'Indent this line: it belongs inside the '+p.word+' block above.');}else{levels.push(l.ind);}return;}
+    if(l.ind>top){if(!p.lost){bad(l.line,'This line is indented more than the lines around it.');}levels.push(l.ind);return;}
+    while(levels.length>1&&l.ind<levels[levels.length-1]){levels.pop();}
+    if(l.ind!==levels[levels.length-1]){bad(l.line,'This indentation matches none of the blocks above.');}});
+  if(L.length&&L[L.length-1].open){bad(L[L.length-1].line,'This '+L[L.length-1].word+' block is empty: add an indented line under it.');}
+  if(!P.length){L.forEach(function(l,k){var j;
+    if(l.word==='try'){for(j=k+1;j<L.length&&L[j].ind>l.ind;j++){}if(!L[j]||L[j].ind!==l.ind||!/^(except|finally)$/.test(L[j].word)){bad(l.line,'This try has no except at the same indentation.');}}
+    if(l.word==='except'||l.word==='finally'){for(j=k-1;j>=0&&L[j].ind>l.ind;j--){}if(!L[j]||L[j].ind!==l.ind||!/^(try|except|else)$/.test(L[j].word)){bad(l.line,'This '+l.word+' has no try above it at the same indentation.');}}});}
+  return P;}
+/* Small readers for the check below. pyTries: the code inside each try block. pyCall: the arguments of the first call
+   whose name matches. pySplit: text split at its top-level commas; commas in quotes and brackets stay. */
+function pyTries(c){var L=c.split('\n'),out=[];L.forEach(function(l,i){var m=/^(\s*)try\s*:(.*)$/.exec(l),b,j;if(!m){return;}b=[m[2]];
+  for(j=i+1;j<L.length;j++){if(L[j].trim()&&/^\s*/.exec(L[j])[0].length<=m[1].length){break;}b.push(L[j]);}out.push(b.join('\n'));});return out;}
+function pySplit(s){var out=[],cur='',d=0,q='',i,ch;for(i=0;i<s.length;i++){ch=s.charAt(i);
+    if(q){cur+=ch;if(ch==='\\'){cur+=s.charAt(++i);}else if(ch===q){q='';}continue;}
+    if(ch==='"'||ch==="'"){q=ch;}else if('([{'.indexOf(ch)>=0){d++;}else if(')]}'.indexOf(ch)>=0){d--;if(d<0){break;}}
+    if(ch===','&&!d){out.push(cur.trim());cur='';}else{cur+=ch;}}
+  out.push(cur.trim());return out.filter(function(x){return x;});}
+function pyCall(c,re){var m=re.exec(c);return m?pySplit(c.slice(m.index+m[0].length)):null;}
+/* Two slips of place: a return outside every function, and a decorator that does not line up with its def. */
+function pyPlace(t){var L=t.split('\n'),P=[];if(/"""|'''|\\\n/.test(t)){return P;}
+  function ind(l){return /^\s*/.exec(l)[0].length;}
+  L.forEach(function(l,i){var j,n,x;if(/^\s*return\b/.test(l)){for(j=i,n=ind(l),x=n>0;j--&&x;){if(!L[j].trim()||/^\s*#/.test(L[j])||ind(L[j])>=n){continue;}n=ind(L[j]);
+        if(/^\s*(?:async\s+def|def)\b|^\s*[)\]}]/.test(L[j])){return;}x=n>0;}
+      P.push({line:i+1,kind:'error',msg:'This return is outside the function. Check the indentation above it.'});}
+    else if(/^\s*@[\w.]+(?:\(.*\))?\s*$/.test(l)){for(j=i+1;j<L.length&&(!L[j].trim()||/^\s*#/.test(L[j]));){j++;}
+      if(j<L.length&&/^\s*(?:@|def\b|async\b|class\b)/.test(L[j])&&ind(L[j])!==ind(l)){P.push({line:i+1,kind:'error',msg:'Start this decorator at the same place as the def below it.'});}}});
+  return P;}
+/* Code that Python itself refuses is named first; the checks below read only a file that Python can start. */
+(function(T){var A=T.adapter,check=A.check,grade=T.grade;
+  function slips(src){if(/___/.test(src)){return [];}var t=String(src).replace(/\r\n?/g,'\n'),p=pySyntax(t);return p.length?p:pyPlace(t);}
+  A.check=function(src){var p=slips(src);return p.length?{problems:p.map(function(x){return {line:x.line,col:1,kind:'error',msg:x.msg};}),program:null}:check.call(A,src);};
+  T.grade=function(report,code,api){return slips(code).length?{goals:{},msgs:['Not yet: Python cannot start this file. <em>Problems</em> names the line.'],pass:false}:grade.call(T,report,code,api);};
+})(TOPIC.custom[4]);
 /* py-engine controller.js */
 /* py-engine controller: the context-first path page (contract §4, DESIGN.md "Context-first flow") for Python topics.
    Shared by every topic built with the python page-build engine; topic behaviour comes only from TOPIC:
@@ -1161,9 +1246,12 @@ var api={A:A,S:S,N:N,$:$,qa:qa,esc:esc,say:say,checked:checked,normal:normal,sec
 /* The guess: Continue while nothing is picked, Check once an option is picked, then Continue after feedback. */
 function optHtml(inp){var sp=optLabel(inp).querySelector('.ot');return sp?sp.innerHTML:esc(inp.value);}
 function badges(ok,mine){return '<span class="badges">'+(mine?'<span class="badge me">Your answer</span>':'')+(ok?'<span class="badge ok">✓ Correct answer</span>':'<span class="badge no">✗ Not this one</span>')+'</span>';}
+/* Joins an option and its reason with one mark only. */
+function bare(html){return html.replace(/([^.\s])\.\s*$/,'$1');}
+function stop(html){return /[!?]\s*$/.test(html.replace(/<[^>]+>/g,''))?' ':'. ';}
 function explain(name,P,ch){var ins=qa('input[name="'+name+'"]'),right=ins.filter(function(i){return i.value===P.correct;})[0];
-  var html='<p><strong>Correct answer:</strong> '+optHtml(right)+(ch===P.correct?' (your answer). ':'. ')+P.why[P.correct]+'</p><p><strong>Why each other option is wrong:</strong></p><ul>';
-  ins.forEach(function(i){if(i.value===P.correct){return;}html+='<li><span class="on">'+optHtml(i)+'</span>'+(i.value===ch?' (your answer)':'')+': '+P.why[i.value]+'</li>';});
+  var html='<p><strong>Correct answer:</strong> '+bare(optHtml(right))+(ch===P.correct?' (your answer). ':stop(optHtml(right)))+P.why[P.correct]+'</p><p><strong>Why each other option is wrong:</strong></p><ul>';
+  ins.forEach(function(i){if(i.value===P.correct){return;}html+='<li><span class="on">'+bare(optHtml(i))+'</span>'+(i.value===ch?' (your answer)':'')+': '+P.why[i.value]+'</li>';});
   return html+'</ul>';}
 function reveal(name,P,ch){qa('input[name="'+name+'"]').forEach(function(i){i.disabled=true;var l=optLabel(i);if(i.value===P.correct){l.classList.add('right');}else if(i.value===ch){l.classList.add('wrong');}
     if((i.value===P.correct||i.value===ch)&&!l.querySelector('.why')){var w=d.createElement('span');w.className='why';w.innerHTML=badges(i.value===P.correct,i.value===ch);l.appendChild(w);}});}
@@ -1239,7 +1327,7 @@ function checkMcq(n){var Q=MQ[n],s=A[n-1],name=mcqName(n),ch=checked(name),P=nam
   else if(first){var l=optLabel(qa('input[name="'+name+'"][value="'+ch+'"]')[0]);
     if(Q.retry){qa('[data-mcq-first]',sec).forEach(function(x){x.hidden=true;});qa('[data-mcq-retry]',sec).forEach(function(x){x.hidden=false;});}
     else{l.classList.add('wrong');qa('input[name="'+name+'"][value="'+ch+'"]')[0].disabled=true;qa('input[name="'+name+'"]').forEach(function(i){i.checked=false;});}
-    say(n,'<p class="verdict no">Not yet. '+(Q.retry?'Try once more with the same idea shown a different way.':'One more try.')+'</p><p>Your answer, <span class="on">'+optHtml(qa('input[name="'+name+'"][value="'+ch+'"]')[0])+'</span>: '+(Q.miss&&Q.miss[ch]||Q.why[ch])+'</p>'+(Q.hint?'<p>'+Q.hint+'</p>':''));
+    say(n,'<p class="verdict no">Not yet. '+(Q.retry?'Try once more with the same idea shown a different way.':'One more try.')+'</p><p>Your answer, <span class="on">'+bare(optHtml(qa('input[name="'+name+'"][value="'+ch+'"]')[0]))+'</span>: '+(Q.miss&&Q.miss[ch]||Q.why[ch])+'</p>'+(Q.hint?'<p>'+Q.hint+'</p>':''));
     render();var fq=sec.querySelector(Q.retry?'[data-mcq-retry] legend, [data-mcq-retry] [tabindex]':'[data-pep-feedback] .verdict');if(fq){fq.setAttribute('tabindex','-1');fq.focus();}}
   else{reveal(name,P,ch);settle(n);
     say(n,'<p class="verdict">Not this time, and that is fine: the answer is marked above.'+(n===N?' To finish this activity, choose Restart activity and try again.':'')+'</p>'+(P.reveal?'<p>'+P.reveal+'</p>':'')+explain(name,P,ch));}
@@ -1297,6 +1385,36 @@ function mountEditor(n,E,owner){
   catch(e){say(n,'<p>The editor could not start; the static exercise text still describes the task.</p>');}}
 Object.keys(ED).forEach(function(k){mountEditor(+k,ED[k],ED[k]);});
 Object.keys(CE).forEach(function(k){if(!CU[k]||!CU[k].adapter||!CU[k].grade){say(+k,'<p>The editor could not start; the static exercise text still describes the task.</p>');return;}mountEditor(+k,CE[k],CU[k]);});
+
+/* After Check, Run, a widget button or a terminal command: bring the reply into view, and Continue with it when both fit.
+   A widget or a terminal is used again and again, so it stays in view next to its reply until the activity is complete. */
+var seenReply='',wasOpen=false;
+/* The reply is the feedback; a widget that has not led to feedback yet answers in its own log. */
+function replyBox(){var s=section(S.step),f=s.querySelector('[data-pep-feedback]');if(f&&f.textContent.trim()){return f;}
+  return [].filter.call(s.querySelectorAll('pre.out[aria-live]'),function(x){return x.offsetParent&&x.textContent.trim();})[0]||null;}
+function markReply(){var f=replyBox();seenReply=S.step+(f?f.innerHTML:'');wasOpen=!A[S.step-1].completed;}
+function showReply(from,again){var f=replyBox(),o={block:'nearest',inline:'nearest'},h=window.innerHeight;
+  if(!f||!f.scrollIntoView){return;}
+  /* The topic is complete and focus is on that heading: if a long reply starts above the window, begin at its top. */
+  if(d.activeElement&&d.activeElement.id==='done-h'){if(f.getBoundingClientRect().top<0){f.style.scrollMargin='12px';f.scrollIntoView({block:'start',inline:'nearest'});}return;}
+  if(again&&!from.offsetParent){again=false;}
+  var first=again?from:f;f.style.scrollMargin='12px';nextBtn.style.scrollMargin='12px';from.style.scrollMargin='12px';
+  function top(){return first.getBoundingClientRect().top;}
+  if(again&&f.getBoundingClientRect().bottom-top()>h-24){from.scrollIntoView(o);return;}
+  f.scrollIntoView(f.offsetHeight>h-24?{block:'start',inline:'nearest'}:o);
+  if(!nextBtn.hidden&&!nextBtn.disabled&&nextBtn.getBoundingClientRect().bottom-top()<h-24){nextBtn.scrollIntoView(o);}}
+function replied(from,again){var f=replyBox();if(!f||seenReply.charAt(0)!==String(S.step)||(again&&seenReply===S.step+f.innerHTML)){return;}
+  showReply(from,again&&!(wasOpen&&A[S.step-1].completed));}
+['click','change','keydown'].forEach(function(t){d.addEventListener(t,markReply,true);});
+d.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('button');
+  if(!b||b===resetBtn||b===prevBtn||!section(S.step).contains(b)&&b!==nextBtn){return;}
+  if(b===nextBtn){var f=replyBox();if(f&&seenReply!==S.step+f.innerHTML){replied(b,false);}return;}
+  if(/^(?:mcq-\d+-check|for-run)$/.test(b.id)||/-run$/.test(b.id)&&b.closest('.le')){replied(b,false);return;}
+  replied(b.closest('.cmdline')||b,true);});
+d.addEventListener('change',function(e){if(e.target.closest){replied(e.target.closest('label')||e.target,true);}});
+d.addEventListener('keydown',function(e){if(e.key!=='Enter'||e.isComposing||!e.target.closest){return;}
+  if(e.target.closest('.cmdline')){replied(e.target.closest('.cmdline'),true);}
+  else if((e.ctrlKey||e.metaKey)&&e.target.closest('.le')){replied(e.target,false);}});
 
 var start=fromHash();
 go(start>=1&&start<=S.unlocked?start:1,'replace',false);

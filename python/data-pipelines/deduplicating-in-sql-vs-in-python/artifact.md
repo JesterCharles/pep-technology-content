@@ -32,7 +32,8 @@ Python before loading and SQL after loading see different data, and a unique con
 | `ROW_NUMBER() OVER (…)` | with `PARTITION BY key ORDER BY …`, numbers the rows within each key; keep number 1 in an outer query or CTE | most databases |
 
 ```
-SELECT DISTINCT ON (device_id) device_id, reading, seen_at
+SELECT DISTINCT ON (device_id)
+  device_id, reading, seen_at
 FROM staging_readings
 ORDER BY device_id, seen_at;
 ```

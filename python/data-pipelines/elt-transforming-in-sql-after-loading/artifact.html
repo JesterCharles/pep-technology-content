@@ -548,7 +548,10 @@ pre.code .cm { color: var(--pep-text-muted); }
 [data-pep-teaching] > pre.code, [data-pep-teaching] > .pep-table-wrap { margin: 0 0 12px; }
 .pep-hint__body details[data-pep-hint] { margin-top: 8px; background: var(--pep-page); }
 #lesson summary { min-height: 44px; }
-[data-pep-teaching] .pep-table td code { white-space: normal; }
+[data-pep-teaching] .pep-table td code { white-space: normal; overflow-wrap: break-word; }
+.pep-table .tex { display: block; margin-top: 4px; color: var(--pep-text-muted); }
+[data-pep-teaching] .pep-table tbody th { white-space: normal; }
+[data-pep-teaching] .pep-table tbody th code { white-space: nowrap; overflow-wrap: normal; }
 .model.positions-fig { padding: 0; }
 .datascroll { max-width: 100%; overflow-x: auto; }
 .pep-mcq .row { margin-top: 12px; }
@@ -984,10 +987,11 @@ TOPIC.eltCheck=(code) => {
         const cols = m[1].split(',').map(s => s.trim().toLowerCase().replace(/\s+/g, ' '));
         /* A column alias may be written with or without AS: lower(trim(email)) email names the column email. */
         const norm = s => { const t = s.replace(/\(\s+/g, '(').replace(/\s+\)/g, ')').replace(/\s+\(/g, '('); if (/^(units::int(?:eger)?|cast\(units as int(?:eger)?\))$/.test(t)) return t + ' as units'; return / as (id|email|units)$/.test(t) ? t : t.replace(/^(.*\S)\s+(id|email|units)$/, '$1 as $2'); };
-        const ID_FORMS = ['id', 'id as id', 'id::int as id', 'id::integer as id', 'cast(id as int) as id', 'cast(id as integer) as id'];
+        const ID_FORMS = ['id', 'id as id', 'id::int', 'id::integer', 'cast(id as int)', 'cast(id as integer)', 'id::int as id', 'id::integer as id', 'cast(id as int) as id', 'cast(id as integer) as id'];
         const email = cols.map(norm).find(c => / as email$/.test(c) || c === 'email');
         const units = cols.map(norm).find(c => / as units$/.test(c) || c === 'units');
         const hasId = cols.map(norm).some(c => ID_FORMS.includes(c));
+        if (!cols[cols.length - 1]) { T.bad('Remove the comma before FROM.', /,\s*$/); return { problems: T.problems, output: '', pass: false, why: 'Fix the items under Problems first.' }; }
         if (!hasId) T.bad('Output the id column.', /select/i);
         if (!email) T.bad(cols.some(c => /\(.*email.*\)$/.test(c)) ? 'Name the cleaned column email so the outer SELECT finds it.' : 'Output an email column.', /select/i);
         if (!units) T.bad('Output a units column.', /select/i);
@@ -1030,16 +1034,17 @@ TOPIC.custom[2]={BASE:'Pipeline ran. Choose a style and press Find a transform b
     document.addEventListener('change',function(e){if(e.target&&e.target.name==='elt-style'){api.$('elt-log').textContent=self.BASE;}});},
   restart:function(api){TOPIC.eltGate(api,2,'elt-note',false);}
 };
-TOPIC.custom[3]={
-  init:function(api){TOPIC.eltGate(api,3,'tx-note',false);
+TOPIC.custom[3]={rows:3,
+  init:function(api){var self=this;TOPIC.eltGate(api,3,'tx-note',false);
     document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('#tx-run');if(!b){return;}
       var auto=api.$('tx-auto').checked,fail=api.$('tx-fail').checked,rows,msg;
       if(!fail){rows=5;msg='DELETE, then INSERT ... SELECT: both succeed. Target rebuilt.';}
       else if(auto){rows=0;msg='DELETE committed by itself. INSERT failed. Readers now see an empty table.';}
-      else{rows=3;msg='DELETE ran, INSERT failed, and the exception rolled both back. Old rows stay.';}
+      else{rows=self.rows;msg='DELETE ran, INSERT failed, and the exception rolled both back. '+(rows?'Old rows stay.':'The table is still empty, as it was before.');}
+      self.rows=rows;
       api.$('tx-rows').textContent=String(rows);api.$('tx-log').textContent=msg;
       TOPIC.eltGate(api,3,'tx-note',true);api.render();});},
-  restart:function(api){TOPIC.eltGate(api,3,'tx-note',false);}
+  restart:function(api){this.rows=3;TOPIC.eltGate(api,3,'tx-note',false);}
 };
 
 /* Activity 4: transform.sql. TOPIC.eltCheck (checker.js) is main's checker with the loop-1 rules and the G13 renames;
@@ -1053,7 +1058,7 @@ TOPIC.eltGoals=function(src){var f=String(src).replace(/--.*$/gm,'').replace(/\s
   var sel=m[1].replace(/\(\s+/g,'(').replace(/\s+\)/g,')'),where=(m[2]||'').replace(/\s*\(\s*/g,'(').replace(/\s*\)\s*/g,')'),
     cast='(?:units::int(?:eger)?|cast\\(units as int(?:eger)?\\))';
   var email=/(?:lower\(trim\(email\)\)|trim\(lower\(email\)\))(?: as)? email\b/.test(sel),
-    units=new RegExp('(?:^|,\\s*)'+cast+'(?:(?: as)? units)?\\s*(?:,|$)').test(sel),id=/(?:^|,\s*)id\s*(?:,|$)/.test(sel);
+    units=new RegExp('(?:^|,\\s*)'+cast+'(?:(?: as)? units)?\\s*(?:,|$)').test(sel),id=/(?:^|,\s*)(?:id|id::int(?:eger)?|cast\(id as int(?:eger)?\))(?:(?: as)? id)?\s*(?:,|$)/.test(sel);
   var c=new RegExp('^'+cast+'\\s*(>=|>|<>|!=)\\s*(\\d+)$').exec(where),keep=false;
   if(c){var n=Number(c[2]),k=function(v){return c[1]==='>'?v>n:c[1]==='>='?v>=n:v!==n;};keep=!k(0)&&k(2)&&k(5);}
   return {cols:email&&units&&id,keep:keep};};
@@ -1179,9 +1184,12 @@ var api={A:A,S:S,N:N,$:$,qa:qa,esc:esc,say:say,checked:checked,normal:normal,sec
 /* The guess: Continue while nothing is picked, Check once an option is picked, then Continue after feedback. */
 function optHtml(inp){var sp=optLabel(inp).querySelector('.ot');return sp?sp.innerHTML:esc(inp.value);}
 function badges(ok,mine){return '<span class="badges">'+(mine?'<span class="badge me">Your answer</span>':'')+(ok?'<span class="badge ok">✓ Correct answer</span>':'<span class="badge no">✗ Not this one</span>')+'</span>';}
+/* Joins an option and its reason with one mark only. */
+function bare(html){return html.replace(/([^.\s])\.\s*$/,'$1');}
+function stop(html){return /[!?]\s*$/.test(html.replace(/<[^>]+>/g,''))?' ':'. ';}
 function explain(name,P,ch){var ins=qa('input[name="'+name+'"]'),right=ins.filter(function(i){return i.value===P.correct;})[0];
-  var html='<p><strong>Correct answer:</strong> '+optHtml(right)+(ch===P.correct?' (your answer). ':'. ')+P.why[P.correct]+'</p><p><strong>Why each other option is wrong:</strong></p><ul>';
-  ins.forEach(function(i){if(i.value===P.correct){return;}html+='<li><span class="on">'+optHtml(i)+'</span>'+(i.value===ch?' (your answer)':'')+': '+P.why[i.value]+'</li>';});
+  var html='<p><strong>Correct answer:</strong> '+bare(optHtml(right))+(ch===P.correct?' (your answer). ':stop(optHtml(right)))+P.why[P.correct]+'</p><p><strong>Why each other option is wrong:</strong></p><ul>';
+  ins.forEach(function(i){if(i.value===P.correct){return;}html+='<li><span class="on">'+bare(optHtml(i))+'</span>'+(i.value===ch?' (your answer)':'')+': '+P.why[i.value]+'</li>';});
   return html+'</ul>';}
 function reveal(name,P,ch){qa('input[name="'+name+'"]').forEach(function(i){i.disabled=true;var l=optLabel(i);if(i.value===P.correct){l.classList.add('right');}else if(i.value===ch){l.classList.add('wrong');}
     if((i.value===P.correct||i.value===ch)&&!l.querySelector('.why')){var w=d.createElement('span');w.className='why';w.innerHTML=badges(i.value===P.correct,i.value===ch);l.appendChild(w);}});}
@@ -1257,7 +1265,7 @@ function checkMcq(n){var Q=MQ[n],s=A[n-1],name=mcqName(n),ch=checked(name),P=nam
   else if(first){var l=optLabel(qa('input[name="'+name+'"][value="'+ch+'"]')[0]);
     if(Q.retry){qa('[data-mcq-first]',sec).forEach(function(x){x.hidden=true;});qa('[data-mcq-retry]',sec).forEach(function(x){x.hidden=false;});}
     else{l.classList.add('wrong');qa('input[name="'+name+'"][value="'+ch+'"]')[0].disabled=true;qa('input[name="'+name+'"]').forEach(function(i){i.checked=false;});}
-    say(n,'<p class="verdict no">Not yet. '+(Q.retry?'Try once more with the same idea shown a different way.':'One more try.')+'</p><p>Your answer, <span class="on">'+optHtml(qa('input[name="'+name+'"][value="'+ch+'"]')[0])+'</span>: '+(Q.miss&&Q.miss[ch]||Q.why[ch])+'</p>'+(Q.hint?'<p>'+Q.hint+'</p>':''));
+    say(n,'<p class="verdict no">Not yet. '+(Q.retry?'Try once more with the same idea shown a different way.':'One more try.')+'</p><p>Your answer, <span class="on">'+bare(optHtml(qa('input[name="'+name+'"][value="'+ch+'"]')[0]))+'</span>: '+(Q.miss&&Q.miss[ch]||Q.why[ch])+'</p>'+(Q.hint?'<p>'+Q.hint+'</p>':''));
     render();var fq=sec.querySelector(Q.retry?'[data-mcq-retry] legend, [data-mcq-retry] [tabindex]':'[data-pep-feedback] .verdict');if(fq){fq.setAttribute('tabindex','-1');fq.focus();}}
   else{reveal(name,P,ch);settle(n);
     say(n,'<p class="verdict">Not this time, and that is fine: the answer is marked above.'+(n===N?' To finish this activity, choose Restart activity and try again.':'')+'</p>'+(P.reveal?'<p>'+P.reveal+'</p>':'')+explain(name,P,ch));}
@@ -1315,6 +1323,36 @@ function mountEditor(n,E,owner){
   catch(e){say(n,'<p>The editor could not start; the static exercise text still describes the task.</p>');}}
 Object.keys(ED).forEach(function(k){mountEditor(+k,ED[k],ED[k]);});
 Object.keys(CE).forEach(function(k){if(!CU[k]||!CU[k].adapter||!CU[k].grade){say(+k,'<p>The editor could not start; the static exercise text still describes the task.</p>');return;}mountEditor(+k,CE[k],CU[k]);});
+
+/* After Check, Run, a widget button or a terminal command: bring the reply into view, and Continue with it when both fit.
+   A widget or a terminal is used again and again, so it stays in view next to its reply until the activity is complete. */
+var seenReply='',wasOpen=false;
+/* The reply is the feedback; a widget that has not led to feedback yet answers in its own log. */
+function replyBox(){var s=section(S.step),f=s.querySelector('[data-pep-feedback]');if(f&&f.textContent.trim()){return f;}
+  return [].filter.call(s.querySelectorAll('pre.out[aria-live]'),function(x){return x.offsetParent&&x.textContent.trim();})[0]||null;}
+function markReply(){var f=replyBox();seenReply=S.step+(f?f.innerHTML:'');wasOpen=!A[S.step-1].completed;}
+function showReply(from,again){var f=replyBox(),o={block:'nearest',inline:'nearest'},h=window.innerHeight;
+  if(!f||!f.scrollIntoView){return;}
+  /* The topic is complete and focus is on that heading: if a long reply starts above the window, begin at its top. */
+  if(d.activeElement&&d.activeElement.id==='done-h'){if(f.getBoundingClientRect().top<0){f.style.scrollMargin='12px';f.scrollIntoView({block:'start',inline:'nearest'});}return;}
+  if(again&&!from.offsetParent){again=false;}
+  var first=again?from:f;f.style.scrollMargin='12px';nextBtn.style.scrollMargin='12px';from.style.scrollMargin='12px';
+  function top(){return first.getBoundingClientRect().top;}
+  if(again&&f.getBoundingClientRect().bottom-top()>h-24){from.scrollIntoView(o);return;}
+  f.scrollIntoView(f.offsetHeight>h-24?{block:'start',inline:'nearest'}:o);
+  if(!nextBtn.hidden&&!nextBtn.disabled&&nextBtn.getBoundingClientRect().bottom-top()<h-24){nextBtn.scrollIntoView(o);}}
+function replied(from,again){var f=replyBox();if(!f||seenReply.charAt(0)!==String(S.step)||(again&&seenReply===S.step+f.innerHTML)){return;}
+  showReply(from,again&&!(wasOpen&&A[S.step-1].completed));}
+['click','change','keydown'].forEach(function(t){d.addEventListener(t,markReply,true);});
+d.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('button');
+  if(!b||b===resetBtn||b===prevBtn||!section(S.step).contains(b)&&b!==nextBtn){return;}
+  if(b===nextBtn){var f=replyBox();if(f&&seenReply!==S.step+f.innerHTML){replied(b,false);}return;}
+  if(/^(?:mcq-\d+-check|for-run)$/.test(b.id)||/-run$/.test(b.id)&&b.closest('.le')){replied(b,false);return;}
+  replied(b.closest('.cmdline')||b,true);});
+d.addEventListener('change',function(e){if(e.target.closest){replied(e.target.closest('label')||e.target,true);}});
+d.addEventListener('keydown',function(e){if(e.key!=='Enter'||e.isComposing||!e.target.closest){return;}
+  if(e.target.closest('.cmdline')){replied(e.target.closest('.cmdline'),true);}
+  else if((e.ctrlKey||e.metaKey)&&e.target.closest('.le')){replied(e.target,false);}});
 
 var start=fromHash();
 go(start>=1&&start<=S.unlocked?start:1,'replace',false);
