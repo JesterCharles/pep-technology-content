@@ -26,12 +26,12 @@ code:{
  2:{file:'SignUps.java',cls:'SignUps',goals:['order','sorted'],
   check:function(R,g){var C=R.C,L=lines(R),a=listOf(L[0]),b=listOf(L[1]);
    var want=['ravi','lena','ade'];
-   var once=a&&a.items.length===3&&want.every(function(x){return a.items.indexOf(x)>=0;})&&a.size==='3'?1:0;
+   var once=a&&a.items.length===3&&want.every(function(x){return a.items.indexOf(x)>=0;})&&(!a.size||a.size==='3')?1:0;
    g.order=once&&a.items.join()===want.join()?1:0;
    g.sorted=b&&b.items.join()==='ade,lena,ravi'?1:0;
    if(R.threw){return 'It stopped with '+C(R.threw.cls)+' before it printed both lines.';}
-   if(!a){return 'The first line should print the collection and its size, as the starter does.';}
-   if(!once){return 'The first line reads '+C(L[0])+'. '+(a.items.length>3?'A name prints twice: a '+C('List')+' keeps every add. The first table on the left says which interface keeps each element once.':'It should hold each of the three names once.');}
+   if(!a){return 'The first line should print the collection, as the starter does.';}
+   if(!once){return 'The first line reads '+C(L[0])+'. '+(a.items.length>3?'A name prints twice: a '+C('List')+' keeps every add. The first table on the left says which interface keeps each element once.':(a.items.length===3&&a.size&&a.size!=='3'?'The size after the names should be 3.':'It should hold each of the three names once.'));}
    if(!g.order){return 'Each name prints once, but in the order '+C(a.items.join(', '))+'. '+(news(R,'HashSet')?'A '+C('HashSet')+' promises no order, so this order is luck. ':(news(R,'TreeSet')?'That is sorted order. ':''))+'The second table on the left says which implementation keeps insertion order.';}
    if(!g.sorted){return L.length<2?'The first line is right. Now add a second line with the same names, sorted.':'The second line reads '+C(L[1])+'. It should list the same three names in sorted order.';}
    return 'Each name prints once, in sign-up order, and the second line is sorted.';}},

@@ -57,19 +57,24 @@ function mapRead(e,maps){while(e&&e.k==='Paren'){e=e.e;}
    and it carries the keys it reads. The total counts when a + adds two map-derived operands (a map read, a map-derived
    local, or a ternary between them and 0), or when a printed local starts at 0 or at a map-derived value, then gets only
    += of map-derived values, and together they read two different keys. A typed number on either side never counts. */
-function sumOfCounts(R){var maps={},locals={},decls=[],hit=false;
+function sumOfCounts(R){var maps={},locals={},decls=[],all=[],hit=false;
   function each(f){R.P.walk(R.program,function(n){if(n.k==='Local'&&n.type&&!n.type.dims){n.decls.forEach(function(dc){f(n.type.name,dc);});}});}
   each(function(t,dc){var i=dc.init;if(/Map$/.test(t)||t==='var'&&i&&i.k==='New'&&i.type&&/Map$/.test(i.type.name)){maps[dc.name]=1;}});
-  each(function(t,dc){if((t==='int'||t==='Integer'||t==='var')&&dc.init){decls.push(dc);}});
+  each(function(t,dc){if(t==='int'||t==='Integer'||t==='var'){all.push(dc);if(dc.init){decls.push(dc);}}});
   function keysOf(e){var ks={},any=false;R.P.walk(e,function(n){
     if(mapRead(n,maps)){var a=n.args&&n.args[0];any=true;ks[a&&a.k==='Lit'?'"'+a.v:'@'+n.line]=1;}
     else if(n.k==='Name'&&locals[n.name]){any=true;Object.keys(locals[n.name]).forEach(function(k){ks[k]=1;});}});return any?ks:null;}
-  for(var grew=true;grew;){grew=false;decls.forEach(function(dc){if(!locals[dc.name]){var ks=keysOf(dc.init);if(ks){locals[dc.name]=ks;grew=true;}}});}
   function zero(e){while(e&&e.k==='Paren'){e=e.e;}return !!e&&e.k==='Lit'&&e.kind!=='String'&&Number(e.v)===0;}
+  /* e2e A4: a local that starts empty or at 0 and is then only assigned map reads or 0 (a null check) is map-derived too. */
+  function assignedKeys(dc){if(dc.init&&!zero(dc.init)){return null;}var ks=null,only=true;
+    R.P.walk(R.program,function(n){if(n.k!=='Assign'||!n.target||n.target.k!=='Name'||n.target.name!==dc.name){return;}
+      var k=n.op==='='?keysOf(n.value):null;if(k){ks=ks||{};Object.keys(k).forEach(function(x){ks[x]=1;});}else if(n.op!=='='||!zero(n.value)){only=false;}});
+    return only?ks:null;}
+  for(var grew=true;grew;){grew=false;all.forEach(function(dc){if(!locals[dc.name]){var ks=dc.init&&keysOf(dc.init)||assignedKeys(dc);if(ks){locals[dc.name]=ks;grew=true;}}});}
   function derived(e){while(e&&e.k==='Paren'){e=e.e;}if(!e){return false;}
     if(e.k==='Cond'){return (derived(e.a)||zero(e.a))&&(derived(e.b)||zero(e.b))&&(derived(e.a)||derived(e.b));}
     return mapRead(e,maps)||e.k==='Name'&&!!locals[e.name];}
-  R.P.walk(R.program,function(n){if(n.k==='Bin'&&n.op==='+'&&derived(n.l)&&derived(n.r)){hit=true;}});
+  R.P.walk(R.program,function(n){if(n.k==='Bin'&&n.op==='+'&&derived(n.l)&&derived(n.r)||n.k==='Call'&&n.name==='sum'&&n.obj&&n.obj.k==='Name'&&n.obj.name==='Integer'&&n.args.length===2&&derived(n.args[0])&&derived(n.args[1])){hit=true;}});
   if(hit){return true;}
   var printed={};R.P.walk(R.program,function(n){if(n.k==='Call'&&n.name==='println'){R.P.walk(n.args,function(x){if(x.k==='Name'){printed[x.name]=1;}});}});
   decls.forEach(function(dc){if(hit||!printed[dc.name]||!(zero(dc.init)||derived(dc.init))){return;}
