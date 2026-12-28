@@ -24,6 +24,9 @@ function t3Check2(text){var r=dfStages(text),st=r.st,P=r.P,out=[];
   if(first&&!first.name){P.push({line:first.line,kind:'error',msg:'Name the build stage with AS so the second stage can copy from it.'});}
   if(first&&!/jdk/.test(first.image)){P.push({line:first.line,kind:'error',msg:'The build stage needs a JDK image to compile, such as eclipse-temurin:25-jdk.'});}
   if(st.length>=2&&(!/jre/.test(last.image)||/jdk/.test(last.image))){P.push({line:last.line,kind:'error',msg:'The last stage should start FROM a JRE image, such as eclipse-temurin:25-jre: it only runs the jar.'});}
+  /* A runtime older than the JDK that compiled the jar stops at start. */
+  function jv(im){var m=im.split(':').pop().match(/^(\d+)/);return m?+m[1]:null;}
+  if(st.length>=2&&/jdk/.test(first.image)&&/jre/.test(last.image)&&jv(first.image)&&jv(last.image)&&jv(last.image)<jv(first.image)){P.push({line:last.line,kind:'error',msg:'Java '+jv(last.image)+' cannot run a jar compiled with Java '+jv(first.image)+': use the same version or a newer one.'});}
   var pkg=first&&first.steps.filter(function(x){return x.op==='RUN'&&/mvnw?\b.*\bpackage\b/.test(x.args);})[0];
   var target=pkg?pjoin(pkg.cwd,'target'):null,jarDest=null,jarUnknown=false;
   if(st.length>=2){var copies=last.steps.filter(function(x){return x.op==='COPY'||x.op==='ADD';});
@@ -37,7 +40,8 @@ function t3Check2(text){var r=dfStages(text),st=r.st,P=r.P,out=[];
     var runs=last.steps.filter(function(x){return x.op==='RUN'&&/java\b.*-jar/.test(x.args);})[0];
     if(runs){P.push({line:runs.line,kind:'error',msg:'RUN only happens during the build. Start the jar with ENTRYPOINT instead.'});}
     if(!start){P.push({line:last.line,kind:'error',msg:'Start the jar with ENTRYPOINT ["java", "-jar", "<the jar you copied>"].'});}
-    else{var w=dfWords(start.args)||[],i=w.indexOf('-jar');var jar=(w[0]==='java'&&i>0&&w[i+1])?pjoin(start.cwd,w[i+1]):null;
+    else if(!dfWords(start.args)){P.push({line:start.line,kind:'error',msg:'The [ ... ] form needs double quotes around every word and a comma between them, or Docker does not read it as a list.'});}
+    else{var w=dfWords(start.args),i=w.indexOf('-jar');var jar=(w[0]==='java'&&i>0&&w[i+1])?pjoin(start.cwd,w[i+1]):null;
       if(!jarUnknown&&(!jar||jar!==jarDest)){P.push({line:start.line,kind:'error',msg:'The start command must run exactly the jar you copied'+(jarDest?' ('+jarDest+')':'')+'.'});}}}
   if(st.length>=2){out.push('Final image (simulated contents):');out.push('  base '+last.image+(/jre/.test(last.image)?': Java runtime only':''));if(jarDest){out.push('  '+jarDest+' from stage '+first.name);}out.push('Left behind in stage '+(first.name||'1')+': JDK, Maven cache, src/');}
   return {problems:P,output:out,ok:!P.length,summary:'The final image holds only a JRE and the jar.',note:!P.length?'The JDK stage packages the jar; the JRE stage holds only the runtime and the jar.':''};}
@@ -50,8 +54,9 @@ function t3Check3(text){var r=dfStages(text),st=r.st,P=r.P,out=[];var last=st[st
   var dist=bld?pjoin(bld.cwd,'dist'):null;
   if(st.length>=2){var copies=last.steps.filter(function(x){return x.op==='COPY'||x.op==='ADD';});
     if(!copies.length){P.push({line:last.line,kind:'error',msg:'The nginx stage copies nothing yet: copy the built files with COPY --from.'});}
-    copies.forEach(function(x){var w=copyWords(x),src=(w[0]||'').replace(/\/$/,''),dst=(w[w.length-1]||'').replace(/\/$/,'');
+    copies.forEach(function(x){var w=copyWords(x),src=(w[0]||'').replace(/\/\.?$/,''),dst=(w[w.length-1]||'').replace(/\/$/,'');
       if(fromOf(x)!==(first.name||'#')&&fromOf(x)!=='0'){P.push({line:x.line,kind:'error',msg:'Copy from the Node stage with --from='+(first.name||'<stage name>')+'; plain COPY reads your folder, where dist may be missing or stale.'});return;}
+      if(w.length===2&&dist&&src===dist+'/*'){P.push({line:x.line,kind:'error',msg:'With /* Docker copies what is inside each matched folder, so dist/assets loses its folder and the page cannot find those files. Copy '+dist+' itself.'});return;}
       if(w.length!==2||src!==dist){P.push({line:x.line,kind:'error',msg:'Copy only '+(dist||'<build workdir>/dist')+', the built site. Anything more brings node_modules and the source along.'});return;}
       var dabs=(dst===''||dst==='.')?x.cwd:pjoin(x.cwd,dst);if(dabs.replace(/\/+$/,'')!=='/usr/share/nginx/html'){P.push({line:x.line,kind:'error',msg:'nginx serves files from /usr/share/nginx/html: copy dist there.'});}});}
   if(st.length>=2){out.push('Final image (simulated contents):');out.push('  base '+last.image);if(dist){out.push('  /usr/share/nginx/html <- '+dist+' from stage '+first.name);}out.push('Left behind: Node, node_modules, source');}

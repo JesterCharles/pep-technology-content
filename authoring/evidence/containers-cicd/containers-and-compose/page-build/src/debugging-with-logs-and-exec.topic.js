@@ -27,15 +27,18 @@ choice:{4:{goal:['pick'],retry:'For each row, first ask: is that container runni
   exec:'Running a command inside tells you nothing about what is published, and it fails if the container is down.',
   ps:'Connection refused raises two questions first: is the container Up at all, and is a host port listed under PORTS?'}}]}},
 run:function(line,term,S,api){
- var t=S.t,out=[],msg='',step=+term,miss=false;function o(c,s){out.push([c,s]);}
+ var t=S.t,out=[],msg='',step=+term,miss=false,tail=null;function o(c,s){out.push([c,s]);}
  var w=line.trim().split(/\s+/).filter(Boolean),cmd=w.join(' ');o('c',line);
  cmd=(function(ws){var c=ws.join(' '),ctr={'shop-api-1':'api','shop-db-1':'db'};
   if(/^docker (?:ps|container (?:ls|list|ps))(?: (?:-a|--all))?$/.test(c)){return 'docker compose ps'+(/ (?:-a|--all)$/.test(c)?' -a':'');}
   if(c==='docker compose ps --all'){return 'docker compose ps -a';}
   var lg=(ws[0]==='docker'&&ws[1]==='compose'&&ws[2]==='logs')?3:(ws[0]==='docker'&&ws[1]==='logs')?2:(ws[0]==='docker'&&ws[1]==='container'&&ws[2]==='logs')?3:-1;
   if(lg>0){var f=false,svc=[],ok=true;for(var i=lg;i<ws.length;i++){var x=ws[i];
-    if(x==='-f'||x==='--follow'){f=true;}else if(x==='-t'||x==='--timestamps'||x==='--no-color'||x==='--no-log-prefix'||/^--tail=\S+$/.test(x)||/^-n=?\d+$/.test(x)){}
-    else if(x==='--tail'||x==='-n'){i++;}else if(x.charAt(0)==='-'){ok=false;}else{svc.push(ctr[x]||x);}}
+    if(x==='-f'||x==='--follow'){f=true;}else if(x==='-t'||x==='--timestamps'||x==='--no-color'||x==='--no-log-prefix'){}
+    else if(/^(?:--tail=|-n=?)\S+$/.test(x)){tail=x.replace(/^(?:--tail=|-n=?)/,'');}
+    else if(x==='--tail'||x==='-n'){tail=ws[++i]||'';}else if(x.charAt(0)==='-'){ok=false;}else{svc.push(ctr[x]||x);}}
+   tail=/^\d+$/.test(tail)?+tail:null;
+   if(ok&&!svc.length&&ws[1]==='compose'){return 'docker compose logs';}
    if(ok&&svc.length===1){return 'docker compose logs '+(f?'-f ':'')+svc[0];}return c;}
   var ex=(ws[0]==='docker'&&ws[1]==='compose'&&ws[2]==='exec')?3:(ws[0]==='docker'&&ws[1]==='exec')?2:(ws[0]==='docker'&&ws[1]==='container'&&ws[2]==='exec')?3:-1;
   if(ex>0){var j=ex;while(j<ws.length&&ws[j].charAt(0)==='-'){if(/^(?:-u|--user|-w|--workdir|-e|--env)$/.test(ws[j])){j++;}j++;}
@@ -49,7 +52,8 @@ run:function(line,term,S,api){
  else if(cmd==='docker compose logs'){o('o','(every service, interleaved; shortened)');msg='That mixes all services. Name the service name to narrow it: docker compose logs SERVICE.';}
  else if(cmd==='docker compose logs api'||cmd==='docker compose logs -f api'){o('o','api-1  :: Spring Boot ::  (v4.1.1)');o('o','api-1  Starting ShopApplication using Java 25');o('o','api-1  HikariPool-1 - Starting...');
   o('o',five?'api-1  FATAL: database "shop" does not exist':'api-1  FATAL: password authentication failed for user "shop"');o('o','api-1  APPLICATION FAILED TO START (shortened)');if(w.indexOf('-f')>=0){o('h','(the container has exited, so there is nothing new to follow; on a real terminal press Ctrl+C to stop following)');}
-  if(five){api.goal('reason');msg='PostgreSQL refused the database the API asks for.';}else{api.goal('logs');msg='The reason: PostgreSQL rejected the login for user shop. Next, check the configuration.';}}
+  if(tail!==null&&tail<2){msg='--tail shows only the last lines, and the reason stands higher up. Ask for more lines.';}
+  else if(five){api.goal('reason');msg='PostgreSQL refused the database the API asks for.';}else{api.goal('logs');msg='The reason: PostgreSQL rejected the login for user shop. Next, check the configuration.';}}
  else if(cmd==='docker compose logs db'||cmd==='docker compose logs -f db'){o('o','db-1  database system is ready to accept connections');
   if(five){o('o','db-1  FATAL: database "shop" does not exist');msg='The database side agrees.';}else{o('o','db-1  FATAL: password authentication failed for user "shop"');o('o','db-1  DETAIL: Role "shop" does not exist.');msg='The database side agrees: no role named shop exists.';}
   if(w.indexOf('-f')>=0){o('h','(the practice terminal shows the latest lines and stops; a real terminal keeps following until Ctrl+C)');}
@@ -68,6 +72,8 @@ run:function(line,term,S,api){
   else{o('e','no such service: '+(svc||'(none)'));}}
  else if(w[0]==='docker'){o('e',cmd+': not available in this practice terminal (compose ps, ps -a, logs and exec are)');}
  else{o('e',w[0]+': not available in this practice terminal');}
+ /* --tail N keeps the last N log lines. */
+ if(tail!==null&&/^docker compose logs/.test(cmd)){var logs=out.filter(function(x){return x[0]==='o';}),cut=logs.slice(0,Math.max(0,logs.length-tail));out=out.filter(function(x){return cut.indexOf(x)<0;});}
  var log=api.$('log-'+term);out.forEach(function(x){var dv=document.createElement('div');dv.className=x[0];dv.textContent=x[1];log.appendChild(dv);});log.scrollTop=log.scrollHeight;
  if(!msg&&out.length&&out[out.length-1][0]==='e'){msg='That command did not run, so nothing changed.';}
  api.say('<p>'+api.esc(msg||'Command run.')+'</p>'+api.goalStatus());

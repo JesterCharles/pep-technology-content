@@ -43,6 +43,12 @@ For a refused connection, pick 502 or 503 consistently.
 
 On call, requests to `reports` pile up whenever `api` hangs. This lookup handler is the one they wait in.
 
+When a limit expires, HTTPX raises `httpx.TimeoutException`. This example from a shop service catches a different error, a reply it cannot parse. `HTTPException` sets the status the caller gets:
+
+```
+try:    stock = resp.json()except ValueError:    raise HTTPException(status_code=502, detail="Bad reply from stock")
+```
+
 ## Recap
 
 - Forward the request’s bearer token or read one from configuration; never hard-code it.

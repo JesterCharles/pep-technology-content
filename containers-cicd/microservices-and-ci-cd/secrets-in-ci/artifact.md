@@ -96,4 +96,4 @@ State finder: choose what triggers the run (a push to this repository or a pull 
 
 ### terminal
 
-Editor activity: fix publish.yml. Given: a publish job with permissions write-all, a GHCR_TOKEN set from a stored secret, and a step that echoes the last six characters of the token. Under three TODO comments: grant only what this job uses; sign in with this run's own token; stop the step leaking part of the token. In the editor, Tab indents by two spaces and Shift+Tab outdents; press Escape, then Tab, to leave the editor.
+Editor activity: fix publish.yml. Given: a publish job with permissions write-all, a checkout step, and a step whose GHCR_TOKEN comes from a stored secret; it echoes the last six characters of the token, signs in, builds and pushes the image. Under three TODO comments: grant only what this job uses; sign in with this run's own token; find the line that leaks part of the token. In the editor, Tab indents by two spaces and Shift+Tab outdents; press Escape, then Tab, to leave the editor.

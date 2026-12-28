@@ -111,9 +111,12 @@ function checked(name){var r=qa('input[name="'+name+'"]:checked')[0];return r?r.
 function badges(ok,mine,who){return '<span class="badges">'+(mine?'<span class="badge me">'+who+'</span>':'')+(ok?'<span class="badge ok">✓ Correct answer</span>':(mine?'<span class="badge no">✗ Not this one</span>':''))+'</span>';}
 function annotate(fs,correct,chosen,who){qa('input',$(fs)).forEach(function(i){var l=optLabel(i);if(l.querySelector('.badges')||(i.value!==correct&&i.value!==chosen)){return;}
   var w=d.createElement('span');w.className='why';w.innerHTML=badges(i.value===correct,i.value===chosen,who);l.appendChild(w);});}
+/* Joins option text and its reason: one mark only, and a new sentence starts with a capital letter. */
+function bare(html){return html.replace(/([^.\s])\.\s*$/,'$1');}
+function cap(html){return html.replace(/^[a-z]/,function(c){return c.toUpperCase();});}
 function settledList(fs,correct,why,chosen,mine){var ins=qa('input',$(fs)),right=ins.filter(function(i){return i.value===correct;})[0];
-  var html='<p><strong>Correct answer:</strong> '+optHtml(right)+(chosen===correct?' ('+mine+'). ':'. ')+why[correct]+'</p><p><strong>Why each other option is wrong:</strong></p><ul>';
-  ins.forEach(function(i){if(i.value===correct){return;}html+='<li><span class="on">'+optHtml(i)+'</span>'+(i.value===chosen?' ('+mine+')':'')+': '+why[i.value]+'</li>';});
+  var html='<p><strong>Correct answer:</strong> '+bare(optHtml(right))+(chosen===correct?' ('+mine+'). ':'. ')+cap(why[correct])+'</p><p><strong>Why each other option is wrong:</strong></p><ul>';
+  ins.forEach(function(i){if(i.value===correct){return;}html+='<li><span class="on">'+bare(optHtml(i))+'</span>'+(i.value===chosen?' ('+mine+')':'')+': '+why[i.value]+'</li>';});
   return html+'</ul>';}
 function guessPending(){return nameOf(S.step)==='warmup'&&!S.guessed&&!!checked('predict');}
 function syncNext(){var check=guessPending(),want=check?'Check':'Continue';if(nextBtn.textContent!==want){nextBtn.textContent=want;}nextBtn.setAttribute('data-pep-next-mode',check?'check':'continue');}
@@ -201,7 +204,7 @@ function choiceRows(n){var C=TOPIC.choice[n],sec=section(n);
 function choiceWhy(rows){return '<ul class="why-list">'+rows.map(function(r){
   if(r.t){return '<li><strong>'+r.label+'</strong>: '+(r.want?'in the image':'left behind')+(r.on===r.want?'':' (you marked it '+(r.on?'in':'out')+')')+'. '+r.t.why+'</li>';}
   var ins=r.el,right=ins.filter(function(i){return i.value===r.want;})[0],txt=function(i){var sp=optLabel(i).querySelector('.ot');return sp?sp.innerHTML:esc(i.value);};
-  return '<li><strong>'+r.label+'</strong>: '+txt(right)+'. '+r.g.why[r.want]+'<ul>'+ins.filter(function(i){return i!==right;}).map(function(i){return '<li>'+txt(i)+(i.value===r.on?' (your pick)':'')+': '+r.g.why[i.value]+'</li>';}).join('')+'</ul></li>';}).join('')+'</ul>';}
+  return '<li><strong>'+bare(r.label)+'</strong>: '+bare(txt(right))+'. '+cap(r.g.why[r.want])+'<ul>'+ins.filter(function(i){return i!==right;}).map(function(i){return '<li>'+bare(txt(i))+(i.value===r.on?' (your pick)':'')+': '+r.g.why[i.value]+'</li>';}).join('')+'</ul></li>';}).join('')+'</ul>';}
 function choiceCheck(n){var C=TOPIC.choice&&TOPIC.choice[n],s=A[n-1];if(!C||s.completed){return;}
   var rows=choiceRows(n);if(rows.some(function(r){return r.on===null;})){say('<p>Pick one option in each row, then check.</p>',n);return;}
   attempt();var right=rows.filter(function(r){return r.on===r.want;}).length,wasDone=pageDone;
@@ -222,9 +225,10 @@ function runTerminal(box){
   var line=inp.value,H=HIST[inp.id]||(HIST[inp.id]={l:[],i:0});if(line.trim()){H.l.push(line);attempt();}H.i=H.l.length;
   var p=prompt();inp.value='';var n0=S.step,was=A[n0-1].completed,r=TOPIC.run(line,box.getAttribute('data-term'),S,api)||{};
   qa('.log .c:not([data-p])').forEach(function(x){x.setAttribute('data-p',p);});
-  if(settleGoals()){return;}
+  if(settleGoals()){showReply(box,false);return;}
+  var shut=!was&&A[n0-1].completed;
   if(A[n0-1].completed){if(!was){openLeft(n0);}}else if(line.trim()){termMiss(n0,r,line);}
-  inp.focus();}
+  inp.focus();showReply(box,!shut);}
 
 /* Restart: only the current activity returns to its authored start. */
 function restart(){var n=S.step,name=nameOf(n),sec=section(n);
@@ -290,6 +294,27 @@ if(qrBtn&&qr){qrBtn.addEventListener('click',qrOpen);
 var printOpened=[];
 addEventListener('beforeprint',function(){printOpened=qa('details:not([open])',main);printOpened.forEach(function(x){x.open=true;});});
 addEventListener('afterprint',function(){printOpened.forEach(function(x){x.open=false;});printOpened=[];});
+
+/* After Run, Check or a terminal command: bring the reply into view, and Continue with it when both fit. A terminal or a
+   widget button is used again and again, so it stays in view next to the reply until the activity is complete. */
+var PRESS='[data-act="edrun"],[data-pep-check],[data-act]:not([data-act="edtab"]):not([data-act="edreset"]),#next-activity',seenReply='',wasOpen=false;
+function replyBox(){var f=fbFor(S.step);return f&&f.textContent.trim()?f:null;}
+function showReply(from,again){var f=replyBox(),o={block:'nearest',inline:'nearest'},h=window.innerHeight;
+  if(!f||!f.scrollIntoView){return;}
+  /* The topic is complete and focus is on that heading: if a long reply starts above the window, begin at its top. */
+  if(d.activeElement&&d.activeElement.id==='done-h'){if(f.getBoundingClientRect().top<0){f.style.scrollMargin='12px';f.scrollIntoView({block:'start',inline:'nearest'});}return;}
+  if(again&&!from.offsetParent){again=false;}
+  var first=again?from:f;f.style.scrollMargin='12px';nextBtn.style.scrollMargin='12px';from.style.scrollMargin='12px';
+  function top(){return first.getBoundingClientRect().top;}
+  if(again&&f.getBoundingClientRect().bottom-top()>h-24){from.scrollIntoView(o);return;}
+  f.scrollIntoView(f.offsetHeight>h-24?{block:'start',inline:'nearest'}:o);
+  if(!nextBtn.hidden&&!nextBtn.disabled&&nextBtn.getBoundingClientRect().bottom-top()<h-24){nextBtn.scrollIntoView(o);}}
+d.addEventListener('click',function(){var f=replyBox();seenReply=S.step+(f?f.innerHTML:'');wasOpen=!A[S.step-1].completed;},true);
+d.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest(PRESS);if(!b){return;}
+  var f=replyBox(),same=!!f&&seenReply===S.step+f.innerHTML,again=b!==nextBtn&&!b.hasAttribute('data-pep-check')&&b.getAttribute('data-act')!=='edrun';
+  if(b===nextBtn&&(!f||same||seenReply.charAt(0)!==String(S.step))){return;}
+  if(again&&same){return;}
+  showReply(b,again&&!(wasOpen&&A[S.step-1].completed));});
 
 var start=fromHash();
 go(start>=1&&start<=unlocked?start:1,'replace',false);

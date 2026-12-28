@@ -24,7 +24,7 @@ services:  worker:    depends_on:      store:        condition: service_healthy 
 | --- | --- |
 | `(health: starting)` | No check has passed yet |
 | `(healthy)` | The last check passed |
-| `(unhealthy)` | `retries` checks failed in a row; the container still runs |
+| `(unhealthy)` | `retries` checks failed in a row; Compose gives up on services that wait for it |
 
 Only `(healthy)` satisfies `condition: service_healthy`.
 

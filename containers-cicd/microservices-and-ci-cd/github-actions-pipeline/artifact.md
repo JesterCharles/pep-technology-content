@@ -23,6 +23,8 @@ on: [push, pull_request]jobs:  test:    runs-on: ubuntu-latest    steps:      - 
 
 `needs` makes a job wait for another; if that one fails or is skipped, so is this one. A runner starts empty, so `actions/checkout` copies your repository first.
 
+The build action takes inputs under `with`: `context` is the folder to build (`.` is the repository); `push` publishes the image when `true`.
+
 A job that waits for `lint`.
 
 ```
@@ -30,6 +32,8 @@ package:  needs: lint  runs-on: ubuntu-latest  steps:    - run: ./package.sh
 ```
 
 The build action publishes the image to a registry (an image server) only when `push` is true. `github.event_name` is `pull_request` on a pull request.
+
+Here `on: push` lists `branches: [main]`, so of all pushes only those to `main` start it.
 
 GitHub works out an expression in `${{ … }}` for each run, as in `if: ${{ runner.os == 'Linux' }}` on a step.
 

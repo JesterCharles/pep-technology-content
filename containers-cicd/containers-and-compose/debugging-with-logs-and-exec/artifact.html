@@ -560,6 +560,10 @@ html.pep-js .pep-quickref:not(.is-open) { display: none; }
 .pep-optional__cue, [data-pep-optional-time] { color: var(--pep-text-muted); font: 600 13px/20px var(--pep-font-sans); }
 .pep-optional__body { padding: 4px 0 16px; }
 .pep-optional__body > :last-child { margin-bottom: 0; }
+/* Tables with long code or labels wrap inside the reading column, so every column stays in view. */
+.pep-fold .pep-table td code { white-space: normal; overflow-wrap: break-word; }
+.pep-fold .pep-table tbody th { white-space: normal; }
+.pep-fold .pep-table tbody th code { white-space: nowrap; }
 
 /* pep:component code-highlight@1 css */
 .pep-ch-host { position: relative; }
@@ -1531,15 +1535,18 @@ choice:{4:{goal:['pick'],retry:'For each row, first ask: is that container runni
   exec:'Running a command inside tells you nothing about what is published, and it fails if the container is down.',
   ps:'Connection refused raises two questions first: is the container Up at all, and is a host port listed under PORTS?'}}]}},
 run:function(line,term,S,api){
- var t=S.t,out=[],msg='',step=+term,miss=false;function o(c,s){out.push([c,s]);}
+ var t=S.t,out=[],msg='',step=+term,miss=false,tail=null;function o(c,s){out.push([c,s]);}
  var w=line.trim().split(/\s+/).filter(Boolean),cmd=w.join(' ');o('c',line);
  cmd=(function(ws){var c=ws.join(' '),ctr={'shop-api-1':'api','shop-db-1':'db'};
   if(/^docker (?:ps|container (?:ls|list|ps))(?: (?:-a|--all))?$/.test(c)){return 'docker compose ps'+(/ (?:-a|--all)$/.test(c)?' -a':'');}
   if(c==='docker compose ps --all'){return 'docker compose ps -a';}
   var lg=(ws[0]==='docker'&&ws[1]==='compose'&&ws[2]==='logs')?3:(ws[0]==='docker'&&ws[1]==='logs')?2:(ws[0]==='docker'&&ws[1]==='container'&&ws[2]==='logs')?3:-1;
   if(lg>0){var f=false,svc=[],ok=true;for(var i=lg;i<ws.length;i++){var x=ws[i];
-    if(x==='-f'||x==='--follow'){f=true;}else if(x==='-t'||x==='--timestamps'||x==='--no-color'||x==='--no-log-prefix'||/^--tail=\S+$/.test(x)||/^-n=?\d+$/.test(x)){}
-    else if(x==='--tail'||x==='-n'){i++;}else if(x.charAt(0)==='-'){ok=false;}else{svc.push(ctr[x]||x);}}
+    if(x==='-f'||x==='--follow'){f=true;}else if(x==='-t'||x==='--timestamps'||x==='--no-color'||x==='--no-log-prefix'){}
+    else if(/^(?:--tail=|-n=?)\S+$/.test(x)){tail=x.replace(/^(?:--tail=|-n=?)/,'');}
+    else if(x==='--tail'||x==='-n'){tail=ws[++i]||'';}else if(x.charAt(0)==='-'){ok=false;}else{svc.push(ctr[x]||x);}}
+   tail=/^\d+$/.test(tail)?+tail:null;
+   if(ok&&!svc.length&&ws[1]==='compose'){return 'docker compose logs';}
    if(ok&&svc.length===1){return 'docker compose logs '+(f?'-f ':'')+svc[0];}return c;}
   var ex=(ws[0]==='docker'&&ws[1]==='compose'&&ws[2]==='exec')?3:(ws[0]==='docker'&&ws[1]==='exec')?2:(ws[0]==='docker'&&ws[1]==='container'&&ws[2]==='exec')?3:-1;
   if(ex>0){var j=ex;while(j<ws.length&&ws[j].charAt(0)==='-'){if(/^(?:-u|--user|-w|--workdir|-e|--env)$/.test(ws[j])){j++;}j++;}
@@ -1553,7 +1560,8 @@ run:function(line,term,S,api){
  else if(cmd==='docker compose logs'){o('o','(every service, interleaved; shortened)');msg='That mixes all services. Name the service name to narrow it: docker compose logs SERVICE.';}
  else if(cmd==='docker compose logs api'||cmd==='docker compose logs -f api'){o('o','api-1  :: Spring Boot ::  (v4.1.1)');o('o','api-1  Starting ShopApplication using Java 25');o('o','api-1  HikariPool-1 - Starting...');
   o('o',five?'api-1  FATAL: database "shop" does not exist':'api-1  FATAL: password authentication failed for user "shop"');o('o','api-1  APPLICATION FAILED TO START (shortened)');if(w.indexOf('-f')>=0){o('h','(the container has exited, so there is nothing new to follow; on a real terminal press Ctrl+C to stop following)');}
-  if(five){api.goal('reason');msg='PostgreSQL refused the database the API asks for.';}else{api.goal('logs');msg='The reason: PostgreSQL rejected the login for user shop. Next, check the configuration.';}}
+  if(tail!==null&&tail<2){msg='--tail shows only the last lines, and the reason stands higher up. Ask for more lines.';}
+  else if(five){api.goal('reason');msg='PostgreSQL refused the database the API asks for.';}else{api.goal('logs');msg='The reason: PostgreSQL rejected the login for user shop. Next, check the configuration.';}}
  else if(cmd==='docker compose logs db'||cmd==='docker compose logs -f db'){o('o','db-1  database system is ready to accept connections');
   if(five){o('o','db-1  FATAL: database "shop" does not exist');msg='The database side agrees.';}else{o('o','db-1  FATAL: password authentication failed for user "shop"');o('o','db-1  DETAIL: Role "shop" does not exist.');msg='The database side agrees: no role named shop exists.';}
   if(w.indexOf('-f')>=0){o('h','(the practice terminal shows the latest lines and stops; a real terminal keeps following until Ctrl+C)');}
@@ -1572,6 +1580,8 @@ run:function(line,term,S,api){
   else{o('e','no such service: '+(svc||'(none)'));}}
  else if(w[0]==='docker'){o('e',cmd+': not available in this practice terminal (compose ps, ps -a, logs and exec are)');}
  else{o('e',w[0]+': not available in this practice terminal');}
+ /* --tail N keeps the last N log lines. */
+ if(tail!==null&&/^docker compose logs/.test(cmd)){var logs=out.filter(function(x){return x[0]==='o';}),cut=logs.slice(0,Math.max(0,logs.length-tail));out=out.filter(function(x){return cut.indexOf(x)<0;});}
  var log=api.$('log-'+term);out.forEach(function(x){var dv=document.createElement('div');dv.className=x[0];dv.textContent=x[1];log.appendChild(dv);});log.scrollTop=log.scrollHeight;
  if(!msg&&out.length&&out[out.length-1][0]==='e'){msg='That command did not run, so nothing changed.';}
  api.say('<p>'+api.esc(msg||'Command run.')+'</p>'+api.goalStatus());
@@ -1697,9 +1707,12 @@ function checked(name){var r=qa('input[name="'+name+'"]:checked')[0];return r?r.
 function badges(ok,mine,who){return '<span class="badges">'+(mine?'<span class="badge me">'+who+'</span>':'')+(ok?'<span class="badge ok">✓ Correct answer</span>':(mine?'<span class="badge no">✗ Not this one</span>':''))+'</span>';}
 function annotate(fs,correct,chosen,who){qa('input',$(fs)).forEach(function(i){var l=optLabel(i);if(l.querySelector('.badges')||(i.value!==correct&&i.value!==chosen)){return;}
   var w=d.createElement('span');w.className='why';w.innerHTML=badges(i.value===correct,i.value===chosen,who);l.appendChild(w);});}
+/* Joins option text and its reason: one mark only, and a new sentence starts with a capital letter. */
+function bare(html){return html.replace(/([^.\s])\.\s*$/,'$1');}
+function cap(html){return html.replace(/^[a-z]/,function(c){return c.toUpperCase();});}
 function settledList(fs,correct,why,chosen,mine){var ins=qa('input',$(fs)),right=ins.filter(function(i){return i.value===correct;})[0];
-  var html='<p><strong>Correct answer:</strong> '+optHtml(right)+(chosen===correct?' ('+mine+'). ':'. ')+why[correct]+'</p><p><strong>Why each other option is wrong:</strong></p><ul>';
-  ins.forEach(function(i){if(i.value===correct){return;}html+='<li><span class="on">'+optHtml(i)+'</span>'+(i.value===chosen?' ('+mine+')':'')+': '+why[i.value]+'</li>';});
+  var html='<p><strong>Correct answer:</strong> '+bare(optHtml(right))+(chosen===correct?' ('+mine+'). ':'. ')+cap(why[correct])+'</p><p><strong>Why each other option is wrong:</strong></p><ul>';
+  ins.forEach(function(i){if(i.value===correct){return;}html+='<li><span class="on">'+bare(optHtml(i))+'</span>'+(i.value===chosen?' ('+mine+')':'')+': '+why[i.value]+'</li>';});
   return html+'</ul>';}
 function guessPending(){return nameOf(S.step)==='warmup'&&!S.guessed&&!!checked('predict');}
 function syncNext(){var check=guessPending(),want=check?'Check':'Continue';if(nextBtn.textContent!==want){nextBtn.textContent=want;}nextBtn.setAttribute('data-pep-next-mode',check?'check':'continue');}
@@ -1787,7 +1800,7 @@ function choiceRows(n){var C=TOPIC.choice[n],sec=section(n);
 function choiceWhy(rows){return '<ul class="why-list">'+rows.map(function(r){
   if(r.t){return '<li><strong>'+r.label+'</strong>: '+(r.want?'in the image':'left behind')+(r.on===r.want?'':' (you marked it '+(r.on?'in':'out')+')')+'. '+r.t.why+'</li>';}
   var ins=r.el,right=ins.filter(function(i){return i.value===r.want;})[0],txt=function(i){var sp=optLabel(i).querySelector('.ot');return sp?sp.innerHTML:esc(i.value);};
-  return '<li><strong>'+r.label+'</strong>: '+txt(right)+'. '+r.g.why[r.want]+'<ul>'+ins.filter(function(i){return i!==right;}).map(function(i){return '<li>'+txt(i)+(i.value===r.on?' (your pick)':'')+': '+r.g.why[i.value]+'</li>';}).join('')+'</ul></li>';}).join('')+'</ul>';}
+  return '<li><strong>'+bare(r.label)+'</strong>: '+bare(txt(right))+'. '+cap(r.g.why[r.want])+'<ul>'+ins.filter(function(i){return i!==right;}).map(function(i){return '<li>'+bare(txt(i))+(i.value===r.on?' (your pick)':'')+': '+r.g.why[i.value]+'</li>';}).join('')+'</ul></li>';}).join('')+'</ul>';}
 function choiceCheck(n){var C=TOPIC.choice&&TOPIC.choice[n],s=A[n-1];if(!C||s.completed){return;}
   var rows=choiceRows(n);if(rows.some(function(r){return r.on===null;})){say('<p>Pick one option in each row, then check.</p>',n);return;}
   attempt();var right=rows.filter(function(r){return r.on===r.want;}).length,wasDone=pageDone;
@@ -1808,9 +1821,10 @@ function runTerminal(box){
   var line=inp.value,H=HIST[inp.id]||(HIST[inp.id]={l:[],i:0});if(line.trim()){H.l.push(line);attempt();}H.i=H.l.length;
   var p=prompt();inp.value='';var n0=S.step,was=A[n0-1].completed,r=TOPIC.run(line,box.getAttribute('data-term'),S,api)||{};
   qa('.log .c:not([data-p])').forEach(function(x){x.setAttribute('data-p',p);});
-  if(settleGoals()){return;}
+  if(settleGoals()){showReply(box,false);return;}
+  var shut=!was&&A[n0-1].completed;
   if(A[n0-1].completed){if(!was){openLeft(n0);}}else if(line.trim()){termMiss(n0,r,line);}
-  inp.focus();}
+  inp.focus();showReply(box,!shut);}
 
 /* Restart: only the current activity returns to its authored start. */
 function restart(){var n=S.step,name=nameOf(n),sec=section(n);
@@ -1876,6 +1890,27 @@ if(qrBtn&&qr){qrBtn.addEventListener('click',qrOpen);
 var printOpened=[];
 addEventListener('beforeprint',function(){printOpened=qa('details:not([open])',main);printOpened.forEach(function(x){x.open=true;});});
 addEventListener('afterprint',function(){printOpened.forEach(function(x){x.open=false;});printOpened=[];});
+
+/* After Run, Check or a terminal command: bring the reply into view, and Continue with it when both fit. A terminal or a
+   widget button is used again and again, so it stays in view next to the reply until the activity is complete. */
+var PRESS='[data-act="edrun"],[data-pep-check],[data-act]:not([data-act="edtab"]):not([data-act="edreset"]),#next-activity',seenReply='',wasOpen=false;
+function replyBox(){var f=fbFor(S.step);return f&&f.textContent.trim()?f:null;}
+function showReply(from,again){var f=replyBox(),o={block:'nearest',inline:'nearest'},h=window.innerHeight;
+  if(!f||!f.scrollIntoView){return;}
+  /* The topic is complete and focus is on that heading: if a long reply starts above the window, begin at its top. */
+  if(d.activeElement&&d.activeElement.id==='done-h'){if(f.getBoundingClientRect().top<0){f.style.scrollMargin='12px';f.scrollIntoView({block:'start',inline:'nearest'});}return;}
+  if(again&&!from.offsetParent){again=false;}
+  var first=again?from:f;f.style.scrollMargin='12px';nextBtn.style.scrollMargin='12px';from.style.scrollMargin='12px';
+  function top(){return first.getBoundingClientRect().top;}
+  if(again&&f.getBoundingClientRect().bottom-top()>h-24){from.scrollIntoView(o);return;}
+  f.scrollIntoView(f.offsetHeight>h-24?{block:'start',inline:'nearest'}:o);
+  if(!nextBtn.hidden&&!nextBtn.disabled&&nextBtn.getBoundingClientRect().bottom-top()<h-24){nextBtn.scrollIntoView(o);}}
+d.addEventListener('click',function(){var f=replyBox();seenReply=S.step+(f?f.innerHTML:'');wasOpen=!A[S.step-1].completed;},true);
+d.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest(PRESS);if(!b){return;}
+  var f=replyBox(),same=!!f&&seenReply===S.step+f.innerHTML,again=b!==nextBtn&&!b.hasAttribute('data-pep-check')&&b.getAttribute('data-act')!=='edrun';
+  if(b===nextBtn&&(!f||same||seenReply.charAt(0)!==String(S.step))){return;}
+  if(again&&same){return;}
+  showReply(b,again&&!(wasOpen&&A[S.step-1].completed));});
 
 var start=fromHash();
 go(start>=1&&start<=unlocked?start:1,'replace',false);
