@@ -51,13 +51,13 @@ Where to act: the options of the login `fetch`, then `getOrders` and `getOrdersW
 
 Start from the note example's request, change the address and body, and add the option that allows cookies. One order request needs an option from the teaching text, and the other a header holding the word Bearer, a space and the token.
 
-async function loginWithCookie(fetch, email, password) { // TODO: POST JSON to /api/login, credentials included // TODO: return { user } on success, { error } on a 401 } // TODO: send the cookie with this request function getOrders(fetch) { return fetch('/api/orders'); } // TODO: send the token as a Bearer header function getOrdersWithJwt(fetch, token) { return fetch('/api/orders'); }
+async function loginWithCookie(fetch, email, password) { // TODO: POST JSON to /api/login, credentials included // TODO: return { user } on success, { error } on a 401 } // TODO: include credentials, so this still works // if the API moves to another origin function getOrders(fetch) { return fetch('/api/orders'); } // TODO: send the token as a Bearer header function getOrdersWithJwt(fetch, token) { return fetch('/api/orders'); }
 
 Where to act: the two TODO lines in `signIn`, then the one in `restoreOnLoad`.
 
 Reuse the request shape from Activity 3. Check `res.ok` before keeping anything, and keep the user from the response body, not the values you sent.
 
-const state = { user: null }; async function signIn(fetch, email, password) { // TODO: POST the email and password as JSON, cookie included // TODO: on success only, keep the user, not the password } async function restoreOnLoad(fetch) { // TODO: GET /api/me with the cookie, then keep the user }
+const state = { user: null }; async function signIn(fetch, email, password) { // TODO: POST the email and password as JSON, cookie included // TODO: on success only, keep the user, not the password } async function restoreOnLoad(fetch) { // TODO: GET /api/me, credentials included, // then keep the user }
 
 Quick reference Close Cheat sheet Browser requests that carry a credential, with generic examples Command or syntaxWhat it doesExample `fetch(url, { method: 'POST', headers, body })`Sends a request with a body`body: JSON.stringify({ text })` `'Content-Type': 'application/json'`Tells the server the body is JSON`headers: { 'Content-Type': 'application/json' }` `credentials: 'include'`Sends and stores cookies, also across origins`fetch('/api/notes', { credentials: 'include' })` `Authorization: 'Bearer ' +`tokenSends a token in a header`headers: { Authorization: 'Bearer ' + key }` `res.ok`True for a 2xx response`if (!res.ok) return { error: 'Failed' }` `HttpOnly` cookie flagHides the cookie from scripts`Set-Cookie: id=abc; HttpOnly`
 

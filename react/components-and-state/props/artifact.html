@@ -861,8 +861,55 @@ function App() {
 })();
 window.PEP_KIT = (() => {
   // Practice runtime: compiles a JSX subset and runs function components with useState and context.
-  // It is not React. It re-renders the whole preview and exists only for these bounded exercises.
+  // It is not React. It redraws the whole preview, but like React it calls only the components that need it.
   const syntax = (message, src, at) => { const e = new Error(message); e.line = src.slice(0, at).split('\n').length; return e; };
+  /* A loop that never ends would freeze the page while someone types. Every for and while condition counts its passes;
+     the count starts again with each new task, so only one long run without a pause can reach the limit. */
+  let passes = 0;
+  const tick = () => {
+    if (!passes) setTimeout(() => { passes = 0; }, 0);
+    if (++passes > 100000) throw new Error('Stopped after 100000 loop passes: check that the loop can end');
+    return true;
+  };
+  const guardLoops = code => {
+    /* The index after a string, template or comment that starts at i, or i itself. */
+    const skip = i => {
+      const c = code[i];
+      if (c === '/' && code[i + 1] === '/') { const e = code.indexOf('\n', i); return e < 0 ? code.length : e; }
+      if (c === '/' && code[i + 1] === '*') { const e = code.indexOf('*/', i + 2); return e < 0 ? code.length : e + 2; }
+      if (c !== '"' && c !== "'" && c !== '`') return i;
+      let k = i + 1;
+      while (k < code.length && code[k] !== c && (c === '`' || code[k] !== '\n')) k += code[k] === '\\' ? 2 : 1;
+      return k + 1;
+    };
+    const add = [];
+    for (let i = 0; i < code.length; i++) {
+      const j = skip(i);
+      if (j > i) { i = j - 1; continue; }
+      const m = /[fw]/.test(code[i]) && !/[\w$.]/.test(code[i - 1] || '') && /^(for|while)\s*\(/.exec(code.slice(i, i + 40));
+      if (!m) continue;
+      const open = i + m[0].length;
+      const semi = [];
+      let depth = 1, k = open;
+      while (k < code.length) {
+        const n = skip(k);
+        if (n > k) { k = n; continue; }
+        if (/[([{]/.test(code[k])) depth++;
+        else if (/[)\]}]/.test(code[k]) && !--depth) break;
+        else if (code[k] === ';' && depth === 1) semi.push(k);
+        k++;
+      }
+      if (depth) break;
+      const from = m[1] === 'while' ? open : semi[0] + 1;
+      const to = m[1] === 'while' ? k : semi[1];
+      if (m[1] === 'while' || semi.length === 2) add.push([from, to]);
+      i = open - 1;
+    }
+    let out = code;
+    const marks = add.flatMap(([from, to]) => (code.slice(from, to).trim() ? [[from, ' __T() && ('], [to, ')']] : [[from, ' __T()']])).sort((a, b) => b[0] - a[0]);
+    for (const [at, text] of marks) out = out.slice(0, at) + text + out.slice(at);
+    return out;
+  };
   const compile = src => {
     let i = 0, out = '';
     const ws = () => { while (/\s/.test(src[i] || '')) i++; };
@@ -966,7 +1013,9 @@ window.PEP_KIT = (() => {
     }
     return out;
   };
-  const stripImports = code => code.replace(/^\s*import\s[^\n]*$/gm, '').replace(/^\s*export\s+default\s+function/gm, 'function').replace(/^\s*export\s+default\s+[A-Za-z_$][\w$]*;?\s*$/gm, '').replace(/^\s*export\s+default\s+async\s+function/gm, 'async function').replace(/^\s*export\s+(async\s+function|function|const|let|var|class)/gm, '$1');
+  /* An import may run over several lines, as formatters write it. Its line breaks stay, so error lines still match. */
+  const IMPORT = /^[ \t]*import\b(?:[^;'"`]*?\bfrom)?\s*(['"])[^'"\n]*\1[ \t]*;?/gm;
+  const stripImports = code => code.replace(IMPORT, m => m.replace(/[^\n]/g, '')).replace(/^[ \t]*import\s[^\n]*$/gm, '').replace(/^[ \t]*export\s+default\s+function/gm, 'function').replace(/^[ \t]*export\s+default\s+[A-Za-z_$][\w$]*;?[ \t]*$/gm, '').replace(/^[ \t]*export\s+default\s+async\s+function/gm, 'async function').replace(/^[ \t]*export\s+(async\s+function|function|const|let|var|class)/gm, '$1');
   const Fragment = Symbol('Fragment');
   const h = (type, props, ...children) => ({ type, props: { ...props, children: children.length === 1 ? children[0] : children.length ? Object.assign(children, { fixed: true }) : props.children }, key: props.key == null ? null : String(props.key) });
   const app = (source, names, env = {}) => {
@@ -975,6 +1024,10 @@ window.PEP_KIT = (() => {
     let queue = false, renderCount = {}, root = null, top = null, seen = new Set(), batching = 0;
     const contexts = [];
     let cursorKey = null, cursor = 0;
+    /* The last render of each component. As in React, a component runs again when its own state was set, when its
+       parent ran again (new props) or when a context it reads changed; otherwise its last output is drawn again. */
+    const last = new Map(), dirty = new Set();
+    let reads = [];
     /* Queued updates render in one loop per flush. A setter called while rendering (or by an effect) only queues,
        and the loop picks it up; more than 25 passes in one flush is a render loop, reported like React's error. */
     let rendering = 0, flushing = false;
@@ -991,7 +1044,8 @@ window.PEP_KIT = (() => {
       } catch (e) { queue = false; throw e; } finally { flushing = false; }
     };
     const useState = init => {
-      const key = `${cursorKey}#${cursor++}`;
+      const owner = cursorKey;
+      const key = `${owner}#${cursor++}`;
       if (!hooks.has(key)) hooks.set(key, { value: typeof init === 'function' ? init() : init, pending: [] });
       const hook = hooks.get(key);
       if (hook.pending.length) {
@@ -1010,12 +1064,13 @@ window.PEP_KIT = (() => {
         const base = hook.pending.length ? hook.pending[hook.pending.length - 1] : hook.value;
         const value = typeof next === 'function' ? next(base) : next;
         if (!rendering && Object.is(value, base)) return;
-        hook.pending.push(value); queue = true; if (!batching) flush();
+        hook.pending.push(value); dirty.add(owner); queue = true; if (!batching) flush();
       });
       return [hook.value, hook.set];
     };
     const createContext = def => { const ctx = { def, stack: [] }; ctx.Provider = { ctx }; contexts.push(ctx); return ctx; };
-    const useContext = ctx => { if (!ctx || !ctx.stack) throw new Error('useContext needs a context object made by createContext.'); return ctx.stack.length ? ctx.stack[ctx.stack.length - 1] : ctx.def; };
+    const provided = ctx => ctx.stack.length ? ctx.stack[ctx.stack.length - 1] : ctx.def;
+    const useContext = ctx => { if (!ctx || !ctx.stack) throw new Error('useContext needs a context object made by createContext.'); const value = provided(ctx); reads.push([ctx, value]); return value; };
     const effects = [];
     const useEffect = (fn, deps) => {
       const key = `${cursorKey}#${cursor++}`;
@@ -1029,11 +1084,11 @@ window.PEP_KIT = (() => {
     const scope = { Fragment, useState, createContext, useContext, memo: c => c, useEffect, useRef: unsupported('useRef'), useReducer: unsupported('useReducer'), useMemo: unsupported('useMemo'), useCallback: unsupported('useCallback'), useId: () => { const key = `${cursorKey}#${cursor++}`; if (!hooks.has(key)) hooks.set(key, { id: ':r' + hooks.size.toString(36) + ':' }); return hooks.get(key).id; }, ...env };
     scope.React = { ...scope, Fragment, createElement: h };
     let code;
-    code = compile(stripImports(source));
-    const params = ['__K', ...Object.keys(scope)];
+    code = guardLoops(compile(stripImports(source)));
+    const params = ['__K', '__T', ...Object.keys(scope)];
     const exported = names.map(n => `${n}: typeof ${n} === 'undefined' ? undefined : ${n}`).join(', ');
     const fn = new Function(...params, `"use strict";\n${code}\nreturn {${exported}};`);
-    const exportsObj = fn({ h, Fragment }, ...Object.values(scope));
+    const exportsObj = fn({ h, Fragment }, tick, ...Object.values(scope));
     const toDom = (node, path, parent) => {
       if (node == null || node === false || node === true || node === '') return;
       if (Array.isArray(node)) {
@@ -1058,13 +1113,17 @@ window.PEP_KIT = (() => {
       if (typeof type === 'function') {
         const key = `${path}/${type.name || 'C'}`;
         seen.add(key);
+        const was = last.get(key);
+        if (was && was.type === type && was.props === props && !dirty.has(key) && was.reads.every(([ctx, value]) => Object.is(provided(ctx), value))) { toDom(was.out, key, parent); return; }
         renderCount[type.name] = (renderCount[type.name] || 0) + 1;
-        const saveKey = cursorKey, saveCursor = cursor;
-        cursorKey = key; cursor = 0;
+        const saveKey = cursorKey, saveCursor = cursor, saveReads = reads;
+        cursorKey = key; cursor = 0; reads = []; dirty.delete(key); last.delete(key);
         /* Like React in development, props are frozen, so a component that assigns to its props throws. */
         const out = type(Object.isFrozen(props) ? props : Object.freeze(props));
-        cursorKey = saveKey; cursor = saveCursor;
+        const own = reads;
+        cursorKey = saveKey; cursor = saveCursor; reads = saveReads;
         if (out === undefined) throw new Error(`${type.name || 'A component'} returned nothing. Return JSX or null.`);
+        last.set(key, { type, props, out, reads: own });
         toDom(out, key, parent);
         return;
       }
@@ -1144,6 +1203,7 @@ window.PEP_KIT = (() => {
       rendering++;
       try { root(top); } finally { rendering--; }
       for (const key of [...hooks.keys()]) if (!seen.has(key.split('#')[0])) { const dead = hooks.get(key); if (dead.cleanup) dead.cleanup(); hooks.delete(key); }
+      for (const key of [...last.keys()]) if (!seen.has(key)) last.delete(key);
       if (focusPath) top.querySelector(`[data-kit-path="${focusPath}"]`)?.focus();
       effects.splice(0).forEach(run => run());
     };
@@ -1171,9 +1231,9 @@ window.PEP_KIT = (() => {
   const compileError = (e) => ({ problems: [{ kind: e.limit ? 'limit' : 'error', msg: e.message, line: e.line }], limit: Boolean(e.limit), incomplete: !e.limit, ok: false });
   const runJs = (source, names, env = {}) => {
     if (/\bwhile\s*\(|\bfor\s*\(\s*;/.test(source)) { const e = new Error('Open-ended loops are not run here. Use map, filter or a counted for loop.'); e.limit = true; throw e; }
-    const cleaned = stripImports(source);
+    const cleaned = guardLoops(stripImports(source));
     const exported = names.map(n => `${n}: typeof ${n} === 'undefined' ? undefined : ${n}`).join(', ');
-    return new Function(...Object.keys(env), `"use strict";\n${cleaned}\nreturn {${exported}};`)(...Object.values(env));
+    return new Function('__T', ...Object.keys(env), `"use strict";\n${cleaned}\nreturn {${exported}};`)(tick, ...Object.values(env));
   };
   const fakeFetch = route => {
     const calls = [];
@@ -1260,8 +1320,11 @@ window.PEP_ACTIVITIES = [
     const POST = '\n  );\n}';
     const OFFSET = PRE.split('\n').length - 1;
     const body = (code) => code.split('\n').map((l) => (/^\s*\/\//.test(l) ? '' : l)).join('\n');
-    const source = (code) => (body(code).trim() ? PRE + body(code) + POST : null);
-    const shift = (r) => { (r.problems || []).forEach((p) => { if (p.line) p.line = Math.max(1, p.line - OFFSET); }); return r; };
+    /* A learner may write the whole App component instead of the bare tag; then only Badge goes in front. */
+    const whole = (code) => /\b(?:function|const|let|var)\s+App\b/.test(body(code));
+    const BADGE = PRE.slice(0, PRE.indexOf('function App'));
+    const source = (code) => (!body(code).trim() ? null : whole(code) ? BADGE + body(code) : PRE + body(code) + POST);
+    const shift = (r, code) => { const by = whole(code) ? BADGE.split('\n').length - 1 : OFFSET; (r.problems || []).forEach((p) => { if (p.line) p.line = Math.max(1, p.line - by); }); return r; };
     return { kind: 'editor', key: 2, names: ['App', 'Badge'], source,
       success: 'The parent passed the name, and the badge supplied its own default level.',
       evaluate: (code, { kit, preview }) => {
@@ -1273,11 +1336,11 @@ window.PEP_ACTIVITIES = [
         const bareName = /\bname\s*=\s*\{\s*Grace\s*\}/.test(tag);
         const parentDefault = /\{\s*level\s*=[^=]/.test(tag);
         let app;
-        try { app = kit.app(src, ['App', 'Badge']); } catch (e) { return shift(kit.compileError(e)); }
+        try { app = kit.app(src, ['App', 'Badge']); } catch (e) { return shift(kit.compileError(e), code); }
         try { app.mount(preview, app.el(app.exports.App, {})); } catch (e) {
           if (bareName) return { ok: false, goals, problems: [{ kind: 'error', msg: `ReferenceError: ${e.message}` }], msg: 'Grace is text, so it needs quotes, not braces. In braces, <code>Grace</code> is read as a variable, and none exists.' };
           if (parentDefault) return { ok: false, goals, problems: [{ kind: 'error', msg: `${e.name || 'Error'}: ${e.message}` }], msg: 'A default lives in the component\'s own parameter list (<code>level = \'learner\'</code> in Badge). The parent can only pass a value or leave the prop out.' };
-          return shift(kit.compileError(e));
+          return shift(kit.compileError(e), code);
         }
         const p = preview.querySelector('p.badge');
         if (!p) return { ok: false, goals, problems: [{ kind: 'error', msg: 'App should render the Badge.' }], msg: 'App should render the Badge: keep one <code>&lt;Badge /&gt;</code> tag.' };
@@ -1313,10 +1376,15 @@ window.PEP_ACTIVITIES = [
       const panels = [...preview.querySelectorAll('section.panel')];
       const head = (i) => panels[i]?.querySelector('h3')?.textContent.trim();
       const para = (i) => panels[i]?.querySelector('p')?.textContent.trim();
-      const goals = { tip: head(0) === 'Tip', note: head(1) === 'Note', kids: panels.length === 2 && para(0) === 'Save often' && para(1) === 'Back up your work' };
+      /* The default has to live in Panel: ask for a panel without a title, whatever App passes. */
+      let bare = 'Note';
+      try { const box = document.createElement('div'); const probe = kit.app(`${code}\nfunction PepProbe() { return <Panel><p>Probe</p></Panel>; }`, ['PepProbe']); probe.mount(box, probe.el(probe.exports.PepProbe, {})); bare = box.querySelector('h3')?.textContent.trim() ?? ''; } catch (e) { /* App's own panels already report it */ }
+      const inPanel = bare === 'Note';
+      const goals = { tip: head(0) === 'Tip', note: head(1) === 'Note' && inPanel, kids: panels.length === 2 && para(0) === 'Save often' && para(1) === 'Back up your work' };
       if (panels.length !== 2) problems.push({ kind: 'error', msg: 'App should still render two panels.' });
       if (!goals.tip) problems.push({ kind: 'error', msg: `The first heading reads "${head(0) ?? ''}". Pass the title Tip to the first Panel in App, and show the title prop in the h3.` });
-      if (!goals.note) problems.push({ kind: 'error', msg: `The second heading reads "${head(1) ?? ''}". A missing title should fall back to the default.` });
+      if (head(1) === 'Note' && !inPanel) problems.push({ kind: 'error', msg: 'App passes the title Note itself, so a panel with no title still has an empty heading. Leave title out of the second Panel tag, and give title a default inside Panel.' });
+      else if (!goals.note) problems.push({ kind: 'error', msg: `The second heading reads "${head(1) ?? ''}". A missing title should fall back to the default.` });
       if (!goals.kids) problems.push({ kind: 'error', msg: 'The nested paragraphs are not showing inside their panels.' });
       return { ok: !problems.length, problems, goals, output: 'Rendered: ' + app.text() };
     } },
@@ -1524,15 +1592,13 @@ window.PEP_ACTIVITIES = [
   /* ---------- promise rejections from learner code ----------
      The engine runs no unawaited async work of its own, so a rejection nobody caught comes from the learner's code
      or a practice fake (an abort with no catch, a throw inside then). It is not left to the console: the editor
-     that is checking receives it as a Problem; otherwise the current activity's editor (else the editor that built
-     code last) shows it as a line under its preview. */
-  let rejectSink = null;
+     that is checking receives it as a Problem; otherwise the current activity's editor, if it has one, shows it as a line under its preview. */
   const sinks = [];
   addEventListener('unhandledrejection', (e) => {
     const running = sinks.findIndex((f, i) => f && activities[i].dataset.pepRunning === 'true');
-    const sink = running >= 0 ? sinks[running] : sinks[current - 1] || rejectSink;
-    if (!sink) return;
-    e.preventDefault(); sink(e.reason);
+    const sink = running >= 0 ? sinks[running] : sinks[current - 1];
+    e.preventDefault();
+    if (sink) sink(e.reason);
   });
   const describeReason = (r) => (r instanceof Error || (r && typeof r === 'object' && 'message' in r) ? `${r.name && r.name !== 'Error' ? `${r.name}: ` : ''}${r.message}` : String(r));
 
@@ -1625,7 +1691,6 @@ window.PEP_ACTIVITIES = [
       clearTimeout(ptimer);
       if (a.dataset.pepRunning === 'true') return;
       let note;
-      rejectSink = onReject;
       try {
         const app = build(input.value);
         app.onError = (e) => { log.textContent = `${NAME}: ${isLoop(e) ? 'rendering looped' : 'a handler threw'}: ${e.message}`; };
@@ -1651,7 +1716,6 @@ window.PEP_ACTIVITIES = [
       a.dataset.pepRunning = 'true';
       clearTimeout(ptimer);
       status.textContent = 'Checking.';
-      rejectSink = onReject;
       const rejections = checkRejections = [];
       try { r = await def.evaluate(code, { kit: window.PEP_KIT, preview, root: ROOT, mount: (c = code, opts) => build(c, opts), click, isLoop, rejections }); } catch (e) { r = { problems: [{ kind: 'error', msg: e.message || String(e), line: e.line }], ok: false }; }
       /* A rejection is reported in a task after the microtask that dropped it; 30 ms later this Check's are all in. */
@@ -1687,6 +1751,17 @@ window.PEP_ACTIVITIES = [
     goals(n, {});
   });
   const initial = activities.map((a) => $$('input, textarea, select', a).map((c) => ({ c, value: c.value, checked: c.checked })));
+
+  /* Bring a new reply into view, and Continue with it when both fit (same rule as the other courses). */
+  function showReply(box) {
+    if (box !== $('[data-pep-feedback]', activities[current - 1]) || !box.textContent.trim() || !box.scrollIntoView || document.activeElement?.id === 'done-h') return;
+    const room = window.innerHeight - 24;
+    box.style.scrollMargin = '12px'; next.style.scrollMargin = '12px';
+    box.scrollIntoView({ block: box.offsetHeight > room ? 'start' : 'nearest', inline: 'nearest' });
+    if (!next.hidden && !next.disabled && next.getBoundingClientRect().bottom - box.getBoundingClientRect().top < room) next.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  }
+  const replies = new MutationObserver((list) => showReply(list[list.length - 1].target));
+  activities.forEach((a) => replies.observe($('[data-pep-feedback]', a), { childList: true }));
 
   /* ---------- navigation, restart, disclosures ---------- */
   const activityFromHash = (h) => { const m = /^#activity-(\d+)$/.exec(h); return m ? Number(m[1]) : 0; };
