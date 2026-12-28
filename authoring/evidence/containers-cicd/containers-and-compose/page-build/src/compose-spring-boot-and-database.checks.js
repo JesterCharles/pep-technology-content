@@ -13,8 +13,10 @@ function t5Check(text){var y=yamlLite(text),d=y.doc,P=y.problems.slice(),out=[];
     else{if(m[1]==='localhost'||m[1]==='127.0.0.1'){P.push({line:cLine(ae,'SPRING_DATASOURCE_URL'),kind:'error',msg:'Inside the api container, localhost is api itself. Use the database service name, db.'});}
       else if(m[1]!=='db'){P.push({line:cLine(ae,'SPRING_DATASOURCE_URL'),kind:'error',msg:'The host must be the database service name in this file: db.'});}
       if((m[2]||'5432')!=='5432'){P.push({line:cLine(ae,'SPRING_DATASOURCE_URL'),kind:'error',msg:'Services reach PostgreSQL on its container port, 5432.'});}
-      if(m[3]!==String(de.POSTGRES_DB)){P.push({line:cLine(ae,'SPRING_DATASOURCE_URL'),kind:'error',msg:'The database name must match POSTGRES_DB ('+de.POSTGRES_DB+').'});}}
-    if(String(ae.SPRING_DATASOURCE_USERNAME||'')!==String(de.POSTGRES_USER)){P.push({line:cLine(ae,'SPRING_DATASOURCE_USERNAME',cLine(api,'environment',1)),kind:'error',msg:'SPRING_DATASOURCE_USERNAME must match POSTGRES_USER ('+de.POSTGRES_USER+').'});}
+      if(de.POSTGRES_DB===undefined){P.push({line:cLine(db,'environment',cLine(sv,'db')),kind:'error',msg:'Keep POSTGRES_DB on db: it names the database the URL uses.'});}
+      else if(m[3]!==String(de.POSTGRES_DB)){P.push({line:cLine(ae,'SPRING_DATASOURCE_URL'),kind:'error',msg:'The database name must match POSTGRES_DB ('+de.POSTGRES_DB+').'});}}
+    if(de.POSTGRES_USER===undefined){P.push({line:cLine(db,'environment',cLine(sv,'db')),kind:'error',msg:'Keep POSTGRES_USER on db: it names the user the API logs in as.'});}
+    else if(String(ae.SPRING_DATASOURCE_USERNAME||'')!==String(de.POSTGRES_USER)){P.push({line:cLine(ae,'SPRING_DATASOURCE_USERNAME',cLine(api,'environment',1)),kind:'error',msg:'SPRING_DATASOURCE_USERNAME must match POSTGRES_USER ('+de.POSTGRES_USER+').'});}
     var ports=api.ports||[];if(!ports.length||!ports.every(function(p){return /^127\.0\.0\.1:\d+:\d+$/.test(String(p));})){P.push({line:cLine(api,'ports',cLine(sv,'api')),kind:'error',msg:'Publish the API on this machine only: "127.0.0.1:8080:8080".'});}}
   var pv=[[api,ae,'SPRING_DATASOURCE_PASSWORD'],[db,de,'POSTGRES_PASSWORD']].map(function(x){if(!x[0]){return null;}var v=x[1][x[2]];
     if(v===undefined||v===null){P.push({line:cLine(x[0],'environment',1),kind:'error',msg:'Set '+x[2]+' under environment, as ${DB_PASSWORD}.'});return null;}

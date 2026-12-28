@@ -65,7 +65,7 @@ Next step: One line changes how the server starts; the other changes which host 
 
 Optional time: about 4 minutes
 
-Success criteria: Add a health check to `reports-db`, and make `reports` wait for it with `depends_on` and `condition: service_healthy`, using what you learned in the health-check topic.
+Success criteria: Go back to your file in Activity 2, which has both services. Add a health check to `reports-db`, and make `reports` wait for it with `depends_on` and `condition: service_healthy`, using what you learned in the health-check topic.
 
 ### Quick reference
 

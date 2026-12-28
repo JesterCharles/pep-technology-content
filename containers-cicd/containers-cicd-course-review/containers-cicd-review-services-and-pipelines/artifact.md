@@ -20,7 +20,7 @@ Before CI can push the API image, a job has to sign in to the team's registry. A
 
 Revisit: Secrets in CI; A GitHub Actions pipeline: tests, then image builds.
 
-Here is the finished workflow, with the sign-in step from Activity 2. Three runs start, all from branches of this repository. Interviewers often show a workflow like this and ask which jobs run, and when.
+Here is the finished workflow, with the sign-in step from Activity 3. Three runs start, all from branches of this repository. Interviewers often show a workflow like this and ask which jobs run, and when.
 
 ```
 name: cion:  push:    branches: [main]  pull_request:permissions:  contents: readjobs:  test:    runs-on: ubuntu-latest    steps:      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1      - run: ./mvnw test  image:    needs: test    runs-on: ubuntu-latest    steps:      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1      - name: Sign in to the registry        env:          REGISTRY_PASSWORD: ${{ secrets.REGISTRY_PASSWORD }}        run: printenv REGISTRY_PASSWORD | docker login registry.example.com -u ci --password-stdin      - uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0        with:          context: .          push: ${{ github.event_name != 'pull_request' }}          tags: registry.example.com/shop/api:${{ github.sha }}

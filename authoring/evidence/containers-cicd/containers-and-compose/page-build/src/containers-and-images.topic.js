@@ -21,11 +21,12 @@ predict:{correct:'a',why:{
 run:function(line,term,S,api){
  var t=S.t,out=[],msg='',step=+term,miss=false;function o(c,s){out.push([c,s]);}
  function pad(s,n){s=String(s);while(s.length<n){s+=' ';}return s;}
- function table(list,all){var rows=list.filter(function(c){return all||c.st==='up';});o('o','CONTAINER ID   '+pad('IMAGE',15)+pad('COMMAND',26)+pad('STATUS',26)+'NAMES');
-  rows.forEach(function(c){o('o',c.id.slice(0,12)+'   '+pad(c.img,15)+pad(c.cmd,26)+pad(c.age||(c.st==='up'?'Up 12 seconds':'Exited (0) 9 seconds ago'),26)+c.name);});
+ function table(list,all){var rows=list.filter(function(c){return all||c.st==='up';}),wide=rows.reduce(function(n,c){return Math.max(n,c.img.length+3);},15);o('o','CONTAINER ID   '+pad('IMAGE',wide)+pad('COMMAND',26)+pad('STATUS',26)+'NAMES');
+  rows.forEach(function(c){o('o',c.id.slice(0,12)+'   '+pad(c.img,wide)+pad(c.cmd,26)+pad(c.age||(c.st==='up'?'Up 12 seconds':'Exited (0) 9 seconds ago'),26)+c.name);});
   if(!rows.length){o('h','(no rows: nothing '+(all?'exists':'is running')+')');}return rows;}
  var w=line.trim().split(/\s+/).filter(Boolean);o('c',line);if((w[0]==='docker'||w[0]==='podman')&&w[1]==='container'&&w[2]){w.splice(1,1);if(w[1]==='ls'||w[1]==='list'){w[1]='ps';}}
  if(!w.length){o('h','(nothing to run)');}
+ else if(/&&|\|\||;|\|/.test(line)){o('e','This practice terminal runs one command at a time.');msg='Nothing ran. Type the first command, press Enter, then type the next one.';}
  else if(step===4&&w[0]==='docker'){o('e','docker: command not found');msg='This Mac has Podman, not Docker. Use podman with the same subcommands.';}
  else if(step!==4&&w[0]==='podman'){o('e','podman: not available in this practice terminal');msg='This activity uses Docker. Podman comes in Activity 4.';}
  else if(w[0]==='docker'||w[0]==='podman'){var P=w[0]==='podman',list=P?t.pctr:t.ctr,sub=w[1]||'';
@@ -54,21 +55,22 @@ run:function(line,term,S,api){
    else if(step===3){if(all&&t.leftRun&&rows.some(function(c){return c.img.indexOf('hello')===0;})){api.goal('left');msg='There it is: the hello-world container stays as Exited until you remove it.';}
     if(all&&t.rmRun){api.goal('gone');msg=(t.leftRun?'Only the run without --rm left a row. ':'')+'The --rm run left no container behind; the image is still there.';}
     if(!all){msg='Plain docker ps shows only running containers. hello-world has already exited, so add -a.';}}
-   else if(step===5){var left=t.ctr.some(function(c){return c.st!=='up';}),demo=t.ctr.some(function(c){return c.name==='storefront'&&c.st==='up';});
-    if(all){api.goal('found');msg=left?'The Exited row is what the smoke test left behind.':'Every container is listed, and none is stopped.';}
+   else if(step===5){var left=t.ctr.some(function(c){return c.st!=='up'&&c.name!=='storefront';}),demo=t.ctr.some(function(c){return c.name==='storefront'&&c.st==='up';});
+    if(all){api.goal('found');msg=left?'The Exited row is what the smoke test left behind.':'Every container is listed, and no leftover is among them.';}
     else if(left){msg='docker ps lists running containers only, so stopped ones do not show here.';}
     if(t.g.removed&&demo&&!left){api.goal('kept');msg='storefront is still running and nothing is left over.';}}}}
   else if(sub==='stop'||sub==='rm'){var fr=false;if(sub==='rm'){w=w.filter(function(x,j){if(j>1&&(x==='-f'||x==='--force')){fr=true;return false;}return true;});}var nm=w[2],ix=-1;list.forEach(function(c,j){if(c.name===nm||c.id.indexOf(nm||'#')===0){ix=j;}});
    if(!nm||w.length>3){o('e',w[0]+' '+sub+': give exactly one container name');}
    else if(ix<0){o('e','Error response from daemon: No such container: '+nm);if(sub==='rm'&&/^(hello-world|nginx)(:[a-z0-9.-]+)?$/.test(nm)){msg=nm+' is an image; rm takes a container\'s name or ID.';}}
    else if(sub==='stop'){var wasDemo=step===5&&list[ix].name==='storefront';if(list[ix].rm){list.splice(ix,1);}else{list[ix].st='exited';list[ix].age='Exited (0) 1 second ago';}o('o',nm);msg='Stopped. '+(ix<list.length&&list[ix]&&list[ix].name===nm?'It still exists as Exited until you remove it.':'It had --rm, so it was removed as it stopped.');
-    if(wasDemo){miss=true;msg='storefront is the demo server: the task keeps it running.';}}
+    if(wasDemo){miss=true;}}
    else if(list[ix].st==='up'&&(!fr||step===5&&list[ix].name==='storefront')){o('e',fr?'The practice terminal keeps '+nm+' running: it is the demo server.':'Error response from daemon: cannot remove container "'+nm+'": container is running: stop the container before removing or force remove');if(step===5&&list[ix].name==='storefront'){miss=true;msg='storefront is the demo server: the task keeps it running.';}}
    else{var was=list[ix];list.splice(ix,1);o('o',nm);msg='Removed the container. Its image is still on the machine.';
     if(step===5&&was.old&&t.ctr.some(function(c){return c.name==='storefront'&&c.st==='up';})){api.goal('removed');msg='The leftover container is gone and its image is untouched. List the containers once more to confirm.';}}}
   else if(sub==='images'||sub==='build'){o('h',w[0]+' '+sub+' is not available in this practice terminal. The Your machine panel above lists the images.');}
   else{o('e',w[0]+' '+sub+': not available in this practice terminal (run, ps, stop and rm are)');}}
  else{o('e',w[0]+': not available in this practice terminal');}
+ if(step===5&&!t.ctr.some(function(c){return c.name==='storefront'&&c.st==='up';})){msg='storefront is stopped, but it is the demo server that has to keep running. Press Restart activity to start this task again.';}
  var log=api.$('log-'+term);out.forEach(function(x){var dv=document.createElement('div');dv.className=x[0];dv.textContent=x[1];log.appendChild(dv);});log.scrollTop=log.scrollHeight;
  if(!msg&&out.length&&out[out.length-1][0]==='e'){msg='That command did not run, so nothing changed. Read the last terminal line, fix the command and run it again.';}
  api.say('<p>'+api.esc(msg||'Command run.')+'</p>'+api.goalStatus());

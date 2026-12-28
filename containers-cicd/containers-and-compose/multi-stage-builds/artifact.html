@@ -560,6 +560,10 @@ html.pep-js .pep-quickref:not(.is-open) { display: none; }
 .pep-optional__cue, [data-pep-optional-time] { color: var(--pep-text-muted); font: 600 13px/20px var(--pep-font-sans); }
 .pep-optional__body { padding: 4px 0 16px; }
 .pep-optional__body > :last-child { margin-bottom: 0; }
+/* Tables with long code or labels wrap inside the reading column, so every column stays in view. */
+.pep-fold .pep-table td code { white-space: normal; overflow-wrap: break-word; }
+.pep-fold .pep-table tbody th { white-space: normal; }
+.pep-fold .pep-table tbody th code { white-space: nowrap; }
 
 /* pep:component code-highlight@1 css */
 .pep-ch-host { position: relative; }
@@ -1676,6 +1680,9 @@ function t3Check2(text){var r=dfStages(text),st=r.st,P=r.P,out=[];
   if(first&&!first.name){P.push({line:first.line,kind:'error',msg:'Name the build stage with AS so the second stage can copy from it.'});}
   if(first&&!/jdk/.test(first.image)){P.push({line:first.line,kind:'error',msg:'The build stage needs a JDK image to compile, such as eclipse-temurin:25-jdk.'});}
   if(st.length>=2&&(!/jre/.test(last.image)||/jdk/.test(last.image))){P.push({line:last.line,kind:'error',msg:'The last stage should start FROM a JRE image, such as eclipse-temurin:25-jre: it only runs the jar.'});}
+  /* A runtime older than the JDK that compiled the jar stops at start. */
+  function jv(im){var m=im.split(':').pop().match(/^(\d+)/);return m?+m[1]:null;}
+  if(st.length>=2&&/jdk/.test(first.image)&&/jre/.test(last.image)&&jv(first.image)&&jv(last.image)&&jv(last.image)<jv(first.image)){P.push({line:last.line,kind:'error',msg:'Java '+jv(last.image)+' cannot run a jar compiled with Java '+jv(first.image)+': use the same version or a newer one.'});}
   var pkg=first&&first.steps.filter(function(x){return x.op==='RUN'&&/mvnw?\b.*\bpackage\b/.test(x.args);})[0];
   var target=pkg?pjoin(pkg.cwd,'target'):null,jarDest=null,jarUnknown=false;
   if(st.length>=2){var copies=last.steps.filter(function(x){return x.op==='COPY'||x.op==='ADD';});
@@ -1689,7 +1696,8 @@ function t3Check2(text){var r=dfStages(text),st=r.st,P=r.P,out=[];
     var runs=last.steps.filter(function(x){return x.op==='RUN'&&/java\b.*-jar/.test(x.args);})[0];
     if(runs){P.push({line:runs.line,kind:'error',msg:'RUN only happens during the build. Start the jar with ENTRYPOINT instead.'});}
     if(!start){P.push({line:last.line,kind:'error',msg:'Start the jar with ENTRYPOINT ["java", "-jar", "<the jar you copied>"].'});}
-    else{var w=dfWords(start.args)||[],i=w.indexOf('-jar');var jar=(w[0]==='java'&&i>0&&w[i+1])?pjoin(start.cwd,w[i+1]):null;
+    else if(!dfWords(start.args)){P.push({line:start.line,kind:'error',msg:'The [ ... ] form needs double quotes around every word and a comma between them, or Docker does not read it as a list.'});}
+    else{var w=dfWords(start.args),i=w.indexOf('-jar');var jar=(w[0]==='java'&&i>0&&w[i+1])?pjoin(start.cwd,w[i+1]):null;
       if(!jarUnknown&&(!jar||jar!==jarDest)){P.push({line:start.line,kind:'error',msg:'The start command must run exactly the jar you copied'+(jarDest?' ('+jarDest+')':'')+'.'});}}}
   if(st.length>=2){out.push('Final image (simulated contents):');out.push('  base '+last.image+(/jre/.test(last.image)?': Java runtime only':''));if(jarDest){out.push('  '+jarDest+' from stage '+first.name);}out.push('Left behind in stage '+(first.name||'1')+': JDK, Maven cache, src/');}
   return {problems:P,output:out,ok:!P.length,summary:'The final image holds only a JRE and the jar.',note:!P.length?'The JDK stage packages the jar; the JRE stage holds only the runtime and the jar.':''};}
@@ -1702,8 +1710,9 @@ function t3Check3(text){var r=dfStages(text),st=r.st,P=r.P,out=[];var last=st[st
   var dist=bld?pjoin(bld.cwd,'dist'):null;
   if(st.length>=2){var copies=last.steps.filter(function(x){return x.op==='COPY'||x.op==='ADD';});
     if(!copies.length){P.push({line:last.line,kind:'error',msg:'The nginx stage copies nothing yet: copy the built files with COPY --from.'});}
-    copies.forEach(function(x){var w=copyWords(x),src=(w[0]||'').replace(/\/$/,''),dst=(w[w.length-1]||'').replace(/\/$/,'');
+    copies.forEach(function(x){var w=copyWords(x),src=(w[0]||'').replace(/\/\.?$/,''),dst=(w[w.length-1]||'').replace(/\/$/,'');
       if(fromOf(x)!==(first.name||'#')&&fromOf(x)!=='0'){P.push({line:x.line,kind:'error',msg:'Copy from the Node stage with --from='+(first.name||'<stage name>')+'; plain COPY reads your folder, where dist may be missing or stale.'});return;}
+      if(w.length===2&&dist&&src===dist+'/*'){P.push({line:x.line,kind:'error',msg:'With /* Docker copies what is inside each matched folder, so dist/assets loses its folder and the page cannot find those files. Copy '+dist+' itself.'});return;}
       if(w.length!==2||src!==dist){P.push({line:x.line,kind:'error',msg:'Copy only '+(dist||'<build workdir>/dist')+', the built site. Anything more brings node_modules and the source along.'});return;}
       var dabs=(dst===''||dst==='.')?x.cwd:pjoin(x.cwd,dst);if(dabs.replace(/\/+$/,'')!=='/usr/share/nginx/html'){P.push({line:x.line,kind:'error',msg:'nginx serves files from /usr/share/nginx/html: copy dist there.'});}});}
   if(st.length>=2){out.push('Final image (simulated contents):');out.push('  base '+last.image);if(dist){out.push('  /usr/share/nginx/html <- '+dist+' from stage '+first.name);}out.push('Left behind: Node, node_modules, source');}
@@ -1856,9 +1865,12 @@ function checked(name){var r=qa('input[name="'+name+'"]:checked')[0];return r?r.
 function badges(ok,mine,who){return '<span class="badges">'+(mine?'<span class="badge me">'+who+'</span>':'')+(ok?'<span class="badge ok">✓ Correct answer</span>':(mine?'<span class="badge no">✗ Not this one</span>':''))+'</span>';}
 function annotate(fs,correct,chosen,who){qa('input',$(fs)).forEach(function(i){var l=optLabel(i);if(l.querySelector('.badges')||(i.value!==correct&&i.value!==chosen)){return;}
   var w=d.createElement('span');w.className='why';w.innerHTML=badges(i.value===correct,i.value===chosen,who);l.appendChild(w);});}
+/* Joins option text and its reason: one mark only, and a new sentence starts with a capital letter. */
+function bare(html){return html.replace(/([^.\s])\.\s*$/,'$1');}
+function cap(html){return html.replace(/^[a-z]/,function(c){return c.toUpperCase();});}
 function settledList(fs,correct,why,chosen,mine){var ins=qa('input',$(fs)),right=ins.filter(function(i){return i.value===correct;})[0];
-  var html='<p><strong>Correct answer:</strong> '+optHtml(right)+(chosen===correct?' ('+mine+'). ':'. ')+why[correct]+'</p><p><strong>Why each other option is wrong:</strong></p><ul>';
-  ins.forEach(function(i){if(i.value===correct){return;}html+='<li><span class="on">'+optHtml(i)+'</span>'+(i.value===chosen?' ('+mine+')':'')+': '+why[i.value]+'</li>';});
+  var html='<p><strong>Correct answer:</strong> '+bare(optHtml(right))+(chosen===correct?' ('+mine+'). ':'. ')+cap(why[correct])+'</p><p><strong>Why each other option is wrong:</strong></p><ul>';
+  ins.forEach(function(i){if(i.value===correct){return;}html+='<li><span class="on">'+bare(optHtml(i))+'</span>'+(i.value===chosen?' ('+mine+')':'')+': '+why[i.value]+'</li>';});
   return html+'</ul>';}
 function guessPending(){return nameOf(S.step)==='warmup'&&!S.guessed&&!!checked('predict');}
 function syncNext(){var check=guessPending(),want=check?'Check':'Continue';if(nextBtn.textContent!==want){nextBtn.textContent=want;}nextBtn.setAttribute('data-pep-next-mode',check?'check':'continue');}
@@ -1946,7 +1958,7 @@ function choiceRows(n){var C=TOPIC.choice[n],sec=section(n);
 function choiceWhy(rows){return '<ul class="why-list">'+rows.map(function(r){
   if(r.t){return '<li><strong>'+r.label+'</strong>: '+(r.want?'in the image':'left behind')+(r.on===r.want?'':' (you marked it '+(r.on?'in':'out')+')')+'. '+r.t.why+'</li>';}
   var ins=r.el,right=ins.filter(function(i){return i.value===r.want;})[0],txt=function(i){var sp=optLabel(i).querySelector('.ot');return sp?sp.innerHTML:esc(i.value);};
-  return '<li><strong>'+r.label+'</strong>: '+txt(right)+'. '+r.g.why[r.want]+'<ul>'+ins.filter(function(i){return i!==right;}).map(function(i){return '<li>'+txt(i)+(i.value===r.on?' (your pick)':'')+': '+r.g.why[i.value]+'</li>';}).join('')+'</ul></li>';}).join('')+'</ul>';}
+  return '<li><strong>'+bare(r.label)+'</strong>: '+bare(txt(right))+'. '+cap(r.g.why[r.want])+'<ul>'+ins.filter(function(i){return i!==right;}).map(function(i){return '<li>'+bare(txt(i))+(i.value===r.on?' (your pick)':'')+': '+r.g.why[i.value]+'</li>';}).join('')+'</ul></li>';}).join('')+'</ul>';}
 function choiceCheck(n){var C=TOPIC.choice&&TOPIC.choice[n],s=A[n-1];if(!C||s.completed){return;}
   var rows=choiceRows(n);if(rows.some(function(r){return r.on===null;})){say('<p>Pick one option in each row, then check.</p>',n);return;}
   attempt();var right=rows.filter(function(r){return r.on===r.want;}).length,wasDone=pageDone;
@@ -1967,9 +1979,10 @@ function runTerminal(box){
   var line=inp.value,H=HIST[inp.id]||(HIST[inp.id]={l:[],i:0});if(line.trim()){H.l.push(line);attempt();}H.i=H.l.length;
   var p=prompt();inp.value='';var n0=S.step,was=A[n0-1].completed,r=TOPIC.run(line,box.getAttribute('data-term'),S,api)||{};
   qa('.log .c:not([data-p])').forEach(function(x){x.setAttribute('data-p',p);});
-  if(settleGoals()){return;}
+  if(settleGoals()){showReply(box,false);return;}
+  var shut=!was&&A[n0-1].completed;
   if(A[n0-1].completed){if(!was){openLeft(n0);}}else if(line.trim()){termMiss(n0,r,line);}
-  inp.focus();}
+  inp.focus();showReply(box,!shut);}
 
 /* Restart: only the current activity returns to its authored start. */
 function restart(){var n=S.step,name=nameOf(n),sec=section(n);
@@ -2035,6 +2048,27 @@ if(qrBtn&&qr){qrBtn.addEventListener('click',qrOpen);
 var printOpened=[];
 addEventListener('beforeprint',function(){printOpened=qa('details:not([open])',main);printOpened.forEach(function(x){x.open=true;});});
 addEventListener('afterprint',function(){printOpened.forEach(function(x){x.open=false;});printOpened=[];});
+
+/* After Run, Check or a terminal command: bring the reply into view, and Continue with it when both fit. A terminal or a
+   widget button is used again and again, so it stays in view next to the reply until the activity is complete. */
+var PRESS='[data-act="edrun"],[data-pep-check],[data-act]:not([data-act="edtab"]):not([data-act="edreset"]),#next-activity',seenReply='',wasOpen=false;
+function replyBox(){var f=fbFor(S.step);return f&&f.textContent.trim()?f:null;}
+function showReply(from,again){var f=replyBox(),o={block:'nearest',inline:'nearest'},h=window.innerHeight;
+  if(!f||!f.scrollIntoView){return;}
+  /* The topic is complete and focus is on that heading: if a long reply starts above the window, begin at its top. */
+  if(d.activeElement&&d.activeElement.id==='done-h'){if(f.getBoundingClientRect().top<0){f.style.scrollMargin='12px';f.scrollIntoView({block:'start',inline:'nearest'});}return;}
+  if(again&&!from.offsetParent){again=false;}
+  var first=again?from:f;f.style.scrollMargin='12px';nextBtn.style.scrollMargin='12px';from.style.scrollMargin='12px';
+  function top(){return first.getBoundingClientRect().top;}
+  if(again&&f.getBoundingClientRect().bottom-top()>h-24){from.scrollIntoView(o);return;}
+  f.scrollIntoView(f.offsetHeight>h-24?{block:'start',inline:'nearest'}:o);
+  if(!nextBtn.hidden&&!nextBtn.disabled&&nextBtn.getBoundingClientRect().bottom-top()<h-24){nextBtn.scrollIntoView(o);}}
+d.addEventListener('click',function(){var f=replyBox();seenReply=S.step+(f?f.innerHTML:'');wasOpen=!A[S.step-1].completed;},true);
+d.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest(PRESS);if(!b){return;}
+  var f=replyBox(),same=!!f&&seenReply===S.step+f.innerHTML,again=b!==nextBtn&&!b.hasAttribute('data-pep-check')&&b.getAttribute('data-act')!=='edrun';
+  if(b===nextBtn&&(!f||same||seenReply.charAt(0)!==String(S.step))){return;}
+  if(again&&same){return;}
+  showReply(b,again&&!(wasOpen&&A[S.step-1].completed));});
 
 var start=fromHash();
 go(start>=1&&start<=unlocked?start:1,'replace',false);

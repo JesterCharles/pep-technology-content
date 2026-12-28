@@ -19,7 +19,7 @@ choice:{
      "a": "It connects, but database per service means one service never reads another's tables. If reviews needs orders, it calls the API that owns them.",
      "b": "<code>fastapi dev</code> listens on 127.0.0.1, which accepts connections only from inside the reviews container, so the api service cannot reach it.",
      "c": "Inside the reviews container, <code>localhost</code> is the reviews container itself, not <code>reviews-db</code>.",
-     "d": "reviews owns its data in its own database service and volume, and its URL reaches that database by service name and container port. <code>fastapi run</code> listens on 0.0.0.0, so the api container can reach port 8000."
+     "d": "The reviews service owns its data in its own database service and volume, and its URL reaches that database by service name and container port. <code>fastapi run</code> listens on 0.0.0.0, so the api container can reach port 8000."
     }
    }
   ]

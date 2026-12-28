@@ -36,7 +36,7 @@ function ghBuild(text){var r=ghLoad(text),P=r.P,d=r.d,jobs=ghObj(d.jobs),test=gh
   var needs=ghList(b.needs).map(String),steps=ghSteps(b),co=ghFind(steps,/^actions\/checkout@/),bp=ghFind(steps,/^docker\/build-push-action@/);
   var w=bp>=0?ghObj(steps[bp].with):{},bl=cLine(jobs,'build',1);
   var after=needs.indexOf('test')!==-1&&ghList(test.needs).map(String).indexOf('build')===-1;
-  var ctxOk=w.context==='.'||w.context==='./',pushOk=String(w.push)==='false';
+  var ctxOk=w.context==='.'||w.context==='./',pushOk=w.push===undefined||w.push===null||String(w.push)==='false';
   if(P.length){return {problems:P,output:out,ok:false,ticks:{},summary:''};}
   if(!(d.on&&jobs.test&&test['runs-on'])){P.push({line:1,kind:'error',msg:'Keep the trigger and the test job.'});}
   if(!jobs.build){P.push({line:cLine(jobs,'test',1),kind:'error',msg:'Add a job called build under jobs, level with test.'});}
@@ -46,7 +46,8 @@ function ghBuild(text){var r=ghLoad(text),P=r.P,d=r.d,jobs=ghObj(d.jobs),test=gh
     if(bp<0){P.push({line:bl,kind:'error',msg:'Keep the docker/build-push-action step in the build job.'});}
     else if(co<0){P.push({line:cLine(steps[bp],'uses',bl),kind:'error',msg:'The runner starts without the repository: add a checkout step before the build step.'});}
     else if(co>bp){P.push({line:cLine(steps[bp],'uses',bl),kind:'error',msg:'The build step runs before the checkout step: the runner has no repository files yet.'});}
-    if(bp>=0&&!(ctxOk&&pushOk)){P.push({line:cLine(steps[bp],'with',cLine(steps[bp],'uses',bl)),kind:'error',msg:'Set the build step inputs as the TODO names them.'});}}
+    if(bp>=0&&!ctxOk){P.push({line:cLine(w,'context',cLine(steps[bp],'with',cLine(steps[bp],'uses',bl))),kind:'error',msg:'Set context under with, so the build step uses the files that checkout copied.'});}
+    if(bp>=0&&!pushOk){P.push({line:cLine(w,'push',cLine(steps[bp],'with',bl)),kind:'error',msg:'This build must not publish the image: check the push input.'});}}
   out.push('Simulated run graph, no workflow was executed:','Tests pass: test ok -> build runs','Tests fail: test failed -> build skipped');
   return {problems:P,output:out,ok:!P.length,summary:'A failing test now stops the image build.',note:!P.length?'build waits for test, so no image is built from failing tests.':'',
     ticks:{needs:!!jobs.build&&after,repo:co>=0&&bp>=0&&co<bp,image:bp>=0&&ctxOk&&pushOk}};}

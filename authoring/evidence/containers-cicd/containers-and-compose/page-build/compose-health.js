@@ -14,10 +14,10 @@ function t7Check(text,o){var svcName=(o&&o.svc)||'api',y=yamlLite(text),d=y.doc,
       [['-U','POSTGRES_USER'],['-d','POSTGRES_DB']].forEach(function(p){var v=opt(p[0]);
         if(v===undefined&&p[0]==='-d'){return;}if(v===undefined){P.push({line:cLine(hc,'test'),kind:'error',msg:'Pass pg_isready -U with the user (POSTGRES_USER). Without it, pg_isready uses a user name this database does not have, and each check can add a failed-connection line to the database log.'});return;}
         if(/^\$\{/.test(v)||(/^\$[A-Z]/.test(v))){P.push({line:cLine(hc,'test'),kind:'error',msg:'With one $, Compose fills '+v+' from your machine, where it is unset. Write $$ so the container expands it: $${'+p[1]+'}.'});return;}
-        if(!shell&&/^\$\$/.test(v)){P.push({line:cLine(hc,'test'),kind:'error',msg:'With CMD there is no shell to fill '+v+'. Use CMD-SHELL, or write the value, '+de[p[1]]+'.'});return;}
+        if(!shell&&/^\$\$/.test(v)){P.push({line:cLine(hc,'test'),kind:'error',msg:'With CMD there is no shell to fill '+v+'. Use CMD-SHELL, or write the value'+(de[p[1]]===undefined?'':', '+de[p[1]])+'.'});return;}
         if(shell&&(v==='$${'+p[1]+'}'||v==='$$'+p[1])){return;}
         if(!/\$/.test(v)&&v===String(de[p[1]])){return;}
-        P.push({line:cLine(hc,'test'),kind:'error',msg:p[0]+' must be $${'+p[1]+'} or the same value as '+p[1]+' ('+de[p[1]]+').'});});}}
+        P.push({line:cLine(hc,'test'),kind:'error',msg:p[0]+' must be $${'+p[1]+'} or the same value as '+p[1]+(de[p[1]]===undefined?'':' ('+de[p[1]]+')')+'.'});});}}
   var dep=api.depends_on;
   if(!dep){P.push({line:cLine(sv,svcName),kind:'error',msg:'Make '+svcName+' depend on db with depends_on.'});}
   else if(Array.isArray(dep)){P.push({line:cLine(api,'depends_on'),kind:'error',msg:'The short form only waits for db to be running. Use the long form with condition: service_healthy.'});}
