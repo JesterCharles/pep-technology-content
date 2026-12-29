@@ -45,7 +45,7 @@ Choose the status by what happened, and let it say so: a 200 whose body says err
 
 - A plain return answers 200; `ResponseEntity` lets you choose.
 - 201 pairs with a `Location` header; 204 and 404 finish with `.build()` and no body.
-- Each builder call sets one part: the status, a header, then the body or `build()`.
+- Read a builder chain from left to right: the status, then headers, then the body or `build()`. `ok(body)` sets the status and the body at once.
 - Choose the status by what happened: 400 when the client must fix the input, 404 when the thing does not exist.
 - Never hide a failure in a 200.
 

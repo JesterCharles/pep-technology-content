@@ -16,7 +16,8 @@ code:{
    {goal:'status',re:'___',no:true,msg:'A <code>___</code> placeholder is still in the code.'},
    {goal:'status',diag:true,re:'forStatusAndDetail|setDetail',msg:'The problem has no detail message yet.'},
    {goal:'status',diag:true,re:'HttpStatus\\.CONFLICT|valueOf\\s*\\(\\s*409\\s*\\)|\\b409\\b',msg:'The problem is not a 409 conflict yet.'},
-   {goal:'status',re:'ProblemDetail\\s*\\.\\s*forStatusAndDetail\\s*\\(\\s*(HttpStatus\\.CONFLICT|HttpStatusCode\\s*\\.\\s*valueOf\\s*\\(\\s*409\\s*\\)|409)\\s*,|ProblemDetail\\s*\\.\\s*forStatus\\s*\\(\\s*(HttpStatus\\.CONFLICT|HttpStatusCode\\s*\\.\\s*valueOf\\s*\\(\\s*409\\s*\\)|409)\\s*\\)[\\s\\S]*\\.setDetail\\s*\\(',msg:'Create it with the factory shown in the reading, using the status for a conflict.'},
+   {goal:"status",no:true,re:"forStatusAndDetail\\s*\\(\\s*\\d",msg:"<code>forStatusAndDetail</code> takes one of the named <code>HttpStatus</code> values, not a number."},
+   {goal:'status',re:"ProblemDetail\\s*\\.\\s*forStatusAndDetail\\s*\\(\\s*(HttpStatus\\.CONFLICT|HttpStatusCode\\s*\\.\\s*valueOf\\s*\\(\\s*409\\s*\\))\\s*,|ProblemDetail\\s*\\.\\s*forStatus\\s*\\(\\s*(HttpStatus\\.CONFLICT|HttpStatusCode\\s*\\.\\s*valueOf\\s*\\(\\s*409\\s*\\)|409)\\s*\\)[\\s\\S]*\\.setDetail\\s*\\(",msg:'Create it with the factory shown in the reading, using the status for a conflict.'},
    {goal:'title',diag:true,re:'\\.setTitle\\s*\\(',msg:'No title is set yet.'},
    {goal:'title',re:'\\.setTitle\\s*\\(\\s*"Workshop full"\\s*\\)',msg:'The title is not the one named in the task yet.'},
    {goal:'prop',diag:true,re:'\\.setProperty\\s*\\(',msg:'No extra property is set yet.'},
@@ -24,7 +25,7 @@ code:{
  /* Activity 3: a topic simulator; the app's mode (problem details off or on) lives in the terminal's state. */
  3:{goals:['off','on'],sim:function(x){return pdSim(x);}},
  /* Activity 4, the final: each handler's own setType call; check() compares the two URIs on the raw source. */
- 4:{mode:'rules',file:'ApiErrors.java',goals:['full','gone'],flags:'',
+ 4:{norm:function(s,H){return H.inlineVar(s,'(?:java\\.net\\.)?URI ?\\. ?create ?\\( ?"[^"]*" ?\\)|new URI ?\\( ?"[^"]*" ?\\)');},mode:'rules',file:'ApiErrors.java',goals:['full','gone'],flags:'',
   success:'Done: each problem now has its own type.',
   example:{title:'Once this runs in a Spring Boot app, the two problems would differ in their type (an example, not run here):',
    lines:['409  type: your URI for the full workshop','410  type: your own, different URI for the cancelled session']},
@@ -46,7 +47,7 @@ code:{
 var PD_SUP='This practice terminal starts the app with java -jar app.jar and answers one invalid POST to localhost:8080/workshops.',
  PD_NEXT={off:'Start the app with the default settings, then send the invalid POST.',on:'Now start it with the problem details property on, then send the same POST again.'};
 function pdSim(x){var line=x.line.trim(),st=x.E.st;
- var nudge=function(){var l=x.left();return l.length&&PD_NEXT[l[0]]?' '+PD_NEXT[l[0]]:'';};
+ var nudge=function(){var l=x.left();return st.mode&&l.indexOf(st.mode)>=0?' Now send the invalid POST.':l.length&&PD_NEXT[l[0]]?' '+PD_NEXT[l[0]]:'';};
  var out=function(a,cls){return a.map(function(s){return [cls||'',s];});};
  if(!line){return {lines:[],msg:'Nothing to run: type a command, then press <kbd>Enter</kbd>.'};}
  var unsup=function(why){return {lines:[['w','Not supported here. '+PD_SUP]],msg:(why||'That command is not supported in this practice terminal.')+nudge()};};
@@ -67,12 +68,12 @@ function pdSim(x){var line=x.line.trim(),st=x.E.st;
    dm=/(^| )(-d|--data|--data-raw) (?:'([^']*)'|"((?:[^"\\]|\\.)*)"|(\S+))/.exec(line),
    inc=/(^| )(-i|--include)( |$)/.test(line);
   if(!url||!hdr||!dm){return unsup('This terminal answers one request: a POST to <code>/workshops</code> with the JSON header and a body.');}
-  if(!st.mode){return {lines:out(['curl: (7) Failed to connect to localhost port 8080: Connection refused','Start the app first.'],'e'),msg:'Nothing is listening yet: start the app first.'+nudge()};}
+  if(!st.mode){return {lines:out(['curl: (7) Failed to connect to localhost port 8080: Connection refused','Start the app first.'],'e'),msg:'Nothing is listening yet: start the app first.'};}
   var raw=(dm[3]!==undefined?dm[3]:dm[4]!==undefined?dm[4].replace(/\\"/g,'"'):dm[5]).replace(/\s+/g,'');
   if(raw!=='{}'){return unsup('This terminal only answers the invalid request: send the empty JSON object <code>{}</code>.');}
   var on=st.mode==='on',body=on?'{"title":"Bad Request","status":400,"detail":"Invalid request content.","instance":"/workshops"}':'{"timestamp":"2026-11-20T10:15:00.000Z","status":400,"error":"Bad Request","path":"/workshops"}',
    head=['HTTP/1.1 400','Content-Type: '+(on?'application/problem+json':'application/json'),''];
-  if(!inc){return {lines:out([body]),msg:'The body is here, but not the status line or the headers: add <code>-i</code> to read them too.'+nudge()};}
+  if(!inc){return {lines:out([body]),msg:'The body is here, but not the status line or the headers: add <code>-i</code> to read them too.'};}
   x.g[st.mode]=1;
   return {lines:out(head.concat([body])),msg:(on?'400 with <code>application/problem+json</code>: the property routes framework exceptions through a handler that returns <code>ProblemDetail</code>, so the body shape and media type change, not the status.':'400 with <code>application/json</code>: Boot\'s default error body.')+nudge()};}
  return unsup();}

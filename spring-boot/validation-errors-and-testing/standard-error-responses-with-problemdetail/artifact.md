@@ -22,13 +22,14 @@ Spring's `ProblemDetail` models RFC 9457. Its media type is `application/problem
 ProblemDetail pd = ProblemDetail.forStatusAndDetail(
     HttpStatus.NOT_FOUND, "Workshop 99 not found");
 pd.setTitle("Workshop not found");
-pd.setType(URI.create("https://example.com/problems/workshop-not-found"));
+pd.setType(URI.create(
+    "https://example.com/problems/workshop-not-found"));
 pd.setProperty("workshopId", 99);
 ```
 
 Returning a `ProblemDetail` from a handler sets the status and body.
 
-Framework exceptions such as validation failures or a wrong method can use the same format. Set the Boot property:
+Framework exceptions such as validation failures can use the same format. Set the Boot property:
 
 ```
 spring.mvc.problemdetails.enabled=true

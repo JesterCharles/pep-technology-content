@@ -74,7 +74,7 @@ var TOPIC={
     ]
    }
   },
-  "4": {
+  "4": {norm:function(s,H){return s.replace(/String ?\. ?format ?\( ?"Hello %s" ?, ?(\w+) ?\)|"Hello %s" ?\. ?formatted ?\( ?(\w+) ?\)|"Hello " ?\. ?concat ?\( ?(\w+) ?\)/g,function(m,a,b,c){return '"Hello " + '+(a||b||c);});},
    "mode": "rules",
    "file": "CartService.java",
    "goals": [

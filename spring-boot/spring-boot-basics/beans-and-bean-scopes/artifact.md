@@ -43,7 +43,7 @@ The Quick reference keeps this syntax handy.
 
 ## Cheat sheet
 
-Work through the TODOs from the top, with the table beside you. You cannot put a stereotype on `Clock`, because you do not own that class. Which route is left for it, and which fits `PriceFormatter`?
+Work through the TODOs from the top, with the table beside you. You cannot put a stereotype on `Clock`, because you do not own that class. The JDK builds clocks with static methods: `Clock.systemDefaultZone()` gives local time, and the one for UTC is named in the same style. Which route is left for it, and which fits `PriceFormatter`?
 
 The second line of the result: which user each request reads. Look at what happens to the username when the data is held in an instance field.
 

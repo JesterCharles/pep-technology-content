@@ -28,7 +28,7 @@ Status expected:<200> but was:<404>
 JSON path "$.title" expected:<Intro> but was:<Other>
 ```
 
-A status failure usually means routing, a thrown exception or an error handler. A JSON value failure means the request succeeded, and the data or mapping is wrong. Test the error paths too, for example a 404 from a fake service that finds nothing, and a 400 from an invalid body.
+A status failure usually means routing, a thrown exception or an error handler. A JSON value failure means the status check passed, and the data or mapping is wrong. Test the error paths too, for example a 404 from a fake service that finds nothing, and a 400 from an invalid body.
 
 MockMvc performs requests without a network, and you assert on the status, headers and JSON of the result:
 
@@ -46,7 +46,7 @@ mvc.perform(get("/bookings/3"))
 | `header()` | A response header, such as the content type |
 | `jsonPath()` | A value in the JSON body, found with a path such as `$.email` |
 
-The test class below already registers `FakeWorkshopService`: it returns `Intro` for id 7 and throws `WorkshopNotFound` for any other id, which the controller answers with a 404.
+The `Fakes` configuration from Activity 2 also belongs in the test class below; it is left out to keep the class short. Its `FakeWorkshopService` returns `Intro` for id 7 and throws `WorkshopNotFound` for any other id, which the controller answers with a 404.
 
 ## Recap
 

@@ -31,6 +31,7 @@ code:{
    {goal:'login',diag:true,re:/(this\s*\.\s*)?(encoder|passwordEncoder)\s*\.\s*encode\s*\([^)]*\)\s*\.\s*equals\s*\(|\.\s*equals\s*\(\s*(this\s*\.\s*)?(encoder|passwordEncoder)\s*\.\s*encode/.source,no:true,msg:'Encoding the typed password again gives a new salt, so the two strings never match. Ask the encoder to do the comparison.'},
    {goal:'login',diag:true,re:/\bmatches\s*\(\s*stored\s*,\s*raw\s*\)/.source,no:true,msg:'<code>matches</code> takes the raw password first, then the stored hash.'},
    {goal:'login',re:/\.\s*equals\s*\(/.source,no:true,msg:'Login still compares the two strings with <code>equals</code>, which cannot match a salted hash.'},
+   {goal:"login",no:true,re:"return\\s*\\(?\\s*!\\s*\\(?\\s*(?:this\\s*\\.\\s*)?(?:encoder|passwordEncoder)\\s*\\.\\s*matches",msg:"<code>login</code> returns the opposite: a wrong password would get in and the right one would not."},
    {goal:'login',re:/(this\s*\.\s*)?(encoder|passwordEncoder)\s*\.\s*matches\s*\(\s*raw\s*,\s*stored\s*\)/.source,msg:'Login does not ask the encoder to compare the raw password with the stored hash yet.'}],
   example:{title:'Once this runs in a Spring Boot app, a client would see (an example, not run here):',
    lines:['register("ana@example.com", "pw1")  stores {bcrypt}$2a$10$N9qo8uLOickgx2ZMRZoMye...','login("pw1", stored)  true;  login("wrong", stored)  false']}}

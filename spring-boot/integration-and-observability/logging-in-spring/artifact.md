@@ -35,7 +35,7 @@ logging.level.com.acme=debug
 logging.level.org.hibernate.SQL=debug
 ```
 
-Like any property, a level can also be set at startup with an environment variable or a `--logging.level...` argument, as in Configuration files and profiles.
+Like any property, a level can also be set at startup with a `--logging.level...` argument, as in Configuration files and profiles. An environment variable works for packages such as `com.acme`, but not for `org.hibernate.SQL`, because the variable cannot carry its capital letters.
 
 A default console line has fixed parts:
 
@@ -77,7 +77,7 @@ Look for anything that works as a credential or identifies a person, not only at
 
 You need a change that is narrow (one package), temporary, and made without touching code. Which option changes a level through configuration rather than through code or output calls?
 
-Quick reference Close Cheat sheet Logging calls and properties from this topic, with generic examples Command or syntaxWhat it doesExample `log.info("text {}", value)`Logs at INFO; each `{}` is filled only if the line is logged`log.info("Order {} shipped", id)` `log.error("text", value, exception)`An exception passed last is logged with its stack trace`log.error("Charge failed for {}", id, ex)` `logging.level.name=LEVEL`Sets the level of one package or class, and everything beneath it`logging.level.org.example.shop=warn` `logging.level.root=LEVEL`Sets the level every logger starts from`logging.level.root=warn` `--logging.level.name=LEVEL`The same property as a startup argument`java -jar shop.jar --logging.level.org.example.shop=debug` `ERROR` · `WARN` · `INFO` · `DEBUG`From most to least serious; the default level is INFO, so DEBUG lines are droppedA `log.debug` line does not print by default The practice editor on this page checks the file against the task's checklist; it does not start an app.
+Quick reference Close Cheat sheet Logging calls and properties from this topic, with generic examples Command or syntaxWhat it doesExample `log.info("text {}", value)`Logs at INFO; each `{}` is filled only if the line is logged`log.info("Order {} shipped", id)` `log.error("text", value, exception)`An exception passed last is logged with its stack trace`log.error("Charge failed for {}", id, ex)` `logging.level.name=LEVEL`Sets the level of one package or class, and everything beneath it`logging.level.org.example.shop=warn` `logging.level.root=LEVEL`Sets the level every logger starts from`logging.level.root=warn` `--logging.level.name=LEVEL`The same property as a startup argument`java -jar shop.jar --logging.level.org.example.shop=debug` `ERROR` · `WARN` · `INFO` · `DEBUG`From most to least serious; the default level is INFO, so DEBUG lines are droppedA `log.debug` line does not print by default
 
 ## Sources
 

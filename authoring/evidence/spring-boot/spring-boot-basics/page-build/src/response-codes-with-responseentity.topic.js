@@ -27,7 +27,7 @@ code:{
   if(bad){return 'Not yet: '+bad+(bad===1?' row has':' rows have')+' a status that does not say what happened. Compare each row with the table.';}
   x.g.rows=1;return 'Applied: every outcome has the status that means what happened.';}},
  /* Activity 2: main's create/remove rules with the names of this page; diag rules (no:true) only name the gap. */
- 2:{mode:'rules',file:'OrderController.java',goals:['created','done','missing'],flags:'',
+ 2:{norm:function(s,H){s=H.inlineVar(s,'service ?\\. ?cancel ?\\( ?id ?\\)');var c='service ?\\. ?cancel ?\\( ?id ?\\)';return H.foldIf(s,c+'(?: ?== ?true)?','! ?'+c+'|'+c+' ?== ?false','service.cancel(id)');},mode:'rules',file:'OrderController.java',goals:['created','done','missing'],flags:'',
   success:'Done: create and remove answer with the right statuses.',
   limits:[{re:RX`new\s+ResponseEntity\s*<[^>]*>\s*\([^;]*HttpStatus\s*\.\s*CREATED`,msg:'the <code>ResponseEntity</code> constructor for a 201 response is outside what this checker reads. Use a builder call instead.'}],
   rules:[
@@ -43,7 +43,7 @@ code:{
   example:{title:'Once this runs in a Spring Boot app, a client would see (an example, not run here):',
    lines:['POST /orders       201  Location: /orders/8','DELETE /orders/8   204','DELETE /orders/99  404']}},
  /* Activity 4, the final: an update with three outcomes. Wrong families are named first, then what is missing. */
- 4:{mode:'rules',file:'OrderController.java',goals:['bad','none','ok'],flags:'',
+ 4:{norm:function(s,H){return H.foldIf(s,'updated ?== ?null|null ?== ?updated','updated ?!= ?null|null ?!= ?updated','updated == null');},mode:'rules',file:'OrderController.java',goals:['bad','none','ok'],flags:'',
   success:'Done: each outcome answers with the status that means what happened.',
   rules:[
    {goal:'bad',diag:true,no:true,re:RX`${IF_NEGATIVE}(?:ResponseEntity\s*\.\s*(?:${SUCCESS_STATUS}|notFound)\b|ResponseEntity\s*\.\s*status\s*\(\s*(?:20\d|404|HttpStatus\s*\.\s*(?:${SUCCESS_ENUM}|NOT_FOUND)\b)|new\s+ResponseEntity\s*<[^>]*>\s*\([^;]*HttpStatus\s*\.\s*(?:${SUCCESS_ENUM}|NOT_FOUND)\b)`,msg:'A negative quantity gets a status that does not say the client must fix the input.'},

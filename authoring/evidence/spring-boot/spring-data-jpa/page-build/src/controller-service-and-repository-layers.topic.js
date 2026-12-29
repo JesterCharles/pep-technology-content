@@ -27,13 +27,14 @@ code:{
    if(none){return 'Choose a layer for every job first, then Check rows.'+(none<4?' Rows with a wrong or empty choice stay unticked.':'');}
    return 'Not yet. '+miss.map(function(k){return ask[k];}).join(' ');}},
  /* Activity 4, the final: diag rules name the true gap; the strict rules decide each tick. */
- 4:{mode:'rules',file:'BookingController.java',goals:['svc','ctor','thin','call'],flags:'',
+ 4:{norm:function(s,H){return H.inlineVar(s,'\\w+ ?\\. ?email ?\\( ?\\)');},mode:'rules',file:'BookingController.java',goals:['svc','ctor','thin','call'],flags:'',
   success:'Done: the controller now only calls the service.',
   rules:[
    {goal:'svc',diag:true,re:'\\bBookingService\\s+\\w+\\s*;',msg:'The controller does not have a <code>BookingService</code> field yet.'},
    {goal:'svc',re:'\\b(Booking|Workshop)Repository\\s+\\w+\\s*;',no:true,msg:'A repository is still a field of the controller; it should hold only the service.'},
    {goal:'svc',re:'\\bBookingService\\s+\\w+\\s*;',msg:'The controller does not have a <code>BookingService</code> field yet.'},
    {goal:'ctor',re:'BookingController\\s*\\([^)]*Repository',no:true,msg:'The constructor still takes a repository.'},
+   {goal:"ctor",no:true,re:"BookingController\\s*\\(\\s*(?:final\\s+)?BookingService\\s+(\\w+)\\s*\\)\\s*\\{[^}]*?(?<![.\\w]\\s*)\\1\\s*=\\s*\\1\\s*;",msg:"The constructor assigns its parameter to itself, so the field is never set: say which of the two equal names is the field."},
    {goal:'ctor',re:'BookingController\\s*\\(\\s*(final\\s+)?BookingService\\s+\\w+\\s*\\)\\s*\\{[^}]*\\w+\\s*=\\s*\\w+\\s*;',msg:'The constructor does not take only the service and store it yet.'},
    {goal:'thin',re:'\\bisFull\\b',no:true,msg:'The full-workshop check is still in the controller; the service owns that rule now.'},
    {goal:'thin',re:'\\.\\s*(findById|save)\\s*\\(',no:true,msg:'The method still reads or saves through a repository.'},

@@ -97,7 +97,7 @@ workshops.findById(1L);   // sessions is never read</code></pre>
       <h2 class="pep-activity-heading" id="teach-3-h" tabindex="-1">Read a LazyInitializationException</h2>
       <div data-pep-teaching>
         <p>If a lazy association is read after the persistence context has closed, Hibernate cannot query, so it throws:</p>
-        <pre class="ex"><code>org.hibernate.LazyInitializationException: Cannot lazily initialize collection of role
+        <pre class="ex is-wrapped"><code>org.hibernate.LazyInitializationException: Cannot lazily initialize collection of role
   'com.example.Workshop.sessions' with key '1' (no session)</code></pre>
         <p>Boot enables <strong>Open EntityManager in View</strong> by default for web apps, which keeps the context open during rendering (while the JSON response is written) and hides many of these. With <code>spring.jpa.open-in-view=false</code>, the failure appears at the code that reads after the transaction.</p>
         <p>The fix is to fetch what the use case needs inside the service, and map to a DTO before returning, as in DTOs and mapping. Switching to EAGER only moves the cost everywhere.</p>
@@ -115,7 +115,7 @@ workshops.findById(1L);   // sessions is never read</code></pre>
         <fieldset data-interaction="mcq" id="cf-3" aria-labelledby="task-3-lead" data-static-alt="Question: with open-in-view off, a request logs four lines in order: 1 a transaction is created for WorkshopService.get; 2 the JPA transaction is committed; 3 the stack trace line at WorkshopController.one reading w.getSessions().size(); 4 Tomcat started on port 8080. Which line is the late read? Answer: line 3, the controller reads the lazy collection after the service has returned and the commit has closed the context.">
           <legend class="vh">A teammate's endpoint fails after its transaction ends, with open-in-view off; which line of the log and stack trace is the late read?</legend>
           
-          <div class="opts"><label class="opt"><input type="radio" name="choice-3" value="start"><span class="ot">Line 1: <code>Creating new transaction with name [com.example.WorkshopService.get]</code></span></label><label class="opt"><input type="radio" name="choice-3" value="commit"><span class="ot">Line 2: <code>Committing JPA transaction on EntityManager</code></span></label><label class="opt"><input type="radio" name="choice-3" value="read"><span class="ot">Line 3: <code>at WorkshopController.one(WorkshopController.java:27): w.getSessions().size()</code></span></label><label class="opt"><input type="radio" name="choice-3" value="boot"><span class="ot">Line 4: <code>Tomcat started on port 8080</code></span></label></div>
+          <div class="opts"><label class="opt"><input type="radio" name="choice-3" value="start"><span class="ot">Line 1: <code>Creating new transaction with name [com.example.<wbr>WorkshopService.get]</code></span></label><label class="opt"><input type="radio" name="choice-3" value="commit"><span class="ot">Line 2: <code>Committing JPA transaction on EntityManager</code></span></label><label class="opt"><input type="radio" name="choice-3" value="read"><span class="ot">Line 3: <code>at WorkshopController.one(<wbr>WorkshopController.java:27): w.getSessions().size()</code></span></label><label class="opt"><input type="radio" name="choice-3" value="boot"><span class="ot">Line 4: <code>Tomcat started on port 8080</code></span></label></div>
           <button type="button" class="primary" id="check-3">Check</button>
         </fieldset>
       </div>
@@ -132,7 +132,7 @@ workshops.findById(1L);   // sessions is never read</code></pre>
     <div class="pep-region pep-region--reading"><ol class="pep-path pep-path--before" data-pep-path data-pep-path-slot="before" aria-label="Lesson path"></ol><div class="pep-path-rail"><div data-pep-instructions>
       <h2 class="pep-activity-heading" id="teach-4-h" tabindex="-1">Review a switch to EAGER</h2>
       <div data-pep-teaching>
-        <p>An endpoint throws <code>LazyInitializationException</code> when it reads <code>workshop.getSessions()</code> in a controller. A teammate suggests adding <code>fetch = FetchType.EAGER</code> to the mapping to make the error go away.</p>
+        <p>With <code>open-in-view</code> off, an endpoint throws <code>LazyInitializationException</code> when it reads <code>workshop.getSessions()</code> in a controller. A teammate suggests adding <code>fetch = FetchType.EAGER</code> to the mapping to make the error go away.</p>
       </div>
       <section data-pep-where-fits aria-labelledby="on-the-job-4"><h2 id="on-the-job-4">On the job</h2>
         <p data-pep-fit-decision><strong>Decision:</strong> Should you turn <code>open-in-view</code> off?</p>

@@ -33,7 +33,7 @@ A `@OneToMany` on its own, with no `mappedBy`, is mapped through a separate join
 
 Java objects do not update each other. After `w.getSessions().add(s)`, `s.getWorkshop()` is still `null`, and code that reads either side in the same transaction can see stale data. What each call changes:
 
-| The code calls | Saved in `workshop_id` | The Java sides |
+| The code calls | Foreign key saved | The Java sides |
 | --- | --- | --- |
 | Only `w.getSessions().add(s)` | `NULL` | The collection has `s`; `s.getWorkshop()` is `null`. |
 | Only `s.setWorkshop(w)` | `1` | `s.getWorkshop()` is `w`; a collection already loaded on `w` is stale. |
@@ -42,7 +42,10 @@ Java objects do not update each other. After `w.getSessions().add(s)`, `s.getWor
 A helper on the parent keeps both sides right in one place, as on `Order`:
 
 ```
-void addLine(OrderLine line) { lines.add(line); line.setOrder(this); }
+void addLine(OrderLine line) {
+  lines.add(line);
+  line.setOrder(this);
+}
 ```
 
 A `@OneToMany` with no `mappedBy` is not the other end of the `@ManyToOne` on the other class. Hibernate maps them as two separate relationships:

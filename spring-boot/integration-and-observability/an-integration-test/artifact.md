@@ -13,8 +13,9 @@
 ```
 @Test
 void createsAndReads() throws Exception {
-  mvc.perform(post("/workshops").contentType(APPLICATION_JSON)
-        .content("{\"title\":\"Intro\",\"capacity\":10}"))
+  mvc.perform(post("/workshops")
+      .contentType(APPLICATION_JSON)
+      .content("{\"title\":\"Intro\",\"capacity\":10}"))
      .andExpect(status().isCreated());
 }
 ```

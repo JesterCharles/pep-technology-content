@@ -45,7 +45,8 @@ code:{
   var eq=body(x.clean,/\bboolean\s+equals\s*\(\s*(?:final\s+)?Object\s+\w+\s*\)\s*\{/),hc=body(x.clean,/\bint\s+hashCode\s*\(\s*\)\s*\{/),usesId=function(b){return /\bid\b|\bgetId\s*\(/.test(b);};
   if(eq!==null){
    if(usesId(eq)){x.fail('eq','<code>equals</code> still compares the generated <code>id</code>, which is <code>null</code> until <code>save</code> sets it.');}
-   else if(!/\bemail\b/.test(eq)){x.fail('eq','<code>equals</code> compares no field yet, so every booking would count as equal.');}}
+   else if(!/\bemail\b/.test(eq)){x.fail('eq','<code>equals</code> compares no field yet, so every booking would count as equal.');}
+   else if(!/\b(equals\w*|compare\w*)\s*\(/.test(eq)){x.fail('eq',/==/.test(eq)?'<code>==</code> on two texts asks whether they are the same object in memory, so two loads of one booking would not match.':'<code>equals</code> names the email but never compares the two bookings.');}}
   if(hc!==null&&usesId(hc)){x.fail('hash','<code>hashCode</code> still uses the generated <code>id</code>, so its value changes when <code>save</code> sets it.');}}}
 }
 };

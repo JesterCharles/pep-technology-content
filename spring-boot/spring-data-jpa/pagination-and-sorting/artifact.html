@@ -9,9 +9,9 @@
 <meta name="pep:topic-id" content="pagination-and-sorting">
 <meta name="pep:budget-minutes" content="11">
 <meta name="pep:source" content="authoring/evidence/spring-boot/spring-data-jpa/pagination-and-sorting/sources.json">
-<meta name="sb-engine" content="base.css sha256:b1e16c6c088ebaa000769a96a9cb57444d7528007cff3576edd9ef502191e33b">
+<meta name="sb-engine" content="base.css sha256:c0cf3b9a4ebec56e96f7d8b13dac565ecb4fa492d4fb1d58034cc80ad11feb9d">
 <meta name="sb-engine" content="editor.css sha256:572f54043176913f853abe665bcda38ae610054b197fb7bc14371ac9b965805e">
-<meta name="sb-engine" content="engine.js sha256:033a56ecf103990c439569a6ee8526f84946c8b624455363c876aa354227e05b">
+<meta name="sb-engine" content="engine.js sha256:4c8cafb28c169972a6d2738a5932ca6d37f54a194532e62fb9cd9161237115a8">
 <title>Pagination and sorting · Spring Data JPA and API Layers</title>
 <script>document.documentElement.classList.add('pep-js');</script>
 <style>
@@ -172,6 +172,8 @@ html.pep-js .pep-activity + .pep-activity { margin-top: 0; }
 [data-pep-teaching] ul { margin: 0 0 12px; }
 [data-pep-teaching] li + li { margin-top: 4px; }
 .ex { margin: 0 0 12px; padding: 8px 12px; border: 1px solid var(--pep-line-strong); border-radius: var(--pep-radius-sm); background: var(--pep-sunken); color: var(--pep-text-strong); font: 400 14px/20px var(--pep-font-mono); white-space: pre-wrap; overflow-wrap: anywhere; }
+/* Long log lines wrap in full instead of running past the edge. */
+.pep-js .ex.is-wrapped, .ex.is-wrapped, .ex.is-wrapped code { white-space: pre-wrap; overflow-wrap: anywhere; }
 .ex-cap { margin: 0 0 4px; font: 600 13px/20px var(--pep-font-sans); color: var(--pep-text-muted); }
 [data-pep-workspace] { display: flex; flex-direction: column; gap: 16px; min-width: 0; padding: 24px; border: 1px solid var(--pep-line-strong); border-radius: var(--pep-radius-lg); background: var(--pep-card); }
 [data-pep-task] { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
@@ -376,9 +378,10 @@ html.pep-js .recap.is-pending { display: none; }
 .pep-table { width: 100%; border-collapse: collapse; font: 400 14px/22px var(--pep-font-sans); }
 .pep-table th, .pep-table td { padding: 8px 12px; text-align: left; vertical-align: top; border-top: 1px solid var(--pep-line); }
 .pep-table thead th { border-top: 0; background: var(--pep-card); color: var(--pep-text-strong); font-weight: 600; font-size: 13px; }
-.pep-table tbody th { color: var(--pep-text-strong); font-weight: 600; white-space: nowrap; }
-.pep-table td code { white-space: nowrap; }
-@media (max-width: 480px) { .pep-table td code { white-space: normal; } }
+.pep-table tbody th { color: var(--pep-text-strong); font-weight: 600; }
+/* Tables with long code or labels wrap inside the reading column, so every column stays in view. */
+.pep-table td code { white-space: normal; overflow-wrap: break-word; }
+.pep-table tbody th code { white-space: normal; overflow-wrap: break-word; }
 /* Quick reference: one uniform panel. Without script it is a section at the end; with script it docks at the top
    of the current reading column (in flow, no fixed positioning) and opens from the topic-bar button. */
 .pep-quickref-trigger { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 8px 12px; border: 1px solid var(--pep-line-strong); border-radius: var(--pep-radius-sm); background: var(--pep-page); color: var(--pep-accent-text); font-weight: 600; text-decoration: none; }
@@ -883,6 +886,9 @@ function optLabel(inp){return inp.closest('label');}
 function optHtml(inp){var sp=optLabel(inp).querySelector('.ot');return sp?sp.innerHTML:esc(inp.value);}
 function checked(name){var r=qa('input[name="'+name+'"]:checked')[0];return r?r.value:null;}
 function badges(ok,mine){return '<span class="badges">'+(mine?'<span class="badge me">Your answer</span>':'')+(ok?'<span class="badge ok">✓ Correct answer</span>':(mine?'<span class="badge no">✗ Not this one</span>':''))+'</span>';}
+/* Joins option text and its reason: one mark only, and a new sentence starts with a capital letter. */
+function bare(html){return html.replace(/([^.\s])\.\s*$/,'$1');}
+function cap(html){return html.replace(/^[a-z]/,function(c){return c.toUpperCase();});}
 function guessPending(){return S.step===1&&!S.guessed&&!!checked('predict');}
 function syncNext(){var check=guessPending(),want=check?'Check':'Continue';if(nextBtn.textContent!==want){nextBtn.textContent=want;}nextBtn.setAttribute('data-pep-next-mode',check?'check':'continue');}
 function checkPredict(){var P=TOPIC.predict,ch=checked('predict');
@@ -891,8 +897,8 @@ function checkPredict(){var P=TOPIC.predict,ch=checked('predict');
   var ins=qa('input[name="predict"]'),right=ins.filter(function(i){return i.value===P.correct;})[0];
   ins.forEach(function(i){i.disabled=true;var l=optLabel(i);if(i.value===P.correct){l.classList.add('right');}else if(i.value===ch){l.classList.add('wrong');}
     if(i.value===P.correct||i.value===ch){var w=d.createElement('span');w.className='why';w.innerHTML=badges(i.value===P.correct,i.value===ch);l.appendChild(w);}});
-  var html='<p class="verdict">'+(ch===P.correct?'Right.':'Not quite, and that is fine.')+'</p><p><strong>Correct answer:</strong> '+optHtml(right)+(ch===P.correct?' (your answer). ':'. ')+P.why[P.correct]+'</p><p><strong>Why each other option is wrong:</strong></p><ul>';
-  ins.forEach(function(i){if(i.value===P.correct){return;}html+='<li><span class="on">'+optHtml(i)+'</span>'+(i.value===ch?' (your answer)':'')+': '+P.why[i.value]+'</li>';});
+  var html='<p class="verdict">'+(ch===P.correct?'Right.':'Not quite, and that is fine.')+'</p><p><strong>Correct answer:</strong> '+bare(optHtml(right))+(ch===P.correct?' (your answer). ':'. ')+cap(P.why[P.correct])+'</p><p><strong>Why each other option is wrong:</strong></p><ul>';
+  ins.forEach(function(i){if(i.value===P.correct){return;}html+='<li><span class="on">'+bare(optHtml(i))+'</span>'+(i.value===ch?' (your answer)':'')+': '+P.why[i.value]+'</li>';});
   say(html+'</ul>',1);reflect();syncNext();}
 
 /* A graded multiple-choice activity (TOPIC.mcq[n]: correct value and a why for every option), the same option pattern as
@@ -907,12 +913,12 @@ function checkMcq(n){var P=MQ[n],s=A[n-1],name='choice-'+n,ch=checked(name),btn=
   attempt(n);
   var ins=qa('input[name="'+name+'"]'),mine=ins.filter(function(i){return i.value===ch;})[0],right=ins.filter(function(i){return i.value===P.correct;})[0];
   if(ch!==P.correct&&s.attempts<2){optLabel(mine).classList.add('wrong');mine.disabled=true;mine.checked=false;
-    say('<p class="verdict">Not this one.</p><p>'+optHtml(mine)+': '+P.why[ch]+'</p><p>One more try: pick another option, then Check.</p>',n);render();return;}
+    say('<p class="verdict">Not this one.</p><p>'+bare(optHtml(mine))+': '+P.why[ch]+'</p><p>One more try: pick another option, then Check.</p>',n);render();return;}
   ins.forEach(function(i){i.disabled=true;var l=optLabel(i);l.classList.remove('wrong');if(i.value===P.correct){l.classList.add('right');}else if(i.value===ch){l.classList.add('wrong');}
     if(i.value===P.correct||i.value===ch){var w=d.createElement('span');w.className='why';w.innerHTML=badges(i.value===P.correct,i.value===ch);l.appendChild(w);}});
   if(btn){btn.disabled=true;}
-  var ok=ch===P.correct,html='<p class="verdict">'+(ok?(s.attempts===1?'Right.':'Right on the second try.'):'Not this one either.')+'</p><p><strong>Correct answer:</strong> '+optHtml(right)+(ok?' (your answer). ':'. ')+P.why[P.correct]+'</p><p><strong>Why each other option is wrong:</strong></p><ul>';
-  ins.forEach(function(i){if(i.value===P.correct){return;}html+='<li><span class="on">'+optHtml(i)+'</span>'+(i.value===ch?' (your answer)':'')+': '+P.why[i.value]+'</li>';});
+  var ok=ch===P.correct,html='<p class="verdict">'+(ok?(s.attempts===1?'Right.':'Right on the second try.'):'Not this one either.')+'</p><p><strong>Correct answer:</strong> '+bare(optHtml(right))+(ok?' (your answer). ':'. ')+cap(P.why[P.correct])+'</p><p><strong>Why each other option is wrong:</strong></p><ul>';
+  ins.forEach(function(i){if(i.value===P.correct){return;}html+='<li><span class="on">'+bare(optHtml(i))+'</span>'+(i.value===ch?' (your answer)':'')+': '+P.why[i.value]+'</li>';});
   if(ok){s.right=true;}complete(n,ok&&s.attempts===1?1:0);if(!ok){s.missed=true;render();}
   say(html+'</ul>',n);}
 
@@ -954,7 +960,7 @@ function makeEditor(n){var cfg=TOPIC.code[n],ta=$('ed-'+n);if(!ta){return makeOt
   ED[n]=E;E.reset();return E;}
 /* A simulator terminal (cfg.sim) or a settings choice with Apply (cfg.apply): no editor; the topic keeps its own state in E.st. */
 function makeOther(n,cfg){if(cfg.canned&&!cfg.sim){cfg.sim=cannedSim(cfg.canned);}var E={n:n,cfg:cfg,g:{},st:null,hist:{l:[],i:0},ta:{value:''}};
-  E.reset=function(){E.g={};E.st=cfg.init?cfg.init():{};E.hist={l:[],i:0};var lg=$('log-'+n);if(lg){lg.textContent='';}var ci=$('cmd-'+n);if(ci){ci.value=ci.defaultValue;}
+  E.reset=function(){E.g={};E.miss=0;E.st=cfg.init?cfg.init():{};E.hist={l:[],i:0};var lg=$('log-'+n);if(lg){lg.textContent='';}var ci=$('cmd-'+n);if(ci){ci.value=ci.defaultValue;}
     qa('#activity-'+n+' input[type=radio]').forEach(function(i){i.checked=i.defaultChecked;i.disabled=false;});var ap=$('apply-'+n);if(ap){ap.disabled=false;}};
   ED[n]=E;E.reset();return E;}
 Object.keys(TOPIC.code).forEach(function(k){makeEditor(+k);});
@@ -966,8 +972,9 @@ function ticks(){function tick(k,on){qa('#activity-'+k+' .goals li').forEach(fun
 function left(E){return E.cfg.goals.filter(function(g){return !E.g[g];});}
 /* The final activity ends with the Topic complete panel, so it gets no "All done." line of its own. */
 function finish(E,msg){var done=!left(E).length,wasDone=pageDone,s=A[E.n-1],freed='';ticks();
-  /* After 2 failed checks Continue unlocks; the task stays open and can still be completed later. */
-  if(!done&&!s.completed&&!s.canContinue&&s.attempts+(s.tries||0)>=2&&E.n<N){s.canContinue=true;unlocked=Math.max(unlocked,E.n+1);
+  /* After 2 failed checks Continue unlocks; the task stays open and can still be completed later. In a simulated terminal
+     a command that ticks an item starts the count again, and one that worked but ticks nothing counts half. */
+  if(!done&&!s.completed&&!s.canContinue&&(E.cfg.sim&&$('cmd-'+E.n)?(E.miss||0):s.attempts+(s.tries||0))>=2&&E.n<N){s.canContinue=true;unlocked=Math.max(unlocked,E.n+1);
     freed='<p>You can go on with Continue now and come back to this task later. It stays open until it passes.</p>';}
   say('<p>'+msg+'</p>'+freed+(done&&E.n!==N?'<p><strong>All done.</strong></p>':''),E.n);
   if(done&&!A[E.n-1].completed){complete(E.n,1);}else{render();}
@@ -980,7 +987,9 @@ function runTerminal(box){var n=+box.getAttribute('data-term'),E=ED[n],inp=box.q
   if(line.trim()){H.l.push(line);attempt(n);}H.i=H.l.length;inp.value='';
   var log=$('log-'+n);
   if(E.cfg.sim){if(line.trim()){var c0=d.createElement('div');c0.className='c';c0.setAttribute('data-p','$');c0.textContent=line.trim();log.appendChild(c0);}
-    var res=E.cfg.sim(api(E,{line:line,cmd:line.trim().split(/\s+/)}));(res.lines||[]).forEach(function(x){var dv=d.createElement('div');dv.className=x[0];dv.textContent=x[1];log.appendChild(dv);});log.scrollTop=log.scrollHeight;
+    var open0=left(E).length,res=E.cfg.sim(api(E,{line:line,cmd:line.trim().split(/\s+/)}));
+    if(line.trim()){E.miss=left(E).length<open0?0:(E.miss||0)+((res.lines||[]).some(function(x){return x[0]==='w'||x[0]==='e';})?1:0.25);}
+    (res.lines||[]).forEach(function(x){var dv=d.createElement('div');dv.className=x[0];dv.textContent=x[1];log.appendChild(dv);});log.scrollTop=log.scrollHeight;
     if(!finish(E,res.msg)){inp.focus();}return;}
   E.fs.files[E.cfg.file]=E.ta.value;
   var r=JC.shell(line,E.fs);
@@ -1040,6 +1049,19 @@ function ruleProblems(E,list){var box=$('prob-'+E.n);box.textContent='';
   if(!list.length){var p=d.createElement('p');p.className='pep-editor__empty';p.textContent='No problems: every checklist item passes.';box.appendChild(p);return;}
   var ul=d.createElement('ul');list.forEach(function(x){var li=d.createElement('li');li.className='pep-editor__req';
     li.innerHTML='<span class="kind-'+x.kind+'">'+(x.kind==='limit'?'Not supported here':x.kind==='note'?'Not checked':'To do')+':</span> '+x.msg;ul.appendChild(li);});box.appendChild(ul);}
+/* Helpers for norm(). inlineVar: String m = e.getMessage(); use(m) reads as use(e.getMessage()); re matches the value. */
+function inlineVar(s,re){return [0,1,2,3].reduce(function(t){
+  var m=new RegExp('(?:\\bfinal )?(?:\\bvar|\\b[A-Za-z][\\w.]*(?:<[^;=]*>)?) (\\w+) ?= ?('+re+') ?; ?').exec(t);if(!m){return t;}
+  var rest=t.slice(m.index+m[0].length),end=0,deep=0;for(;end<rest.length;end++){if(rest[end]==='{'){deep++;}else if(rest[end]==='}'&&--deep<0){break;}}
+  var tail=rest.slice(end);rest=rest.slice(0,end);/* only the block that declares it */
+  var use=new RegExp('(^|[^\\w.\"])'+m[1]+'\\b(?! ?=[^=])','g');
+  return use.test(rest)?t.slice(0,m.index)+rest.replace(use,function(a,b){return b+m[2];})+tail:t;},s);}
+/* foldIf: writes a reversed if, an if with else and a ? : return as if (want) { return A; } return B; */
+function foldIf(s,same,other,want){function out(a,b){return 'if ('+want+') { return '+a.trim()+'; } return '+b.trim()+';';}
+  function tern(c,f){s=s.replace(new RegExp('return (?:\\( ?)?(?:'+c+')(?: ?\\))? ?\\? ?([^?;]+?) ?: ?([^?;]+);','g'),f);}
+  function full(c,f){s=s.replace(new RegExp('if ?\\( ?(?:'+c+') ?\\) ?(?:\\{ ?return ([^;{}]+); ?\\}|return ([^;{}]+);) ?(?:else ?\\{ ?return ([^;{}]+); ?\\}|(?:else )?return ([^;{}]+);)','g'),function(m,a,b,c2,d2){return f(m,a||b,c2||d2);});}
+  tern(same,function(m,a,b){return out(a,b);});tern(other,function(m,a,b){return out(b,a);});
+  full(same,function(m,a,b){return out(a,b);});full(other,function(m,a,b){return out(b,a);});return s;}
 function runRules(n){var E=ED[n],cfg=E.cfg,src=E.ta.value,clean=normalizeSrc(src,cfg.file),code=clean.replace(/"(?:[^"\\\n]|\\.)*"/g,'""'),st=$('st-'+n);
   var x=api(E,{stage:'',clean:clean,code:code,results:[],fail:function(){}}),L=[['h','Practice check of '+cfg.file]],probs=[],msg='';
   var lim=(cfg.limits||[]).filter(function(r){return new RegExp(r.re,cfg.flags||'').test(clean);}).map(function(r){return r.msg;});
@@ -1051,6 +1073,8 @@ function runRules(n){var E=ED[n],cfg=E.cfg,src=E.ta.value,clean=normalizeSrc(src
     L.push(['w','Not checked: part of the code is outside what this practice checker reads (see Problems).']);st.textContent='Not checked: outside what this practice checker reads';
     msg=cfg.limitMsg||'The practice checker cannot read part of this code (see Problems). Fix that part, then run again.';}
   else{attempt(n);x.stage='checked';
+    /* A topic's norm() rewrites other correct forms (a helper variable, a reversed if) into the one form its rules read. */
+    if(cfg.norm){x.clean=clean=cfg.norm(clean,{inlineVar:inlineVar,foldIf:foldIf});x.code=code=clean.replace(/"(?:[^"\\\n]|\\.)*"/g,'""');}
     var res=cfg.rules.map(function(r){var hit=new RegExp(r.re,cfg.flags||'').test(r.no||r.str||r.re.indexOf('"')>=0?clean:code);return {rule:r,ok:r.no?!hit:hit};});
     x.results=res;E.g={};x.g=E.g;
     var seen={},has={};function addProb(g,m){if(has[g]){return;}has[g]=1;if(!seen[m]){seen[m]=1;probs.push({kind:'error',msg:m,goal:g});}}
@@ -1142,6 +1166,30 @@ if(qrOpen&&qr&&typeof qr.showModal==='function'){var qrClose=qr.querySelector('[
 var printOpened=[];
 addEventListener('beforeprint',function(){printOpened=qa('details:not([open])',main);printOpened.forEach(function(x){x.open=true;});});
 addEventListener('afterprint',function(){printOpened.forEach(function(x){x.open=false;});printOpened=[];});
+
+/* After Run, Check or a terminal command: bring the reply into view, and Continue with it when both fit. A terminal or an
+   Apply button is used again and again, so it stays in view next to the reply until the activity is complete. */
+var PRESS='.runbtn,button[id^="run-"],button[id^="apply-"],button[id^="check-"],#next-activity',seenReply='',wasOpen=false;
+function replyBox(){var f=fbFor(S.step);return f&&f.textContent.trim()?f:null;}
+function showReply(from,again){var f=replyBox(),o={block:'nearest',inline:'nearest'},h=window.innerHeight;
+  if(!f||!f.scrollIntoView){return;}
+  /* The topic is complete and focus is on that heading: if a long reply starts above the window, begin at its top. */
+  if(d.activeElement&&d.activeElement.id==='done-h'){if(f.getBoundingClientRect().top<0){f.style.scrollMargin='12px';f.scrollIntoView({block:'start',inline:'nearest'});}return;}
+  if(again&&!from.offsetParent){again=false;}
+  var first=again?from:f;f.style.scrollMargin='12px';nextBtn.style.scrollMargin='12px';from.style.scrollMargin='12px';
+  function top(){return first.getBoundingClientRect().top;}
+  if(again&&f.getBoundingClientRect().bottom-top()>h-24){from.scrollIntoView(o);return;}
+  f.scrollIntoView(f.offsetHeight>h-24?{block:'start',inline:'nearest'}:o);
+  if(!nextBtn.hidden&&!nextBtn.disabled&&nextBtn.getBoundingClientRect().bottom-top()<h-24){nextBtn.scrollIntoView(o);}}
+function noteReply(){var f=replyBox();seenReply=S.step+(f?f.innerHTML:'');wasOpen=!A[S.step-1].completed;}
+function replied(b){var f=replyBox(),same=!!f&&seenReply===S.step+f.innerHTML,again=!/^(run|check)-/.test(b.id||'')&&b!==nextBtn;
+  if(b===nextBtn&&(!f||same||seenReply.charAt(0)!==String(S.step))){return;}
+  if(again&&same&&!b.classList.contains('cmdline')){return;}
+  showReply(b,again&&!(wasOpen&&A[S.step-1].completed));}
+d.addEventListener('click',noteReply,true);
+d.addEventListener('keydown',function(e){if(e.key==='Enter'){noteReply();}},true);
+d.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest(PRESS);if(b){replied(b.classList.contains('runbtn')?b.closest('.cmdline'):b);}});
+d.addEventListener('keydown',function(e){var c=e.key==='Enter'&&!e.isComposing&&e.target.closest&&e.target.closest('.cmdline');if(c&&e.target.tagName==='INPUT'){replied(c);}});
 
 var first=fromHash();
 go(first>=1&&first<=unlocked?first:1,'replace',false);

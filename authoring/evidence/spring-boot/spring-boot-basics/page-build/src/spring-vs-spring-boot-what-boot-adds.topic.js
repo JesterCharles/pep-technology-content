@@ -25,8 +25,8 @@ code:{
   next:{pkg:'The jar does not exist until you package the project.',list:'Look at what the jar contains.',manifest:'Print the manifest inside the jar.',run:'The jar is built and inspected. Now start it.'},
   commands:[
    {re:'^(mvn|\./mvnw)( -q)?( clean)? package( -q)?$',goal:'pkg',
-    out:function(l){return / -q/.test(l)?'':'[INFO] Building jar: /home/dev/demo/target/demo-0.0.1-SNAPSHOT.jar\n[INFO] BUILD SUCCESS';},
-    msg:'Built <code>target/demo-0.0.1-SNAPSHOT.jar</code>. Quiet mode prints nothing when the build succeeds.'},
+    out:function(l){return / -q/.test(l)?{text:'',msg:'Built <code>target/demo-0.0.1-SNAPSHOT.jar</code>. Quiet mode (<code>-q</code>) prints nothing when the build succeeds.'}:'[INFO] Building jar: /home/dev/demo/target/demo-0.0.1-SNAPSHOT.jar\n[INFO] BUILD SUCCESS';},
+    msg:'Built <code>target/demo-0.0.1-SNAPSHOT.jar</code>.'},
    {re:'^jar -?tf (\./)?target/demo-0\.0\.1-SNAPSHOT\.jar$',goal:'list',
     out:'META-INF/MANIFEST.MF\norg/springframework/boot/loader/launch/JarLauncher.class\nBOOT-INF/classes/com/example/DemoApplication.class\nBOOT-INF/classes/application.properties\nBOOT-INF/lib/spring-boot-4.1.2.jar\nBOOT-INF/lib/spring-boot-autoconfigure-4.1.2.jar\nBOOT-INF/lib/tomcat-embed-core-11.0.27.jar\n(more entries)',
     msg:'The server library ships inside the jar, in <code>BOOT-INF/lib</code>.'},

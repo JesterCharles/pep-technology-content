@@ -67,7 +67,7 @@ function shopSim(x){var line=x.line.trim(),t=line.split(/\s+/);
  if(dbgOn){x.g.report=1;}if(conOn){x.g.console=1;}
  var msg;
  if(dbgOn&&conOn){msg='The report is printed, and the console started because its property matched in full.';}
- else if(dbgOn){msg='The report is printed. Read its Negative matches for the console, then start the shop again with what that line needs.';}
+ else if(dbgOn){msg='The report is printed. Its Negative matches name what the console needs.';}
  else if(conOn){msg='The console started: its log line says so.';}
  else if(val!==undefined){msg='The property is set to <code>'+x.esc(val)+'</code>, so the console stays off.';}
  else if(Object.keys(app).some(function(k){return /h2/.test(k);})){msg='The console is still off: the property must match, in full, the one the report names.';}

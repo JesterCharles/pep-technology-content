@@ -79,4 +79,4 @@ Question: a new endpoint must let a customer read their own booking. It has no t
 
 ### explore
 
-Practice editor. Starter, BookingController.java: a @RestController with a BookingService field and a POST /workshops/{id}/bookings method create that returns the Booking entity, takes the entity from the request body, saves it with a repository call and returns it. Four TODOs sit above the lines to change: the return type, the body parameter, the repository call and the returned response. Run checks the code against the four checklist items; it does not compile or run it.
+Practice editor. Starter, BookingController.java: a @RestController with BookingService and BookingRepository fields and a POST /workshops/{id}/bookings method create that returns the Booking entity, takes the entity from the request body, saves it with a repository call and returns it. Four TODOs sit above the lines to change: the return type, the body parameter, the repository call and the returned response. Run checks the code against the four checklist items; it does not compile or run it.

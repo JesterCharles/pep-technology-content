@@ -18,9 +18,9 @@ code:{
    if(!miss.length){return 'Each row has its answer.';}
    if(none){return 'Choose an answer for every row first, then Check.'+(none<4?' Rows with a wrong or empty choice stay unticked.':'');}
    return 'Not yet. '+miss.map(function(k){return ask[k];}).join(' ');}},
- 4:{"mode":"rules","file":"BookingWebTest.java","goals":["exp"],"flags":"","success":"Done: the bug now has a repeatable test.","example":{"title":"Before the fix this test would fail like this, and after it would pass (an example, not run here):","lines":["Status expected:<404> but was:<500>"]},
+ 4:{"mode":"rules","file":"BookingWebTest.java","goals":["exp"],"flags":"","success":"Done: the bug now has a repeatable test.","example":{"title":"Before the fix this test would fail like this, and after it would pass (an example, not run here):","lines":["jakarta.servlet.ServletException: Request processing failed:","  java.lang.NullPointerException: Cannot invoke \"Workshop.isFull()\" ..."]},
   rules:[
-   {"goal":"exp","diag":true,"re":"status\\s*\\(\\s*\\)\\s*\\.\\s*(isInternalServerError\\s*\\(\\s*\\)|is5xxServerError\\s*\\(\\s*\\)|is\\s*\\(\\s*500\\s*\\))","no":true,"msg":"This test passes on today's 500, so it proves nothing. Expect the status the ticket asks for."},
+   {"goal":"exp","diag":true,"re":"status\\s*\\(\\s*\\)\\s*\\.\\s*(isInternalServerError\\s*\\(\\s*\\)|is5xxServerError\\s*\\(\\s*\\)|is\\s*\\(\\s*500\\s*\\))","no":true,"msg":"That expects today's failure, so it does not describe the fix. Expect the status the ticket asks for."},
    {"goal":"exp","diag":true,"re":"status\\s*\\(\\s*\\)\\s*\\.\\s*(isOk|isCreated|isAccepted|isNoContent|is2xxSuccessful|isBadRequest|isUnauthorized|isForbidden|isConflict|is4xxClientError|isUnprocessableEntity)","no":true,"msg":"That status is not the 404 the ticket asks for."},
    {"goal":"exp","diag":true,"re":"___","no":true,"msg":"A <code>___</code> placeholder is still in the code."},
    {"goal":"exp","re":"\\.andExpect\\s*\\(\\s*(MockMvcResultMatchers\\s*\\.\\s*)?status\\s*\\(\\s*\\)\\s*\\.\\s*(isNotFound\\s*\\(\\s*\\)|is\\s*\\(\\s*(404|HttpStatus\\s*\\.\\s*NOT_FOUND\\s*\\.\\s*value\\s*\\(\\s*\\))\\s*\\))\\s*\\)","msg":"The expectation does not demand a 404 yet."},

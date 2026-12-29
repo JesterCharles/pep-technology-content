@@ -28,7 +28,8 @@ The proxy only sees calls that come from outside the bean. A call from inside th
 @Service
 class NoticeService {
   public void sendAll() {
-    this.sendOne();   // a call through this skips the proxy
+    // a call through this skips the proxy
+    this.sendOne();
   }
 
   @Transactional
@@ -48,7 +49,9 @@ A read path in a service:
 
 ```
 @Transactional(readOnly = true)
-public List<Workshop> open() { return repo.findByOpenTrue(); }
+public List<Workshop> open() {
+  return repo.findByOpenTrue();
+}
 ```
 
 ## Recap

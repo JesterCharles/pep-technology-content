@@ -25,7 +25,7 @@ code:{
   init:function(){return {mode:null};},
   sim:function(x){var line=x.line.trim(),st=x.E.st;
    var NEXT={def:'Start the app with its default settings, then read /actuator/health.',vis:'Now start it with component visibility on and read the health endpoint again.'};
-   var nudge=function(){var l=x.left();return l.length&&NEXT[l[0]]?' '+NEXT[l[0]]:'';};
+   var nudge=function(){var l=x.left();return st.mode&&l.indexOf(st.mode)>=0?' Now read /actuator/health.':l.length&&NEXT[l[0]]?' '+NEXT[l[0]]:'';};
    if(!line){return {lines:[],msg:'Nothing to run: type a command, then press <kbd>Enter</kbd>.'};}
    if(/^java -jar (\.\/)?app\.jar$/.test(line)){st.mode='def';
     return {lines:[['','Started app.jar on port 8080 with the default health settings.']],msg:'The app is running with its default health settings. In a real terminal you would stop a running copy (Ctrl+C) first; here a new start replaces the old one.'+nudge()};}
@@ -33,7 +33,7 @@ code:{
     return {lines:[['','Started app.jar on port 8080 with component visibility on.']],msg:'The app is running with component visibility on. In a real terminal you would stop a running copy (Ctrl+C) first; here a new start replaces the old one.'+nudge()};}
    var m=/^curl( -s| -sS| -i| -si| -is| --include| -X GET)* ['"]?(http:\/\/)?(localhost|127\.0\.0\.1):8080\/actuator\/health['"]?( -s| -sS| -i| -si| -is| --include| -X GET)*$/.exec(line);
    if(m){
-    if(!st.mode){return {lines:[['e','curl: (7) Failed to connect to localhost port 8080: Connection refused']],msg:'Nothing is listening on port 8080 yet: start the app first.'+nudge()};}
+    if(!st.mode){return {lines:[['e','curl: (7) Failed to connect to localhost port 8080: Connection refused']],msg:'Nothing is listening on port 8080 yet: start the app first.'};}
     var inc=/(^| )(-i|-si|-is|--include)( |$)/.test(line),head=inc?'HTTP/1.1 200\n\n':'';
     if(st.mode==='def'){x.g.def=1;return {lines:(head+'{"groups":["liveness","readiness"],"status":"UP"}').split('\n').map(function(t){return ['',t];}),msg:'The default response shows only the aggregate status and the group names: no components.'+nudge()};}
     x.g.vis=1;return {lines:(head+'{"components":{"db":{"status":"UP"},"diskSpace":{"status":"UP"},"livenessState":{"status":"UP"},"ping":{"status":"UP"},"readinessState":{"status":"UP"},"ssl":{"status":"UP"}},"groups":["liveness","readiness"],"status":"UP"}').split('\n').map(function(t){return ['',t];}),msg:'With component visibility on, the response lists each component, including <code>db</code>.'+nudge()};}

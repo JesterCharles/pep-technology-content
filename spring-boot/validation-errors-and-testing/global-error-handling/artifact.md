@@ -23,7 +23,7 @@ class BillingErrors {
 
 Throw domain exceptions from the service (custom exceptions like those you wrote in Java Foundations); here you decide which response each one becomes. Validation failures can be handled the same way, through `MethodArgumentNotValidException`.
 
-Spring checks the throwing controller first, then advice classes. Within those, it prefers the closest exception match, so a handler for `WorkshopNotFound` beats one for `RuntimeException`.
+Spring checks the throwing controller first, then one advice class after the other. Inside one class it prefers the closest exception match, so a handler for `WorkshopNotFound` beats one for `RuntimeException`. Across classes, the first class with any match answers. So keep the handlers in one class, or mark the class with the specific ones `@Order(1)` so that it is asked first.
 
 A catch-all handler for `Exception` protects clients from stack traces. It also catches Spring's own errors, such as a validation 400, so give those their own handlers first. Log the details on the server, and return a generic message:
 
@@ -45,7 +45,7 @@ A safe catch-all does three things:
 ## Recap
 
 - `@RestControllerAdvice` shares handlers across all controllers.
-- A local handler outranks advice, and the closest exception type wins.
+- A local handler outranks advice. Inside one advice class the closest exception type wins; between classes, `@Order` decides which is asked first.
 - Log details on the server; never send stack traces to clients.
 
 The Quick reference keeps this syntax handy.
@@ -58,7 +58,7 @@ Change one answer at a time and read which handler answered. Say which handler a
 
 Each TODO is one row of the table above. Look at what the handler returns and what it never does: where do the details go, and what is the response status when nothing sets one?
 
-Quick reference Close Cheat sheet Error handling annotations and rules from this topic, with generic examples Command or syntaxWhat it doesExample `@RestControllerAdvice`Shares its handlers with every controllerOn `class ShopErrors` `@ExceptionHandler(X.class)`Marks the method that answers that exception`@ExceptionHandler(OrderMissing.class)` `@ResponseStatus(HttpStatus.X)`Sets the status of a handler's response`@ResponseStatus(HttpStatus.GONE)` `ResponseEntity.status(n).body(x)`Sets the status and body in code`ResponseEntity.status(409).body(msg)` Order of handlersA controller's own handler first, then advice; the closest exception type winsA handler for `OrderMissing` beats one for `RuntimeException` Catch-all for `Exception`Protects clients from internals; also catches Spring's own errorsGive framework errors their own handlers first The practice editors on this page check code against each task's checklist; they do not compile or run it.
+Quick reference Close Cheat sheet Error handling annotations and rules from this topic, with generic examples Command or syntaxWhat it doesExample `@RestControllerAdvice`Shares its handlers with every controllerOn `class ShopErrors` `@ExceptionHandler(X.class)`Marks the method that answers that exception`@ExceptionHandler(OrderMissing.class)` `@ResponseStatus(HttpStatus.X)`Sets the status of a handler's response`@ResponseStatus(HttpStatus.GONE)` `ResponseEntity.status(n).body(x)`Sets the status and body in code`ResponseEntity.status(409).body(msg)` Order of handlersA controller's own handler first, then the advice classes by `@Order`; inside one class, the closest exception type winsA handler for `OrderMissing` beats one for `RuntimeException` Catch-all for `Exception`Protects clients from internals; also catches Spring's own errorsGive framework errors their own handlers first The practice editors on this page check code against each task's checklist; they do not compile or run it.
 
 ## Sources
 

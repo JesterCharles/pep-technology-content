@@ -60,16 +60,23 @@
           </tbody>
         </table></div>
         <pre class="ex" tabindex="0"><code>@Bean
-SecurityFilterChain api(HttpSecurity http) throws Exception {
+SecurityFilterChain api(HttpSecurity http)
+    throws Exception {
   http.csrf(c -&gt; c.disable())
       .oauth2ResourceServer(o -&gt; o.jwt(withDefaults()))
       .authorizeHttpRequests(a -&gt; a
-          .requestMatchers(HttpMethod.GET, "/reports/**").permitAll()
-          .requestMatchers(HttpMethod.POST, "/reports/**").hasRole("MANAGER")
+          .requestMatchers(HttpMethod.GET, "/reports/**")
+              .permitAll()
+          .requestMatchers(HttpMethod.POST, "/reports/**")
+              .hasRole("MANAGER")
           .anyRequest().authenticated());
   return http.build();
 }</code></pre>
-        <p>The rules are read in order and the first match wins, so put specific rules first and <code>anyRequest()</code> last. <code>hasRole("MANAGER")</code> checks the authority (a permission string) <code>ROLE_MANAGER</code>; a <code>JwtAuthenticationConverter</code> maps your <code>roles</code> claim to such authorities. Each request carries its own token, so CSRF protection is off, and a missing token gets 401.</p>
+        <p>The rules are read in order and the first match wins, so put specific rules first and <code>anyRequest()</code> last. <code>hasRole("MANAGER")</code> checks the authority (a permission string) <code>ROLE_MANAGER</code>; a token's <code>roles</code> claim does not become such an authority by itself. Two settings in <code>application.yaml</code> map it; without them, <code>hasRole</code> refuses every token with 403:</p>
+        <pre class="ex" tabindex="0"><code>spring.security.oauth2.resourceserver.jwt:
+  authorities-claim-name: roles
+  authority-prefix: ROLE_</code></pre>
+        <p>Each request carries its own token, so CSRF protection is off, and a missing token gets 401.</p>
       </div>
     </div></div></div>
     <div class="pep-region pep-region--workspace" data-pep-workspace="activity">
@@ -134,10 +141,12 @@ SecurityFilterChain api(HttpSecurity http) throws Exception {
         <pre class="ex" tabindex="0"><code>mvc.perform(post("/reports"))
    .andExpect(status().isUnauthorized());
 
-mvc.perform(post("/reports").with(user("g").roles("GUEST")))
+mvc.perform(post("/reports")
+        .with(user("g").roles("GUEST")))
    .andExpect(status().isForbidden());
 
-mvc.perform(post("/reports").with(user("m").roles("MANAGER")))
+mvc.perform(post("/reports")
+        .with(user("m").roles("MANAGER")))
    .andExpect(status().isCreated());</code></pre>
         <p>Test an anonymous caller, a caller with the wrong role and a caller with the right one. A security rule with no test can silently regress.</p>
       </div>
@@ -202,7 +211,7 @@ mvc.perform(post("/reports").with(user("m").roles("MANAGER")))
         <tr><th scope="row"><code>permitAll()</code>, <code>authenticated()</code></th><td>Open to anyone, or to any signed-in caller</td><td><code>.requestMatchers("/health").permitAll()</code></td></tr>
         <tr><th scope="row"><code>hasRole("<var>NAME</var>")</code></th><td>Checks the authority <code>ROLE_NAME</code>; do not write the prefix</td><td><code>hasRole("MANAGER")</code></td></tr>
         <tr><th scope="row"><code>anyRequest()</code></th><td>Matches whatever no earlier rule matched, so it goes last</td><td>The final rule in the list</td></tr>
-        <tr><th scope="row"><code>JwtAuthenticationConverter</code></th><td>Maps your <code>roles</code> claim to authorities; by default the <code>scope</code> claim maps to <code>SCOPE_*</code></td><td>Needed before <code>hasRole</code> sees a JWT's roles</td></tr>
+        <tr><th scope="row"><code>authorities-claim-name</code>, <code>authority-prefix</code></th><td>Settings that map your <code>roles</code> claim to authorities; by default the <code>scope</code> claim maps to <code>SCOPE_*</code></td><td>Needed before <code>hasRole</code> sees a JWT's roles</td></tr>
         <tr><th scope="row"><code>.with(user("<var>name</var>").roles("<var>ROLE</var>"))</code></th><td>Runs a MockMvc request as that user</td><td><code>.with(user("kim").roles("GUEST"))</code></td></tr>
         <tr><th scope="row">401 and 403</th><td>401: not authenticated. 403: authenticated, but not allowed</td><td>No token, then the wrong role</td></tr>
       </tbody>

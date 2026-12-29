@@ -36,7 +36,8 @@ A bean marked with `@Profile("name")` exists only while that profile is active. 
 @Bean
 @Profile("seeded")
 DataSeeder seeder() {
-  return new DataSeeder();  // exists only under this profile
+  // exists only under this profile
+  return new DataSeeder();
 }
 ```
 

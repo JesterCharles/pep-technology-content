@@ -15,7 +15,7 @@ mcq:{
   admin:'No rule says that.'}}},
 code:{
  /* Activity 2: the old page's three rules (GET public, DELETE ADMIN, anyRequest authenticated last), diag rules first. */
- 2:{mode:'rules',file:'SecurityConfig.java',goals:['get','del','rest'],flags:'',
+ 2:{norm:function(s,H){return s.replace(/"\/workshops\/?" ?, ?("\/workshops\/\*\*")|("\/workshops\/\*\*") ?, ?"\/workshops\/?"/g,function(m,a,b){return a||b;});},mode:'rules',file:'SecurityConfig.java',goals:['get','del','rest'],flags:'',
   success:'Done: the rules match by method and path, with a safe default.',
   rules:[
    {goal:'get',diag:true,re:/requestMatchers\s*\(\s*(?:HttpMethod\s*\.\s*)?GET\b/.source,msg:'No rule for GET requests yet.'},
@@ -41,8 +41,7 @@ code:{
    {goal:'anon',re:/anonymousIsRejected\s*\(\s*\)\s*throws\s+\w+\s*\{\s*mvc\s*\.\s*perform\s*\(\s*delete\s*\(\s*"\/workshops\/1"\s*\)\s*\)\s*\.\s*andExpect\s*\(\s*status\s*\(\s*\)\s*\.\s*(?:isUnauthorized\s*\(\s*\)|is\s*\(\s*401\s*\))\s*\)/.source,msg:'The anonymous request does not yet expect the "not authenticated" status.'},
    {goal:'user',diag:true,re:/userCannotDelete\s*\([^}]*(?:isUnauthorized\s*\(|is\s*\(\s*401\s*\))/.source,no:true,msg:'A USER is authenticated, so being refused for lack of permission is the "not allowed" status.'},
    {goal:'user',diag:true,re:/@WithMockUser[^@]*void\s+userCannotDelete|userCannotDelete\s*\([^}]*\.\s*with\s*\(/.source,msg:'The second request is not sent as any user yet.'},
-   {goal:'user',diag:true,re:/userCannotDelete\s*\([^}]*\.\s*with\s*\(\s*user\s*\([^)]*\)\s*\)/.source,no:true,msg:'That user has no role yet, so it is not the USER the test is about.'},
-   {goal:'user',re:/(?:userCannotDelete\s*\(\s*\)\s*throws\s+\w+\s*\{\s*mvc\s*\.\s*perform\s*\(\s*delete\s*\(\s*"\/workshops\/1"\s*\)\s*\.\s*with\s*\(\s*user\s*\(\s*"[^"]*"\s*\)\s*\.\s*(?:roles\s*\(\s*"USER"\s*\)|authorities\s*\(\s*new\s+SimpleGrantedAuthority\s*\(\s*"ROLE_USER"\s*\)\s*\))\s*\)(?:\s*\.\s*with\s*\(\s*\w+\s*\(\s*\)\s*\))*\s*\)\s*\.\s*andExpect\s*\(\s*status\s*\(\s*\)\s*\.\s*(?:isForbidden\s*\(\s*\)|is\s*\(\s*403\s*\))\s*\)|@WithMockUser\s*\(\s*(?:roles\s*=\s*)?(?:\{\s*)?"USER"\s*\}?\s*\)\s*(?:@\w+\s*)?void\s+userCannotDelete\s*\(\s*\)\s*throws\s+\w+\s*\{\s*mvc\s*\.\s*perform\s*\(\s*delete\s*\(\s*"\/workshops\/1"\s*\)\s*\)\s*\.\s*andExpect\s*\(\s*status\s*\(\s*\)\s*\.\s*(?:isForbidden\s*\(\s*\)|is\s*\(\s*403\s*\))\s*\))/.source,msg:'The second test does not yet run as a USER and expect the "not allowed" status.'}],
+   {goal:'user',re:/(?:userCannotDelete\s*\(\s*\)\s*throws\s+\w+\s*\{\s*mvc\s*\.\s*perform\s*\(\s*delete\s*\(\s*"\/workshops\/1"\s*\)\s*\.\s*with\s*\(\s*user\s*\(\s*"[^"]*"\s*\)\s*(?:\.\s*(?:roles\s*\(\s*"USER"\s*\)|authorities\s*\(\s*new\s+SimpleGrantedAuthority\s*\(\s*"ROLE_USER"\s*\)\s*\)))?\s*\)(?:\s*\.\s*with\s*\(\s*\w+\s*\(\s*\)\s*\))*\s*\)\s*\.\s*andExpect\s*\(\s*status\s*\(\s*\)\s*\.\s*(?:isForbidden\s*\(\s*\)|is\s*\(\s*403\s*\))\s*\)|@WithMockUser(?:\s*\(\s*(?:(?:username\s*=\s*)?"\w+"\s*(?=\))|username\s*=\s*"\w+"\s*,\s*(?=roles))?(?:(?:roles\s*=\s*)?(?:\{\s*)?"USER"\s*\}?\s*)?\))?\s*(?:@\w+\s*)?void\s+userCannotDelete\s*\(\s*\)\s*throws\s+\w+\s*\{\s*mvc\s*\.\s*perform\s*\(\s*delete\s*\(\s*"\/workshops\/1"\s*\)\s*\)\s*\.\s*andExpect\s*\(\s*status\s*\(\s*\)\s*\.\s*(?:isForbidden\s*\(\s*\)|is\s*\(\s*403\s*\))\s*\))/.source,msg:'The second test does not yet run as a USER and expect the "not allowed" status.'}],
   example:{title:'Once this runs in a Spring Boot app, the tests would report (an example, not run here):',
    lines:['Tests run: 2, Failures: 0']}}
 }};

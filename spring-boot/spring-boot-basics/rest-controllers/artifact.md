@@ -12,7 +12,7 @@ Four annotations turn a class into an HTTP API:
 
 | Annotation | What it does |
 | --- | --- |
-| `@RestController` on the class | Every method's return value becomes the response body, written as JSON. |
+| `@RestController` on the class | Every method's return value becomes the response body. Records and lists are written as JSON; a `String` goes out as plain text. |
 | `@GetMapping("/path")` | Sends GET requests for that path to the method. |
 | `@PostMapping("/path")` | Sends POST requests for that path to the method. |
 | `@RequestBody` on a parameter | Reads the JSON request body into that parameter's type. |
@@ -44,11 +44,13 @@ From a terminal, `curl` sends a request and prints the response body.
 | `-H "Content-Type: application/json"` | Says the body is JSON. Without it, Spring does not read the body and answers 415. |
 | `-X POST` | Names the method outright; optional once `-d` is there. |
 
-Against a rooms API, a GET and then a POST:
+Against a rooms API, a GET and then a POST (`\` continues the command on the next line):
 
 ```
 curl localhost:8080/rooms
-curl localhost:8080/rooms -H "Content-Type: application/json" -d '{"name":"Lab 2","seats":16}'
+curl localhost:8080/rooms \
+  -H "Content-Type: application/json" \
+  -d '{"name":"Lab 2","seats":16}'
 ```
 
 Porting a Javalin route is a fixed set of swaps:
@@ -62,7 +64,7 @@ Porting a Javalin route is a fixed set of swaps:
 
 ## Recap
 
-- Mark a class `@RestController`, so each method's return value becomes the JSON response body.
+- Mark a class `@RestController`, so each method's return value becomes the response body, as JSON for records and lists.
 - Map methods with `@GetMapping` and `@PostMapping`; Spring picks one by HTTP method and path together.
 - Shape JSON with a record, and read a JSON request body with `@RequestBody`.
 - Call an API with `curl`: a plain URL sends GET, and a body with the JSON content type sends a POST.
@@ -78,7 +80,7 @@ The rooms example shows both requests. The GET needs only the URL. The POST need
 
 Each TODO is one row of the swap table. Once nothing reads `ctx`, the method no longer needs it: what should it take, and what should it return?
 
-Quick reference Close Cheat sheet Controller annotations and curl options from this topic, with generic examples Command or syntaxWhat it doesExample `@RestController`Return values become the response body, as JSONOn `class TeamController` `@GetMapping("/path")`Sends GET requests for the path to a method`@GetMapping("/teams")` `@PostMapping("/path")`Sends POST requests for the path to a method`@PostMapping("/teams")` `@RequestMapping("/path")` on the classA path every method in the class starts from`@RequestMapping("/teams")` `@RequestBody Type name`Reads the JSON request body into the parameter`@RequestBody Team team` `record Name(components) {}`A JSON shape: each component is a field`record Team(String name, int size) {}` `curl url`Sends a GET and prints the response body`curl localhost:8080/teams` `-H "Content-Type: application/json" -d 'json'`Sends a JSON body; with a body, curl sends a POST`-d '{"name":"Ops","size":4}'` `-i`Prints the status line and headers before the body`curl -i localhost:8080/teams` `415 Unsupported Media Type`The body was sent without a content type the method readsA POST with `-d` but no JSON header The practice editors on this page check code against each task's checklist; they do not compile or run it. The practice terminal answers with canned responses.
+Quick reference Close Cheat sheet Controller annotations and curl options from this topic, with generic examples Command or syntaxWhat it doesExample `@RestController`Return values become the response body: JSON for records and lists, plain text for a `String`On `class TeamController` `@GetMapping("/path")`Sends GET requests for the path to a method`@GetMapping("/teams")` `@PostMapping("/path")`Sends POST requests for the path to a method`@PostMapping("/teams")` `@RequestMapping("/path")` on the classA path every method in the class starts from`@RequestMapping("/teams")` `@RequestBody Type name`Reads the JSON request body into the parameter`@RequestBody Team team` `record Name(components) {}`A JSON shape: each component is a field`record Team(String name, int size) {}` `curl url`Sends a GET and prints the response body`curl localhost:8080/teams` `-H "Content-Type: application/json" -d 'json'`Sends a JSON body; with a body, curl sends a POST`-d '{"name":"Ops","size":4}'` `-i`Prints the status line and headers before the body`curl -i localhost:8080/teams` `415 Unsupported Media Type`The body was sent without a content type the method readsA POST with `-d` but no JSON header The practice editors on this page check code against each task's checklist; they do not compile or run it. The practice terminal answers with canned responses.
 
 ## Sources
 
@@ -102,7 +104,7 @@ Practice editor. Starter, BookingController.java: a TODO to declare the Booking 
 
 ### terminal
 
-Practice terminal for the workshops API on localhost:8080, with canned responses. curl localhost:8080/workshops prints [{"code":"SB-101","seats":12},{"code":"SB-102","seats":20}]. A POST to localhost:8080/workshops with -H "Content-Type: application/json" and a JSON body such as -d '{"code":"SB-201","seats":8}' prints the saved workshop, {"code":"SB-201","seats":8}. The same POST without the content type header prints a 415 Unsupported Media Type error; a POST with no body, or a body that is not JSON, prints a 400 Bad Request error.
+Practice terminal for the workshops API on localhost:8080, with canned responses. curl localhost:8080/workshops prints [{"code":"SB-101","seats":12},{"code":"SB-102","seats":20}]. A POST to localhost:8080/workshops with -H "Content-Type: application/json" and a JSON body such as -d '{"code":"SB-201","seats":8}' prints the saved workshop, {"code":"SB-201","seats":8}. The same POST without the content type header prints a 415 Unsupported Media Type error; a POST with no body, a body that is not JSON, or one without a number of seats prints a 400 Bad Request error.
 
 ### explore
 

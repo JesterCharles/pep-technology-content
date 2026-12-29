@@ -68,7 +68,15 @@ var TOPIC={
     ]
    }
   },
-  "4": {
+  "4": {norm:function(s,H){
+    /* The names of the parameters are free: rename them to the names the rules read, when the request still matches. */
+    var r=function(a,b){s=s.replace(new RegExp('\\b'+a+'\\b','g'),b);},q=/@PathVariable ?\( ?(?:(?:name|value) ?= ?)?"(\w+)" ?\)/.exec(s);
+    if(q&&q[1]!=='id'&&!/\bid\b/.test(s)&&s.indexOf('{'+q[1]+'}/events')>=0){r(q[1],'id');}
+    var v=/\bevents ?\([^{]*?@PathVariable( ?\( ?(?:(?:name|value) ?= ?)?"id" ?\))? (?:final )?[lL]ong (\w+)/.exec(s),e,p;
+    if(v&&v[2]!=='id'&&!/\bid\b/.test(s.slice(s.indexOf('events'),s.indexOf('@PostMapping')>0?s.indexOf('@PostMapping'):s.length).replace(/"id"/g,''))&&(v[1]||s.indexOf('{'+v[2]+'}/events')>=0)){r(v[2],'id');}
+    p=/@RequestParam ?\((?=[^)]*(?:name|value) ?= ?"page")[^)]*\) (?:final )?(?:int|Integer) (\w+)/.exec(s);if(p&&p[1]!=='page'&&new RegExp('service ?\\. ?events ?\\([^)]*, ?'+p[1]+' ?\\)').test(s)){r(p[1],'page');}
+    e=/@RequestBody (?:final )?NewEvent (\w+)/.exec(s);if(e&&e[1]!=='event'&&new RegExp('service ?\\. ?add ?\\([^)]*, ?'+e[1]+' ?\\)').test(s)){r(e[1],'event');}
+    return s;},
    "mode": "rules",
    "file": "EventController.java",
    "goals": [

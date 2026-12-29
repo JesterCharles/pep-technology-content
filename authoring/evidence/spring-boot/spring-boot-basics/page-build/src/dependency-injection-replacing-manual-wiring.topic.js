@@ -49,7 +49,8 @@ var TOPIC={
      "re": "(?:private\\s+final|final\\s+private)\\s+WorkshopService\\s+\\w+\\s*;",
      "msg": "The service is not kept in a private final field yet."
     },
-    {
+    {goal:"ctor",no:true,re:"WorkshopController\\s*\\(\\s*(?:final\\s+)?WorkshopService\\s+(\\w+)\\s*\\)\\s*\\{\\s*\\1\\s*=\\s*\\1\\s*;",msg:"The constructor assigns its parameter to itself, so the field is never set: say which of the two equal names is the field."},
+   {
      "goal": "ctor",
      "re": "WorkshopController\\s*\\(\\s*(?:final\\s+)?WorkshopService\\s+(\\w+)\\s*\\)\\s*\\{[^}]*=[^;]*\\b\\1\\b[^;]*;",
      "msg": "No constructor receives the service and stores it yet."
@@ -108,9 +109,10 @@ var TOPIC={
      "re": "\\bcontroller\\s*=\\s*new\\s+WorkshopController\\s*\\(",
      "msg": "The test does not build the controller itself yet."
     },
-    {
+    {goal:"plain",no:true,re:"new\\s+WorkshopService\\s*\\(\\s*(?:\\)\\s*[;)]|[^;{]*\\bInMemory\\w*Repository\\b)",msg:"The test builds the real service with its real repository; pass a fake service instead."},
+   {
      "goal": "plain",
-     "re": "\\bWorkshopController\\s*\\(\\s*(?:new\\s+\\w+\\s*\\(|\\w+\\s*\\))",
+     "re": "\\bWorkshopController\\s*\\(\\s*(?!null\\b)(?:new\\s+\\w+\\s*\\(|[a-z_$]\\w*\\s*\\))",
      "msg": "The controller does not get the fake service yet."
     },
     {

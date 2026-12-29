@@ -23,6 +23,7 @@ code:{
    {"goal":"bean","diag":true,"re":"@MockBean\\b","no":true,"msg":"<code>@MockBean</code> is the older annotation; the Spring Framework one is its replacement."},
    {"goal":"bean","re":"@MockitoBean\\s+(private\\s+)?WorkshopService\\s+service","msg":"The <code>WorkshopService</code> field is not a mock bean yet."},
    {"goal":"stub","diag":true,"re":"___","no":true,"msg":"A <code>___</code> placeholder is still in the code."},
+   {goal:"stub",no:true,re:"\\bperform\\s*\\((?:(?!@Test\\b|@BeforeEach\\b)[\\s\\S])*\\b(?:when|given|doReturn)\\s*\\(",msg:"The stub comes after the request, so the request was already answered by a mock that returns nothing."},
    {"goal":"stub","re":"(when|given)\\s*\\(\\s*(this\\s*\\.\\s*)?service\\s*\\.\\s*get\\s*\\(\\s*(eq\\s*\\(\\s*7L?\\s*\\)|7L?)\\s*\\)\\s*\\)\\s*\\.\\s*(thenReturn|willReturn)\\s*\\(|doReturn\\s*\\([\\s\\S]*?\\)\\s*\\.\\s*when\\s*\\(\\s*(this\\s*\\.\\s*)?service\\s*\\)\\s*\\.\\s*get\\s*\\(\\s*(eq\\s*\\(\\s*7L?\\s*\\)|7L?)\\s*\\)","msg":"The call to <code>get</code> with id 7 is not stubbed yet."},
    {"goal":"stub","re":"new\\s+Workshop\\s*\\(\\s*7L?\\s*,\\s*\"Intro\"\\s*\\)","msg":"The stub does not return the workshop named in the ticket yet."},
    {"goal":"verify","diag":true,"re":"verify\\s*\\([^;]*\\bnever\\s*\\(","no":true,"msg":"<code>never()</code> checks that a call did not happen, but the controller should have called <code>get</code>."},

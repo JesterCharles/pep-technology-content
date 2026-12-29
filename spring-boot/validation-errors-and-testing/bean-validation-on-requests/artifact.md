@@ -26,7 +26,9 @@ Validation checks every constraint and collects every failure, so the exception 
 The bodies below are sent to this record:
 
 ```
-record NewWorkshop(@NotBlank @Size(max = 10) String title, @Positive int capacity) {}
+record NewWorkshop(
+    @NotBlank @Size(max = 10) String title,
+    @Positive int capacity) {}
 ```
 
 Constraints can also sit directly on method parameters:

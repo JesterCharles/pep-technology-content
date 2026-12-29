@@ -13,7 +13,7 @@ An OpenAPI document is organised by path, then by HTTP method, and each operatio
 | Part | What it holds |
 | --- | --- |
 | `paths` | Each path, then each HTTP method under it, such as `/rooms/{id}` then `get` |
-| `parameters` | Values sent in the URL: `in: path` for a path segment, `in: query` for a query value, with `required` |
+| `parameters` | Values sent outside the body: `in: path` for a path segment, `in: query` for a query value, `in: header` for a header, with `required` |
 | `requestBody` | The body the operation takes: its content type and schema |
 | `responses` | What the operation can answer, keyed by status code, with its headers |
 | `components/schemas` | Named JSON shapes, reached from anywhere in the document with `$ref` |
@@ -42,7 +42,7 @@ Pin the version that springdoc's compatibility table lists for your Boot line:
 | --- | --- |
 | 4.0 | `3.0.x` |
 | 4.1 | `3.1.x` to `3.2.x` |
-| 4.2 | `3.2.x` |
+| 4.2 | `3.2.1` to `3.3.x` |
 
 A Spring MVC app on Boot 4.0 adds `org.springdoc:springdoc-openapi-starter-webmvc-ui:3.0.0` (group:artifact:version). The document is then at `/v3/api-docs` and Swagger UI at `/swagger-ui.html`. A controller that declares its 404 with an `@ApiResponse` annotation gets that response listed in the generated document.
 
