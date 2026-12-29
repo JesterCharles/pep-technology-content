@@ -147,8 +147,7 @@ The line directly above each `::title::` is one comment line that holds only tha
 ```
 
 - Every question carries its course's tier first:
-  - `foundational` in the Foundation courses (java-foundations, git-linux-ai-foundations, sql-jdbc-foundations, collections-streams);
-  - `standard-fast` in the Standard/Fast courses (spring-boot, python, html-css-js, react, containers-cicd) and the Standard/Fast final checkpoint.
+  - `foundational` in the Foundation courses (java-foundations, git-linux-ai-foundations, sql-jdbc-foundations, collections-streams), the Standard/Fast courses (spring-boot, python, html-css-js, react, containers-cicd) and the Standard/Fast final checkpoint. The Standard/Fast banks stay `foundational` because the platform's update from GitHub stops at the first changed question.
   - `fast-track` in the courses only the Fast track takes (aws-prep, its closing AWS Cloud Practitioner prep).
   - A question that carries any other tier fails.
 - It carries exactly one of `graded` or `practice`:

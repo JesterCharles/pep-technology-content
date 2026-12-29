@@ -7,9 +7,8 @@
 //   // [tag:foundational] [tag:practice] [tag:sql-jdbc-foundations] [tag:prepared-statements-and-sql-injection]
 //   ::o1 - ...::Stem{ ... }
 //
-// Every question carries its course's tier (`foundational` for the Foundation
-// courses, `standard-fast` for the five Standard/Fast courses and their checkpoint,
-// `fast-track` for the Fast-only AWS prep course; see tierOf), exactly one of `graded` (assessment banks)
+// Every question carries its course's tier (`fast-track` for the Fast-only AWS prep
+// course, `foundational` for every other course; see tierOf), exactly one of `graded` (assessment banks)
 // or `practice` (topic artifact.gift quizzes), and the course, module and topic ids
 // it belongs to (never a `*-project` milestone topic). A topic quiz tags exactly its
 // own course, module and topic. A graded question tags the topics it tests, and its
@@ -27,10 +26,11 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 // the courses whose banks already hold a [tag:].
 export const REQUIRE_TAGS = true;
 
-// The track tier every question carries first. The Standard/Fast courses (also the
-// courses the cumulative checkpoint samples) are `standard-fast`; the courses only the
-// Fast track takes (its closing AWS Cloud Practitioner prep) are `fast-track`; every
-// other course is `foundational`.
+// The track tier every question carries first. The courses only the Fast track takes
+// (its closing AWS Cloud Practitioner prep) are `fast-track`; every other course is
+// `foundational`. The five Standard/Fast courses keep `foundational` here although the
+// platform's question bank shows `standard-fast`: the platform's "Update from GitHub"
+// stops at the first changed question, so a retag blocks every page update after it.
 export const FOUNDATIONAL = "foundational";
 export const STANDARD_FAST = "standard-fast";
 export const FAST_TRACK = "fast-track";
@@ -38,7 +38,7 @@ export const TIERS = [FOUNDATIONAL, STANDARD_FAST, FAST_TRACK];
 export const STANDARD_FAST_COURSES = ["spring-boot", "python", "html-css-js", "react", "containers-cicd"];
 export const FAST_TRACK_COURSES = ["aws-prep"];
 export const tierOf = (course) =>
-  STANDARD_FAST_COURSES.includes(course) ? STANDARD_FAST : FAST_TRACK_COURSES.includes(course) ? FAST_TRACK : FOUNDATIONAL;
+  FAST_TRACK_COURSES.includes(course) ? FAST_TRACK : FOUNDATIONAL;
 export const KINDS = ["graded", "practice"];
 const FIXED = new Set([...TIERS, ...KINDS]);
 const TAG_NAME = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
