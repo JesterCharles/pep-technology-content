@@ -52,7 +52,7 @@ Work on the `navigate` line inside `accept`.
 
 Ask what that call does to the history entry for `/invite`, and which part of a `navigate` call can change that.
 
-function Invite() { const navigate = useNavigate(); function accept() { // TODO: Make Back skip this invite page. navigate('/team'); } return ( <button onClick={accept}> Accept invite </button> ); }
+import { useNavigate } from 'react-router'; function Invite() { const navigate = useNavigate(); function accept() { // TODO: Make Back skip this invite page. navigate('/team'); } return ( <button onClick={accept}> Accept invite </button> ); }
 
 Start on the blank line under the first TODO, then fill in `save` and `cancel`.
 

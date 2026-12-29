@@ -57,19 +57,19 @@ Work in `change` and on the `input` line in `Greeter`.
 
 The text a person typed hangs off the event the field reports. Ask what the state setter needs to receive.
 
-function Greeter() { const [name, setName] = useState('Ada'); function change(e) { // TODO: Store what was typed in name. } return ( <div> {/* TODO: Connect the field to change. */} <input value={name} /> <p>Hello, {name}</p> </div> ); }
+import { useState } from 'react'; function Greeter() { const [name, setName] = useState('Ada'); function change(e) { // TODO: Store what was typed in name. } return ( <div> {/* TODO: Connect the field to change. */} <input value={name} /> <p>Hello, {name}</p> </div> ); }
 
 Work on the checkbox, the select and `handleSubmit` in `Signup`.
 
 A checkbox reads a different property from a text field. For the submit, stop the default first, then build the text from the three state values.
 
-function Signup() { const [name, setName] = useState(''); const [news, setNews] = useState(false); const [track, setTrack] = useState('react'); const [saved, setSaved] = useState(''); function handleSubmit(event) { // TODO: Stop the reload, then save the text. } return ( <form onSubmit={handleSubmit}> <input type="text" value={name} onChange={e => setName(e.target.value)} /> {/* TODO: Make the box change news. */} <input type="checkbox" /> {/* TODO: Make the select change track. */} <select> <option value="react">React</option> <option value="spring">Spring</option> </select> <button>Save</button> <p>Saved: {saved}</p> </form> ); }
+import { useState } from 'react'; function Signup() { const [name, setName] = useState(''); const [news, setNews] = useState(false); const [track, setTrack] = useState('react'); const [saved, setSaved] = useState(''); function handleSubmit(event) { // TODO: Stop the reload, then save the text. } return ( <form onSubmit={handleSubmit}> <input type="text" value={name} onChange={e => setName(e.target.value)} /> {/* TODO: Make the box change news. */} <input type="checkbox" /> {/* TODO: Make the select change track. */} <select> <option value="react">React</option> <option value="spring">Spring</option> </select> <button>Save</button> <p>Saved: {saved}</p> </form> ); }
 
 Work on the `input` line and `handleSubmit` in `Profile`.
 
 Ask which of the two props tells React that state owns the field, and what has to accompany it. For the submit, the default comes first.
 
-function Profile() { const [city, setCity] = useState('Lisbon'); const [saved, setSaved] = useState(''); function handleSubmit(event) { // TODO: Stop the reload, then save city. } return ( <form onSubmit={handleSubmit}> {/* TODO: Make typing update city. */} <input defaultValue={city} /> <p>Preview: {city}</p> <button>Save</button> <p>Saved: {saved}</p> </form> ); }
+import { useState } from 'react'; function Profile() { const [city, setCity] = useState('Lisbon'); const [saved, setSaved] = useState(''); function handleSubmit(event) { // TODO: Stop the reload, then save city. } return ( <form onSubmit={handleSubmit}> {/* TODO: Make typing update city. */} <input defaultValue={city} /> <p>Preview: {city}</p> <button>Save</button> <p>Saved: {saved}</p> </form> ); }
 
 Quick reference Close Cheat sheet Controlled form syntax from this topic, with generic examples Command or syntaxWhat it doesExample `value={`state`}` + `onChange`Controls a text field or select from state`<input value={nick} onChange={e => setNick(e.target.value)} />` `checked={`state`}`Controls a checkbox; read `e.target.checked``<input type="checkbox" checked={agree} onChange={e => setAgree(e.target.checked)} />` `onSubmit` + `event.preventDefault()`Handles the form in React and stops the page reload`function send(event) { event.preventDefault(); }` `defaultValue`Sets only the starting text of an uncontrolled input`<input defaultValue="start" />` `readOnly`Lets a field with `value` stay fixed without `onChange``<input value="fixed" readOnly />`
 
