@@ -32,7 +32,8 @@ Sam is extending `test_seats.py` with an error case, shared setup and many input
 ```
 def seats_left(capacity, taken):
     if taken < 0:
-        raise ValueError("taken must not be negative")
+        raise ValueError(
+            "taken must not be negative")
     return capacity - taken
 ```
 

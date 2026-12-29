@@ -550,7 +550,9 @@ pre.code .cm { color: var(--pep-text-muted); }
 [data-pep-teaching] > pre.code, [data-pep-teaching] > .pep-table-wrap { margin: 0 0 12px; }
 .pep-hint__body details[data-pep-hint] { margin-top: 8px; background: var(--pep-page); }
 #lesson summary { min-height: 44px; }
-[data-pep-teaching] .pep-table td code { white-space: normal; }
+[data-pep-teaching] .pep-table td code { white-space: normal; overflow-wrap: break-word; }
+[data-pep-teaching] .pep-table tbody th { white-space: normal; }
+[data-pep-teaching] .pep-table tbody th code { white-space: nowrap; overflow-wrap: normal; }
 .model.positions-fig { padding: 0; }
 .datascroll { max-width: 100%; overflow-x: auto; }
 .pep-mcq .row { margin-top: 12px; }
@@ -1091,9 +1093,11 @@ var PTERM=(function(){var H={},on=false;
   function log(n,api,rows){var lg=api.$('log-'+n);if(!lg){return;}
     rows.forEach(function(x){var dv=document.createElement('div');dv.className=x[0];if(x[0]==='c'){dv.setAttribute('data-p','$');}dv.textContent=x[1];lg.appendChild(dv);});
     lg.scrollTop=lg.scrollHeight;}
-  function words(line){var w=line.trim().split(/\s+/).filter(Boolean),bad=false;
-    w=w.map(function(x){var m=/^(["'])(.*)\1$/.exec(x);if(m){return m[2];}if(/["']/.test(x)){bad=true;}return x;});
-    return {w:w,bad:bad};}
+  /* Split like the shell: quotes keep spaces together and are then removed. */
+  function words(line){var w=[],cur=null,q='',i,c;for(i=0;i<line.length;i++){c=line.charAt(i);
+      if(q){if(c===q){q='';}else{cur+=c;}}else if(c==='"'||c==="'"){q=c;cur=cur||'';}
+      else if(/\s/.test(c)){if(cur!==null){w.push(cur);cur=null;}}else{cur=(cur||'')+c;}}
+    if(cur!==null){w.push(cur);}return {w:w,bad:!!q};}
   function complete(n,v){var C=TOPIC.custom[n],names=(C.files||[]).concat(C.commands||[]),m=/(\S*)$/.exec(v),part=m[1];
     if(!part){return null;}var hit=names.filter(function(x){return x.indexOf(part)===0&&x!==part;});
     return hit.length===1?v.slice(0,v.length-part.length)+hit[0]+(/\s/.test(v.trim())||C.commands&&C.commands.indexOf(hit[0])>=0?' ':''):null;}
@@ -1122,7 +1126,7 @@ TOPIC.custom[2]={
   fresh:function(){this.t={argv:null,st:null,failed:false};},
   init:function(api){this.fresh();PTERM.init(api);this.panel(api);},
   restart:function(api){this.fresh();PTERM.reset(2);this.panel(api);},
-  repr:function(a){return '['+a.map(function(x){return "'"+x+"'";}).join(', ')+']';},
+  repr:function(a){return '['+a.map(function(x){return x.indexOf("'")>=0&&x.indexOf('"')<0?'"'+x+'"':"'"+x.replace(/'/g,"\\'")+"'";}).join(', ')+']';},
   panel:function(api){var t=this.t,a=api.$('v-argv'),s=api.$('v-st');
     if(a){a.textContent=t.argv?this.repr(t.argv):'no run yet';}if(s){s.textContent=t.st===null?'none yet':String(t.st);}},
   run:function(line,api){var t=this.t,out=[],g=null,msg='',P=PTERM.words(line),w=P.w,cmd=w[0]||'',self=this;
@@ -1150,8 +1154,8 @@ TOPIC.custom[2]={
         msg='sys.argv was [\'summary.py\'], only the script name, so the script printed its usage line on the error stream and exited with status 2. Read that status with echo $? now, before running anything else.';}
       else{o('','Summary for session: '+argv[1]);t.st=0;t.failed=false;g=argv.length>=3?'argv':'run';
         msg='sys.argv was '+this.repr(argv)+', so sys.argv[1] is \''+argv[1]+'\''+(argv.length>=3?', and the extra word is there too, unused.':'.');}}
-    else if(cmd==='python3'&&w[1]==='greet.py'&&w.length===2){t.argv=['greet.py'];o('','__name__ is __main__\nrunning main');msg='Run directly, its __name__ is "__main__". Activity 3 explores this file.';}
-    else if(cmd==='python3'&&w[1]==='hello.py'&&w.length===2){t.argv=['hello.py'];o('','hi');}
+    else if(cmd==='python3'&&w[1]==='greet.py'){t.argv=w.slice(1);o('','__name__ is __main__\nrunning main');msg='Run directly, its __name__ is "__main__". Activity 3 explores this file.';}
+    else if(cmd==='python3'&&w[1]==='hello.py'){t.argv=w.slice(1);o('','hi');}
     else if(cmd==='python3'){o('e','That python3 form is not available in this practice terminal; try python3 summary.py general.');}
     else{o('e',cmd+': not available in this practice terminal');}
     var err=g!=='miss'&&out.some(function(x){return x[0]==='e';});
@@ -1190,10 +1194,17 @@ TOPIC.custom[3]={
    problem to its rule index (label, or the top-level-call nudge at index 7). missing ticks from index 5 on; guard
    only on a pass. */
 TOPIC.scLabels=['the sys import','main at top level','the missing-argument guard inside main','a usage message printed to sys.stderr inside the guard','a non-zero result inside the missing-argument guard','the supplied success output inside main','the supplied success result inside main','the __name__ guard at top level','sys.exit(main(sys.argv)) inside the __name__ guard'];
+/* A page-side normaliser: other ways to write the same step, rewritten to the form the adapter reads (same line count;
+   scaffold-adapter.js is unchanged): a negative status, a check that starts with not, and a status kept in a variable. */
+TOPIC.scNorm=function(src){return String(src).replace(/\r\n?/g,'\n')
+  .replace(/^(\s*(?:return\s+|(?:sys\.exit|raise\s+SystemExit)\s*\(\s*))-\s*(?=[1-9])/gm,'$1')
+  .replace(/^(\s*if\s+)not\s+(?:(?:sys\.)?argv\s*\[\s*1\s*:\s*\]|\(?\s*len\s*\(\s*(?:sys\.)?argv\s*\)\s*(?:>\s*1|>=\s*2)\s*\)?)(\s*:)/gm,'$1len(argv) < 2$2')
+  .replace(/^( +)([A-Za-z_]\w*)([ \t]*=[ \t]*main\s*\(\s*sys\.argv\s*\)[^\n]*\n(?:[ \t]*(?:#[^\n]*)?\n)*)\1((?:sys\.exit|raise\s+SystemExit)\s*\(\s*)\2(\s*\))/gm,function(all,ind,v,mid,a,b){return mid.replace(/[^\n]/g,'')+ind+a+'main(sys.argv)'+b;});};
+(function(){var E=TOPIC.editors[4],ad=E.adapter,w=Object.create(ad);w.check=function(src){return ad.check(TOPIC.scNorm(src));};E.adapter=w;})();
 TOPIC.editors[4].grade=function(report,code,api){var E=TOPIC.editors[4];
   if(api.normal(code)===api.normal(E.starter)){return {skip:'<p>Not run yet: replace both <code>___</code> placeholders first. This did not use a try.</p>'};}
   if(report.status==='pass'){return {goals:{missing:true,guard:true},msgs:[],pass:true};}
-  var p=LESSON_EDITOR_SCAFFOLD.validate(code,'scripts')[0]||{msg:'',line:1,kind:'limit'},msg=p.msg,idx=-1,m,
+  var p=LESSON_EDITOR_SCAFFOLD.validate(TOPIC.scNorm(code),'scripts')[0]||{msg:'',line:1,kind:'limit'},msg=p.msg,idx=-1,m,
       ln=(String(code).replace(/\r\n?/g,'\n').split('\n')[p.line-1]||'').trim(),msgs=[];
   if(/^Replace every ___/.test(msg)){msgs.push('Not run yet: <em>Problems</em> shows what to change. Checklist ticks appear once every <code>___</code> is replaced.');return {goals:{},msgs:msgs,pass:false};}
   if(p.kind==='error'){msgs.push('Not run yet: <em>Problems</em> shows where Python could not read the file.');return {goals:{},msgs:msgs,pass:false};}
@@ -1314,9 +1325,12 @@ var api={A:A,S:S,N:N,$:$,qa:qa,esc:esc,say:say,checked:checked,normal:normal,sec
 /* The guess: Continue while nothing is picked, Check once an option is picked, then Continue after feedback. */
 function optHtml(inp){var sp=optLabel(inp).querySelector('.ot');return sp?sp.innerHTML:esc(inp.value);}
 function badges(ok,mine){return '<span class="badges">'+(mine?'<span class="badge me">Your answer</span>':'')+(ok?'<span class="badge ok">✓ Correct answer</span>':'<span class="badge no">✗ Not this one</span>')+'</span>';}
+/* Joins an option and its reason with one mark only. */
+function bare(html){return html.replace(/([^.\s])\.\s*$/,'$1');}
+function stop(html){return /[!?]\s*$/.test(html.replace(/<[^>]+>/g,''))?' ':'. ';}
 function explain(name,P,ch){var ins=qa('input[name="'+name+'"]'),right=ins.filter(function(i){return i.value===P.correct;})[0];
-  var html='<p><strong>Correct answer:</strong> '+optHtml(right)+(ch===P.correct?' (your answer). ':'. ')+P.why[P.correct]+'</p><p><strong>Why each other option is wrong:</strong></p><ul>';
-  ins.forEach(function(i){if(i.value===P.correct){return;}html+='<li><span class="on">'+optHtml(i)+'</span>'+(i.value===ch?' (your answer)':'')+': '+P.why[i.value]+'</li>';});
+  var html='<p><strong>Correct answer:</strong> '+bare(optHtml(right))+(ch===P.correct?' (your answer). ':stop(optHtml(right)))+P.why[P.correct]+'</p><p><strong>Why each other option is wrong:</strong></p><ul>';
+  ins.forEach(function(i){if(i.value===P.correct){return;}html+='<li><span class="on">'+bare(optHtml(i))+'</span>'+(i.value===ch?' (your answer)':'')+': '+P.why[i.value]+'</li>';});
   return html+'</ul>';}
 function reveal(name,P,ch){qa('input[name="'+name+'"]').forEach(function(i){i.disabled=true;var l=optLabel(i);if(i.value===P.correct){l.classList.add('right');}else if(i.value===ch){l.classList.add('wrong');}
     if((i.value===P.correct||i.value===ch)&&!l.querySelector('.why')){var w=d.createElement('span');w.className='why';w.innerHTML=badges(i.value===P.correct,i.value===ch);l.appendChild(w);}});}
@@ -1392,7 +1406,7 @@ function checkMcq(n){var Q=MQ[n],s=A[n-1],name=mcqName(n),ch=checked(name),P=nam
   else if(first){var l=optLabel(qa('input[name="'+name+'"][value="'+ch+'"]')[0]);
     if(Q.retry){qa('[data-mcq-first]',sec).forEach(function(x){x.hidden=true;});qa('[data-mcq-retry]',sec).forEach(function(x){x.hidden=false;});}
     else{l.classList.add('wrong');qa('input[name="'+name+'"][value="'+ch+'"]')[0].disabled=true;qa('input[name="'+name+'"]').forEach(function(i){i.checked=false;});}
-    say(n,'<p class="verdict no">Not yet. '+(Q.retry?'Try once more with the same idea shown a different way.':'One more try.')+'</p><p>Your answer, <span class="on">'+optHtml(qa('input[name="'+name+'"][value="'+ch+'"]')[0])+'</span>: '+(Q.miss&&Q.miss[ch]||Q.why[ch])+'</p>'+(Q.hint?'<p>'+Q.hint+'</p>':''));
+    say(n,'<p class="verdict no">Not yet. '+(Q.retry?'Try once more with the same idea shown a different way.':'One more try.')+'</p><p>Your answer, <span class="on">'+bare(optHtml(qa('input[name="'+name+'"][value="'+ch+'"]')[0]))+'</span>: '+(Q.miss&&Q.miss[ch]||Q.why[ch])+'</p>'+(Q.hint?'<p>'+Q.hint+'</p>':''));
     render();var fq=sec.querySelector(Q.retry?'[data-mcq-retry] legend, [data-mcq-retry] [tabindex]':'[data-pep-feedback] .verdict');if(fq){fq.setAttribute('tabindex','-1');fq.focus();}}
   else{reveal(name,P,ch);settle(n);
     say(n,'<p class="verdict">Not this time, and that is fine: the answer is marked above.'+(n===N?' To finish this activity, choose Restart activity and try again.':'')+'</p>'+(P.reveal?'<p>'+P.reveal+'</p>':'')+explain(name,P,ch));}
@@ -1450,6 +1464,36 @@ function mountEditor(n,E,owner){
   catch(e){say(n,'<p>The editor could not start; the static exercise text still describes the task.</p>');}}
 Object.keys(ED).forEach(function(k){mountEditor(+k,ED[k],ED[k]);});
 Object.keys(CE).forEach(function(k){if(!CU[k]||!CU[k].adapter||!CU[k].grade){say(+k,'<p>The editor could not start; the static exercise text still describes the task.</p>');return;}mountEditor(+k,CE[k],CU[k]);});
+
+/* After Check, Run, a widget button or a terminal command: bring the reply into view, and Continue with it when both fit.
+   A widget or a terminal is used again and again, so it stays in view next to its reply until the activity is complete. */
+var seenReply='',wasOpen=false;
+/* The reply is the feedback; a widget that has not led to feedback yet answers in its own log. */
+function replyBox(){var s=section(S.step),f=s.querySelector('[data-pep-feedback]');if(f&&f.textContent.trim()){return f;}
+  return [].filter.call(s.querySelectorAll('pre.out[aria-live]'),function(x){return x.offsetParent&&x.textContent.trim();})[0]||null;}
+function markReply(){var f=replyBox();seenReply=S.step+(f?f.innerHTML:'');wasOpen=!A[S.step-1].completed;}
+function showReply(from,again){var f=replyBox(),o={block:'nearest',inline:'nearest'},h=window.innerHeight;
+  if(!f||!f.scrollIntoView){return;}
+  /* The topic is complete and focus is on that heading: if a long reply starts above the window, begin at its top. */
+  if(d.activeElement&&d.activeElement.id==='done-h'){if(f.getBoundingClientRect().top<0){f.style.scrollMargin='12px';f.scrollIntoView({block:'start',inline:'nearest'});}return;}
+  if(again&&!from.offsetParent){again=false;}
+  var first=again?from:f;f.style.scrollMargin='12px';nextBtn.style.scrollMargin='12px';from.style.scrollMargin='12px';
+  function top(){return first.getBoundingClientRect().top;}
+  if(again&&f.getBoundingClientRect().bottom-top()>h-24){from.scrollIntoView(o);return;}
+  f.scrollIntoView(f.offsetHeight>h-24?{block:'start',inline:'nearest'}:o);
+  if(!nextBtn.hidden&&!nextBtn.disabled&&nextBtn.getBoundingClientRect().bottom-top()<h-24){nextBtn.scrollIntoView(o);}}
+function replied(from,again){var f=replyBox();if(!f||seenReply.charAt(0)!==String(S.step)||(again&&seenReply===S.step+f.innerHTML)){return;}
+  showReply(from,again&&!(wasOpen&&A[S.step-1].completed));}
+['click','change','keydown'].forEach(function(t){d.addEventListener(t,markReply,true);});
+d.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('button');
+  if(!b||b===resetBtn||b===prevBtn||!section(S.step).contains(b)&&b!==nextBtn){return;}
+  if(b===nextBtn){var f=replyBox();if(f&&seenReply!==S.step+f.innerHTML){replied(b,false);}return;}
+  if(/^(?:mcq-\d+-check|for-run)$/.test(b.id)||/-run$/.test(b.id)&&b.closest('.le')){replied(b,false);return;}
+  replied(b.closest('.cmdline')||b,true);});
+d.addEventListener('change',function(e){if(e.target.closest){replied(e.target.closest('label')||e.target,true);}});
+d.addEventListener('keydown',function(e){if(e.key!=='Enter'||e.isComposing||!e.target.closest){return;}
+  if(e.target.closest('.cmdline')){replied(e.target.closest('.cmdline'),true);}
+  else if((e.ctrlKey||e.metaKey)&&e.target.closest('.le')){replied(e.target,false);}});
 
 var start=fromHash();
 go(start>=1&&start<=S.unlocked?start:1,'replace',false);

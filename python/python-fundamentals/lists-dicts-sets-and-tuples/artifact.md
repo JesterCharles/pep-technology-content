@@ -8,12 +8,12 @@
 
 ## Teaching
 
-| Type | Example | Ordered | Duplicates | Changeable | Find by |
-| --- | --- | --- | --- | --- | --- |
-| list | `["a", "b"]` | yes | yes | yes | position |
-| tuple | `(4.2, 7.1)` | yes | yes | no | position |
-| set | `{"a", "b"}` | no | no | yes | membership |
-| dict | `{"mug": 3}` | insertion | unique keys | yes | key |
+| Type and example | Ordered | Duplicates | Can change | Find by |
+| --- | --- | --- | --- | --- |
+| list `[3, 5]` | yes | yes | yes | position |
+| tuple `(4, 7)` | yes | yes | no | position |
+| set `{3, 5}` | no | no | yes | value |
+| dict `{"a": 3}` | insertion | unique keys | yes | key |
 
 A dict maps unique keys to values, like Java's `HashMap`. Keys must be hashable, meaning Python can compute a fixed hash code for them, as Java's `hashCode()` does: strings and numbers work, and a tuple works only when all its elements are hashable; a list or a tuple containing a list does not.
 

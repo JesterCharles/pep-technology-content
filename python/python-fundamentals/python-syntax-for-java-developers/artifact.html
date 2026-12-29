@@ -550,7 +550,9 @@ pre.code .cm { color: var(--pep-text-muted); }
 [data-pep-teaching] > pre.code, [data-pep-teaching] > .pep-table-wrap { margin: 0 0 12px; }
 .pep-hint__body details[data-pep-hint] { margin-top: 8px; background: var(--pep-page); }
 #lesson summary { min-height: 44px; }
-[data-pep-teaching] .pep-table td code { white-space: normal; }
+[data-pep-teaching] .pep-table td code { white-space: normal; overflow-wrap: break-word; }
+[data-pep-teaching] .pep-table tbody th { white-space: normal; }
+[data-pep-teaching] .pep-table tbody th code { white-space: nowrap; overflow-wrap: normal; }
 .model.positions-fig { padding: 0; }
 .datascroll { max-width: 100%; overflow-x: auto; }
 .pep-mcq .row { margin-top: 12px; }
@@ -1418,6 +1420,13 @@ TOPIC.editors[4].grade=function(report,code,api){var esc=api.esc;
   if(bad.length){m.push(bad.map(function(x){return '<code>'+esc(x.call)+'</code> returned <code>'+esc(x.got||'None')+'</code>';}).join(' and ')+'; the Java returns '+bad.map(function(x){return '<code>'+esc(x.expect)+'</code>';}).join(' and ')+'.');}
   if(/(==|!=)\s*None\b|\bNone\s*(==|!=)/.test(code.replace(/#.*$/gm,''))){g.none=false;m.push('<strong>Hint:</strong> <code>== None</code> happens to work, but Python tests for no value with <code>is None</code>: there is only one <code>None</code>, and linters flag <code>== None</code>.');}
   return {goals:g,msgs:m,pass:g.none&&g.eq};};
+/* One = in a condition is refused by Python before anything runs; say so, and leave out errors that only follow from it. */
+[2,4].forEach(function(n){var E=TOPIC.editors[n],ad=E.adapter,w=Object.create(ad);w.check=function(src){var p=[];
+    String(src).split(/\r\n?|\n/).forEach(function(l,i){var m=/^\s*(if|elif|while)\b(.*)$/.exec(l.replace(/"[^"]*"|'[^']*'/g,function(s){return s.replace(/[^"']/g,'_');}).replace(/#.*$/,'')),at;
+      if(!m){return;}var cond=m[2].split(':')[0];if(/[({]/.test(cond)){return;}at=cond.search(/[^=!<>:+*\/%-]=(?!=)/);if(at>=0){p.push({line:i+1,col:l.indexOf(m[1])+m[1].length+at+2,kind:'error',msg:'SyntaxError: invalid syntax. One = stores a value; == compares two values.'});}});
+    if(!p.length){return ad.check(src);}var r=ad.check(src);
+    r.problems=p.concat((r.problems||[]).filter(function(x){return !p.some(function(y){return y.line===x.line;})&&!/has no matching if above it/.test(x.msg);})).sort(function(a,b){return a.line-b.line;});return r;};
+  E.adapter=w;});
 /* py-engine controller.js */
 /* py-engine controller: the context-first path page (contract §4, DESIGN.md "Context-first flow") for Python topics.
    Shared by every topic built with the python page-build engine; topic behaviour comes only from TOPIC:
@@ -1528,9 +1537,12 @@ var api={A:A,S:S,N:N,$:$,qa:qa,esc:esc,say:say,checked:checked,normal:normal,sec
 /* The guess: Continue while nothing is picked, Check once an option is picked, then Continue after feedback. */
 function optHtml(inp){var sp=optLabel(inp).querySelector('.ot');return sp?sp.innerHTML:esc(inp.value);}
 function badges(ok,mine){return '<span class="badges">'+(mine?'<span class="badge me">Your answer</span>':'')+(ok?'<span class="badge ok">✓ Correct answer</span>':'<span class="badge no">✗ Not this one</span>')+'</span>';}
+/* Joins an option and its reason with one mark only. */
+function bare(html){return html.replace(/([^.\s])\.\s*$/,'$1');}
+function stop(html){return /[!?]\s*$/.test(html.replace(/<[^>]+>/g,''))?' ':'. ';}
 function explain(name,P,ch){var ins=qa('input[name="'+name+'"]'),right=ins.filter(function(i){return i.value===P.correct;})[0];
-  var html='<p><strong>Correct answer:</strong> '+optHtml(right)+(ch===P.correct?' (your answer). ':'. ')+P.why[P.correct]+'</p><p><strong>Why each other option is wrong:</strong></p><ul>';
-  ins.forEach(function(i){if(i.value===P.correct){return;}html+='<li><span class="on">'+optHtml(i)+'</span>'+(i.value===ch?' (your answer)':'')+': '+P.why[i.value]+'</li>';});
+  var html='<p><strong>Correct answer:</strong> '+bare(optHtml(right))+(ch===P.correct?' (your answer). ':stop(optHtml(right)))+P.why[P.correct]+'</p><p><strong>Why each other option is wrong:</strong></p><ul>';
+  ins.forEach(function(i){if(i.value===P.correct){return;}html+='<li><span class="on">'+bare(optHtml(i))+'</span>'+(i.value===ch?' (your answer)':'')+': '+P.why[i.value]+'</li>';});
   return html+'</ul>';}
 function reveal(name,P,ch){qa('input[name="'+name+'"]').forEach(function(i){i.disabled=true;var l=optLabel(i);if(i.value===P.correct){l.classList.add('right');}else if(i.value===ch){l.classList.add('wrong');}
     if((i.value===P.correct||i.value===ch)&&!l.querySelector('.why')){var w=d.createElement('span');w.className='why';w.innerHTML=badges(i.value===P.correct,i.value===ch);l.appendChild(w);}});}
@@ -1606,7 +1618,7 @@ function checkMcq(n){var Q=MQ[n],s=A[n-1],name=mcqName(n),ch=checked(name),P=nam
   else if(first){var l=optLabel(qa('input[name="'+name+'"][value="'+ch+'"]')[0]);
     if(Q.retry){qa('[data-mcq-first]',sec).forEach(function(x){x.hidden=true;});qa('[data-mcq-retry]',sec).forEach(function(x){x.hidden=false;});}
     else{l.classList.add('wrong');qa('input[name="'+name+'"][value="'+ch+'"]')[0].disabled=true;qa('input[name="'+name+'"]').forEach(function(i){i.checked=false;});}
-    say(n,'<p class="verdict no">Not yet. '+(Q.retry?'Try once more with the same idea shown a different way.':'One more try.')+'</p><p>Your answer, <span class="on">'+optHtml(qa('input[name="'+name+'"][value="'+ch+'"]')[0])+'</span>: '+(Q.miss&&Q.miss[ch]||Q.why[ch])+'</p>'+(Q.hint?'<p>'+Q.hint+'</p>':''));
+    say(n,'<p class="verdict no">Not yet. '+(Q.retry?'Try once more with the same idea shown a different way.':'One more try.')+'</p><p>Your answer, <span class="on">'+bare(optHtml(qa('input[name="'+name+'"][value="'+ch+'"]')[0]))+'</span>: '+(Q.miss&&Q.miss[ch]||Q.why[ch])+'</p>'+(Q.hint?'<p>'+Q.hint+'</p>':''));
     render();var fq=sec.querySelector(Q.retry?'[data-mcq-retry] legend, [data-mcq-retry] [tabindex]':'[data-pep-feedback] .verdict');if(fq){fq.setAttribute('tabindex','-1');fq.focus();}}
   else{reveal(name,P,ch);settle(n);
     say(n,'<p class="verdict">Not this time, and that is fine: the answer is marked above.'+(n===N?' To finish this activity, choose Restart activity and try again.':'')+'</p>'+(P.reveal?'<p>'+P.reveal+'</p>':'')+explain(name,P,ch));}
@@ -1664,6 +1676,36 @@ function mountEditor(n,E,owner){
   catch(e){say(n,'<p>The editor could not start; the static exercise text still describes the task.</p>');}}
 Object.keys(ED).forEach(function(k){mountEditor(+k,ED[k],ED[k]);});
 Object.keys(CE).forEach(function(k){if(!CU[k]||!CU[k].adapter||!CU[k].grade){say(+k,'<p>The editor could not start; the static exercise text still describes the task.</p>');return;}mountEditor(+k,CE[k],CU[k]);});
+
+/* After Check, Run, a widget button or a terminal command: bring the reply into view, and Continue with it when both fit.
+   A widget or a terminal is used again and again, so it stays in view next to its reply until the activity is complete. */
+var seenReply='',wasOpen=false;
+/* The reply is the feedback; a widget that has not led to feedback yet answers in its own log. */
+function replyBox(){var s=section(S.step),f=s.querySelector('[data-pep-feedback]');if(f&&f.textContent.trim()){return f;}
+  return [].filter.call(s.querySelectorAll('pre.out[aria-live]'),function(x){return x.offsetParent&&x.textContent.trim();})[0]||null;}
+function markReply(){var f=replyBox();seenReply=S.step+(f?f.innerHTML:'');wasOpen=!A[S.step-1].completed;}
+function showReply(from,again){var f=replyBox(),o={block:'nearest',inline:'nearest'},h=window.innerHeight;
+  if(!f||!f.scrollIntoView){return;}
+  /* The topic is complete and focus is on that heading: if a long reply starts above the window, begin at its top. */
+  if(d.activeElement&&d.activeElement.id==='done-h'){if(f.getBoundingClientRect().top<0){f.style.scrollMargin='12px';f.scrollIntoView({block:'start',inline:'nearest'});}return;}
+  if(again&&!from.offsetParent){again=false;}
+  var first=again?from:f;f.style.scrollMargin='12px';nextBtn.style.scrollMargin='12px';from.style.scrollMargin='12px';
+  function top(){return first.getBoundingClientRect().top;}
+  if(again&&f.getBoundingClientRect().bottom-top()>h-24){from.scrollIntoView(o);return;}
+  f.scrollIntoView(f.offsetHeight>h-24?{block:'start',inline:'nearest'}:o);
+  if(!nextBtn.hidden&&!nextBtn.disabled&&nextBtn.getBoundingClientRect().bottom-top()<h-24){nextBtn.scrollIntoView(o);}}
+function replied(from,again){var f=replyBox();if(!f||seenReply.charAt(0)!==String(S.step)||(again&&seenReply===S.step+f.innerHTML)){return;}
+  showReply(from,again&&!(wasOpen&&A[S.step-1].completed));}
+['click','change','keydown'].forEach(function(t){d.addEventListener(t,markReply,true);});
+d.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('button');
+  if(!b||b===resetBtn||b===prevBtn||!section(S.step).contains(b)&&b!==nextBtn){return;}
+  if(b===nextBtn){var f=replyBox();if(f&&seenReply!==S.step+f.innerHTML){replied(b,false);}return;}
+  if(/^(?:mcq-\d+-check|for-run)$/.test(b.id)||/-run$/.test(b.id)&&b.closest('.le')){replied(b,false);return;}
+  replied(b.closest('.cmdline')||b,true);});
+d.addEventListener('change',function(e){if(e.target.closest){replied(e.target.closest('label')||e.target,true);}});
+d.addEventListener('keydown',function(e){if(e.key!=='Enter'||e.isComposing||!e.target.closest){return;}
+  if(e.target.closest('.cmdline')){replied(e.target.closest('.cmdline'),true);}
+  else if((e.ctrlKey||e.metaKey)&&e.target.closest('.le')){replied(e.target,false);}});
 
 var start=fromHash();
 go(start>=1&&start<=S.unlocked?start:1,'replace',false);

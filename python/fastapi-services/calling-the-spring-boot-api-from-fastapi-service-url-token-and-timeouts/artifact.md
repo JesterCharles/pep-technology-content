@@ -16,7 +16,7 @@ Each failure surfaces differently, and you decide what your API says for each. T
 | --- | --- | --- |
 | Upstream slower than the read timeout | `httpx.TimeoutException` | 504 |
 | Connection refused | `httpx.ConnectError` | 502 |
-| Non-2xx response, after `raise_for_status()` | `httpx.HTTPStatusError`; nothing is raised until you call it | 502 |
+| Non-2xx response, after `raise_for_status` | `httpx.HTTPStatusError`; nothing is raised until you call it | 502 |
 
 ```
 class Settings(BaseSettings):
@@ -25,7 +25,10 @@ class Settings(BaseSettings):
 settings = Settings()
 client = httpx.Client(
     base_url=settings.spring_base_url,
-    headers={"Authorization": f"Bearer {settings.spring_token}"},
+    headers={
+        "Authorization":
+            f"Bearer {settings.spring_token}",
+    },
     timeout=httpx.Timeout(5.0, connect=2.0),
 )
 ```
@@ -34,8 +37,10 @@ client = httpx.Client(
 
 ```
 def handler(request):
-    assert request.headers["Authorization"] == "Bearer test"
-    raise httpx.ReadTimeout("slow", request=request)
+    sent = request.headers["Authorization"]
+    assert sent == "Bearer test"
+    raise httpx.ReadTimeout(
+        "slow", request=request)
 client = httpx.Client(
     transport=httpx.MockTransport(handler),
     base_url="http://spring.test",
@@ -51,7 +56,10 @@ Raise `HTTPException` with a clear message, and do not echo the upstream body or
 try:
     stock = lookup(sku)
 except KeyError:
-    raise HTTPException(status_code=404, detail="Unknown SKU")
+    raise HTTPException(
+        status_code=404,
+        detail="Unknown SKU",
+    )
 ```
 
 ## Recap

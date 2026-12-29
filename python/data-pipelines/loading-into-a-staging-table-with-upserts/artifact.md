@@ -15,7 +15,8 @@ Inside, avoid one `execute` and commit per row. `cur.executemany(sql, rows)` sen
 ```
 with conn.cursor() as cur:
     cur.executemany(
-        "INSERT INTO staging_events (id, kind) VALUES (%s, %s)",
+        "INSERT INTO staging_events (id, kind) "
+        "VALUES (%s, %s)",
         batch,
     )
 ```

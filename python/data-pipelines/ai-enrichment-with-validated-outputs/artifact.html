@@ -548,7 +548,9 @@ pre.code .cm { color: var(--pep-text-muted); }
 [data-pep-teaching] > pre.code, [data-pep-teaching] > .pep-table-wrap { margin: 0 0 12px; }
 .pep-hint__body details[data-pep-hint] { margin-top: 8px; background: var(--pep-page); }
 #lesson summary { min-height: 44px; }
-[data-pep-teaching] .pep-table td code { white-space: normal; }
+[data-pep-teaching] .pep-table td code { white-space: normal; overflow-wrap: break-word; }
+[data-pep-teaching] .pep-table tbody th { white-space: normal; }
+[data-pep-teaching] .pep-table tbody th code { white-space: nowrap; overflow-wrap: normal; }
 .model.positions-fig { padding: 0; }
 .datascroll { max-width: 100%; overflow-x: auto; }
 .pep-mcq .row { margin-top: 12px; }
@@ -732,7 +734,8 @@ result = TicketTag.model_validate_json(text)</code></legend>
 
 def test_retry_then_valid():
     client = FakeClient([&quot;not json&quot;, GOOD_JSON])
-    assert enrich_one(client, &quot;tag this&quot;) is not None</pre>
+    tag = enrich_one(client, &quot;tag this&quot;)
+    assert tag is not None</pre>
       </div>
     </div></div></div>
     <div class="pep-region pep-region--workspace" data-pep-workspace="activity">
@@ -975,33 +978,40 @@ return (code) => {
         if (/while\s+True/.test(c)) T.bad('while True retries forever. Keep the bounded for loop.', /while\s+True/);
         if (!/for\s+_\s+in\s+range\s*\(\s*attempts\s*\)\s*:/.test(c)) T.bad('Keep the bounded loop: for _ in range(attempts):.');
         if (/except\s*:/.test(c) || /except\s+(Exception|BaseException)\b/.test(c)) T.bad('Catch only ValidationError, so network failures and your own bugs are not treated as bad answers.', /except/);
-        const call = /([A-Za-z_]\w*)\s*=\s*client\.complete\s*\(\s*(?:prompt\s*=\s*)?prompt\s*\)/.exec(c);
+        const call = /([A-Za-z_]\w*)\s*(?::[^=\n]*)?=\s*client\.complete\s*\(\s*(?:prompt\s*=\s*)?prompt\s*\)/.exec(c);
         const inline = /model_validate_json\s*\(\s*client\.complete\s*\(\s*(?:prompt\s*=\s*)?prompt\s*\)\s*\)/.test(c);
         if (!call && !inline) T.bad('Call client.complete(prompt) to get the response text.', /for\s+_/);
         const validates = inline || (call && new RegExp('TicketTag\\.model_validate_json\\s*\\(\\s*' + call[1] + '\\s*\\)').test(c));
         if (!validates) T.bad('Validate the text with TicketTag.model_validate_json(...).', /for\s+_/);
+        /* The validation must sit inside a try block, and after the reply it reads. */
+        const inTry = pyTries(c).some(b => /TicketTag\.model_validate_json\s*\(/.test(b)), early = !!call && !inline && c.search(/TicketTag\.model_validate_json\s*\(/) < call.index;
+        if (validates && early) T.bad('Get the reply before this line: ' + call[1] + ' has no value yet.', /model_validate_json/);
+        else if (validates && /^[ \t]+try\s*:/m.test(c) && !inTry) T.bad('Move the validation into the try block: an error raised outside it is never caught.', /model_validate_json/);
         if (/json\.loads/.test(c)) T.bad('Not needed: model_validate_json parses and validates in one call.', /json\.loads/, 'hint');
         const tryLine = /^([ \t]+)try\s*:\s*$/m.exec(c);
         if (!tryLine) T.bad('Put validation inside a try block.', /for\s+_/);
-        const exc = /^([ \t]+)except\s+ValidationError\b[^\n]*:\s*$/m.exec(c);
-        if (!exc) T.bad('Add: except ValidationError: so a bad answer lets the loop try again.', /except/.test(c) ? /except/ : /try/);
+        const many = /^[ \t]+except\s*\((?=[^)]*\bValidationError\b)[^)]*,\s*[A-Za-z_]/m.test(c);
+        if (many) T.bad('Catch only ValidationError, so network failures and your own bugs are not treated as bad answers.', /except/);
+        const exc = /^([ \t]+)except\s*(?:\bValidationError|\(\s*ValidationError\s*,?\s*\))(?:\s+as\s+[A-Za-z_]\w*)?\s*:[ \t]*(.*)$/m.exec(c);
+        if (!exc && !many) T.bad('Add: except ValidationError: so a bad answer lets the loop try again.', /except/.test(c) ? /except/ : /try/);
         const body = exc ? c.slice(exc.index + exc[0].length).split('\n').filter(l => l.trim()) : [];
         const after = body[0] || '';
-        const inExcept = after.length - after.trimStart().length > (exc ? exc[1].length : 0);
+        const inline1 = exc ? exc[2].trim() : '';
+        const inExcept = !!inline1 || after.length - after.trimStart().length > (exc ? exc[1].length : 0);
         /* Any statement in the except block lets the loop move on, unless it leaves the loop. */
-        const exBody = []; if (exc) { for (const l of c.slice(exc.index + exc[0].length).split('\n')) { if (!l.trim()) continue; if (l.length - l.trimStart().length <= exc[1].length) break; exBody.push(l); } }
+        const exBody = inline1 ? [inline1] : []; if (exc && !inline1) { for (const l of c.slice(exc.index + exc[0].length).split('\n')) { if (!l.trim()) continue; if (l.length - l.trimStart().length <= exc[1].length) break; exBody.push(l); } }
         const stops = inExcept && exBody.some(l => /^\s*(raise|return|break)\b/.test(l));
         const validBody = inExcept && !stops;
         if (exc && !inExcept) T.bad('Add a statement under except, such as continue, so the loop moves to its next attempt.', /except/);
         if (stops) T.bad('Returning, raising or breaking here stops retrying; let the loop move on to its next attempt instead.', /except/);
-        const resultVar = /([A-Za-z_]\w*)\s*=\s*TicketTag\.model_validate_json\s*\(/.exec(c);
+        const resultVar = /([A-Za-z_]\w*)\s*(?::[^=\n]*)?=\s*TicketTag\.model_validate_json\s*\(/.exec(c);
         const returns = /return\s+TicketTag\.model_validate_json\s*\(/.test(c) || (!!resultVar && new RegExp('return\\s+' + resultVar[1] + '\\s*$', 'm').test(c));
         if (!returns) T.bad('Return the validated result from inside the try block.', /try/);
         if (!/^ {4}return\s+None\s*$/m.test(c)) T.bad('Keep return None after the loop, for the reject path.', /return/);
         const pass = !T.hard() && validates && !!tryLine && !!exc && validBody && returns;
         return {
           problems: T.problems, pass,
-          call: !!call || inline, valid: !!validates && !!tryLine && returns, retry: !!exc && validBody && !(/except\s*:/.test(c) || /except\s+(Exception|BaseException)\b/.test(c)) && !/while\s+True/.test(c),
+          call: !!call || inline, valid: !!validates && !!tryLine && returns && inTry && !early, retry: !!exc && validBody && !(/except\s*:/.test(c) || /except\s+(Exception|BaseException)\b/.test(c)) && !/while\s+True/.test(c),
           output: pass ? 'Traced with two fake clients (no real Python or model):\nFakeClient(["not json", \'{"category": "billing", "confidence": 0.9}\'])\n  attempt 1: ValidationError json_invalid, try again\n  attempt 2: valid, returns TicketTag(category="billing", confidence=0.9)\nFakeClient(["not json", "still not json"])\n  attempt 1 and 2: ValidationError\n  returns None, so the caller sends the record to the reject path' : 'No trace: fix the items under Problems first.',
           why: pass ? 'Valid output returns early, invalid output retries, and the limit leads to the reject path.' : 'The loop does not match the validate and retry shape yet; see Problems.',
         };
@@ -1043,6 +1053,72 @@ TOPIC.custom[4].grade=function(report,code,api){
   if(/___/.test(code)){return {goals:{},msgs:['Not yet: the checklist ticks once every <code>___</code> is filled.'],pass:false};}
   var r=DP_CHECK(String(code).replace(/\r\n?/g,'\n'));
   return {goals:{call:!!r.call,valid:!!r.valid,retry:!!r.retry},msgs:r.pass?[]:['Not yet: <em>Problems</em> names the next step.'],pass:!!r.pass};};
+/* Common slips that Python refuses: an open quote or bracket, a missing colon or comma, indentation, try without except.
+   One problem per line of code; anything else is left to the checks below. */
+function pySyntax(text){var P=[],L=[],cur=null,st=[],i=0,n=1,N=text.length,m;
+  function bad(line,msg){if(!P.some(function(p){return p.line===line;})){P.push({line:line,kind:'error',msg:msg});}}
+  function tok(t,v){if(!cur){var ls=text.lastIndexOf('\n',i-1)+1;cur={line:n,ind:text.slice(ls,i).replace(/\t/g,'        ').length,t:[]};L.push(cur);}cur.t.push({t:t,v:v,d:st.length,n:n});}
+  function str(p){var q=text.charAt(p),s=p,tri=text.substr(p,3)===q+q+q,f=/f/i.test((text.slice(0,p).match(/[A-Za-z]*$/)||[''])[0]),deep=0;p+=tri?3:1;
+    for(;p<N;p++){var c=text.charAt(p);if(c==='\\'){if(!f||!/[{}]/.test(text.charAt(p+1))){p++;}continue;}if(c==='\n'&&!tri){return -1;}
+      if(f&&c==='{'){if(text.charAt(p+1)==='{'){p++;}else{deep++;}continue;}if(f&&c==='}'){if(deep){deep--;}continue;}
+      if(deep&&(c==='"'||c==="'")){var e=text.indexOf(c,p+1),nl=text.indexOf('\n',p),close=e>0?text.indexOf('}',e):-1;if(close>0&&(nl<0||close<nl||tri)&&(nl<0||e<nl)){p=e;continue;}}
+      if(tri?text.substr(p,3)===q+q+q:c===q){return p+(tri?3:1);}}
+    return -1;}
+  while(i<N){var c=text.charAt(i);
+    if(c==='\n'){n++;i++;if(!st.length){cur=null;}continue;}
+    if(/\s/.test(c)){i++;continue;}
+    if(c==='#'){while(i<N&&text.charAt(i)!=='\n'){i++;}continue;}
+    if(c==='\\'&&text.charAt(i+1)==='\n'){n++;i+=2;continue;}
+    m=/^(?:[rRbBfFuUtT]{0,2})(?=["'])/.exec(text.substr(i,3));
+    if(m){var e=str(i+m[0].length);if(e<0){bad(n,'A quote opened on this line is never closed.');return P;}tok('v',text.slice(i,e));n+=text.slice(i,e).split('\n').length-1;i=e;continue;}
+    m=/^(?:[A-Za-z_]\w*|\d[\w.]*)/.exec(text.slice(i,i+80));if(m){tok(/^\d/.test(m[0])?'v':'w',m[0]);i+=m[0].length;continue;}
+    if('([{'.indexOf(c)>=0){tok('o',c);st.push({c:c,n:n});i++;continue;}
+    if(')]}'.indexOf(c)>=0){var top=st.pop();if(!top||'([{'.indexOf(top.c)!==')]}'.indexOf(c)){bad(n,top?'The '+top.c+' opened on line '+top.n+' is not closed before this '+c+'.':'This '+c+' closes nothing: its opening bracket is missing.');return P;}tok('c',c);i++;continue;}
+    m=/^(?::=|->|==|!=|<=|>=|\*\*|\/\/)/.exec(text.substr(i,2));tok('p',m?m[0]:c);i+=m?2:1;}
+  if(st.length){bad(st[st.length-1].n,'The '+st[st.length-1].c+' opened on this line is never closed.');return P;}
+  var KW=/^(and|or|not|in|is|if|else|for|async|await|lambda|as|from|import|return|raise|yield|assert|del|global|nonlocal)$/;
+  function val(t){return t.t==='v'||t.t==='c'||(t.t==='w'&&!KW.test(t.v));}
+  L.forEach(function(l){for(var k=1;k<l.t.length;k++){var a=l.t[k-1],b=l.t[k];if(!b.d||a.d!==b.d&&a.t!=='c'){continue;}
+      if(val(a)&&(b.t==='v'||(b.t==='w'&&!KW.test(b.v)))&&!(a.t==='v'&&b.t==='v'&&/["']$/.test(a.v)&&/["']$/.test(b.v))){bad(a.n,'A comma is missing after '+(a.v.length>24?'the value':a.v)+' on this line.');}}
+    var w=l.t[0].v,w2=w==='async'&&l.t[1]?l.t[1].v:w;l.word=w2;l.open=/^(def|with|for|while|if|elif|else|try|except|finally|class)$/.test(w2)&&l.t[0].t==='w'||/^(match|case)$/.test(w)&&l.t[l.t.length-1].v===':';
+    if(l.open){var at=-1,lam=0;l.t.forEach(function(t,k){if(t.d||at>=0){return;}if(t.v==='lambda'){lam++;}else if(t.v===':'){if(lam){lam--;}else{at=k;}}});
+      if(at<0){l.open=false;l.lost=true;bad(l.t[l.t.length-1].n,'This '+w2+' line needs a colon at its end.');}else if(at<l.t.length-1){l.open=false;}}});
+  var levels=[L.length?L[0].ind:0];
+  L.forEach(function(l,k){var p=L[k-1],top=levels[levels.length-1];if(!p){return;}
+    if(p.open){if(l.ind<=p.ind){bad(l.line,'Indent this line: it belongs inside the '+p.word+' block above.');}else{levels.push(l.ind);}return;}
+    if(l.ind>top){if(!p.lost){bad(l.line,'This line is indented more than the lines around it.');}levels.push(l.ind);return;}
+    while(levels.length>1&&l.ind<levels[levels.length-1]){levels.pop();}
+    if(l.ind!==levels[levels.length-1]){bad(l.line,'This indentation matches none of the blocks above.');}});
+  if(L.length&&L[L.length-1].open){bad(L[L.length-1].line,'This '+L[L.length-1].word+' block is empty: add an indented line under it.');}
+  if(!P.length){L.forEach(function(l,k){var j;
+    if(l.word==='try'){for(j=k+1;j<L.length&&L[j].ind>l.ind;j++){}if(!L[j]||L[j].ind!==l.ind||!/^(except|finally)$/.test(L[j].word)){bad(l.line,'This try has no except at the same indentation.');}}
+    if(l.word==='except'||l.word==='finally'){for(j=k-1;j>=0&&L[j].ind>l.ind;j--){}if(!L[j]||L[j].ind!==l.ind||!/^(try|except|else)$/.test(L[j].word)){bad(l.line,'This '+l.word+' has no try above it at the same indentation.');}}});}
+  return P;}
+/* Small readers for the check below. pyTries: the code inside each try block. pyCall: the arguments of the first call
+   whose name matches. pySplit: text split at its top-level commas; commas in quotes and brackets stay. */
+function pyTries(c){var L=c.split('\n'),out=[];L.forEach(function(l,i){var m=/^(\s*)try\s*:(.*)$/.exec(l),b,j;if(!m){return;}b=[m[2]];
+  for(j=i+1;j<L.length;j++){if(L[j].trim()&&/^\s*/.exec(L[j])[0].length<=m[1].length){break;}b.push(L[j]);}out.push(b.join('\n'));});return out;}
+function pySplit(s){var out=[],cur='',d=0,q='',i,ch;for(i=0;i<s.length;i++){ch=s.charAt(i);
+    if(q){cur+=ch;if(ch==='\\'){cur+=s.charAt(++i);}else if(ch===q){q='';}continue;}
+    if(ch==='"'||ch==="'"){q=ch;}else if('([{'.indexOf(ch)>=0){d++;}else if(')]}'.indexOf(ch)>=0){d--;if(d<0){break;}}
+    if(ch===','&&!d){out.push(cur.trim());cur='';}else{cur+=ch;}}
+  out.push(cur.trim());return out.filter(function(x){return x;});}
+function pyCall(c,re){var m=re.exec(c);return m?pySplit(c.slice(m.index+m[0].length)):null;}
+/* Two slips of place: a return outside every function, and a decorator that does not line up with its def. */
+function pyPlace(t){var L=t.split('\n'),P=[];if(/"""|'''|\\\n/.test(t)){return P;}
+  function ind(l){return /^\s*/.exec(l)[0].length;}
+  L.forEach(function(l,i){var j,n,x;if(/^\s*return\b/.test(l)){for(j=i,n=ind(l),x=n>0;j--&&x;){if(!L[j].trim()||/^\s*#/.test(L[j])||ind(L[j])>=n){continue;}n=ind(L[j]);
+        if(/^\s*(?:async\s+def|def)\b|^\s*[)\]}]/.test(L[j])){return;}x=n>0;}
+      P.push({line:i+1,kind:'error',msg:'This return is outside the function. Check the indentation above it.'});}
+    else if(/^\s*@[\w.]+(?:\(.*\))?\s*$/.test(l)){for(j=i+1;j<L.length&&(!L[j].trim()||/^\s*#/.test(L[j]));){j++;}
+      if(j<L.length&&/^\s*(?:@|def\b|async\b|class\b)/.test(L[j])&&ind(L[j])!==ind(l)){P.push({line:i+1,kind:'error',msg:'Start this decorator at the same place as the def below it.'});}}});
+  return P;}
+/* Code that Python itself refuses is named first; the checks below read only a file that Python can start. */
+(function(T){var A=T.adapter,check=A.check,grade=T.grade;
+  function slips(src){if(/___/.test(src)){return [];}var t=String(src).replace(/\r\n?/g,'\n'),p=pySyntax(t);return p.length?p:pyPlace(t);}
+  A.check=function(src){var p=slips(src);return p.length?{problems:p.map(function(x){return {line:x.line,col:1,kind:'error',msg:x.msg};}),program:null}:check.call(A,src);};
+  T.grade=function(report,code,api){return slips(code).length?{goals:{},msgs:['Not yet: Python cannot start this file. <em>Problems</em> names the line.'],pass:false}:grade.call(T,report,code,api);};
+})(TOPIC.custom[4]);
 /* py-engine controller.js */
 /* py-engine controller: the context-first path page (contract §4, DESIGN.md "Context-first flow") for Python topics.
    Shared by every topic built with the python page-build engine; topic behaviour comes only from TOPIC:
@@ -1153,9 +1229,12 @@ var api={A:A,S:S,N:N,$:$,qa:qa,esc:esc,say:say,checked:checked,normal:normal,sec
 /* The guess: Continue while nothing is picked, Check once an option is picked, then Continue after feedback. */
 function optHtml(inp){var sp=optLabel(inp).querySelector('.ot');return sp?sp.innerHTML:esc(inp.value);}
 function badges(ok,mine){return '<span class="badges">'+(mine?'<span class="badge me">Your answer</span>':'')+(ok?'<span class="badge ok">✓ Correct answer</span>':'<span class="badge no">✗ Not this one</span>')+'</span>';}
+/* Joins an option and its reason with one mark only. */
+function bare(html){return html.replace(/([^.\s])\.\s*$/,'$1');}
+function stop(html){return /[!?]\s*$/.test(html.replace(/<[^>]+>/g,''))?' ':'. ';}
 function explain(name,P,ch){var ins=qa('input[name="'+name+'"]'),right=ins.filter(function(i){return i.value===P.correct;})[0];
-  var html='<p><strong>Correct answer:</strong> '+optHtml(right)+(ch===P.correct?' (your answer). ':'. ')+P.why[P.correct]+'</p><p><strong>Why each other option is wrong:</strong></p><ul>';
-  ins.forEach(function(i){if(i.value===P.correct){return;}html+='<li><span class="on">'+optHtml(i)+'</span>'+(i.value===ch?' (your answer)':'')+': '+P.why[i.value]+'</li>';});
+  var html='<p><strong>Correct answer:</strong> '+bare(optHtml(right))+(ch===P.correct?' (your answer). ':stop(optHtml(right)))+P.why[P.correct]+'</p><p><strong>Why each other option is wrong:</strong></p><ul>';
+  ins.forEach(function(i){if(i.value===P.correct){return;}html+='<li><span class="on">'+bare(optHtml(i))+'</span>'+(i.value===ch?' (your answer)':'')+': '+P.why[i.value]+'</li>';});
   return html+'</ul>';}
 function reveal(name,P,ch){qa('input[name="'+name+'"]').forEach(function(i){i.disabled=true;var l=optLabel(i);if(i.value===P.correct){l.classList.add('right');}else if(i.value===ch){l.classList.add('wrong');}
     if((i.value===P.correct||i.value===ch)&&!l.querySelector('.why')){var w=d.createElement('span');w.className='why';w.innerHTML=badges(i.value===P.correct,i.value===ch);l.appendChild(w);}});}
@@ -1231,7 +1310,7 @@ function checkMcq(n){var Q=MQ[n],s=A[n-1],name=mcqName(n),ch=checked(name),P=nam
   else if(first){var l=optLabel(qa('input[name="'+name+'"][value="'+ch+'"]')[0]);
     if(Q.retry){qa('[data-mcq-first]',sec).forEach(function(x){x.hidden=true;});qa('[data-mcq-retry]',sec).forEach(function(x){x.hidden=false;});}
     else{l.classList.add('wrong');qa('input[name="'+name+'"][value="'+ch+'"]')[0].disabled=true;qa('input[name="'+name+'"]').forEach(function(i){i.checked=false;});}
-    say(n,'<p class="verdict no">Not yet. '+(Q.retry?'Try once more with the same idea shown a different way.':'One more try.')+'</p><p>Your answer, <span class="on">'+optHtml(qa('input[name="'+name+'"][value="'+ch+'"]')[0])+'</span>: '+(Q.miss&&Q.miss[ch]||Q.why[ch])+'</p>'+(Q.hint?'<p>'+Q.hint+'</p>':''));
+    say(n,'<p class="verdict no">Not yet. '+(Q.retry?'Try once more with the same idea shown a different way.':'One more try.')+'</p><p>Your answer, <span class="on">'+bare(optHtml(qa('input[name="'+name+'"][value="'+ch+'"]')[0]))+'</span>: '+(Q.miss&&Q.miss[ch]||Q.why[ch])+'</p>'+(Q.hint?'<p>'+Q.hint+'</p>':''));
     render();var fq=sec.querySelector(Q.retry?'[data-mcq-retry] legend, [data-mcq-retry] [tabindex]':'[data-pep-feedback] .verdict');if(fq){fq.setAttribute('tabindex','-1');fq.focus();}}
   else{reveal(name,P,ch);settle(n);
     say(n,'<p class="verdict">Not this time, and that is fine: the answer is marked above.'+(n===N?' To finish this activity, choose Restart activity and try again.':'')+'</p>'+(P.reveal?'<p>'+P.reveal+'</p>':'')+explain(name,P,ch));}
@@ -1289,6 +1368,36 @@ function mountEditor(n,E,owner){
   catch(e){say(n,'<p>The editor could not start; the static exercise text still describes the task.</p>');}}
 Object.keys(ED).forEach(function(k){mountEditor(+k,ED[k],ED[k]);});
 Object.keys(CE).forEach(function(k){if(!CU[k]||!CU[k].adapter||!CU[k].grade){say(+k,'<p>The editor could not start; the static exercise text still describes the task.</p>');return;}mountEditor(+k,CE[k],CU[k]);});
+
+/* After Check, Run, a widget button or a terminal command: bring the reply into view, and Continue with it when both fit.
+   A widget or a terminal is used again and again, so it stays in view next to its reply until the activity is complete. */
+var seenReply='',wasOpen=false;
+/* The reply is the feedback; a widget that has not led to feedback yet answers in its own log. */
+function replyBox(){var s=section(S.step),f=s.querySelector('[data-pep-feedback]');if(f&&f.textContent.trim()){return f;}
+  return [].filter.call(s.querySelectorAll('pre.out[aria-live]'),function(x){return x.offsetParent&&x.textContent.trim();})[0]||null;}
+function markReply(){var f=replyBox();seenReply=S.step+(f?f.innerHTML:'');wasOpen=!A[S.step-1].completed;}
+function showReply(from,again){var f=replyBox(),o={block:'nearest',inline:'nearest'},h=window.innerHeight;
+  if(!f||!f.scrollIntoView){return;}
+  /* The topic is complete and focus is on that heading: if a long reply starts above the window, begin at its top. */
+  if(d.activeElement&&d.activeElement.id==='done-h'){if(f.getBoundingClientRect().top<0){f.style.scrollMargin='12px';f.scrollIntoView({block:'start',inline:'nearest'});}return;}
+  if(again&&!from.offsetParent){again=false;}
+  var first=again?from:f;f.style.scrollMargin='12px';nextBtn.style.scrollMargin='12px';from.style.scrollMargin='12px';
+  function top(){return first.getBoundingClientRect().top;}
+  if(again&&f.getBoundingClientRect().bottom-top()>h-24){from.scrollIntoView(o);return;}
+  f.scrollIntoView(f.offsetHeight>h-24?{block:'start',inline:'nearest'}:o);
+  if(!nextBtn.hidden&&!nextBtn.disabled&&nextBtn.getBoundingClientRect().bottom-top()<h-24){nextBtn.scrollIntoView(o);}}
+function replied(from,again){var f=replyBox();if(!f||seenReply.charAt(0)!==String(S.step)||(again&&seenReply===S.step+f.innerHTML)){return;}
+  showReply(from,again&&!(wasOpen&&A[S.step-1].completed));}
+['click','change','keydown'].forEach(function(t){d.addEventListener(t,markReply,true);});
+d.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('button');
+  if(!b||b===resetBtn||b===prevBtn||!section(S.step).contains(b)&&b!==nextBtn){return;}
+  if(b===nextBtn){var f=replyBox();if(f&&seenReply!==S.step+f.innerHTML){replied(b,false);}return;}
+  if(/^(?:mcq-\d+-check|for-run)$/.test(b.id)||/-run$/.test(b.id)&&b.closest('.le')){replied(b,false);return;}
+  replied(b.closest('.cmdline')||b,true);});
+d.addEventListener('change',function(e){if(e.target.closest){replied(e.target.closest('label')||e.target,true);}});
+d.addEventListener('keydown',function(e){if(e.key!=='Enter'||e.isComposing||!e.target.closest){return;}
+  if(e.target.closest('.cmdline')){replied(e.target.closest('.cmdline'),true);}
+  else if((e.ctrlKey||e.metaKey)&&e.target.closest('.le')){replied(e.target,false);}});
 
 var start=fromHash();
 go(start>=1&&start<=S.unlocked?start:1,'replace',false);

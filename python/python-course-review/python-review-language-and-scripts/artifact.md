@@ -27,7 +27,8 @@ Revisit: Python syntax for Java developers; Lists, dicts, sets and tuples; Slici
 The shop's label helper takes an item, an optional quantity, any number of extra notes and any keyword options. A teammate calls it twice, the first time by unpacking a list and a dict into the call.
 
 ```
-def line(item: str, qty: int = 1, *notes, **extra):
+def line(item: str, qty: int = 1,
+         *notes, **extra):
     print(item, qty * 2, notes, extra)
 
 
@@ -55,13 +56,15 @@ logger = logging.getLogger(__name__)
 def parse_qty(text):
     qty = int(text)
     if qty < 1:
-        raise ValueError("quantity must be at least 1")
+        raise ValueError(
+            "quantity must be at least 1")
     return qty
 
 
 def main(argv):
     if len(argv) < 2:
-        print("usage: python order.py QTY", file=sys.stderr)
+        print("usage: python order.py QTY",
+              file=sys.stderr)
         return 2
     try:
         qty = parse_qty(argv[1])
@@ -83,7 +86,8 @@ import pytest
 from order import parse_qty
 
 
-@pytest.mark.parametrize("text", ["0", "abc", "-4"])
+@pytest.mark.parametrize(
+    "text", ["0", "abc", "-4"])
 def test_rejects_bad_quantity(text):
     with pytest.raises(ValueError):
         parse_qty(text)
